@@ -11,9 +11,12 @@ var carrying: Array[String] = []
 var task: PlacedItem
 ## La mancha que va a limpiar, o null.
 var stain: Stain
-## Solo para empleados: quién es, a qué cliente va a servir, su ritmo y dónde espera.
-var employee: Employee
+## A qué cliente va a servir, o null.
 var customer: Customer
+## Solo para empleados: quién es, su trabajo de ahora, su ritmo y dónde espera.
+var employee: Employee
+## El trabajo que hace ahora. No siempre es el suyo: parado, ayuda en otros.
+var job := ""
 var pace: float = 1.0
 var home: Vector2
 ## True si está preparando o limpiando algo, y cuánto lleva hecho, de 0 a 1.
@@ -32,21 +35,31 @@ func is_full() -> bool:
 	return carrying.size() >= capacity
 
 
+func is_idle() -> bool:
+	return task == null and stain == null and customer == null
+
+
 ## Se pone con el trabajo que tiene asignado. Deja lo que estuviera haciendo.
 func start_job(rules: GameRules) -> void:
-	pace = employee.pace(rules)
-	speed = float(rules.staff["speed"]) * pace
 	carrying.clear()
-	_forget_task()
+	drop_task()
+	use_job(rules, employee.job)
 
 
-## Tarea terminada: gana experiencia en su trabajo y queda libre para otra.
+## Cambia de trabajo sin cambiar el que tiene asignado. Va al ritmo de su habilidad en él.
+func use_job(rules: GameRules, new_job: String) -> void:
+	job = new_job
+	pace = employee.pace(rules, job)
+	speed = float(rules.staff["speed"]) * pace
+
+
+## Tarea terminada: gana experiencia en el trabajo que ha hecho y queda libre para otra.
 func finish_task() -> void:
-	employee.experience[employee.job] = employee.experience.get(employee.job, 0) + 1
-	_forget_task()
+	employee.experience[job] = employee.experience.get(job, 0) + 1
+	drop_task()
 
 
-func _forget_task() -> void:
+func drop_task() -> void:
 	task = null
 	stain = null
 	customer = null

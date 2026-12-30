@@ -17,12 +17,9 @@ var _photos := Photos.new()
 @onready var _money_panel: PanelContainer = %MoneyPanel
 @onready var _day_panel: PanelContainer = %DayPanel
 @onready var _clock: ProgressBar = %Clock
-@onready var _panel: PanelContainer = %Panel
-@onready var _panel_title: Label = %PanelTitle
-@onready var _panel_text: Label = %PanelText
-@onready var _panel_button: Button = %PanelButton
-@onready var _build_button: Button = %BuildButton
-@onready var _staff_button: Button = %StaffButton
+@onready var _page: DayPage = %Panel
+@onready var _board: BoardPanel = %BoardPanel
+@onready var _publicity: PublicityPanel = %PublicityPanel
 @onready var _staff: StaffPanel = %StaffPanel
 @onready var _staff_bar: StaffBar = %StaffBar
 @onready var _build: BuildMode = %BuildMode
@@ -33,10 +30,18 @@ func _ready() -> void:
 	_skin = GameSkin.current(OS.get_locale_language())
 	_state = _load_state()
 	_apply_colors()
+	add_child(_photos)
+	_photos.setup(_skin, _rules)
 	_world.setup(_skin, _state.building)
 	_rings.world = _world
 	_rings.skin = _skin
-	_panel_button.pressed.connect(_open_day)
+	_page.setup(_skin)
+	# El primer día no hay nada que mirar en el tablón: se abre directamente.
+	_page.closed.connect(func() -> void:
+		if _state.last_day.is_empty():
+			_open_day()
+		else:
+			_open_board())
 	_touch.tapped.connect(_on_tapped)
 	_touch.drag_started.connect(func(at: Vector2) -> void:
 		if _build.visible:
@@ -52,27 +57,56 @@ func _ready() -> void:
 	_build.bought.connect(_save)
 	_build.bought.connect(_update_labels)
 	_build.finished.connect(_save)
-	_build.finished.connect(_panel.show)
-	add_child(_photos)
-	_photos.setup(_skin, _rules)
+	_build.finished.connect(_open_board)
 	_staff_bar.setup(_skin, _photos)
 	_staff.setup(_skin, _state, _photos)
 	_staff.changed.connect(_save)
 	_staff.changed.connect(_update_labels)
-	_staff.finished.connect(func() -> void:
-		_panel.show()
-		_show_corners(true))
-	_staff_button.text = _skin.text("staff")
-	_staff_button.pressed.connect(func() -> void:
-		_panel.hide()
-		_show_corners(false)
-		_staff.open())
-	_build_button.text = _skin.text("build")
-	_build_button.pressed.connect(func() -> void:
-		_panel.hide()
+	_staff.finished.connect(_open_board)
+	_board.setup(_skin, _state, _photos)
+	_board.open_chosen.connect(_open_day)
+	_board.hire_chosen.connect(_open_staff)
+	_board.team_chosen.connect(_open_staff.bind(null))
+	_board.build_chosen.connect(func() -> void:
+		_board.hide()
+		_show_corners(true)
 		_build.open())
-	_show_panel(_skin.name, _skin.text("start_info"), _skin.text("start"))
+	_board.page_chosen.connect(func() -> void:
+		_board.hide()
+		_show_page(_skin.text("summary_title", {"day": roundi(_state.last_day["day"])}), _level_text(false)))
+	_board.publicity_chosen.connect(func() -> void:
+		_board.hide()
+		_publicity.open())
+	_publicity.setup(_skin, _state, _photos)
+	_publicity.changed.connect(_save)
+	_publicity.changed.connect(_update_labels)
+	_publicity.finished.connect(_open_board)
+	# Las instrucciones, solo el primer día.
+	if _state.day_number == 1:
+		_page.show_text(_skin.name, _skin.text("start_info"), _skin.text("start"))
+	else:
+		_open_board()
 	_update_labels()
+
+
+## El dinero se sigue viendo, porque aquí se gasta.
+func _open_board() -> void:
+	_page.hide()
+	_money_panel.show()
+	_day_panel.hide()
+	_board.open()
+
+
+## Con un candidato enseña su currículum; con null, los que ya están, que ocupan todo el ancho.
+func _open_staff(candidate: Employee) -> void:
+	_board.hide()
+	_money_panel.visible = candidate != null
+	_staff.open(candidate)
+
+
+func _show_page(title: String, note: String) -> void:
+	_day_panel.hide()
+	_page.show_day(title, _state.last_day, note)
 
 
 ## El panel de empleados es ancho y necesita el sitio de los marcadores.
@@ -129,39 +163,24 @@ func _on_tapped(at: Vector2) -> void:
 func _open_day() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.randomize()
-	_day = Day.new(_state.building, rng, _state.reputation, _state.level, _state.employees)
+	_day = Day.new(_state.building, rng, _state.reputation, _state.level, _state.employees, _state.publicity)
 	_day.money_earned.connect(_show_gain)
 	_day.finished.connect(_close_day)
 	_world.show_day(_day)
 	_rings.day = _day
 	_staff_bar.show_day(_day)
-	_panel.hide()
+	_page.hide()
+	_board.hide()
+	_show_corners(true)
 
 
 func _close_day() -> void:
 	_staff_bar.show_day(null)
-	var finished_day := _state.day_number
-	var before := _state.reputation
-	var wages := _state.wages()
-	var is_level_up := _state.end_day(_day.earned, _day.reputation, _day.grade())
+	var is_level_up := _state.close_day(_day)
 	_save()
 	_update_labels()
-	var text := _skin.text("summary", {
-		"earned": _money_text(_day.earned),
-		"tips": roundi(_day.tips),
-		"wages": roundi(wages),
-		"served": _day.served,
-		"lost": _day.lost,
-		"away": _day.turned_away,
-		"speed": _percent(_day.average_score("speed")),
-		"quality": _percent(_day.average_score("quality")),
-		"ambience": _percent(_day.average_score("ambience")),
-		"grade": _percent(_day.grade()),
-		"before": _percent(before),
-		"after": _percent(_day.reputation),
-	})
-	var title := _skin.text("level_up" if is_level_up else "summary_title", {"day": finished_day, "level": _state.level})
-	_show_panel(title, "%s\n\n%s" % [text, _level_text(is_level_up)], _skin.text("next_day"))
+	var title := _skin.text("level_up" if is_level_up else "summary_title", {"day": roundi(_state.last_day["day"]), "level": _state.level})
+	_show_page(title, _level_text(is_level_up))
 
 
 ## Lo que falta para subir de nivel, o lo que trae el nuevo.
@@ -182,13 +201,6 @@ func _level_text(is_level_up: bool) -> String:
 		"days": _rules.level_days,
 		"grade": _state.next_grade(),
 	})
-
-
-func _show_panel(title: String, text: String, button: String) -> void:
-	_panel_title.text = title
-	_panel_text.text = text
-	_panel_button.text = button
-	_panel.show()
 
 
 func _update_labels() -> void:
@@ -231,48 +243,19 @@ func _show_gain(price: float, tip: float, satisfaction: float, at: Vector2) -> v
 
 
 func _apply_colors() -> void:
-	theme = Theme.new()
-	theme.set_type_variation("SmallButton", "Button")
-	theme.set_type_variation("PhotoButton", "Button")
-	theme.set_type_variation("ChosenButton", "PhotoButton")
-	theme.set_color("font_color", "Label", _skin.color("text"))
+	theme = GameTheme.screen(_skin)
 	_money_label.add_theme_color_override("font_color", _skin.color("accent"))
-	_panel_title.add_theme_color_override("font_color", _skin.color("accent"))
-	_panel.add_theme_stylebox_override("panel", _box(_skin.color("panel"), 32))
 	for corner: PanelContainer in [_money_panel, _day_panel]:
-		corner.add_theme_stylebox_override("panel", _box(_skin.color("panel"), 16))
-	theme.set_stylebox("background", "ProgressBar", _box(_skin.color("background"), 0))
-	theme.set_stylebox("fill", "ProgressBar", _box(_skin.color("accent"), 0))
-	_staff.add_theme_stylebox_override("panel", _box(_skin.color("panel"), 32))
-	_build.add_theme_stylebox_override("panel", _box(_skin.color("panel"), 20))
-	for state: String in ["normal", "hover", "pressed", "focus", "disabled"]:
-		var color := _skin.color("accent").darkened(0.15 if state == "pressed" else 0.0)
-		if state == "disabled":
-			color.a = 0.35
-		theme.set_stylebox(state, "Button", _box(color, 16))
-		theme.set_stylebox(state, "SmallButton", _box(color, 10))
-		theme.set_stylebox(state, "PhotoButton", _box(Color(_skin.color("text").darkened(0.15 if state == "pressed" else 0.0), color.a), 8))
-	for state: String in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_disabled_color"]:
-		theme.set_color(state, "Button", _skin.color("background"))
-	for state: String in ["normal", "hover", "pressed", "focus", "disabled"]:
-		var alpha := 0.4 if state == "disabled" else 1.0
-		theme.set_color("icon_%s_color" % state, "Button", Color(_skin.color("background"), alpha))
-		theme.set_stylebox(state, "ChosenButton", _box(_skin.color("accent"), 8))
-		# Las fotos, sin teñir.
-		theme.set_color("icon_%s_color" % state, "PhotoButton", Color(1, 1, 1, alpha))
+		corner.add_theme_stylebox_override("panel", GameTheme.box(_skin.color("panel"), 16))
+	_build.add_theme_stylebox_override("panel", GameTheme.box(_skin.color("panel"), 20))
+	for paper: PanelContainer in [_page, _staff, _publicity]:
+		paper.theme = GameTheme.paper(_skin)
+		paper.add_theme_stylebox_override("panel", GameTheme.paper_box(_skin, 38))
 
 
 func _exit_tree() -> void:
 	if _day != null:
 		_day.clear()
-
-
-func _box(color: Color, margin: float) -> StyleBoxFlat:
-	var box := StyleBoxFlat.new()
-	box.bg_color = color
-	box.set_corner_radius_all(16)
-	box.set_content_margin_all(margin)
-	return box
 
 
 func _notification(what: int) -> void:

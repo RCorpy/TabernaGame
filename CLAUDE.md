@@ -40,6 +40,10 @@ Qué está decidido y qué no: `docs/DISENO.md`. No programar mecánicas que sig
 - `core/opinion.gd` calcula la satisfacción, la reputación y la propina. Los pesos van en `opinion`, en `rules.json`.
 - Un mueble con `cost` sale en la tienda, y con `decor` suma ambiente. Basta con añadirlo a `furniture` y a las skins.
 - `core/employee.gd` es un contratado (se guarda) y `core/worker.gd`, quien se mueve en la jornada. Cada trabajo, en `core/job.gd`; sus números, en `jobs` y `staff`.
+- `ui/board_panel.gd` es el tablón: cada papel lleva a una pantalla. Su sitio en el local, en `room.board`.
+- Colores y cajas de la interfaz, en `ui/game_theme.gd`: `screen` para lo oscuro y `paper` para los papeles. Las hojas viejas y las
+  tablas se dibujan solas en `paper_box.gd` y `planks_box.gd`, con los colores `paper` y `board` de la skin.
+- En `models`, `turn` gira una pieza en el suelo y `tilt` la tumba.
 - `core/building.gd` es lo que ha construido el jugador (zonas y muebles). `core/room.gd` calcula por dónde se anda y se rehace si cambia.
 - `core/stock.gd` son las raciones que quedan en un puesto, si tiene `batch` en las reglas. La skin puede traer su modelo vacío: `station_2_empty`.
 - En una zona de `rules.json`, `level` es el nivel que pide, `items` lo que trae y `walled` la separa de la sala. En un puesto, `area` es la única zona donde cabe.

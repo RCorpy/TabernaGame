@@ -14,7 +14,8 @@ Investigación del 30-12-2026. Lo que no está en «Decidido» son propuestas.
 - Control: un toque manda al encargado allí. Tocar un puesto prepara; tocar a un cliente, le sirve.
   Sin cola de órdenes: un toque nuevo sustituye al anterior.
   Se lleva una sola cosa, y mientras se prepara se ve dentro del círculo. El cliente paga solo, al terminar.
-  De camino también sirve a quien le pille al lado. Preparar y tirar, solo si se toca.
+  Al ir a por un cliente solo le sirve a él. Sin nadie elegido, al pararse sirve a quien tenga al lado.
+  Preparar y tirar, solo si se toca.
 - Empiezas con un local modesto en una parcela y la vas llenando. Con sitio para empleados: que no parezca lleno.
 - **El jugador es el arquitecto:** entre jornadas coloca y gira mesas, puestos y papelera. La distribución importa,
   porque decide cuánto se anda. Los asientos van con su mesa y nadie los pisa.
@@ -79,13 +80,13 @@ Propuestas, sin decidir:
 - No bajan nunca. Los primeros son para aprender y se suben rápido, al llegar a cierta fama: 36, 45 y 65.
 - Para el nivel 5 hacen falta 3 días seguidos con nota 85. Un día por debajo pone la cuenta a cero.
 - La lista está en `levels`, en `rules.json`, y se alarga añadiendo líneas. `next_reputation` pide fama y `next_grade`, nota.
-- Cada nivel trae más clientes (12, 17, 24, 34 y 45 con fama media), más seguidos, y más manchas.
+- Cada nivel trae más clientes (8, 11, 16, 30 y 50 con fama media), más seguidos, y más manchas.
 - El nivel también dice cuántos empleados caben: 1, 2, 2, 3 y 4.
 
 ## Jornada
 
 - Dura lo que se tarde en atender a los clientes del día. Cuántos vienen depende del nivel y de la fama, hasta un 30 % más o menos.
-- Cuántos se esperan es un dato oculto, para no llenar la pantalla. Se enseñará con la publicidad.
+- Cuántos se esperan es un dato oculto, para no llenar la pantalla. Solo se enseña en el tablón, junto a la publicidad.
 - La barra baja según van llegando.
 - Si no queda ningún asiento, el siguiente espera un poco, se asoma y se va: «Sin sitio». Por eso hacen falta más mesas.
 
@@ -94,15 +95,33 @@ Propuestas, sin decidir:
 - Cada día se ofrecen tres, cada uno con su nombre y sus habilidades. Se contratan y se despiden entre jornadas.
 - **Trabajos:** limpieza, barra (prepara y sirve la cerveza) y cocina (prepara y lleva la comida). Cualquiera puede hacer
   cualquiera. Se cambia cuando se quiera, también en mitad de la jornada: deja lo que tenía entre manos.
+- **Ayudar:** cada uno atiende primero lo suyo y deja lleno su puesto. Si está parado, hace lo que haga falta de los demás
+  trabajos, empezando por el que mejor se le dé. Va al ritmo de su habilidad en eso, y gana experiencia en eso.
+  Termina lo que ha empezado antes de volver a lo suyo.
 - **Habilidades:** una por trabajo, de 1 a 10. Solo cambian lo rápido que se hace. Con 5 va como el jugador.
 - **Experiencia:** 1 por tarea, en el trabajo que se hace. Con la suficiente, se paga para subir esa habilidad.
 - **Sueldo:** 2 de oro al día por cada punto de habilidad, sumándolas todas. Si no llega el oro, no se queda a deber.
 - Los números están en `jobs` y `staff`, en `rules.json`. Lo que hace cada trabajo, en `core/job.gd`.
 
+## Hoja del día y tablón
+
+- Al acabar el día, una hoja con las cuentas y las notas se va escribiendo sola. Al tocarla sale entera. Se guarda.
+- De ahí se va al tablón, que son tablas de madera con papeles viejos clavados. Al volver a una partida empezada se entra por él.
+  Se sale con «Abrir taberna»; no hay ninguna pantalla intermedia. Cada papel es una cosa:
+  - **Currículums:** los que se ofrecen hoy. Cada uno abre el suyo, para contratar.
+  - **Reformas:** mover, girar, comprar y mejorar.
+  - **La hoja del último día,** para volver a verla.
+  - **Pregonero:** trae un 25 % o un 50 % más de clientes en la próxima jornada. Cuesta 3 de oro por cada cliente de más
+    y se paga una vez al día. Llegan más seguidos: con empleados compensa; sin ellos, no se da abasto y baja la fama.
+  - **Empleados:** repartir trabajos, mejorar y despedir.
+  - El volumen y el idioma irán en otro papel, por decidir.
+  - **Encargos:** solo está el hueco. Saldrán a veces, a partir de cierto nivel.
+- Los números del pregonero están en `publicity`, en `rules.json`.
+
 ## Cocina
 
 - Se empieza solo con cerveza. Nadie pide lo que no se puede preparar.
-- Es una habitación de empleados de 8 x 8 m, arriba del todo. Cuesta 120, trae el caldero y pide nivel 2.
+- Es una habitación de empleados de 8 x 8 m, arriba del todo. Cuesta 80, trae el caldero y pide nivel 2.
   Con menos nivel se ve su cartel, pero no se puede comprar.
 - Solo se abre a la barra: la comida da la vuelta hasta la mesa. Por eso vale 12 y la cerveza, 5.
 - El caldero se mueve dentro de la cocina, y no sale de ella. Hay sitio para más puestos.
@@ -113,8 +132,9 @@ Propuestas, sin decidir:
 - Los puestos se llenan y se gastan. Una barra encima enseña lo que queda; en rojo, si es poco.
 - **Caldero:** 12 segundos para guisar 5 raciones. Después solo hay que llenar el plato. Empieza el día vacío.
 - **Barril:** 12 cervezas. Cambiarlo son 4 segundos, sin coste. Empieza el día lleno.
-- Si se deja a medias, se sigue luego por donde iba, y puede seguir otro.
-- El trabajo de cocina guisa y también lleva los platos. Separar cocinero y camarero está por decidir.
+- Si se deja a medias, se sigue luego por donde iba, y puede seguir otro. Mientras tanto se ve vacío.
+- Al llenarlos, el círculo es blanco y enseña el caldero o el barril; al servir, es dorado y enseña el plato o la jarra.
+- El trabajo de cocina guisa y también lleva los platos. No hace falta separarlos: quien esté parado ayuda.
 - El cambio de barril es provisional. La idea es comprar cada día los del siguiente y tener una despensa.
 
 ## Construcción con imágenes
@@ -130,12 +150,12 @@ Dicho por el usuario:
 - Para dar comida hay que comprar un fogón, y necesita más sitio a lo ancho, quizá su propia habitación.
 - El local se amplía hacia la derecha y hacia abajo. Arriba queda la cocina.
 - Cambiar de trabajo a un empleado debe costar más que un par de toques. Quizá con un cuarto donde cambiarse de ropa.
-- Un tablón de anuncios: empleados, un pregonero que trae más clientes y encargos («20 cervezas para una boda, mañana»).
+- En el tablón, además de empleados y pregonero, encargos («20 cervezas para una boda, mañana»).
 
 Propuesta, por confirmar:
 
 1. **Cocina:** hecha, ver «Cocina».
-2. **Tablón:** un objeto del local que se toca entre jornadas. Primero, empleados y pregonero (se paga y vale para un día).
+2. **Tablón:** hecho, con empleados y pregonero. Ver «Hoja del día y tablón».
 3. **Encargos:** se preparan durante la jornada, sin dejar de atender. Dan uso a quien está en la barra y le sobra tiempo.
    Cumplir da oro y fama; fallar quita fama.
 4. **Vestuario:** se sigue eligiendo el trabajo con un toque, pero el empleado tiene que ir hasta allí y cambiarse.
@@ -155,11 +175,11 @@ Simulado con un jugador que tarda segundo y medio en decidir cada cosa. Los minu
 | Nivel 2 | Día 1, minuto 1 |
 | Nivel 3 | Día 2, minuto 3 |
 | Cocina comprada | Antes del día 3 |
-| Nivel 4, con empleados | Días 7 a 9, minutos 15 a 21 |
-| Nivel 4, sin empleados | Días 11 y 12, minutos 28 a 31 |
+| Nivel 4, con empleados | Día 9, minutos 16 y 17 |
+| Nivel 4, sin empleados | Día 12, minuto 23 |
 
-- La jornada va de 1 minuto en el nivel 1 a unos 3 minutos en el 4. Al nivel 5 no se llegó en 14 días.
-- Oro por jornada: 50 al empezar y, en el nivel 4, unos 370 con empleados (y 70 de sueldos) o 240 sin ellos.
+- La jornada va de 1 minuto en el nivel 1 a unos 3 minutos en el 4. Al nivel 5 solo se llegó una vez en 14 días.
+- Oro por jornada: 35 al empezar y, en el nivel 4, unos 290 con empleados (y 48 de sueldos) o 210 sin ellos.
 
 ## Hecho
 

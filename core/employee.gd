@@ -8,7 +8,7 @@ var variant: int = 0
 var skills: Dictionary[String, int] = {}
 ## Trabajo -> tareas hechas desde la última mejora en él.
 var experience: Dictionary[String, int] = {}
-## El trabajo que tiene asignado.
+## El trabajo que tiene asignado. Es lo primero que atiende.
 var job: String
 
 
@@ -29,9 +29,9 @@ func best_job(options: Array = skills.keys()) -> String:
 	return best
 
 
-## Lo rápido que hace su trabajo de ahora. 1 es como el jugador.
-func pace(rules: GameRules) -> float:
-	return float(rules.staff["pace"]) + float(rules.staff["pace_per_skill"]) * skills.get(job, 1)
+## Lo rápido que hace un trabajo. 1 es como el jugador.
+func pace(rules: GameRules, in_job: String) -> float:
+	return float(rules.staff["pace"]) + float(rules.staff["pace_per_skill"]) * skills.get(in_job, 1)
 
 
 static func random(rules: GameRules, rng: RandomNumberGenerator, new_variant: int) -> Employee:

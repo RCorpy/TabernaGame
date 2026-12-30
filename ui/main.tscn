@@ -1,4 +1,4 @@
-[gd_scene load_steps=10 format=3]
+[gd_scene load_steps=13 format=3]
 
 [ext_resource type="Script" path="res://ui/main.gd" id="1"]
 [ext_resource type="Script" path="res://world/world_view.gd" id="2"]
@@ -9,6 +9,9 @@
 [ext_resource type="Script" path="res://ui/staff_panel.gd" id="7"]
 [ext_resource type="Texture2D" path="res://ui/icons/done.svg" id="8"]
 [ext_resource type="Script" path="res://ui/staff_bar.gd" id="9"]
+[ext_resource type="Script" path="res://ui/board_panel.gd" id="10"]
+[ext_resource type="Script" path="res://ui/day_page.gd" id="11"]
+[ext_resource type="Script" path="res://ui/publicity_panel.gd" id="12"]
 
 [node name="Main" type="Control"]
 layout_mode = 3
@@ -170,6 +173,35 @@ theme_override_constants/icon_max_width = 60
 theme_override_font_sizes/font_size = 34
 icon_alignment = 1
 
+[node name="BoardPanel" type="VBoxContainer" parent="Margin"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 14
+script = ExtResource("10")
+
+[node name="Top" type="HBoxContainer" parent="Margin/BoardPanel"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 16
+alignment = 2
+
+[node name="BoardOpen" type="Button" parent="Margin/BoardPanel/Top"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(370, 88)
+theme_type_variation = &"SignButton"
+theme_override_constants/icon_max_width = 72
+theme_override_constants/h_separation = 14
+layout_mode = 2
+theme_override_font_sizes/font_size = 30
+
+[node name="BoardSurface" type="Panel" parent="Margin/BoardPanel"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(1200, 556)
+layout_mode = 2
+size_flags_horizontal = 4
+
 [node name="Center" type="CenterContainer" parent="."]
 layout_mode = 1
 anchors_preset = 15
@@ -179,8 +211,9 @@ mouse_filter = 2
 
 [node name="Panel" type="PanelContainer" parent="Center"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(680, 0)
+custom_minimum_size = Vector2(760, 0)
 layout_mode = 2
+script = ExtResource("11")
 
 [node name="Lines" type="VBoxContainer" parent="Center/Panel"]
 layout_mode = 2
@@ -192,6 +225,13 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 48
 horizontal_alignment = 1
 
+[node name="PanelRows" type="GridContainer" parent="Center/Panel/Lines"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/h_separation = 40
+theme_override_constants/v_separation = 4
+columns = 4
+
 [node name="PanelText" type="Label" parent="Center/Panel/Lines"]
 unique_name_in_owner = true
 layout_mode = 2
@@ -199,30 +239,11 @@ theme_override_font_sizes/font_size = 26
 horizontal_alignment = 1
 autowrap_mode = 2
 
-[node name="Buttons" type="HBoxContainer" parent="Center/Panel/Lines"]
-layout_mode = 2
-theme_override_constants/separation = 20
-
-[node name="BuildButton" type="Button" parent="Center/Panel/Lines/Buttons"]
+[node name="PanelButton" type="Button" parent="Center/Panel/Lines"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 104)
 layout_mode = 2
-size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 26
-
-[node name="StaffButton" type="Button" parent="Center/Panel/Lines/Buttons"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 104)
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 26
-
-[node name="PanelButton" type="Button" parent="Center/Panel/Lines/Buttons"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 104)
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 26
+theme_override_font_sizes/font_size = 30
 
 [node name="StaffPanel" type="PanelContainer" parent="Center"]
 unique_name_in_owner = true
@@ -258,17 +279,35 @@ size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 24
 autowrap_mode = 2
 
-[node name="StaffHire" type="Button" parent="Center/StaffPanel/Lines/Bottom"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(130, 80)
-layout_mode = 2
-theme_override_constants/icon_max_width = 54
-icon_alignment = 1
-
 [node name="StaffDone" type="Button" parent="Center/StaffPanel/Lines/Bottom"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(130, 80)
 layout_mode = 2
+theme_override_constants/icon_max_width = 54
+icon = ExtResource("8")
+icon_alignment = 1
+
+[node name="PublicityPanel" type="PanelContainer" parent="Center"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(520, 0)
+layout_mode = 2
+script = ExtResource("12")
+
+[node name="Lines" type="VBoxContainer" parent="Center/PublicityPanel"]
+layout_mode = 2
+theme_override_constants/separation = 24
+
+[node name="PublicityLines" type="VBoxContainer" parent="Center/PublicityPanel/Lines"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="PublicityDone" type="Button" parent="Center/PublicityPanel/Lines"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(130, 80)
+layout_mode = 2
+size_flags_horizontal = 4
 theme_override_constants/icon_max_width = 54
 icon = ExtResource("8")
 icon_alignment = 1

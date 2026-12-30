@@ -1,32 +1,31 @@
 class_name StaffPanel
 extends PanelContainer
-## Los empleados, entre jornadas: contratar, repartir trabajos y mejorar habilidades.
+## Los empleados, entre jornadas. Dos papeles del tablón: el currículum de alguien que se ofrece,
+## para contratarlo, y los que ya están, para repartir trabajos, mejorar y despedir.
 
 signal finished
 ## Ha cambiado algo que hay que guardar.
 signal changed
 
 const CARD_WIDTH := 236.0
+const RESUME_WIDTH := 380.0
 const PHOTO := 92.0
 const JOB_SIDE := 56.0
 const ICON_UPGRADE := preload("res://ui/icons/upgrade.svg")
 const ICON_HIRE := preload("res://ui/icons/hire.svg")
-const ICON_BACK := preload("res://ui/icons/back.svg")
-const ICON_DONE := preload("res://ui/icons/done.svg")
 const ICON_DISMISS := preload("res://ui/icons/dismiss.svg")
 
 var _skin: GameSkin
 var _state: GameState
 var _photos: Photos
-## True mientras se eligen candidatos.
-var _hiring := false
+## De quién se mira el currículum, o null si se ven los que ya están.
+var _candidate: Employee
 ## A quién se despide si se vuelve a tocar su botón.
 var _dismissing: Employee
 
 @onready var _title: Label = %StaffTitle
 @onready var _cards: HBoxContainer = %StaffCards
 @onready var _info: Label = %StaffInfo
-@onready var _hire_button: Button = %StaffHire
 @onready var _done_button: Button = %StaffDone
 
 
@@ -34,48 +33,41 @@ func setup(skin: GameSkin, state: GameState, photos: Photos) -> void:
 	_skin = skin
 	_state = state
 	_photos = photos
-	_hire_button.icon = ICON_HIRE
-	_hire_button.pressed.connect(func() -> void:
-		_hiring = true
-		_refresh())
-	_done_button.pressed.connect(_go_back)
+	_done_button.pressed.connect(func() -> void:
+		hide()
+		finished.emit())
 
 
-func open() -> void:
-	# Sin nadie, lo primero es contratar.
-	_hiring = _state.employees.is_empty()
+## Sin candidato, enseña los que ya están.
+func open(candidate: Employee = null) -> void:
+	_candidate = candidate
 	_dismissing = null
 	_refresh()
 	show()
-
-
-func _go_back() -> void:
-	if _hiring and not _state.employees.is_empty():
-		_hiring = false
-		_refresh()
-		return
-	hide()
-	finished.emit()
 
 
 func _refresh() -> void:
 	for card in _cards.get_children():
 		_cards.remove_child(card)
 		card.queue_free()
-	for employee in _state.candidates if _hiring else _state.employees:
+	var shown: Array[Employee] = _state.employees
+	if _candidate != null:
+		shown = [_candidate]
+	for employee in shown:
 		_add_card(employee)
 	var is_full := _state.employees.size() >= _state.max_employees()
-	_title.text = _skin.text("staff_title", {
+	_title.text = _skin.text("resume") if _candidate != null else _skin.text("staff_title", {
 		"count": _state.employees.size(), "max": _state.max_employees(), "gold": roundi(_state.money),
 	})
-	_info.text = _skin.text("staff_candidates" if _hiring else "staff_full" if is_full else "staff_info")
-	_hire_button.visible = not _hiring and not is_full
-	_done_button.icon = ICON_BACK if _hiring and not _state.employees.is_empty() else ICON_DONE
+	if _candidate != null:
+		_info.text = _skin.text("staff_full" if is_full else "staff_candidates")
+	else:
+		_info.text = _skin.text("staff_empty" if _state.employees.is_empty() else "staff_info")
 
 
 func _add_card(employee: Employee) -> void:
 	var card := VBoxContainer.new()
-	card.custom_minimum_size.x = CARD_WIDTH
+	card.custom_minimum_size.x = CARD_WIDTH if _candidate == null else RESUME_WIDTH
 	card.add_theme_constant_override("separation", 8)
 	_cards.add_child(card)
 	var photo := TextureRect.new()
@@ -88,7 +80,7 @@ func _add_card(employee: Employee) -> void:
 	for data in _state.rules.jobs:
 		_add_skill(card, employee, data["id"])
 	_add_label(card, _skin.text("staff_wage", {"amount": roundi(_state.wage(employee))}), 22)
-	if _hiring:
+	if _candidate != null:
 		_add_hire_button(card, employee)
 	else:
 		_add_dismiss_button(photo, employee)
@@ -99,11 +91,11 @@ func _add_skill(card: Control, employee: Employee, job: String) -> void:
 	var line := HBoxContainer.new()
 	line.add_theme_constant_override("separation", 10)
 	card.add_child(line)
-	var button := JobButton.new(_photos.job(job), not _hiring and employee.job == job, JOB_SIDE)
+	var button := JobButton.new(_photos.job(job), _candidate == null and employee.job == job, JOB_SIDE)
 	line.add_child(button)
 	var number := _add_label(line, str(employee.skills[job]), 30)
 	number.custom_minimum_size.x = 38
-	if _hiring:
+	if _candidate != null:
 		button.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_add_bar(line, employee.skills[job], int(_state.rules.staff["skill_max"]))
 		return
@@ -125,10 +117,13 @@ func _add_skill(card: Control, employee: Employee, job: String) -> void:
 func _add_hire_button(card: Control, employee: Employee) -> void:
 	var button := _action_button(card, ICON_HIRE, _state.hire_cost(employee), 40)
 	button.custom_minimum_size.y = 76
+	button.disabled = button.disabled or _state.employees.size() >= _state.max_employees()
 	button.pressed.connect(func() -> void:
 		if _state.hire(employee):
-			_hiring = false
-			_after_change())
+			# De vuelta al tablón, donde ya sale entre los empleados.
+			changed.emit()
+			hide()
+			finished.emit())
 
 
 ## Hay que tocarlo dos veces: a la primera se pone rojo.
@@ -150,7 +145,6 @@ func _add_dismiss_button(photo: Control, employee: Employee) -> void:
 			return
 		_dismissing = null
 		_state.dismiss(employee)
-		_hiring = _state.employees.is_empty()
 		_after_change())
 
 

@@ -2,6 +2,10 @@ class_name GameState
 extends RefCounted
 ## La partida: dinero, reputación, empleados, día y lo construido. Aquí se compra, y esto es lo que se guarda.
 
+## Lo que se apunta de cada día.
+const LAST_DAY: Array[String] = ["day", "earned", "tips", "wages", "served", "lost", "away",
+		"speed", "quality", "ambience", "grade", "before", "reputation"]
+
 var rules: GameRules
 var money: float
 ## De 0 a 1. Decide cuántos clientes vienen.
@@ -11,6 +15,10 @@ var day_number: int = 1
 var level: int = 1
 ## Días seguidos con la nota que pide el nivel siguiente, si pide nota.
 var streak: int = 0
+## La gente de más que traerá la publicidad en la próxima jornada. 0.5 es la mitad más.
+var publicity: float = 0.0
+## La hoja del último día, con lo de LAST_DAY. Vacía si aún no hay ninguno.
+var last_day: Dictionary = {}
 var building: Building
 var employees: Array[Employee] = []
 ## Los que se ofrecen hoy. Cambian cada día.
@@ -28,10 +36,23 @@ func _init(new_rules: GameRules) -> void:
 	_find_candidates()
 
 
+## Apunta en la hoja cómo ha ido la jornada y la cierra. True si el local sube de nivel.
+func close_day(day: Day) -> bool:
+	last_day = {
+		"day": day_number, "earned": day.earned, "tips": day.tips, "wages": wages(),
+		"served": day.served, "lost": day.lost, "away": day.turned_away,
+		"speed": day.average_score("speed"), "quality": day.average_score("quality"),
+		"ambience": day.average_score("ambience"), "grade": day.grade(),
+		"before": reputation, "reputation": day.reputation,
+	}
+	return end_day(day.earned, day.reputation, day.grade())
+
+
 ## Se cierra una jornada y se pagan los sueldos, hasta donde llegue el dinero. True si el local sube de nivel.
 func end_day(earned: float, new_reputation: float, grade: float) -> bool:
 	money = maxf(money + earned - wages(), 0.0)
 	reputation = new_reputation
+	publicity = 0.0
 	day_number += 1
 	_find_candidates()
 	if is_top_level():
@@ -128,9 +149,28 @@ func is_top_level() -> bool:
 	return level >= rules.levels.size()
 
 
-## Los clientes que se esperan en la próxima jornada. No se enseña: servirá para la publicidad.
-func expected_customers() -> int:
-	return Opinion.expected_customers(rules, reputation, level)
+## Los clientes que se esperan en la próxima jornada. Solo se enseña al hablar de publicidad.
+func expected_customers(extra: float = publicity) -> int:
+	return Opinion.expected_customers(rules, reputation, level, extra)
+
+
+## Los clientes que añade una opción de publicidad.
+func publicity_customers(extra: float) -> int:
+	return expected_customers(extra) - expected_customers(0.0)
+
+
+func publicity_cost(extra: float) -> float:
+	return float(rules.publicity["cost_per_customer"]) * publicity_customers(extra)
+
+
+## Paga publicidad para la próxima jornada. Una sola vez al día.
+func buy_publicity(extra: float) -> bool:
+	var cost := publicity_cost(extra)
+	if publicity > 0.0 or money < cost or not extra in rules.publicity["options"]:
+		return false
+	money -= cost
+	publicity = extra
+	return true
 
 
 ## La fama que pide el nivel siguiente, de 0 a 100. 0 si lo que pide es nota.
@@ -193,7 +233,7 @@ func to_data() -> Dictionary:
 	for item in building.items:
 		items.append({"kind": item.kind, "position": [item.position.x, item.position.y], "turn": item.turn, "level": item.level})
 	var to_dictionary := func(e: Employee) -> Dictionary: return e.to_data()
-	return {"employees": employees.map(to_dictionary), "candidates": candidates.map(to_dictionary), "money": money, "reputation": reputation, "day": day_number, "level": level, "streak": streak, "areas": building.areas, "items": items}
+	return {"employees": employees.map(to_dictionary), "candidates": candidates.map(to_dictionary), "money": money, "reputation": reputation, "day": day_number, "level": level, "streak": streak, "publicity": publicity, "last_day": last_day, "areas": building.areas, "items": items}
 
 
 ## Recupera una partida guardada. Si lo construido ya no vale con las reglas de ahora,
@@ -204,6 +244,11 @@ func restore(data: Dictionary) -> void:
 	day_number = maxi(int(_number(data.get("day"), day_number)), 1)
 	level = clampi(int(_number(data.get("level"), level)), 1, rules.levels.size())
 	streak = clampi(int(_number(data.get("streak"), streak)), 0, rules.level_days - 1)
+	var paid := _number(data.get("publicity"), 0.0)
+	publicity = paid if paid in rules.publicity["options"] else 0.0
+	var page: Variant = data.get("last_day")
+	var is_page: bool = page is Dictionary and LAST_DAY.all(func(id: String) -> bool: return page.get(id) is float or page.get(id) is int)
+	last_day = page if is_page else {}
 	employees = _read_employees(data.get("employees"), max_employees())
 	var offered := _read_employees(data.get("candidates"), int(rules.staff["candidates"]))
 	if data.has("candidates"):

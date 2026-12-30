@@ -13,7 +13,10 @@ func setup(skin: GameSkin, rules: GameRules) -> void:
 
 
 func person(employee: Employee) -> Texture2D:
-	var file := _skin.worker_file(employee.variant)
+	return character(_skin.worker_file(employee.variant))
+
+
+func character(file: String) -> Texture2D:
 	if not _made.has(file):
 		var view := CharacterView.new(_skin, file)
 		view.play("idle")
@@ -28,6 +31,31 @@ func job(id: String) -> Texture2D:
 		var product: String = _rules.job(id).get("product", "")
 		_add(id, ModelBuilder.build_stain(_skin, 3) if product.is_empty() else ModelBuilder.build(_skin, product))
 	return _made[id].image()
+
+
+## Cualquier modelo de la skin: un producto, el tablón...
+func thing(id: String) -> Texture2D:
+	if not _made.has(id):
+		_add(id, ModelBuilder.build(_skin, id))
+	return _made[id].image()
+
+
+## Algo que se coloca en el local, con sus asientos.
+func model(id: String) -> Texture2D:
+	if not _made.has(id):
+		_add(id, ModelBuilder.build_item(_skin, _rules.kind(id)))
+	return _made[id].image()
+
+
+## Una foto para poner entre otras cosas. Deja pasar los toques.
+static func frame(picture: Texture2D, size: Vector2) -> TextureRect:
+	var result := TextureRect.new()
+	result.texture = picture
+	result.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	result.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	result.custom_minimum_size = size
+	result.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return result
 
 
 func _add(id: String, model: Node3D) -> void:

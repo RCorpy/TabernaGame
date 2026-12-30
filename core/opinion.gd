@@ -37,7 +37,8 @@ static func new_reputation(rules: GameRules, reputation: float, value: float) ->
 	return lerpf(reputation, value, float(rules.opinion["reputation_step"]))
 
 
-## Los clientes que se esperan en una jornada: más con más nivel y más reputación.
-static func expected_customers(rules: GameRules, reputation: float, level: int) -> int:
+## Los clientes que se esperan en una jornada: más con más nivel, más reputación y publicidad
+## (0.5 es la mitad más).
+static func expected_customers(rules: GameRules, reputation: float, level: int, publicity: float = 0.0) -> int:
 	var crowd: Array = rules.day["crowd"]
-	return roundi(float(rules.levels[level - 1]["customers"]) * lerpf(crowd[0], crowd[1], reputation))
+	return roundi(float(rules.levels[level - 1]["customers"]) * lerpf(crowd[0], crowd[1], reputation) * (1.0 + publicity))

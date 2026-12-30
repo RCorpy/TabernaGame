@@ -37,9 +37,9 @@ func _draw() -> void:
 			_stock(world.station_position(station), day.stocks[station])
 	for worker in day.workers:
 		if worker.working:
-			_ring(world.head_position(worker.position), worker.progress, skin.color("accent"), WORKER_SCALE)
+			_ring(world.head_position(worker.position), worker.progress, _work_color(worker), WORKER_SCALE)
 	if day.player.working:
-		_ring(world.head_position(day.player.position), day.player.progress, skin.color("accent"))
+		_ring(world.head_position(day.player.position), day.player.progress, _work_color(day.player))
 
 
 func _ring(center: Vector2, amount: float, color: Color, scale_factor := 1.0) -> void:
@@ -52,7 +52,12 @@ func _is_busy(station: PlacedItem) -> bool:
 	return (day.workers + [day.player]).any(func(w: Worker) -> bool: return w.working and w.task == station)
 
 
-## Las raciones que quedan o, si está vacío, cuánto va de llenarlo.
+## Llenar un puesto se ve de otro color que preparar una ración.
+func _work_color(worker: Worker) -> Color:
+	return skin.color("text" if worker.task != null and day.needs_refill(worker.task) else "accent")
+
+
+## Las raciones que quedan. Vacío se ve vacío, aunque esté a medio llenar.
 func _stock(center: Vector2, stock: Stock) -> void:
 	var size := STOCK_SIZE * world.zoom_level()
 	var box := Rect2(center - size / 2.0, size)
@@ -60,8 +65,7 @@ func _stock(center: Vector2, stock: Stock) -> void:
 	var amount := stock.left / float(stock.most)
 	var color := skin.color("danger" if amount <= STOCK_LOW else "good")
 	if stock.is_empty():
-		amount = stock.progress
-		color = skin.color("accent")
+		draw_rect(box.grow(3.0), color, false, 3.0)
 	draw_rect(Rect2(box.position, Vector2(box.size.x * amount, box.size.y)), color)
 	if stock.most > MOST_MARKS:
 		return

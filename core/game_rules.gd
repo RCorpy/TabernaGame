@@ -25,6 +25,8 @@ var day: Dictionary = {}
 var customer: Dictionary = {}
 ## Cuánto pesa cada cosa en lo que opina un cliente, y qué consigue eso.
 var opinion: Dictionary = {}
+## Publicidad para la jornada siguiente. "options" es cuánta gente más viene (0.5, la mitad más).
+var publicity: Dictionary = {}
 ## Nota sin decorar, puntos de "decor" para el máximo y lo que resta la suciedad.
 var ambience: Dictionary = {}
 ## Los niveles del local. "customers" son los clientes de una jornada con fama media, "arrival" los segundos
@@ -38,6 +40,7 @@ var stains: Dictionary = {}
 var player: Dictionary = {}
 ## La parcela y sus zonas. En una zona, "level" es el nivel del local que pide, "items" lo que trae puesto
 ## y "walled" la separa con paredes de lo que no sea de empleados.
+## "board" es dónde está el tablón de anuncios.
 var room: Dictionary = {}
 ## Lo que está mal en el archivo. Las pruebas exigen que esté vacío.
 var errors: Array[String] = []
@@ -50,7 +53,7 @@ static func from_file(path: String = PATH) -> GameRules:
 static func from_data(data: Dictionary) -> GameRules:
 	var rules := GameRules.new()
 	rules.start_money = float(data.get("start_money", 0.0))
-	for section: String in ["day", "customer", "opinion", "ambience", "stains", "staff", "player", "room"]:
+	for section: String in ["day", "customer", "opinion", "publicity", "ambience", "stains", "staff", "player", "room"]:
 		rules.set(section, data.get(section, {}))
 	rules.levels = data.get("levels", [{"customers": 10, "arrival": 5.0, "stains": 1.0, "workers": 0}])
 	rules.level_days = int(data.get("level_days", 1))

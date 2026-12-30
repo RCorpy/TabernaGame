@@ -9,7 +9,7 @@ func _initialize() -> void:
 		_test_rules, _test_skins_are_complete, _test_same_rules_other_skin, _test_skin_per_export, _test_save,
 		_test_room, _test_building, _test_shopping, _test_kitchen, _test_queue, _test_opinion, _test_crowd, _test_stock, _test_decoration,
 		_test_levels, _test_employees, _test_orders, _test_world_without_models,
-		_test_counter, _test_cleaning, _test_jobs, _test_day,
+		_test_counter, _test_cleaning, _test_help, _test_chosen_customer, _test_last_day, _test_publicity, _test_jobs, _test_day,
 	]
 	# Con «-- 0 4» hace solo la primera de cuatro partes, para lanzar las cuatro a la vez.
 	var args := OS.get_cmdline_user_args()
@@ -435,9 +435,10 @@ func _test_jobs() -> void:
 			for i in 4:
 				var employee := _employee(job, skill)
 				var day := _day_with([employee], i, 5)
-				for step in 20000:
+				for step in 50000:
 					day.step(0.02)
-					if day.workers[0].is_walking() or day.workers[0].working:
+					var busy_now := day.workers[0].is_walking() or day.workers[0].working
+					if busy_now and day.workers[0].job == job and not day.workers[0].is_idle():
 						busy += 0.02
 					if not day.room.is_free(day.workers[0].position):
 						_check(false, "%s: el empleado pisa algo en %s" % [job, day.workers[0].position])
@@ -464,6 +465,116 @@ func _test_jobs() -> void:
 		var done := worker_day.workers.map(func(w: Worker) -> int: return w.employee.experience[id])
 		_check(done.max() > 0, "tras cambiar de trabajo se sigue haciendo %s" % id)
 	worker_day.clear()
+
+
+## Al llevar algo a un cliente no se lo queda otro que quiera lo mismo y esté de camino.
+func _test_chosen_customer() -> void:
+	for is_player: bool in [true, false]:
+		var team: Array[Employee] = []
+		if not is_player:
+			team.append(_employee("job_3", 5))
+		var day := _day_with(team, 1)
+		var person := day.player if is_player else day.workers[0]
+		# Dos clientes sentados que quieren lo mismo. Se sale pegado al que no se ha elegido.
+		var pair: Array[Customer] = []
+		for spot in [day.spots[0], day.spots[-1]]:
+			var customer := Customer.new()
+			customer.spot = spot
+			spot.customer = customer
+			customer.product = "product_2"
+			customer.state = Customer.State.WAITING
+			customer.position = spot.position
+			customer.time_left = 1000.0
+			day.customers.append(customer)
+			pair.append(customer)
+		person.position = day.room.path_to_reach(day.room.entrance(), Rect2(pair[0].spot.position, Vector2.ZERO), Day.SPOT_REACH)[-1]
+		person.drop_task()
+		person.carrying.assign(["product_2"])
+		if is_player:
+			day.send_to_spot(pair[1].spot)
+		else:
+			person.customer = pair[1]
+			person.go(day.room.path_to_reach(person.position, Rect2(pair[1].spot.position, Vector2.ZERO), Day.SPOT_REACH))
+		for i in 400:
+			day.step(0.02)
+			if pair[1].state == Customer.State.CONSUMING:
+				break
+		_check(pair[0].state == Customer.State.WAITING and pair[1].state == Customer.State.CONSUMING,
+				"se sirve al elegido, no al que está de camino (jugador: %s)" % is_player)
+		day.clear()
+
+
+## La hoja del último día se guarda, para volver a verla en el tablón.
+func _test_last_day() -> void:
+	var rules := GameRules.from_file()
+	var state := GameState.new(rules)
+	var day := _day_with([], 1)
+	while not day.is_finished:
+		day.step(0.05)
+	state.close_day(day)
+	_check(state.last_day["day"] == 1 and state.day_number == 2 and state.last_day["lost"] == day.lost, "la hoja apunta el día que acaba")
+	var loaded := GameState.new(rules)
+	loaded.restore(JSON.parse_string(JSON.stringify(state.to_data())))
+	_check(loaded.last_day.size() == GameState.LAST_DAY.size() and is_equal_approx(loaded.last_day["reputation"], state.last_day["reputation"]), "la hoja del día se guarda")
+	loaded.restore({"last_day": {"day": "x"}})
+	_check(loaded.last_day.is_empty(), "una hoja estropeada no se enseña")
+	day.clear()
+
+
+## La publicidad se paga una vez, trae más gente en el mismo tiempo y solo vale para una jornada.
+func _test_publicity() -> void:
+	var rules := GameRules.from_file()
+	var state := GameState.new(rules)
+	var most: float = rules.publicity["options"].max()
+	var usual := state.expected_customers()
+	state.money = 0.0
+	_check(not state.buy_publicity(most) and state.publicity == 0.0, "sin dinero no hay publicidad")
+	state.money = 1000.0
+	_check(not state.buy_publicity(9.0), "solo valen las opciones de las reglas")
+	var cost := state.publicity_cost(most)
+	_check(cost > 0.0 and state.buy_publicity(most) and state.money == 1000.0 - cost, "la publicidad se paga")
+	_check(state.expected_customers() > usual and not state.buy_publicity(most), "trae más gente y no se paga dos veces")
+	var loaded := GameState.new(rules)
+	loaded.restore(JSON.parse_string(JSON.stringify(state.to_data())))
+	_check(loaded.publicity == most, "la publicidad pagada se guarda")
+	loaded.restore({"publicity": 50})
+	_check(loaded.publicity == 0.0, "una publicidad inventada no vale")
+	var seconds: Array[float] = []
+	for extra: float in [0.0, most]:
+		var rng := RandomNumberGenerator.new()
+		rng.seed = 3
+		var day := Day.new(_with_kitchen(), rng, 0.3, 1, [], extra)
+		var time := 0.0
+		while day.is_open:
+			day.step(0.05)
+			time += 0.05
+		seconds.append(time / day.total_customers)
+		day.clear()
+	_check(seconds[1] < seconds[0], "con publicidad llegan más seguidos")
+	state.end_day(0.0, 0.3, 0.0)
+	_check(state.publicity == 0.0, "solo vale para una jornada")
+
+
+## Quien está parado ayuda en lo que haga falta, pero lo suyo va primero.
+func _test_help() -> void:
+	var day := _day_with([_employee("job_3", 5)], 1)
+	var worker := day.workers[0]
+	for i in 6000:
+		day.step(0.02)
+	var done := worker.employee.experience
+	_check(done["job_1"] > 0 and done["job_2"] > 0 and done["job_3"] > 0, "con ratos libres hace de todo: %s" % done)
+	_check(worker.employee.job == "job_3", "ayudar no cambia su trabajo")
+	day.clear()
+	# Con una mancha y alguien que espera, cada uno va a lo suyo.
+	day = _day_with([_employee("job_1", 5), _employee("job_2", 5)], 1)
+	while not day.customers.any(func(c: Customer) -> bool: return c.state == Customer.State.WAITING and c.product == "product_1"):
+		day.step(0.02)
+	for other in day.workers:
+		other.drop_task()
+	day.stains.append(Stain.new(Vector2(10, 14), 0))
+	day.step(0.02)
+	_check(day.workers[0].stain != null and day.workers[1].customer != null, "lo suyo va primero")
+	day.clear()
 
 
 func _test_employees() -> void:

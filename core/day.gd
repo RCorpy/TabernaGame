@@ -65,6 +65,8 @@ var _rng: RandomNumberGenerator
 var _decoration: float
 ## Lo que cambia con el nivel del local.
 var _level_data: Dictionary
+## Segundos entre un cliente y otro, más o menos.
+var _arrival_every: float
 var _next_arrival: float
 ## Los segundos que se han dado para la próxima llegada.
 var _arrival_seconds: float
@@ -72,7 +74,7 @@ var _arrival_seconds: float
 var _next_stain: float
 
 
-func _init(new_building: Building, rng: RandomNumberGenerator, start_reputation: float, level: int = 1, employees: Array[Employee] = []) -> void:
+func _init(new_building: Building, rng: RandomNumberGenerator, start_reputation: float, level: int = 1, employees: Array[Employee] = [], publicity: float = 0.0) -> void:
 	reputation = start_reputation
 	_level_data = new_building.rules.levels[level - 1]
 	building = new_building
@@ -88,8 +90,10 @@ func _init(new_building: Building, rng: RandomNumberGenerator, start_reputation:
 			stocks[item] = Stock.new(rules.kind(item.kind)["batch"])
 		for place in building.counter_spots(item):
 			counter_spots.append(Spot.new(place, COUNTER_REACH))
-	var expected := Opinion.expected_customers(rules, reputation, level)
+	var expected := Opinion.expected_customers(rules, reputation, level, publicity)
 	total_customers = maxi(roundi(expected * _rng.randf_range(1.0 - CROWD_CHANGE, 1.0 + CROWD_CHANGE)), 1)
+	# Con publicidad vienen más en el mismo tiempo: hay que dar abasto.
+	_arrival_every = float(_level_data["arrival"]) / (1.0 + publicity)
 	_arrival_seconds = rules.day["first_arrival"]
 	_next_arrival = _arrival_seconds
 	_next_stain = _stain_seconds()
@@ -113,9 +117,12 @@ func send_to_item(item: PlacedItem) -> bool:
 	return _send(room.path_to_reach(player.position, building.work_area(item), STATION_REACH), item)
 
 
-## El jugador va junto a un cliente.
+## El jugador va junto a un cliente. Lo que lleve, si le sirve, será para él.
 func send_to_spot(spot: Spot) -> bool:
-	return _send(room.path_to_reach(player.position, Rect2(spot.position, Vector2.ZERO), spot.reach), null)
+	if not _send(room.path_to_reach(player.position, Rect2(spot.position, Vector2.ZERO), spot.reach), null):
+		return false
+	player.customer = spot.customer
+	return true
 
 
 func _send(path: PackedVector2Array, task: PlacedItem) -> bool:
@@ -123,6 +130,7 @@ func _send(path: PackedVector2Array, task: PlacedItem) -> bool:
 		return false
 	player.go(path)
 	player.task = task
+	player.customer = null
 	player.working = false
 	player.progress = 0.0
 	return true
@@ -149,7 +157,7 @@ func clear() -> void:
 	for spot in spots + counter_spots:
 		spot.customer = null
 	queue.clear()
-	for worker in workers:
+	for worker in workers + [player]:
 		worker.customer = null
 	customers.clear()
 
@@ -188,7 +196,7 @@ func _step_clock(delta: float) -> void:
 		return
 	_add_customer(null if free.is_empty() else free[_rng.randi() % free.size()])
 	arrived += 1
-	_arrival_seconds = float(_level_data["arrival"]) * _rng.randf_range(0.7, 1.3)
+	_arrival_seconds = _arrival_every * _rng.randf_range(0.7, 1.3)
 	_next_arrival = _arrival_seconds
 	if arrived >= total_customers:
 		is_open = false
@@ -289,7 +297,7 @@ func _step_player(delta: float) -> void:
 	var at_task := arrived and player.task != null
 	var at_bin := at_task and player.task.kind == Building.BIN
 	# Con las manos llenas no se prepara nada, pero sí se llena un puesto vacío.
-	var is_refilling := at_task and stocks.has(player.task) and stocks[player.task].is_empty()
+	var is_refilling := at_task and needs_refill(player.task)
 	player.working = is_refilling or (at_task and not at_bin and not player.is_full())
 	if player.working:
 		_look_at_task()
@@ -303,10 +311,15 @@ func _look_at_task() -> void:
 	player.look = player.position.direction_to(player.task.position)
 
 
-## Sirve a quien pille al lado, también de camino.
+## Quien va a por un cliente solo le sirve a él, aunque pase junto a otro que quiera lo mismo.
+## Sin nadie elegido, al pararse sirve a quien tenga al lado.
 func _serve(person: Worker) -> void:
+	var chosen := person.customer
+	var has_chosen := chosen != null and chosen.state == Customer.State.WAITING and person.carrying.has(chosen.product)
+	if not has_chosen and person.is_walking():
+		return
 	for customer in customers:
-		if customer.state != Customer.State.WAITING:
+		if customer.state != Customer.State.WAITING or (has_chosen and customer != chosen):
 			continue
 		var place := customer.waiting_at()
 		if person.carrying.has(customer.product) and person.position.distance_to(place.position) <= place.reach:
@@ -320,8 +333,11 @@ func _serve(person: Worker) -> void:
 			else:
 				_start_consuming(customer)
 			customer_served.emit(customer)
-			if person.employee != null:
+			# Lo que le sobraba también se entrega, pero no cuenta como tarea.
+			if person.employee != null and person.customer != null:
 				person.finish_task()
+			elif customer == person.customer:
+				person.customer = null
 
 
 func _start_consuming(customer: Customer) -> void:
@@ -369,6 +385,10 @@ func product_in_progress() -> String:
 		if product["station"] == player.task.kind:
 			return product["id"]
 	return ""
+
+
+func needs_refill(station: PlacedItem) -> bool:
+	return stocks.has(station) and stocks[station].is_empty()
 
 
 ## Alguien trabaja en el puesto de un producto: lo llena si está vacío y, si no, prepara uno.

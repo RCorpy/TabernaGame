@@ -1,0 +1,139 @@
+class_name BoardPanel
+extends VBoxContainer
+## El tablón de anuncios, entre jornadas: unas tablas viejas con papeles clavados. Cada papel lleva a una cosa.
+
+signal hire_chosen(candidate: Employee)
+signal build_chosen
+signal page_chosen
+signal publicity_chosen
+signal team_chosen
+signal open_chosen
+
+const PAPER := Vector2(300, 224)
+const RESUME := Vector2(156, 214)
+const PHOTO := Vector2(110, 110)
+const SMALL_PHOTO := Vector2(76, 96)
+const NAIL := 8.0
+const PLANKS := 6
+const BATTEN := 34.0
+const APPEAR_TIME := 0.18
+
+var _skin: GameSkin
+var _state: GameState
+var _photos: Photos
+
+@onready var _surface: Panel = %BoardSurface
+@onready var _open_button: Button = %BoardOpen
+
+
+func setup(skin: GameSkin, state: GameState, photos: Photos) -> void:
+	_skin = skin
+	_state = state
+	_photos = photos
+	_surface.add_theme_stylebox_override("panel", PlanksBox.new(skin.color("board"), PLANKS, BATTEN))
+	_open_button.text = skin.text("start")
+	_open_button.icon = photos.thing(skin.sign_model())
+	_open_button.pressed.connect(func() -> void: open_chosen.emit())
+
+
+func open() -> void:
+	for paper in _surface.get_children():
+		_surface.remove_child(paper)
+		paper.queue_free()
+	_add_resumes()
+	_add_renovations()
+	if not _state.last_day.is_empty():
+		_add_day_page()
+	# Abajo a la izquierda queda el hueco de los encargos, sin decidir todavía.
+	_add_publicity()
+	_add_team()
+	show()
+	modulate.a = 0.0
+	create_tween().tween_property(self, "modulate:a", 1.0, APPEAR_TIME)
+
+
+## Los que se ofrecen hoy, cada uno en su hoja.
+func _add_resumes() -> void:
+	var count := _state.candidates.size()
+	for i in count:
+		var from_center := i - (count - 1) / 2.0
+		var lines := _add_paper(Vector2(0.19 + from_center * 0.105, 0.26 + absf(from_center) * 0.02), RESUME, from_center * 5.0, hire_chosen.emit.bind(_state.candidates[i]))
+		_add_label(lines, _skin.text("resume"), 20)
+		lines.add_child(Photos.frame(_photos.person(_state.candidates[i]), PHOTO))
+		_add_label(lines, _skin.worker_name(_state.candidates[i].variant), 24)
+
+
+func _add_renovations() -> void:
+	var lines := _add_paper(Vector2(0.53, 0.27), PAPER, 1.5, build_chosen.emit)
+	_add_label(lines, _skin.text("build"), 32)
+	var photos := _add_line(lines)
+	for item in _state.rules.for_sale().slice(0, 3):
+		photos.add_child(Photos.frame(_photos.model(item["id"]), SMALL_PHOTO))
+
+
+func _add_day_page() -> void:
+	var data := _state.last_day
+	var lines := _add_paper(Vector2(0.83, 0.26), PAPER, -2.0, page_chosen.emit)
+	_add_label(lines, _skin.text("summary_title", {"day": roundi(data["day"])}), 30)
+	_add_label(lines, "%s: %d" % [_skin.text("day_earned"), roundi(data["earned"])], 24)
+	_add_label(lines, "%s: %s" % [_skin.text("day_grade"), _skin.text("percent", {"value": roundi(data["grade"] * 100.0)})], 24)
+
+
+func _add_publicity() -> void:
+	var lines := _add_paper(Vector2(0.53, 0.74), PAPER, -1.5, publicity_chosen.emit)
+	_add_label(lines, _skin.text("publicity"), 32)
+	lines.add_child(Photos.frame(_photos.character(_skin.crier_file()), PHOTO))
+	if _state.publicity > 0.0:
+		_add_label(lines, _skin.text("publicity_done"), 20)
+
+
+func _add_team() -> void:
+	var lines := _add_paper(Vector2(0.83, 0.74), PAPER, 2.0, team_chosen.emit)
+	_add_label(lines, _skin.text("staff"), 32)
+	var photos: HBoxContainer = null if _state.employees.is_empty() else _add_line(lines)
+	for employee in _state.employees:
+		photos.add_child(Photos.frame(_photos.person(employee), Vector2(minf(PHOTO.x, 260.0 / _state.employees.size()), PHOTO.y)))
+	_add_label(lines, _skin.text("staff_count", {"count": _state.employees.size(), "max": _state.max_employees()}), 24)
+
+
+## Un papel clavado, que se toca entero. at va de 0 a 1 en el tablón. Devuelve dónde poner lo que lleva.
+func _add_paper(at: Vector2, paper_size: Vector2, angle: float, chosen: Callable) -> VBoxContainer:
+	var paper := Button.new()
+	for state in GameTheme.STATES:
+		var dark := 0.12 if state == "pressed" else 0.0
+		paper.add_theme_stylebox_override(state, GameTheme.paper_box(_skin, 14, _surface.get_child_count(), dark))
+	paper.theme = GameTheme.paper(_skin)
+	paper.size = paper_size
+	paper.pivot_offset = paper_size / 2.0
+	paper.position = _surface.custom_minimum_size * at - paper_size / 2.0
+	paper.rotation_degrees = angle
+	paper.pressed.connect(chosen)
+	_surface.add_child(paper)
+	var lines := VBoxContainer.new()
+	lines.alignment = BoxContainer.ALIGNMENT_CENTER
+	lines.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	paper.add_child(lines)
+	lines.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 10)
+	var pin := Control.new()
+	pin.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	pin.position = Vector2(paper_size.x / 2.0, NAIL)
+	pin.draw.connect(func() -> void: PlanksBox.nail(pin.get_canvas_item(), Vector2.ZERO, NAIL))
+	paper.add_child(pin)
+	return lines
+
+
+func _add_line(parent: Control) -> HBoxContainer:
+	var line := HBoxContainer.new()
+	line.alignment = BoxContainer.ALIGNMENT_CENTER
+	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	line.custom_minimum_size.y = PHOTO.y
+	parent.add_child(line)
+	return line
+
+
+func _add_label(parent: Control, text: String, font_size: int) -> void:
+	var label := Label.new()
+	label.text = text
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.add_theme_font_size_override("font_size", font_size)
+	parent.add_child(label)

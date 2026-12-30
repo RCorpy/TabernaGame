@@ -14,18 +14,32 @@
 		"ground": "#6f9a4a",
 		"plot": "#80ac56",
 		"street": "#b08d62",
-		"stain": "#7d5630"
+		"stain": "#7d5630",
+		"board": "#8a5c36",
+		"paper": "#e6cf9c"
 	},
 	"texts": {
 		"money": "{amount} de oro",
 		"day": "Nivel {level} · Día {day}\nFama {reputation}",
 		"closing": "¡Últimos clientes!",
 		"start_info": "Toca el barril para preparar cerveza.\nToca a un cliente para servirle.\nEl suelo se ensucia: contrata a alguien que limpie.\n\nCon clientes contentos hay propinas y más fama.",
-		"start": "Abrir",
+		"start": "Abrir taberna",
 		"summary_title": "Fin del día {day}",
-		"summary": "Ganado: {earned} (propinas: {tips}) · Sueldos: {wages}\nAtendidos: {served} · Perdidos: {lost} · Sin sitio: {away}\n\nRapidez: {speed} % · Calidad: {quality} % · Ambiente: {ambience} %\nNota del día: {grade} % · Fama: {before} → {after}",
-		"next_day": "Otro día",
-		"build": "Reformar",
+		"day_earned": "Ganado",
+		"day_tips": "Propinas",
+		"day_wages": "Sueldos",
+		"day_served": "Atendidos",
+		"day_lost": "Perdidos",
+		"day_away": "Sin sitio",
+		"day_speed": "Rapidez",
+		"day_quality": "Calidad",
+		"day_ambience": "Ambiente",
+		"day_grade": "Nota",
+		"day_reputation": "Fama",
+		"percent": "{value} %",
+		"change": "{before} → {after}",
+		"to_board": "Ir al tablón",
+		"build": "Reformas",
 		"build_info": "Decoración: {decoration} %. Arrastra para mover; toca para girar o mejorar.",
 		"build_no_room": "Ahí no cabe.",
 		"build_blocked": "Así no se podría llegar a todo.",
@@ -43,12 +57,19 @@
 		"level_up": "¡Nivel {level}!",
 		"level_up_info": "Vendrá más gente, y ensuciará más.",
 		"level_top": "Es el nivel más alto, por ahora.",
+		"resume": "Currículum",
+		"publicity": "Pregonero",
+		"publicity_expected": "Se esperan unos {count} clientes.",
+		"publicity_option": "+{count} clientes: {cost}",
+		"publicity_done": "¡Ya lo está anunciando!",
 		"staff": "Empleados",
+		"staff_count": "{count} de {max}",
 		"staff_title": "Empleados: {count} de {max} · Oro {gold}",
 		"staff_info": "Toca un trabajo para asignárselo. Practicando gana experiencia para mejorarlo.",
+		"staff_empty": "Aún no has contratado a nadie.",
 		"staff_full": "Al subir de nivel la taberna podrás contratar a más.",
 		"staff_wage": "Sueldo {amount}",
-		"staff_candidates": "Se ofrecen hoy. Mañana vendrán otros.",
+		"staff_candidates": "Solo se ofrece hoy. Mañana vendrán otros.",
 		"build_needs_level": "Nivel {level}",
 		"build_room": "Habitación nueva: {name}.\nLa gente podrá pedir: {product}. Se sirve en la mesa.",
 		"level_up_room": "Ya puedes comprar: {name}.",
@@ -353,6 +374,69 @@
 				],
 				"scale": 1.8
 			}
+		],
+		"board": [
+			{
+				"file": "pillar.gltf",
+				"position": [
+					-1.1,
+					0,
+					0
+				],
+				"scale": 0.5
+			},
+			{
+				"file": "pillar.gltf",
+				"position": [
+					1.1,
+					0,
+					0
+				],
+				"scale": 0.5
+			},
+			{
+				"file": "crate_lid.gltf",
+				"position": [
+					0,
+					1.25,
+					-0.05
+				],
+				"scale": 0.9,
+				"tilt": 90
+			},
+			{
+				"file": "banner_white.gltf",
+				"position": [
+					-0.45,
+					0.75,
+					0.12
+				],
+				"scale": 0.3,
+				"turn": 0
+			},
+			{
+				"file": "banner_white.gltf",
+				"position": [
+					0.35,
+					0.95,
+					0.12
+				],
+				"scale": 0.26,
+				"turn": 0
+			}
+		],
+		"station_1_empty": [
+			{
+				"file": "keg.gltf",
+				"position": [
+					0,
+					1,
+					0
+				],
+				"turn": 0,
+				"scale": 0.6,
+				"tilt": -90
+			}
 		]
 	},
 	"decor": [
@@ -447,6 +531,7 @@
 			"Aldonza",
 			"Fermín",
 			"Mencía"
-		]
+		],
+		"crier": "Rogue_Hooded.glb"
 	}
 }

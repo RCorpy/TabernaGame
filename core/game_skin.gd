@@ -19,6 +19,8 @@ const DEFAULT_COLORS: Dictionary[String, Color] = {
 	"plot": Color("5e7056"),
 	"street": Color("77706a"),
 	"stain": Color("6b5236"),
+	"board": Color("806040"),
+	"paper": Color("f0f0f0"),
 }
 const DEFAULT_TEXTS: Dictionary[String, String] = {
 	"money": "{amount}",
@@ -29,8 +31,20 @@ const DEFAULT_TEXTS: Dictionary[String, String] = {
 	"start_info": "",
 	"start": ">",
 	"summary_title": "{day}",
-	"summary": "+{earned}\n{served}\n-{lost}",
-	"next_day": ">",
+	"day_earned": "+",
+	"day_tips": "++",
+	"day_wages": "-",
+	"day_served": "O",
+	"day_lost": "X",
+	"day_away": "x",
+	"day_speed": "1",
+	"day_quality": "2",
+	"day_ambience": "3",
+	"day_grade": "=",
+	"day_reputation": "*",
+	"percent": "{value} %",
+	"change": "{before} > {after}",
+	"to_board": "#",
 	"level_reputation": "{next}: {reputation}",
 	"level_progress": "{next}: {streak}/{days} ({grade})",
 	"level_up": "{level}!",
@@ -40,10 +54,17 @@ const DEFAULT_TEXTS: Dictionary[String, String] = {
 	"build_needs_level": "{level}",
 	"build_room": "{name}: {product}",
 	"level_up_room": "{name}",
+	"resume": "+",
+	"publicity": "!",
+	"publicity_expected": "{count}",
+	"publicity_option": "+{count}: {cost}",
+	"publicity_done": "OK",
 	"staff": "@",
+	"staff_count": "{count}/{max}",
 	"staff_title": "{count}/{max} | {gold}",
 	"staff_candidates": "+",
 	"staff_info": "",
+	"staff_empty": "",
 	"staff_full": "",
 	"staff_wage": "-{amount}",
 	"build_info": "",
@@ -112,7 +133,7 @@ func image(id: String) -> Texture2D:
 
 
 ## Las piezas 3D de algo: "station_1", "wall"... Vacío si la skin no lo trae.
-## Cada una: {"scene", "position", "turn" (grados), "scale", "node_turns" (gira una pieza de dentro, como una puerta)}.
+## Cada una: {"scene", "position", "turn" y "tilt" (grados: girar en el suelo y tumbar), "scale", "node_turns" (gira una pieza de dentro, como una puerta)}.
 func model(id: String) -> Array[Dictionary]:
 	return _parts(_section(_data, "models").get(id, []))
 
@@ -131,6 +152,16 @@ func characters() -> Dictionary:
 ## El personaje y el nombre propio de un empleado, según su número.
 func worker_file(variant: int) -> String:
 	return _choose("workers", variant)
+
+
+## Quien anuncia el local. Si la skin no lo dice, el primer cliente.
+func crier_file() -> String:
+	return str(characters().get("crier", _choose("customers", 0)))
+
+
+## El modelo del letrero para abrir el local: el primer producto, si la skin no dice otro.
+func sign_model() -> String:
+	return str(_data.get("sign", "product_1"))
 
 
 func worker_name(variant: int) -> String:
@@ -160,6 +191,7 @@ func _parts(list: Variant) -> Array[Dictionary]:
 			"scene": found,
 			"position": Vector3(at[0], at[1], at[2]),
 			"turn": float(part.get("turn", 0.0)),
+			"tilt": float(part.get("tilt", 0.0)),
 			"scale": float(part.get("scale", 1.0)),
 			"node_turns": _section(part, "node_turns"),
 			"outside": bool(part.get("outside", false)),

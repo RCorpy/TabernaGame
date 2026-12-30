@@ -7,6 +7,8 @@ const TABLE_HEIGHT := ModelBuilder.TABLE_HEIGHT
 const PLATE_DISTANCE := 0.85
 const ORDER_SCALE := 1.7
 const ORDER_HEIGHT := 3.1
+## Un puesto es mucho más grande que un plato: así cabe en el círculo.
+const REFILL_SCALE := 0.32
 const STOCK_HEIGHT := 2.2
 ## Lo que se añade al id de un puesto para su modelo cuando está vacío. Es opcional.
 const EMPTY := "_empty"
@@ -304,7 +306,9 @@ func _update_stocks() -> void:
 
 
 func _update_making() -> void:
-	var id := _day.product_in_progress()
+	# Llenar un puesto enseña el puesto; preparar, lo que sale de él.
+	var is_refill := _day.player.working and _day.needs_refill(_day.player.task)
+	var id := _day.player.task.kind if is_refill else _day.product_in_progress()
 	if id == _making_id:
 		return
 	_making_id = id
@@ -313,6 +317,8 @@ func _update_making() -> void:
 		_making = null
 	if not id.is_empty():
 		_making = _show_above(id, _day.player.position)
+		if is_refill:
+			_making.scale *= REFILL_SCALE
 
 
 func _update_plate(spot: Spot) -> void:
@@ -369,7 +375,12 @@ func rebuild() -> void:
 		node.rotation.y = ModelBuilder.angle(-Vector2(side))
 	for item in _building.items:
 		add_item(item)
+	_place("board", _board_position(), Vector3(2, 2, 0.3))
 	_room_root.add_child(ModelBuilder.build_parts(_skin.decor().filter(_is_decor_visible)))
+
+
+func _board_position() -> Vector2:
+	return GameRules.point(_building.rules.room["board"])
 
 
 func _is_decor_visible(part: Dictionary) -> bool:

@@ -36,7 +36,7 @@ static func build_parts(parts: Array[Dictionary]) -> Node3D:
 		# El modelo puede traer su propio giro: se coloca su padre, no él.
 		var holder := Node3D.new()
 		holder.position = part["position"]
-		holder.rotation_degrees.y = part["turn"]
+		holder.rotation_degrees = Vector3(part["tilt"], part["turn"], 0)
 		holder.scale = Vector3.ONE * part["scale"]
 		for name: String in part["node_turns"]:
 			var piece := node.find_child(name, true, false) as Node3D
