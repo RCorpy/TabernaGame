@@ -2,7 +2,8 @@
 
 Juego ligero de gestionar un local, para móvil, en Godot 4.7 y GDScript. El primero es una taberna.
 Las mismas mecánicas deben servir para otro juego (supermercado, gremio de fantasía, spa) cambiando solo la skin.
-Hereda la filosofía de `../incremental-base`, que está terminado y no se toca desde aquí.
+De `../incremental-base` solo toma la arquitectura de skins. No es un juego incremental: sin reinicios.
+Aquel proyecto está terminado y no se toca desde aquí.
 
 Qué está decidido y qué no: `docs/DISENO.md`. No programar mecánicas que sigan abiertas.
 
@@ -20,7 +21,8 @@ Qué está decidido y qué no: `docs/DISENO.md`. No programar mecánicas que sig
 | `core/` | Motor: simulación, dinero, guardado | Dibujar, o nombrar cervezas, tabernas ni ninguna skin |
 | `rules/` | Números: precios, tiempos, qué se produce dónde | Contener textos visibles o imágenes |
 | `skins/` | Apariencia: textos, nombres, colores, imágenes, sonidos | Contener precios, reglas o código |
-| `ui/` | Pantallas. Lee el motor y lo viste con la skin | Decidir reglas |
+| `ui/` | Pantallas, marcadores y toques | Decidir reglas |
+| `world/` | El local en 3D. Mira lo que pasa en `core/day.gd` y lo dibuja con la skin | Decidir reglas |
 
 ## Reglas
 
@@ -31,6 +33,13 @@ Qué está decidido y qué no: `docs/DISENO.md`. No programar mecánicas que sig
 - Diferencia con incremental-base: allí los precios van en la skin. Aquí no, para equilibrar una sola vez.
 - Ningún texto visible ni precio escrito en el código.
 - La skin puede traer imágenes y modelos. Nunca scripts.
+- Lo que falte en la skin se ve como una caja: se puede jugar con una skin a medias.
+- En `models`, de `skin.json`, cada cosa es una lista de piezas. Los personajes de una skin comparten esqueleto y animaciones.
+- Los modelos salen de los zip de KayKit. Copiar solo los que se usan, con su `.bin` y su textura, y apuntarlos en `skins/tavern/CREDITS.md`.
+- `core/game_state.gd` es la partida: dinero, día y edificio. Compra y se guarda. Al cargar se valida todo.
+- `core/building.gd` es lo que ha construido el jugador (zonas y muebles). `core/room.gd` calcula por dónde se anda y se rehace si cambia.
+- En `rules.json`, `staff` marca la zona de empleados y lo que solo va en ella; `fixed`, lo que no se mueve.
+- Posiciones del motor: [x, y] desde arriba. La cámara está girada 45°: la x va hacia abajo a la derecha y la y, hacia abajo a la izquierda.
 - La skin activa está en `game/skin`, en `project.godot`. Para exportar otro juego: `skin.spa="spa"` en esa sección y la
   etiqueta `spa` en su exportación. Los JSON no se exportan solos: ponerlos en `include_filter`.
 - Todo asset ajeno se apunta con su autor, enlace y licencia al añadirlo.
@@ -46,5 +55,8 @@ Godot está en `C:/Users/Usuario/Desktop/Godot_v4.7-stable_win64.exe`.
 <godot> --headless --path . --quit-after 5
 <godot> --headless --path . -s res://tests/test_core.gd
 ```
+
+`tests/capture.tscn` es el juego de verdad jugado por `tests/bot.gd`: sirve para verlo y para capturas.
+Con `-- big` enseña el local ampliado. Tras tocar `ui/main.tscn`, rehacerla igual, con `tests/auto_play.gd` como script.
 
 `tests/skins/other` es una skin incompleta a propósito: comprueba que las reglas valen para otro juego.

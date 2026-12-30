@@ -2,11 +2,32 @@
 	"name": "Tavern",
 	"texts": {
 		"money": "{amount} coins",
-		"product_line": "{product} · {station} · {price}"
+		"day": "Day {day}",
+		"closing": "Last customers!",
+		"start_info": "Prepare beer at the barrel and food at the pot.\nBeer is ordered at the bar. Food goes to the table.\nTap a customer to serve them.\n\nSwipe to move the camera and pinch to zoom.",
+		"start": "Open the tavern",
+		"summary_title": "End of day {day}",
+		"summary": "Earned: {earned}\nCustomers served: {served}\nLeft with nothing: {lost}",
+		"next_day": "Open another day",
+		"build": "Remodel and expand",
+		"build_info": "Drag a piece of furniture to move it.\nTap it to turn it.",
+		"build_turn": "Turn",
+		"build_done": "Done",
+		"build_no_room": "It does not fit there.",
+		"build_blocked": "Some places would be out of reach.",
+		"build_area": "New area. You buy all of it.",
+		"build_buy": "Buy: {money}",
+		"build_missing": "You need {money} more",
+		"build_tag": "Expand\n{amount}",
+		"build_full": "There is no room for another one."
 	},
 	"names": {
 		"product_1": "Mug of beer",
+		"product_2": "Stew",
 		"station_1": "Barrel",
-		"worker_1": "Waiter"
+		"station_2": "Pot",
+		"furniture_1": "Table",
+		"bin": "Bin",
+		"counter_1": "Bar"
 	}
 }

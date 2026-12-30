@@ -1,13 +1,76 @@
 # Diseño
 
-Investigación del 30-12-2026. **Nada de esto está decidido todavía**: son propuestas.
+Investigación del 30-12-2026. Lo que no está en «Decidido» son propuestas.
 
 ## Decidido
 
 - Godot 4.7, móvil, vertical, ligero. Primera skin: taberna.
 - Las mecánicas no dependen de la skin.
+- No es un juego incremental: sin reinicios. Un local nuevo sería contenido, no volver a empezar.
+- Assets: probar primero lo gratuito de KayKit. Comprar solo cuando falte algo concreto.
+- Juego activo, por jornadas: sin jugar no pasa nada. Sin esperas de tiempo real.
+- Entre jornadas: construir, comprar existencias y subir de nivel a los trabajadores que tengan experiencia.
+- Cámara isométrica: girada 45° e inclinada. Se mueve deslizando el dedo y se acerca pellizcando.
+- Control: un toque manda al encargado allí. Tocar un puesto prepara; tocar a un cliente, le sirve.
+  Sin cola de órdenes: un toque nuevo sustituye al anterior.
+  Se lleva una sola cosa, y mientras se prepara se ve dentro del círculo. El cliente paga solo, al terminar.
+  De camino también sirve a quien le pille al lado. Preparar y tirar, solo si se toca.
+- Empiezas con un local modesto en una parcela y la vas llenando. Con sitio para empleados: que no parezca lleno.
+- **El jugador es el arquitecto:** entre jornadas coloca y gira mesas, puestos y papelera. La distribución importa,
+  porque decide cuánto se anda. Los asientos van con su mesa y nadie los pisa.
+- 3D low poly con personaje. Es el encargado: hace el trabajo de los empleados para acelerar la taberna.
+- Mecánicas aceptadas: servir clientes, mejoras, empleados, ampliar, limpieza, paciencia y horas punta.
 
-## Por decidir
+## Día y noche
+
+| De día (la jornada) | De noche (entre jornadas) |
+|---|---|
+| Preparar y servir | Ampliar: mesas, puestos, salas |
+| Decidir a qué empleado ayudar | Contratar y subir de nivel |
+| Atender horas punta | Comprar existencias |
+
+Los empleados ganan experiencia por cada tarea hecha de día. De noche se gasta en subir de nivel.
+
+Propuestas, sin decidir:
+
+- **Algo que solo haga el encargado:** animar a un empleado al pasar a su lado, o calmar a un cliente impaciente.
+  Si solo hace lo mismo que ellos, deja de importar cuando hay muchos.
+- **Pista para mañana:** saber de noche qué se pedirá más, para que comprar existencias sea una decisión.
+
+## La parcela
+
+- Se compran zonas enteras (`areas`, en `rules.json`), nunca casillas sueltas, y solo si tocan lo que ya se tiene.
+- La parcela mide 5×5 casillas de 4 metros. Se empieza con la sala de 3×3 y, a su izquierda, la zona de empleados.
+  Se pueden comprar otras cuatro: derecha, fondo y dos esquinas.
+- Las paredes salen solas en los bordes. Son bajas las del lado de la cámara y las que taparían otra sala.
+- La calle va por delante. La puerta da a ella y no se mueve.
+- Al reformar no se admite nada que se solape, se salga o deje algún sitio sin acceso desde la puerta.
+
+## Zona de empleados y barra
+
+- La zona de la izquierda viene incluida y es solo para trabajar: cocina, barril y papelera no salen de ella,
+  y las mesas no entran. La barra y el barril son fijos; la cocina y la papelera se pueden mover.
+- La cerveza se pide de pie en la barra, el cliente la coge y se la lleva a su asiento. La comida se sirve en la mesa.
+- Se sirve por encima de la barra, sin dar la vuelta. El barril se usa desde dentro.
+- En `rules.json` cada producto dice cómo se entrega: `"delivery": "counter"` o `"table"`.
+- Más adelante, un empleado podrá dedicarse a la barra.
+
+## Ideas aceptadas, sin definir (no programar aún)
+
+- **Clientes:** no dependen de las mesas. Los decidirán niveles, mejoras y reputación. Mientras, llegan a ritmo fijo.
+- **Cocinar:** una mecánica propia para la comida, no solo esperar y servirla.
+
+## Ritmo
+
+Con el bot, que juega mejor que una persona, una jornada da unas 125 monedas con 2, 3 o 4 mesas.
+Hasta que haya niveles y reputación, comprar mesas o zonas da sitio, pero apenas más dinero.
+
+## Hecho
+
+Jornada con dos productos, control con toques, zoom, paciencia y resumen. Reforma entre jornadas, compra de zonas y de mesas.
+La partida se guarda al acabar la jornada, al comprar y al salir de la reforma, en `user://saves/<skin>.json`.
+
+## Investigación y opciones
 
 ### 1. Tipo de juego
 
@@ -30,19 +93,26 @@ Un empleado es quien las hace solo. Así, pasar a B sería quitar al personaje, 
 
 ### 3. Assets
 
-Precios vistos el 30-12-2026 en itch.io. En KayKit, el texto y el botón de compra dan mínimos distintos.
+Precios vistos el 30-12-2026 en itch.io. KayKit y Tiny Treats están al 50 %: se da el precio rebajado y el normal.
 
 | Pack | Precio | Licencia | Sirve para |
 |---|---|---|---|
 | [KayKit Restaurant Bits](https://kaylousberg.itch.io/restaurant-bits) | Gratis, 140+ modelos | CC0 | Cocina y comida |
-| [KayKit Dungeon](https://kaylousberg.itch.io/kaykit-dungeon-remastered) | Gratis, 200; Extra 4-8 $ | CC0 | Local medieval. La barra y las piezas de taberna, solo en Extra |
+| [KayKit Dungeon](https://kaylousberg.itch.io/kaykit-dungeon-remastered) | Gratis, 200; Extra 3,97 $ (normal 7,95 $) | CC0 | Local medieval |
 | [KayKit Adventurers](https://kaylousberg.itch.io/kaykit-adventurers) | Gratis, 5 personajes | CC0 | Clientes y empleados de fantasía; gremio |
 | [KayKit Animations](https://kaylousberg.itch.io/kaykit-character-animations) | Gratis, 150+ | CC0 | Andar, sentarse, trabajar. No nombra «llevar cosas» |
 | [KayKit Furniture Bits](https://kaylousberg.itch.io/furniture-bits) | Gratis, 50+ | CC0 | Muebles para cualquier skin |
 | [Kenney Mini Market](https://kenney.nl/assets/mini-market) | Página sin comprobar | CC0 según el buscador | Supermercado |
 | [LimeZu Modern Interiors](https://limezu.itch.io/moderninteriors) | Desde 1,50 $ | Comercial, con créditos | Alternativa 2D; supermercado |
+| [Tiny Treats](https://tinytreats.itch.io/) | Según el set | Sin comprobar | Baño, plantas, panadería: base para el spa. Hecho a la escala de KayKit |
 
-Sin resolver: ningún pack visto cubre el spa, y falta gente moderna para supermercado y spa.
+Dungeon, según las imágenes de su página:
+
+- **Gratis:** suelos, paredes, puertas, escaleras, barriles, cajas, mesas, sillas, taburetes, estanterías, botellas, platos, velas, camas sencillas.
+- **De pago (Extra):** barra modular, mesa redonda y taburetes de bar, literas y camas buenas, vigas, más paredes y 6 variantes de color.
+
+El Extra de Restaurant Bits es pizzería y heladería: no hace falta para la taberna.
+Sin resolver: falta gente moderna para supermercado y spa.
 
 ### 4. Mecánicas
 
@@ -53,10 +123,21 @@ Orden propuesto. Cada paso se puede jugar antes de empezar el siguiente.
 3. **Empleados:** cada uno cubre una tarea y tiene niveles.
 4. **Ampliar:** comprar mesas, puestos y salas en huecos ya preparados. Construcción libre, no: es incómoda en móvil.
 5. **Cuellos de botella:** limpieza, paciencia, horas punta.
-6. **Ganancias sin jugar**, con un límite de horas.
-7. **Local nuevo**, que hace de reinicio con mejora permanente.
 
-Para más adelante: clientes especiales, encargos, decoración, ingredientes.
+Para más adelante: otro local, clientes especiales, encargos, decoración, ingredientes.
+
+### 5. Juego activo o con esperas
+
+| | **Activo (propuesta)** | Con esperas |
+|---|---|---|
+| Qué pasa sin jugar | Nada | Se gana dinero y avanzan las obras |
+| Mejoras y obras | Al momento | Tardan minutos u horas |
+| A favor | Cada minuto cuenta; más fácil de equilibrar | Da un motivo para volver cada día |
+| En contra | Servir tiene que ser divertido por sí mismo | El mejor momento es a menudo cerrar el juego |
+
+Propuesta: activo, por **jornadas** de unos 3-5 min. Se abre, se atiende, se cierra, se ve el resumen y se gasta lo ganado.
+Los empleados trabajan solo durante la jornada. La duración hay que probarla.
+Añadir ganancias sin jugar a un juego activo es posible más tarde; quitar las esperas obligaría a equilibrarlo de nuevo.
 
 ### Referencias
 

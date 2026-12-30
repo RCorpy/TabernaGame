@@ -1,16 +1,23 @@
 class_name GameRules
 extends RefCounted
-## Los números del juego: precios, tiempos y qué se produce dónde.
+## Los números del juego: precios, tiempos, qué se produce dónde y cómo es el local.
 ## Usa ids neutros (product_1, station_1). Cómo se llaman y se ven lo dice la skin.
+## Las posiciones son [x, y] vistas desde arriba: la calle está donde acaba la y.
 
 const PATH := "res://rules/rules.json"
-## Listas que hay en el archivo. Cada elemento tiene un "id" único en todo el juego.
-const LISTS: Array[String] = ["products", "stations", "workers"]
+## Listas con cosas que la skin nombra. Cada elemento tiene un "id" único en todo el juego.
+const LISTS: Array[String] = ["products", "stations", "furniture", "workers"]
 
 var start_money: float = 0.0
 var products: Array[Dictionary] = []
 var stations: Array[Dictionary] = []
+## Muebles. "spots" son sus asientos, contados desde su centro.
+var furniture: Array[Dictionary] = []
 var workers: Array[Dictionary] = []
+var day: Dictionary = {}
+var customer: Dictionary = {}
+var player: Dictionary = {}
+var room: Dictionary = {}
 ## Lo que está mal en el archivo. Las pruebas exigen que esté vacío.
 var errors: Array[String] = []
 
@@ -22,6 +29,8 @@ static func from_file(path: String = PATH) -> GameRules:
 static func from_data(data: Dictionary) -> GameRules:
 	var rules := GameRules.new()
 	rules.start_money = float(data.get("start_money", 0.0))
+	for section: String in ["day", "customer", "player", "room"]:
+		rules.set(section, data.get(section, {}))
 	var used: Dictionary[String, bool] = {}
 	for list in LISTS:
 		var items: Array[Dictionary] = []
@@ -42,7 +51,29 @@ static func from_data(data: Dictionary) -> GameRules:
 ## Todo lo que una skin tiene que nombrar.
 func ids() -> Array[String]:
 	var result: Array[String] = []
-	for list: Array[Dictionary] in [products, stations, workers]:
+	for list: Array[Dictionary] in [products, stations, furniture, workers]:
 		for item in list:
 			result.append(item["id"])
 	return result
+
+
+func product(id: String) -> Dictionary:
+	for item in products:
+		if item["id"] == id:
+			return item
+	return {}
+
+
+## Los datos de algo que se coloca en el local: un puesto o un mueble.
+func kind(id: String) -> Dictionary:
+	for item in stations + furniture:
+		if item["id"] == id:
+			return item
+	return {}
+
+
+## [x, y] del archivo -> Vector2.
+static func point(value: Variant) -> Vector2:
+	if value is Array and value.size() == 2:
+		return Vector2(value[0], value[1])
+	return Vector2.ZERO

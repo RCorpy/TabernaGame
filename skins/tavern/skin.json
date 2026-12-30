@@ -1,18 +1,262 @@
 {
 	"name": "Taberna",
-	"languages": {"es": "Español", "en": "English"},
+	"languages": {
+		"es": "Español",
+		"en": "English"
+	},
 	"colors": {
 		"background": "#2b1d14",
 		"text": "#f7ead2",
-		"accent": "#f2b035"
+		"accent": "#f2b035",
+		"good": "#8df0a0",
+		"danger": "#ff6050",
+		"panel": "#3a271b",
+		"ground": "#6f9a4a",
+		"plot": "#80ac56",
+		"street": "#b08d62"
 	},
 	"texts": {
 		"money": "{amount} monedas",
-		"product_line": "{product} · {station} · {price}"
+		"day": "Día {day}",
+		"closing": "¡Últimos clientes!",
+		"start_info": "Prepara cerveza en el barril y comida en la olla.\nLa cerveza se pide en la barra. La comida se lleva a la mesa.\nToca a un cliente para servirle.\n\nDesliza para mover la cámara y pellizca para acercarla.",
+		"start": "Abrir la taberna",
+		"summary_title": "Fin del día {day}",
+		"summary": "Ganado: {earned}\nClientes atendidos: {served}\nSe fueron sin nada: {lost}",
+		"next_day": "Abrir otro día",
+		"build": "Reformar y ampliar",
+		"build_info": "Arrastra un mueble para moverlo.\nTócalo para poder girarlo.",
+		"build_turn": "Girar",
+		"build_done": "Hecho",
+		"build_no_room": "Ahí no cabe.",
+		"build_blocked": "Así no se podría llegar a todo.",
+		"build_area": "Zona nueva. Se compra entera.",
+		"build_buy": "Comprar: {money}",
+		"build_missing": "Te faltan {money}",
+		"build_tag": "Ampliar\n{amount}",
+		"build_full": "No hay sitio para otra."
 	},
 	"names": {
 		"product_1": "Jarra de cerveza",
+		"product_2": "Estofado",
 		"station_1": "Barril",
-		"worker_1": "Camarero"
+		"station_2": "Olla",
+		"furniture_1": "Mesa",
+		"bin": "Papelera",
+		"counter_1": "Barra"
+	},
+	"models": {
+		"floor": [
+			{
+				"file": "floor_tile_large.gltf"
+			}
+		],
+		"wall": [
+			{
+				"file": "wall.gltf",
+				"position": [
+					0,
+					0,
+					0
+				],
+				"turn": 0,
+				"scale": 1
+			}
+		],
+		"wall_door": [
+			{
+				"file": "pillar.gltf",
+				"position": [
+					-1.8,
+					0,
+					0
+				],
+				"scale": 0.45
+			},
+			{
+				"file": "pillar.gltf",
+				"position": [
+					1.8,
+					0,
+					0
+				],
+				"scale": 0.45
+			}
+		],
+		"bin": [
+			{
+				"file": "box_large.gltf",
+				"position": [
+					0,
+					0,
+					0
+				],
+				"turn": 0,
+				"scale": 0.75
+			}
+		],
+		"station_1": [
+			{
+				"file": "keg.gltf",
+				"position": [
+					0,
+					1,
+					0
+				],
+				"turn": -90,
+				"scale": 0.6
+			}
+		],
+		"station_2": [
+			{
+				"file": "table_medium.gltf"
+			},
+			{
+				"file": "pot_A_stew.gltf",
+				"position": [
+					-0.2,
+					1,
+					0.1
+				],
+				"scale": 1.1
+			},
+			{
+				"file": "bowl.gltf",
+				"position": [
+					0.65,
+					1,
+					0.6
+				]
+			}
+		],
+		"furniture_1": [
+			{
+				"file": "table_medium.gltf",
+				"position": [
+					0,
+					0,
+					0
+				],
+				"turn": 0,
+				"scale": 1
+			}
+		],
+		"spot": [
+			{
+				"file": "stool.gltf",
+				"position": [
+					0,
+					0,
+					0
+				],
+				"turn": 0,
+				"scale": 1
+			}
+		],
+		"product_1": [
+			{
+				"file": "mug_full.gltf",
+				"position": [
+					0,
+					0.24,
+					0
+				],
+				"turn": 0,
+				"scale": 1.2
+			}
+		],
+		"product_2": [
+			{
+				"file": "food_stew.gltf",
+				"position": [
+					0,
+					0,
+					0
+				],
+				"turn": 0,
+				"scale": 1
+			}
+		],
+		"wall_low": [
+			{
+				"file": "barrier.gltf"
+			}
+		],
+		"floor_staff": [
+			{
+				"file": "floor_wood_large_dark.gltf"
+			}
+		],
+		"counter_1": [
+			{
+				"file": "table_long.gltf"
+			}
+		]
+	},
+	"decor": [
+		{
+			"file": "banner_patternA_red.gltf",
+			"position": [
+				8,
+				0,
+				8.1
+			],
+			"wall": [
+				0,
+				-1
+			]
+		},
+		{
+			"file": "crates_stacked.gltf",
+			"position": [
+				17.8,
+				-0.2,
+				18.2
+			],
+			"outside": true
+		},
+		{
+			"file": "barrel_large.gltf",
+			"position": [
+				-1.4,
+				-0.2,
+				18.4
+			],
+			"outside": true
+		}
+	],
+	"characters": {
+		"player": "Barbarian.glb",
+		"customers": [
+			"Knight.glb",
+			"Mage.glb",
+			"Ranger.glb",
+			"Rogue.glb",
+			"Rogue_Hooded.glb"
+		],
+		"animation_files": [
+			"Rig_Medium_General.glb",
+			"Rig_Medium_MovementBasic.glb",
+			"Rig_Medium_Simulation.glb",
+			"Rig_Medium_Tools.glb"
+		],
+		"animations": {
+			"idle": "Idle_A",
+			"walk": "Running_A",
+			"customer_walk": "Walking_A",
+			"sit": "Sit_Chair_Idle",
+			"work": "Working_A",
+			"carry": "Holding_A"
+		},
+		"arm_bones": [
+			"upperarm.l",
+			"lowerarm.l",
+			"wrist.l",
+			"hand.l",
+			"upperarm.r",
+			"lowerarm.r",
+			"wrist.r",
+			"hand.r"
+		]
 	}
 }

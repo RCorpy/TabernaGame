@@ -1,0 +1,409 @@
+class_name WorldView
+extends Node3D
+## Dibuja la jornada en 3D. Solo mira lo que pasa en Day y en Building: no decide nada.
+
+const TABLE_HEIGHT := 1.0
+## Lo que se aleja del cliente su plato, hacia la mesa.
+const PLATE_DISTANCE := 0.85
+const ORDER_SCALE := 1.7
+const ORDER_HEIGHT := 3.1
+## Inclinación y giro de la cámara, y ancho del local que enseña.
+const CAMERA_ANGLES := Vector3(-45, 45, 0)
+const CAMERA_FOV := 22.0
+const CAMERA_WIDTH := 17.2
+const CLOSEST := 9.0
+const FARTHEST := 26.0
+## Lo cerca que hay que tocar de algo para elegirlo, en metros.
+const PICK_STATION := 1.3
+const PICK_TABLE := 1.9
+const PICK_PERSON := 0.9
+const MARK_TIME := 0.5
+## Separación entre las zonas de la parcela.
+const AREA_GAP := 0.3
+## Lo que sobresale una pared hacia fuera de su borde. Con menos de medio grosor, las esquinas cierran.
+const WALL_OUT := 0.25
+
+var camera := Camera3D.new()
+
+var _skin: GameSkin
+var _building: Building
+var _room: Room
+var _width := CAMERA_WIDTH
+var _items: Dictionary[PlacedItem, Node3D] = {}
+var _highlight: Node3D
+## Todo lo que se rehace al ampliar.
+var _room_root: Node3D
+## Lo que se prepara, sobre la cabeza del jugador, y qué es.
+var _making: Node3D
+var _making_id := ""
+## Punto del suelo que mira la cámara.
+var _looking_at: Vector2
+var _day: Day
+var _player: CharacterView
+var _customers: Dictionary[Customer, CharacterView] = {}
+var _orders: Dictionary[Customer, Node3D] = {}
+## Lo que hay en la mesa de cada sitio y qué es, para cambiarlo solo cuando toca.
+var _plates: Dictionary[Spot, Node3D] = {}
+var _plate_ids: Dictionary[Spot, String] = {}
+
+
+func setup(skin: GameSkin, building: Building) -> void:
+	_building = building
+	_skin = skin
+	_add_light()
+	rebuild()
+	_looking_at = _room.center()
+	_add_camera()
+	_player = CharacterView.new(skin, skin.characters().get("player", ""))
+	add_child(_player)
+	_player.position = ModelBuilder.to_3d(_room.entrance())
+	_player.play("idle")
+	_player.add_child(_ring_mesh())
+
+
+func show_day(day: Day) -> void:
+	_day = day
+	for map: Dictionary in [_customers, _orders, _plates]:
+		for node: Node in map.values():
+			node.queue_free()
+		map.clear()
+	_plate_ids.clear()
+	_player.position = ModelBuilder.to_3d(day.player.position)
+
+
+func add_item(item: PlacedItem) -> void:
+	_items[item] = _build_item(item)
+	update_item(item)
+
+
+## Pone un mueble donde diga la reforma.
+func update_item(item: PlacedItem) -> void:
+	_items[item].position = ModelBuilder.to_3d(item.position)
+	_items[item].rotation.y = -item.turn * PI / 2.0
+
+
+## Pinta huecos en el suelo. Sin huecos, quita la marca.
+func highlight(blocks: Array[Rect2], is_good := true) -> void:
+	if _highlight != null:
+		_highlight.queue_free()
+		_highlight = null
+	if blocks.is_empty():
+		return
+	_highlight = Node3D.new()
+	add_child(_highlight)
+	var color := _skin.color("good" if is_good else "danger")
+	for block in blocks:
+		var plane := _add_plane(block.get_center(), block.size + Vector2.ONE * 0.4, 0.08, color)
+		plane.reparent(_highlight)
+		plane.material_override.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+
+
+## El mueble que se ha tocado, o null.
+func pick_item(screen: Vector2) -> PlacedItem:
+	var options: Array[Dictionary] = []
+	for item in _building.items:
+		if _building.is_fixed(item):
+			continue
+		var radius := PICK_STATION if _building.seats(item).is_empty() else PICK_TABLE
+		options.append({"item": item, "at": ModelBuilder.to_3d(item.position, 0.8), "radius": radius})
+	return _pick(screen, options).get("item")
+
+
+## factor mayor que 1 acerca. Lo que hay bajo el dedo se queda en su sitio.
+func zoom(factor: float, at: Vector2) -> void:
+	var before := ground_at(at)
+	_width = clampf(_width / factor, CLOSEST, FARTHEST)
+	camera.position = _camera_position(_looking_at)
+	look_at_ground(_looking_at + before - ground_at(at))
+
+
+func looking_at() -> Vector2:
+	return _looking_at
+
+
+## Cuánto más grande se ve todo que al empezar.
+func zoom_level() -> float:
+	return CAMERA_WIDTH / _width
+
+
+## Mueve la cámara para que el suelo siga al dedo. Sin salirse de la parcela.
+func drag(from: Vector2, to: Vector2) -> void:
+	look_at_ground(_looking_at + ground_at(from) - ground_at(to))
+
+
+func look_at_ground(point: Vector2) -> void:
+	_looking_at = point.clamp(Vector2.ZERO, Vector2(_room.plot) * _room.cell_size)
+	camera.position = _camera_position(_looking_at)
+
+
+## El punto del suelo que se ve en ese punto de la pantalla.
+func ground_at(screen: Vector2) -> Vector2:
+	var origin := camera.project_ray_origin(screen)
+	var ray := camera.project_ray_normal(screen)
+	var hit := origin + ray * (-origin.y / ray.y)
+	return Vector2(hit.x, hit.z)
+
+
+## Lo que se ha tocado durante la jornada: {"item": PlacedItem}, {"spot": Spot} o vacío si es el suelo.
+func pick(screen: Vector2) -> Dictionary:
+	return _pick(screen, _pick_options())
+
+
+func _pick(screen: Vector2, options: Array[Dictionary]) -> Dictionary:
+	var best := {}
+	var best_distance := 1.0
+	for option in options:
+		var center := camera.unproject_position(option["at"])
+		var edge := camera.unproject_position(option["at"] + camera.basis.x * float(option["radius"]))
+		var distance := screen.distance_to(center) / center.distance_to(edge)
+		if distance < best_distance:
+			best_distance = distance
+			best = option
+	return best
+
+
+func _pick_options() -> Array[Dictionary]:
+	var options: Array[Dictionary] = []
+	for item in _building.items:
+		if _building.is_workplace(item):
+			options.append({"item": item, "at": ModelBuilder.to_3d(item.position, 0.8), "radius": PICK_STATION})
+	for customer in _day.customers:
+		if customer.state == Customer.State.WAITING:
+			var spot := customer.waiting_at()
+			for height: float in [1.0, ORDER_HEIGHT]:
+				options.append({"spot": spot, "at": ModelBuilder.to_3d(spot.position, height), "radius": PICK_PERSON})
+	return options
+
+
+## Enseña a dónde va el jugador.
+func mark(point: Vector2) -> void:
+	var ring := _ring_mesh()
+	ring.position = ModelBuilder.to_3d(point, 0.1)
+	add_child(ring)
+	var tween := ring.create_tween()
+	tween.tween_property(ring, "scale", Vector3(0.3, 0.2, 0.3), MARK_TIME)
+	tween.tween_callback(ring.queue_free)
+
+
+func update(delta: float) -> void:
+	if _day == null:
+		return
+	var player := _day.player
+	_player.position = ModelBuilder.to_3d(player.position)
+	_player.turn_to(player.look, delta)
+	_player.hold(player.carrying)
+	_player.play("walk" if player.is_walking() else "work" if player.working else "idle")
+	_update_making()
+	for customer in _customers.keys():
+		if not _day.customers.has(customer):
+			_customers[customer].queue_free()
+			_customers.erase(customer)
+	for customer in _day.customers:
+		_update_customer(customer, delta)
+	for spot in _day.spots:
+		_update_plate(spot)
+
+
+## Dónde pintar en pantalla el aro de espera de un cliente.
+func order_position(customer: Customer) -> Vector2:
+	return camera.unproject_position(ModelBuilder.to_3d(customer.position, ORDER_HEIGHT))
+
+
+func ground_to_screen(point: Vector2) -> Vector2:
+	return camera.unproject_position(ModelBuilder.to_3d(point))
+
+
+func head_position(point: Vector2) -> Vector2:
+	return camera.unproject_position(ModelBuilder.to_3d(point, ORDER_HEIGHT))
+
+
+func _update_customer(customer: Customer, delta: float) -> void:
+	if not _customers.has(customer):
+		var files: Array = _skin.characters().get("customers", [""])
+		var created := CharacterView.new(_skin, files[customer.variant % files.size()])
+		add_child(created)
+		_customers[customer] = created
+	var view := _customers[customer]
+	var waiting := customer.state == Customer.State.WAITING
+	var carried: Array[String] = []
+	if customer.state == Customer.State.CARRYING:
+		carried.append(customer.product)
+	view.hold(carried)
+	view.position = ModelBuilder.to_3d(customer.position)
+	view.turn_to(customer.look, delta)
+	view.play("sit" if customer.is_seated() else "idle" if waiting else "customer_walk")
+	if waiting and not _orders.has(customer):
+		_orders[customer] = _show_above(customer.product, customer.position)
+	elif not waiting and _orders.has(customer):
+		_orders[customer].queue_free()
+		_orders.erase(customer)
+
+
+## Un producto flotando dentro de su aro.
+func _show_above(product: String, at: Vector2) -> Node3D:
+	var node := ModelBuilder.build(_skin, product)
+	node.position = ModelBuilder.to_3d(at, ORDER_HEIGHT - 0.4)
+	node.scale = Vector3.ONE * ORDER_SCALE
+	add_child(node)
+	return node
+
+
+func _update_making() -> void:
+	var id := _day.product_in_progress()
+	if id == _making_id:
+		return
+	_making_id = id
+	if _making != null:
+		_making.queue_free()
+		_making = null
+	if not id.is_empty():
+		_making = _show_above(id, _day.player.position)
+
+
+func _update_plate(spot: Spot) -> void:
+	var id := ""
+	if spot.customer != null and spot.customer.state == Customer.State.CONSUMING:
+		id = spot.customer.product
+	if _plate_ids.get(spot, "") == id:
+		return
+	_plate_ids[spot] = id
+	if _plates.has(spot):
+		_plates[spot].queue_free()
+		_plates.erase(spot)
+	if id.is_empty():
+		return
+	var plate := ModelBuilder.build(_skin, id)
+	plate.position = ModelBuilder.to_3d(spot.position + spot.look * PLATE_DISTANCE, TABLE_HEIGHT)
+	add_child(plate)
+	_plates[spot] = plate
+
+
+## Vuelve a dibujar el local, tras cambiar de tamaño.
+func rebuild() -> void:
+	highlight([])
+	if _room_root != null:
+		_room_root.queue_free()
+	_room_root = Node3D.new()
+	add_child(_room_root)
+	_items.clear()
+	var room := Room.new(_building)
+	_room = room
+	var cell := room.cell_size
+	_add_ground(room)
+	var staff := _building.staff_cells()
+	for at in room.cells:
+		_place("floor_staff" if staff.has(at) else "floor", room.cell_center(at), Vector3(cell, 0.05, cell))
+	for wall in room.walls():
+		var side: Vector2i = wall["side"]
+		var is_low: bool = wall["low"]
+		var id: String = "wall_door" if wall["door"] else "wall_low" if is_low else "wall"
+		var box := Vector3(cell, 1.0 if is_low else 4.0, 0.3)
+		var node := _place(id, room.wall_center(wall) + Vector2(side) * WALL_OUT, box)
+		node.rotation.y = ModelBuilder.angle(-Vector2(side))
+	for item in _building.items:
+		add_item(item)
+	_room_root.add_child(ModelBuilder.build_parts(_skin.decor().filter(_is_decor_visible)))
+
+
+func _is_decor_visible(part: Dictionary) -> bool:
+	var at := Vector2(part["position"].x, part["position"].z)
+	if part["outside"]:
+		return not _room.is_inside(at)
+	return part["wall"] == Vector2.ZERO or not _room.is_inside(at + part["wall"])
+
+
+## El suelo de fuera: la parcela, con las zonas sin comprar marcadas, y la calle.
+func _add_ground(room: Room) -> void:
+	var size := Vector2(room.plot) * room.cell_size
+	_add_plane(size / 2.0, Vector2(80, 80), -0.3, _skin.color("ground"))
+	_add_plane(Vector2(size.x / 2.0, room.street(0.0).y), Vector2(80, Room.STREET * 1.6), -0.25, _skin.color("street"))
+	for area: Dictionary in _building.rules.room["areas"]:
+		if not _building.areas.has(area["id"]):
+			var area_size := GameRules.point(area["size"]) * room.cell_size
+			var at := GameRules.point(area["position"]) * room.cell_size + area_size / 2.0
+			_add_plane(at, area_size - Vector2.ONE * AREA_GAP, -0.2, _skin.color("plot"))
+
+
+func _add_plane(at: Vector2, size: Vector2, height: float, color: Color) -> MeshInstance3D:
+	var plane := MeshInstance3D.new()
+	plane.mesh = PlaneMesh.new()
+	plane.mesh.size = size
+	var material := StandardMaterial3D.new()
+	material.albedo_color = color
+	plane.material_override = material
+	plane.position = ModelBuilder.to_3d(at, height)
+	_room_root.add_child(plane)
+	return plane
+
+
+## El mueble y sus asientos, sin girar y alrededor del centro.
+func _build_item(item: PlacedItem) -> Node3D:
+	var data := _building.rules.kind(item.kind)
+	var size := GameRules.point(data["size"])
+	var root := ModelBuilder.build(_skin, item.kind, Vector3(size.x, TABLE_HEIGHT, size.y))
+	for seat: Dictionary in data.get("spots", []):
+		var node := ModelBuilder.build(_skin, "spot", Vector3(0.6, 0.5, 0.6))
+		node.position = ModelBuilder.to_3d(GameRules.point(seat["position"]))
+		root.add_child(node)
+	_room_root.add_child(root)
+	return root
+
+
+func _place(id: String, at: Vector2, box: Vector3) -> Node3D:
+	var node := ModelBuilder.build(_skin, id, box)
+	node.position = ModelBuilder.to_3d(at)
+	_room_root.add_child(node)
+	return node
+
+
+## Un aro en el suelo: bajo el jugador, para verlo de un vistazo, y donde se toca.
+func _ring_mesh() -> MeshInstance3D:
+	var mark := MeshInstance3D.new()
+	var ring := TorusMesh.new()
+	ring.inner_radius = 0.6
+	ring.outer_radius = 0.75
+	ring.rings = 24
+	ring.ring_segments = 4
+	mark.mesh = ring
+	mark.scale.y = 0.2
+	mark.position.y = 0.08
+	var material := StandardMaterial3D.new()
+	material.albedo_color = _skin.color("accent")
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mark.material_override = material
+	mark.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return mark
+
+
+func _add_light() -> void:
+	var sun := DirectionalLight3D.new()
+	sun.rotation_degrees = Vector3(-55, 20, 0)
+	sun.light_energy = 0.75
+	sun.shadow_enabled = true
+	sun.directional_shadow_max_distance = 60.0
+	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
+	add_child(sun)
+	var environment := WorldEnvironment.new()
+	environment.environment = Environment.new()
+	environment.environment.background_mode = Environment.BG_COLOR
+	environment.environment.background_color = _skin.color("background")
+	environment.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	environment.environment.ambient_light_color = Color("fff0dc")
+	environment.environment.ambient_light_energy = 0.45
+	add_child(environment)
+
+
+## Se aleja lo justo para que quepa el ancho del local, sea cual sea la pantalla.
+func _add_camera() -> void:
+	camera.keep_aspect = Camera3D.KEEP_WIDTH
+	camera.fov = CAMERA_FOV
+	camera.rotation_degrees = CAMERA_ANGLES
+	camera.position = _camera_position(_looking_at)
+	camera.far = 120.0
+	add_child(camera)
+	camera.make_current()
+
+
+func _camera_position(target: Vector2) -> Vector3:
+	var distance := _width / 2.0 / tan(deg_to_rad(CAMERA_FOV / 2.0))
+	return ModelBuilder.to_3d(target) + camera.basis.z * distance

@@ -12,10 +12,33 @@ const DEFAULT_COLORS: Dictionary[String, Color] = {
 	"background": Color("303038"),
 	"text": Color("f0f0f0"),
 	"accent": Color("ffd966"),
+	"good": Color("8df0a0"),
+	"danger": Color("ff6050"),
+	"panel": Color("202028"),
+	"ground": Color("50604a"),
+	"plot": Color("5e7056"),
+	"street": Color("77706a"),
 }
 const DEFAULT_TEXTS: Dictionary[String, String] = {
 	"money": "{amount}",
-	"product_line": "{product} · {station} · {price}",
+	"day": "{day}",
+	"closing": "!",
+	"start_info": "",
+	"start": ">",
+	"summary_title": "{day}",
+	"summary": "+{earned}\n{served}\n-{lost}",
+	"next_day": ">",
+	"build": "+",
+	"build_info": "",
+	"build_turn": "R",
+	"build_done": "OK",
+	"build_no_room": "X",
+	"build_blocked": "X",
+	"build_area": "+",
+	"build_buy": "+ {money}",
+	"build_missing": "- {money}",
+	"build_tag": "+ {amount}",
+	"build_full": "X",
 }
 
 var path: String
@@ -68,6 +91,49 @@ func color(id: String) -> Color:
 func image(id: String) -> Texture2D:
 	var file := path.path_join("images/%s.png" % id)
 	return load(file) if ResourceLoader.exists(file) else null
+
+
+## Las piezas 3D de algo: "station_1", "wall"... Vacío si la skin no lo trae.
+## Cada una: {"scene", "position", "turn" (grados), "scale", "node_turns" (gira una pieza de dentro, como una puerta)}.
+func model(id: String) -> Array[Dictionary]:
+	return _parts(_section(_data, "models").get(id, []))
+
+
+## Adornos. No estorban ni cambian el juego. Los de fuera ("outside") se quitan si el local
+## llega hasta ellos, y los colgados ("wall": [x, y], hacia su pared) si la pared desaparece.
+func decor() -> Array[Dictionary]:
+	return _parts(_data.get("decor", []))
+
+
+## Personajes y animaciones. Ver world/character_view.gd.
+func characters() -> Dictionary:
+	return _section(_data, "characters")
+
+
+## Un archivo de la carpeta models/, o null si no está.
+func scene(file: String) -> PackedScene:
+	var full := path.path_join("models").path_join(file)
+	return load(full) as PackedScene if ResourceLoader.exists(full) else null
+
+
+func _parts(list: Variant) -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	for part: Variant in list if list is Array else []:
+		var found: PackedScene = scene(str(part.get("file", ""))) if part is Dictionary else null
+		if found == null:
+			push_warning("%s: falta el modelo %s" % [path, part])
+			continue
+		var at: Array = part.get("position", [0, 0, 0])
+		result.append({
+			"scene": found,
+			"position": Vector3(at[0], at[1], at[2]),
+			"turn": float(part.get("turn", 0.0)),
+			"scale": float(part.get("scale", 1.0)),
+			"node_turns": _section(part, "node_turns"),
+			"outside": bool(part.get("outside", false)),
+			"wall": GameRules.point(part.get("wall")),
+		})
+	return result
 
 
 func _find(section: String, id: String, fallback: String) -> String:

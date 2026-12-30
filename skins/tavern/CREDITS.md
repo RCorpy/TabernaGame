@@ -1,0 +1,9 @@
+# Créditos
+
+Todos los modelos, texturas y animaciones de `models/` son de Kay Lousberg (www.kaylousberg.com).
+Licencia CC0 1.0: uso comercial permitido, sin obligación de citar.
+
+- [KayKit Dungeon Pack 1.1, Free](https://kaylousberg.itch.io/kaykit-dungeon-remastered): local, muebles y barriles.
+- [KayKit Restaurant Bits 1.0, Free](https://kaylousberg.itch.io/restaurant-bits): olla, cuencos y estofado.
+- [KayKit Adventurers 2.0, Free](https://kaylousberg.itch.io/kaykit-adventurers): personajes y jarras.
+- [KayKit Character Animations 1.1](https://kaylousberg.itch.io/kaykit-character-animations): animaciones.
