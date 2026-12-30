@@ -3,7 +3,6 @@ extends RefCounted
 ## Juega solo una jornada, para las pruebas y las capturas. No es muy listo.
 
 var day: Day
-var cleans := true
 
 
 func _init(new_day: Day) -> void:
@@ -15,10 +14,11 @@ func think() -> void:
 	var player := day.player
 	if player.is_walking():
 		return
-	if player.stain != null:
-		return
+	# Lo que ya hace un empleado se lo deja a él.
+	var covered := day.workers.map(func(w: Worker) -> String:
+		return day.rules.job(w.employee.job).get("product", ""))
 	var waiting: Array[Customer] = day.customers.filter(func(c: Customer) -> bool:
-		return c.state == Customer.State.WAITING)
+		return c.state == Customer.State.WAITING and not covered.has(c.product))
 	waiting.sort_custom(func(a: Customer, b: Customer) -> bool: return a.time_left < b.time_left)
 	var missing: Array[String] = []
 	for customer in waiting:
@@ -32,10 +32,6 @@ func think() -> void:
 	for customer in waiting:
 		if player.carrying.has(customer.product):
 			day.send_to_spot(customer.waiting_at())
-			return
-	if waiting.is_empty() and cleans:
-		if not day.stains.is_empty():
-			day.send_to_stain(day.stains[0])
 			return
 	if player.is_full() and not waiting.is_empty():
 		day.send_to_item(_item(Building.BIN))

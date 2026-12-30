@@ -22,27 +22,34 @@ const DEFAULT_COLORS: Dictionary[String, Color] = {
 }
 const DEFAULT_TEXTS: Dictionary[String, String] = {
 	"money": "{amount}",
-	"day": "{reputation} | {day}",
+	"hud_money": "{money}",
+	"price": "{amount}",
+	"day": "{level} | {reputation} | {day}",
 	"closing": "!",
 	"start_info": "",
 	"start": ">",
 	"summary_title": "{day}",
 	"summary": "+{earned}\n{served}\n-{lost}",
 	"next_day": ">",
+	"level_progress": "{next}: {streak}/{days} ({grade})",
+	"level_up": "{level}!",
+	"level_up_info": "",
+	"level_top": "",
 	"build": "+",
+	"staff": "@",
+	"staff_title": "{count}/{max} | {gold}",
+	"staff_candidates": "+",
+	"staff_info": "",
+	"staff_full": "",
+	"staff_wage": "-{amount}",
 	"build_info": "",
-	"build_turn": "R",
-	"build_done": "OK",
 	"build_no_room": "X",
 	"build_blocked": "X",
 	"build_queue": "X",
 	"build_area": "+",
-	"build_buy": "+ {money}",
-	"build_missing": "- {money}",
-	"build_tag": "+ {amount}",
+	"build_choose_area": "",
 	"build_full": "X",
 	"build_level": "{name} {level}",
-	"build_upgrade": "^",
 	"build_max": "OK",
 	"gain": "+{price}",
 	"gain_tip": "+{price} +{tip}",
@@ -115,6 +122,20 @@ func decor() -> Array[Dictionary]:
 ## Personajes y animaciones. Ver world/character_view.gd.
 func characters() -> Dictionary:
 	return _section(_data, "characters")
+
+
+## El personaje y el nombre propio de un empleado, según su número.
+func worker_file(variant: int) -> String:
+	return _choose("workers", variant)
+
+
+func worker_name(variant: int) -> String:
+	return _choose("worker_names", variant)
+
+
+func _choose(list: String, variant: int) -> String:
+	var options: Variant = characters().get(list)
+	return str(options[variant % options.size()]) if options is Array and not options.is_empty() else ""
 
 
 ## Un archivo de la carpeta models/, o null si no está.

@@ -17,31 +17,38 @@
 		"stain": "#7d5630"
 	},
 	"texts": {
-		"money": "{amount} monedas",
-		"day": "Fama {reputation} · Día {day}",
+		"money": "{amount} de oro",
+		"day": "Nivel {level} · Día {day}\nFama {reputation}",
 		"closing": "¡Últimos clientes!",
-		"start_info": "Prepara cerveza en el barril y comida en la olla.\nLa cerveza se pide en la barra; la comida, en la mesa.\nToca a un cliente para servirle.\nToca las manchas del suelo para limpiarlas.\n\nCon clientes contentos hay propinas y más fama.",
-		"start": "Abrir la taberna",
+		"start_info": "Prepara cerveza en el barril y comida en la olla.\nLa cerveza se pide en la barra; la comida, en la mesa.\nToca a un cliente para servirle.\nEl suelo se ensucia: contrata a alguien que limpie.\n\nCon clientes contentos hay propinas y más fama.",
+		"start": "Abrir",
 		"summary_title": "Fin del día {day}",
-		"summary": "Ganado: {earned} (propinas: {tips})\nAtendidos: {served} · Perdidos: {lost}\nSe fueron al ver la cola: {away}\n\nRapidez: {speed} % · Calidad: {quality} % · Limpieza: {clean} %\nFama: {before} → {after}",
-		"next_day": "Abrir otro día",
-		"build": "Reformar y ampliar",
-		"build_info": "Arrastra un mueble para moverlo. Tócalo para girarlo.\nToca el barril o la olla para mejorarlos.",
-		"build_turn": "Girar",
-		"build_done": "Hecho",
+		"summary": "Ganado: {earned} (propinas: {tips}) · Sueldos: {wages}\nAtendidos: {served} · Perdidos: {lost}\nSe fueron al ver la cola: {away}\n\nRapidez: {speed} % · Calidad: {quality} % · Ambiente: {ambience} %\nNota del día: {grade} % · Fama: {before} → {after}",
+		"next_day": "Otro día",
+		"build": "Reformar",
+		"build_info": "Decoración: {decoration} %. Arrastra para mover; toca para girar o mejorar.",
 		"build_no_room": "Ahí no cabe.",
 		"build_blocked": "Así no se podría llegar a todo.",
 		"build_area": "Zona nueva. Se compra entera.",
-		"build_buy": "Comprar: {money}",
-		"build_missing": "Te faltan {money}",
-		"build_tag": "Ampliar\n{amount}",
-		"build_full": "No hay sitio para otra.",
+		"build_full": "No hay sitio para eso.",
 		"build_level": "{name}, nivel {level}\nAl mejorar: más calidad y más rapidez.",
-		"build_upgrade": "Mejorar",
-		"build_max": "Nivel máximo",
+		"build_max": "Máx.",
 		"gain": "+{price}",
 		"gain_tip": "+{price}\n+{tip} propina",
-		"build_queue": "Ahí espera la gente para pedir."
+		"build_queue": "Ahí espera la gente para pedir.",
+		"build_choose_area": "Elige la zona que quieres comprar.",
+		"hud_money": "Oro {amount}",
+		"price": "{amount}",
+		"level_progress": "Para el nivel {next}: {streak} de {days} días seguidos con nota {grade}",
+		"level_up": "¡Nivel {level}!",
+		"level_up_info": "Vendrá más gente, y ensuciará más.",
+		"level_top": "Es el nivel más alto, por ahora.",
+		"staff": "Empleados",
+		"staff_title": "Empleados: {count} de {max} · Oro {gold}",
+		"staff_info": "Toca un trabajo para asignárselo. Practicando gana experiencia para mejorarlo.",
+		"staff_full": "Al subir de nivel la taberna podrás contratar a más.",
+		"staff_wage": "Sueldo {amount}",
+		"staff_candidates": "Se ofrecen hoy. Mañana vendrán otros."
 	},
 	"names": {
 		"product_1": "Jarra de cerveza",
@@ -50,7 +57,15 @@
 		"station_2": "Olla",
 		"furniture_1": "Mesa",
 		"bin": "Papelera",
-		"counter_1": "Barra"
+		"counter_1": "Barra",
+		"decor_1": "Mesita con velas",
+		"decor_2": "Barriles apilados",
+		"decor_3": "Cofre del tesoro",
+		"decor_4": "Barril decorado",
+		"decor_5": "Columna con escudo",
+		"job_1": "Limpieza",
+		"job_2": "Barra",
+		"job_3": "Cocina"
 	},
 	"models": {
 		"floor": [
@@ -198,6 +213,42 @@
 			{
 				"file": "table_long.gltf"
 			}
+		],
+		"decor_1": [
+			{
+				"file": "table_small.gltf"
+			},
+			{
+				"file": "candle_triple.gltf",
+				"position": [
+					-0.08,
+					1,
+					0
+				]
+			}
+		],
+		"decor_2": [
+			{
+				"file": "barrel_small_stack.gltf"
+			}
+		],
+		"decor_3": [
+			{
+				"file": "chest_gold.gltf",
+				"scale": 0.8
+			}
+		],
+		"decor_4": [
+			{
+				"file": "keg_decorated.gltf",
+				"scale": 0.55
+			}
+		],
+		"decor_5": [
+			{
+				"file": "pillar_decorated.gltf",
+				"scale": 0.7
+			}
 		]
 	},
 	"decor": [
@@ -237,8 +288,6 @@
 		"customers": [
 			"Knight.glb",
 			"Mage.glb",
-			"Ranger.glb",
-			"Rogue.glb",
 			"Rogue_Hooded.glb"
 		],
 		"animation_files": [
@@ -264,6 +313,36 @@
 			"lowerarm.r",
 			"wrist.r",
 			"hand.r"
+		],
+		"workers": [
+			"Rogue.glb",
+			"Ranger.glb"
+		],
+		"worker_names": [
+			"Lope",
+			"Inés",
+			"Bruno",
+			"Elvira",
+			"Gil",
+			"Marta",
+			"Tello",
+			"Sancha",
+			"Hugo",
+			"Berta",
+			"Nuño",
+			"Olaya",
+			"Froilán",
+			"Leonor",
+			"Martín",
+			"Urraca",
+			"Beltrán",
+			"Jimena",
+			"Ramiro",
+			"Teresa",
+			"Diego",
+			"Aldonza",
+			"Fermín",
+			"Mencía"
 		]
 	}
 }

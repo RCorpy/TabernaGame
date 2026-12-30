@@ -15,7 +15,7 @@ var counter: Spot
 var access: Vector2
 ## Segundos que le quedan de espera, contando la cola, o de consumir.
 var time_left: float = 0.0
-## Sus notas, de 0 a 1: "speed", "quality" y "clean". Ver Opinion.
+## Sus notas, de 0 a 1: "speed", "quality" y "ambience". Ver Opinion.
 var scores: Dictionary[String, float] = {}
 ## Se ha ido sin que le atiendan.
 var upset := false

@@ -16,7 +16,11 @@ func _initialize() -> void:
 	_test_counter()
 	_test_queue()
 	_test_opinion()
+	_test_decoration()
+	_test_levels()
 	_test_cleaning()
+	_test_jobs()
+	_test_employees()
 	_test_orders()
 	_test_day()
 	_test_world_without_models()
@@ -143,6 +147,8 @@ func _test_shopping() -> void:
 	_check(state.buy_upgrade(keg) and keg.level == 2 and state.money < before, "mejorar un puesto cuesta")
 	_check(state.building.upgrade_cost(state.building.items[0]) == INF, "lo que no tiene niveles no se mejora")
 	state.reputation = 0.55
+	state.level = 2
+	state.streak = 1
 	# Guardar y cargar, pasando por texto como en el archivo.
 	var saved: Dictionary = JSON.parse_string(JSON.stringify(state.to_data()))
 	var loaded := GameState.new(state.rules)
@@ -166,7 +172,6 @@ func _test_counter() -> void:
 		var day := Day.new(Building.new(GameRules.from_file()), rng, 0.3)
 		day.rules.products.remove_at(1)
 		var bot := TestBot.new(day)
-		bot.cleans = false
 		var seen: Dictionary[int, bool] = {}
 		var stood := true
 		var inside := true
@@ -223,7 +228,7 @@ func _test_queue() -> void:
 func _test_opinion() -> void:
 	var rules := GameRules.from_file()
 	_check(Opinion.speed(rules, 5) > Opinion.speed(rules, 25) and Opinion.speed(rules, 25) > 0.0, "no da igual esperar 5 segundos que 25")
-	var perfect := {"speed": 1.0, "quality": 1.0, "clean": 1.0}
+	var perfect := {"speed": 1.0, "quality": 1.0, "ambience": 1.0}
 	_check(is_equal_approx(Opinion.satisfaction(rules, perfect), 1.0), "todo bien es un 1")
 	for id: String in perfect:
 		var worse := perfect.duplicate()
@@ -233,23 +238,148 @@ func _test_opinion() -> void:
 	_check(Opinion.arrival_seconds(rules, 0.9) < Opinion.arrival_seconds(rules, 0.1), "con fama vienen más")
 
 
-## Los clientes manchan el suelo por donde pasan, y todas las manchas se pueden limpiar.
+## Decorar sube el ambiente, repetir suma igual, lo caro suma más y la suciedad lo estropea.
+func _test_decoration() -> void:
+	var state := GameState.new(GameRules.from_file())
+	state.money = 5000.0
+	_check(state.building.decoration() == 0.0, "se empieza sin decorar")
+	var gains: Array[float] = []
+	for i in 2:
+		var before := state.building.decoration()
+		_check(state.buy_item("decor_1", Vector2(10, 14)) != null, "se compra un adorno")
+		gains.append(state.building.decoration() - before)
+	_check(is_equal_approx(gains[0], gains[1]) and gains[1] > 0.0, "repetir un adorno suma lo mismo")
+	var decor := state.rules.for_sale().filter(func(f: Dictionary) -> bool: return f.has("decor"))
+	for i in range(1, decor.size()):
+		_check(decor[i]["cost"] > decor[i - 1]["cost"] and decor[i]["decor"] > decor[i - 1]["decor"], "lo más caro decora más")
+	for i in range(2, 6):
+		_check(state.buy_item("decor_%d" % i, Vector2(10, 14)) != null, "hay sitio para decor_%d" % i)
+	_check(state.building.decoration() == 1.0, "con un adorno de cada se llega al máximo")
+	var rules := state.rules
+	_check(Opinion.ambience(rules, 1.0, 0.0) == 1.0, "decorado y limpio es un 1")
+	_check(Opinion.ambience(rules, 1.0, 1.0) < Opinion.ambience(rules, 0.0, 0.0), "muy sucio, da igual lo decorado")
+
+
+## Se sube tras varios días buenos seguidos, y no se baja.
+func _test_levels() -> void:
+	var state := GameState.new(GameRules.from_file())
+	var good := state.next_grade() / 100.0
+	_check(not state.end_day(0, 0.3, good) and not state.end_day(0, 0.3, good), "dos días buenos no bastan")
+	_check(not state.end_day(0, 0.3, good - 0.01) and state.streak == 0, "un día malo pone la cuenta a cero")
+	_check(not state.end_day(0, 0.3, good) and not state.end_day(0, 0.3, good) and state.end_day(0, 0.3, good), "tres seguidos suben de nivel")
+	_check(state.level == 2 and state.next_grade() / 100.0 > good, "el siguiente nivel pide más")
+	state.end_day(0, 0.0, 0.0)
+	_check(state.level == 2, "el nivel no baja")
+	for i in 50:
+		state.end_day(0, 1.0, 1.0)
+	_check(state.level == state.rules.levels.size() and state.is_top_level(), "se llega al último nivel y no se pasa")
+	for i in range(1, state.rules.levels.size()):
+		var before: Dictionary = state.rules.levels[i - 1]
+		var after: Dictionary = state.rules.levels[i]
+		_check(after["customers"] > before["customers"] and after["stains"] > before["stains"], "cada nivel trae más gente y más manchas")
+
+
+## Los clientes manchan el suelo, y solo lo limpian los empleados, que llegan a todas las manchas.
 func _test_cleaning() -> void:
 	for i in 10:
-		var rng := RandomNumberGenerator.new()
-		rng.seed = i
-		var day := Day.new(Building.new(GameRules.from_file()), rng, 1.0)
+		var dirty := _day_with([], i)
+		var clean := _day_with([_employee("job_1", 3)], i)
+		var worker := clean.workers[0]
+		var most := 0
+		var stays := true
 		for step in 4000:
-			day.step(0.02)
-		_check(not day.stains.is_empty() and day.cleanliness() < 1.0, "azar %d: el suelo se ensucia" % i)
-		for stain: Stain in day.stains.duplicate():
-			_check(day.send_to_stain(stain), "azar %d: se llega a la mancha de %s" % [i, stain.position])
-			for step in 600:
-				if not day.stains.has(stain):
-					break
-				day.step(0.02)
-			_check(not day.stains.has(stain) and day.player.stain == null, "azar %d: la mancha se limpia" % i)
-		day.clear()
+			dirty.step(0.02)
+			clean.step(0.02)
+			stays = stays and dirty.stains.size() >= most
+			most = dirty.stains.size()
+			if not clean.room.is_free(worker.position):
+				_check(false, "azar %d: el empleado pisa algo en %s" % [i, worker.position])
+				break
+		_check(stays and most > 0, "azar %d: sin nadie que limpie, las manchas se quedan" % i)
+		_check(clean.dirt() < dirty.dirt() and worker.employee.experience["job_1"] > 0, "azar %d: el empleado limpia y gana experiencia" % i)
+		for step in 9000:
+			clean.step(0.02)
+			if clean.is_finished:
+				break
+		dirty.clear()
+		clean.clear()
+
+
+func _day_with(employees: Array[Employee], rng_seed: int) -> Day:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = rng_seed
+	return Day.new(Building.new(GameRules.from_file()), rng, 1.0, 1, employees)
+
+
+func _employee(job: String, skill: int) -> Employee:
+	var employee := Employee.from_data(GameRules.from_file(), {"skills": {job: skill}, "job": job})
+	return employee
+
+
+## Cada trabajo se hace solo, más rápido con más habilidad, y se puede cambiar a media jornada.
+func _test_jobs() -> void:
+	for data in GameRules.from_file().jobs:
+		var job: String = data["id"]
+		var done: Array[int] = []
+		for skill in [1, 10]:
+			var total := 0
+			for i in 4:
+				var employee := _employee(job, skill)
+				var day := _day_with([employee], i)
+				for step in 20000:
+					day.step(0.02)
+					if not day.room.is_free(day.workers[0].position):
+						_check(false, "%s: el empleado pisa algo en %s" % [job, day.workers[0].position])
+						break
+					if day.is_finished:
+						break
+				_check(day.is_finished, "%s: la jornada termina" % job)
+				total += employee.experience[job]
+				day.clear()
+			done.append(total)
+		_check(done[0] > 0 and done[1] > done[0], "%s: con más habilidad hace más %s" % [job, done])
+	# Cambiar cada 18 segundos, con las manos llenas o vacías.
+	var worker_day := _day_with([_employee("job_2", 5), _employee("job_3", 5)], 1)
+	var jobs := worker_day.rules.jobs
+	for step in 5900:
+		if step % 900 == 0:
+			for i in 2:
+				worker_day.set_job(worker_day.workers[i], jobs[(step / 900 + i) % jobs.size()]["id"])
+		worker_day.step(0.02)
+	var used := worker_day.workers[0].employee.experience
+	_check(jobs.all(func(j: Dictionary) -> bool: return used[j["id"]] > 0), "tras cambiar de trabajo sigue trabajando: %s" % used)
+	worker_day.clear()
+
+
+func _test_employees() -> void:
+	var state := GameState.new(GameRules.from_file())
+	_check(state.candidates.size() == int(state.rules.staff["candidates"]), "hay candidatos")
+	_check(not state.hire(state.candidates[0]), "sin dinero no se contrata")
+	state.money = 1000.0
+	var employee := state.candidates[0]
+	_check(state.hire(employee) and state.money == 1000.0 - state.hire_cost(employee) and not state.candidates.has(employee), "contratar cuesta")
+	_check(not state.hire(state.candidates[0]), "al principio solo cabe uno")
+	_check(not state.train(employee, "job_2"), "sin experiencia no mejora")
+	var old_wage := state.wage(employee)
+	var old_skill := employee.skills["job_2"]
+	employee.experience["job_2"] = state.experience_needed(employee, "job_2") + 2
+	_check(not state.train(employee, "job_1"), "la experiencia de un trabajo no vale para otro")
+	_check(state.train(employee, "job_2") and employee.skills["job_2"] == old_skill + 1 and employee.experience["job_2"] == 2, "mejora y conserva lo que sobra")
+	_check(state.wage(employee) > old_wage, "con más habilidad cobra más")
+	var before := state.money
+	state.end_day(100.0, 0.3, 0.0)
+	_check(is_equal_approx(state.money, before + 100.0 - state.wages()), "se paga el sueldo al cerrar")
+	var loaded := GameState.new(state.rules)
+	loaded.restore(JSON.parse_string(JSON.stringify(state.to_data())))
+	_check(loaded.employees.size() == 1 and loaded.employees[0].skills == employee.skills and loaded.employees[0].job == employee.job, "los empleados se guardan")
+	_check(loaded.candidates.size() == state.candidates.size() and loaded.candidates[0].skills == state.candidates[0].skills, "los candidatos no cambian al reabrir")
+	loaded.restore({"employees": [{"kind": "nadie"}, 3, {"skills": {"job_1": 99.0, "nada": 5}, "job": "x"}]})
+	_check(loaded.employees.size() == 1 and loaded.employees[0].skills["job_1"] == 10 and loaded.employees[0].job == "job_1", "los empleados imposibles se corrigen o se descartan")
+	state.dismiss(employee)
+	_check(state.employees.is_empty() and state.wages() == 0.0, "se puede despedir")
+	state.money = 0.0
+	state.end_day(0.0, 0.3, 0.0)
+	_check(state.money == 0.0, "no se queda a deber")
 
 
 ## Las órdenes que da el jugador con un toque.

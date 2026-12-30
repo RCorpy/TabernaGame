@@ -63,30 +63,60 @@ Propuestas, sin decidir:
 - Cada cliente se va con una satisfacción: la media de sus notas, según los pesos de `opinion`, en `rules.json`.
   - **Rapidez** (4): perfecta hasta 5 segundos y baja hasta 0 cuando está a punto de irse.
   - **Calidad** (3): el nivel del barril o de la cocina. Mejorarlos también los hace más rápidos.
-  - **Limpieza** (2): los clientes dejan manchas en el suelo por donde pasan. Cuenta las que haya al empezar a
-    consumir: ninguna es un 1 y seis, un 0. Tocar una mancha la limpia. Las mesas se recogen solas.
+  - **Ambiente** (3): decoración y suelo juntos. Sin decorar es un 40 %; cada adorno lo sube y las manchas quitan
+    hasta el 70 % de lo que haya. Se puede repetir adorno: suma igual. Los caros decoran más.
+- Los adornos se compran y se colocan al reformar. Ocupan suelo, así que compiten con las mesas.
+- Los clientes dejan manchas por donde pasan, como mucho seis. Cada día empieza limpio. El jugador no limpia: hace
+  falta un empleado. Las mesas se recogen solas.
+- **Nota del día:** la media de todos los clientes. Los que se van sin nada cuentan como 0.
 - **Reputación** («fama», de 0 a 100): cada cliente la acerca un poco a su satisfacción. Quien se va sin nada cuenta como 0.
   Decide cada cuánto llega gente. Las mesas no atraen clientes, pero dan sitio.
-- **Propina:** solo desde un 70 % de satisfacción, y crece hasta el 60 % del precio.
+- **Propina:** solo desde un 60 % de satisfacción, y crece hasta el 60 % del precio.
 - El resumen del día enseña cada nota, para saber qué mejorar.
+
+## Niveles del local
+
+- No bajan nunca. Se sube tras 3 días seguidos con la nota del día que pide el nivel: 55, 65, 75 y 85.
+  Un día por debajo pone la cuenta a cero. La lista está en `levels`, en `rules.json`: se alarga añadiendo líneas.
+- Cada nivel trae más clientes (hasta un 50 % más) y más manchas (hasta dos veces y media).
+- El nivel también dice cuántos empleados caben: 1, 2, 2, 3 y 4.
+
+## Empleados
+
+- Cada día se ofrecen tres, cada uno con su nombre y sus habilidades. Se contratan y se despiden entre jornadas.
+- **Trabajos:** limpieza, barra (prepara y sirve la cerveza) y cocina (prepara y lleva la comida). Cualquiera puede hacer
+  cualquiera. Se cambia cuando se quiera, también en mitad de la jornada: deja lo que tenía entre manos.
+- **Habilidades:** una por trabajo, de 1 a 10. Solo cambian lo rápido que se hace. Con 5 va como el jugador.
+- **Experiencia:** 1 por tarea, en el trabajo que se hace. Con la suficiente, se paga para subir esa habilidad.
+- **Sueldo:** 2 de oro al día por cada punto de habilidad, sumándolas todas. Si no llega el oro, no se queda a deber.
+- Los números están en `jobs` y `staff`, en `rules.json`. Lo que hace cada trabajo, en `core/job.gd`.
+
+## Construcción con imágenes
+
+Cada cosa en venta enseña su modelo y su precio, sin nombre. Las fotos salen solas de los modelos de la skin
+(`ui/thumbnail.gd`). Los iconos de `ui/icons` son propios y valen para cualquier skin.
+
+## Hacia dónde crece (idea del usuario, sin programar)
+
+- Empezar con muy poco: barra pequeña y solo cerveza. La comida llega después.
+- El local se amplía hacia la derecha y hacia abajo. Arriba queda la cocina.
+- Un menú de mejoras para lo de arriba: ampliar la barra y la cocina, o añadir un cuarto de empleados.
+- En el cuarto de empleados se cambian los trabajos, y quizá cada uno va a ponerse el atuendo del suyo.
 
 ## Ideas aceptadas, sin definir (no programar aún)
 
-- **Decoración:** será otra nota de la satisfacción. Objetos que se compran y se colocan al reformar.
-- **Nivel de la taberna:** sube con la reputación y desbloquea productos, zonas y empleados.
+- **Más niveles:** cinco son pocos para un juego completo. Harán falta también más mejoras y adornos.
 - **Cocinar:** una mecánica propia para la comida, no solo esperar y servirla.
 
 ## Ritmo
 
-Con el bot, que juega mejor que una persona, monedas por jornada al décimo día:
+Con el bot, que es más rápido que una persona, comprando mejoras y decoración, en tres partidas simuladas de 16 días:
 
-| Cómo juega | Monedas | Fama |
-|---|---|---|
-| No limpia ni compra | 156 | 60 |
-| Limpia | 166 | 65 |
-| Limpia y mejora los puestos | 242 | 90 |
-
-Hacia los 30 clientes por jornada una persona sola no da más: ahí hacen falta empleados.
+| Empleados | Oro por jornada, antes de sueldos | Sueldos | Nivel |
+|---|---|---|---|
+| Ninguno | 218 a 251 | 0 | 4 |
+| Primero limpieza | 282 a 293 | 78 a 96 | 5 |
+| Primero barra | 316 a 324 | 66 a 74 | 4 o 5 |
 
 ## Hecho
 

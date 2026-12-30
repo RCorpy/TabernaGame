@@ -2,7 +2,7 @@ class_name WorldView
 extends Node3D
 ## Dibuja la jornada en 3D. Solo mira lo que pasa en Day y en Building: no decide nada.
 
-const TABLE_HEIGHT := 1.0
+const TABLE_HEIGHT := ModelBuilder.TABLE_HEIGHT
 ## Lo que se aleja del cliente su plato, hacia la mesa.
 const PLATE_DISTANCE := 0.85
 const ORDER_SCALE := 1.7
@@ -18,7 +18,6 @@ const FARTHEST := 28.0
 const PICK_STATION := 1.3
 const PICK_TABLE := 1.9
 const PICK_PERSON := 0.9
-const PICK_STAIN := 0.9
 const MARK_TIME := 0.5
 ## Separación entre las zonas de la parcela.
 const AREA_GAP := 0.3
@@ -47,6 +46,7 @@ var _orders: Dictionary[Customer, Node3D] = {}
 ## Lo que hay en la mesa de cada sitio y qué es, para cambiarlo solo cuando toca.
 var _plates: Dictionary[Spot, Node3D] = {}
 var _plate_ids: Dictionary[Spot, String] = {}
+var _workers: Dictionary[Worker, CharacterView] = {}
 var _stains: Dictionary[Stain, Node3D] = {}
 
 
@@ -66,12 +66,18 @@ func setup(skin: GameSkin, building: Building) -> void:
 
 func show_day(day: Day) -> void:
 	_day = day
-	for map: Dictionary in [_customers, _orders, _plates, _stains]:
+	for map: Dictionary in [_customers, _orders, _plates, _stains, _workers]:
 		for node: Node in map.values():
 			node.queue_free()
 		map.clear()
 	_plate_ids.clear()
 	_player.position = ModelBuilder.to_3d(day.player.position)
+	for worker in day.workers:
+		var view := CharacterView.new(_skin, _skin.worker_file(worker.employee.variant))
+		add_child(view)
+		view.position = ModelBuilder.to_3d(worker.position)
+		view.add_child(_ring_mesh("good"))
+		_workers[worker] = view
 
 
 func add_item(item: PlacedItem) -> void:
@@ -120,6 +126,16 @@ func zoom(factor: float, at: Vector2) -> void:
 	look_at_ground(_looking_at + before - ground_at(at))
 
 
+## Lo que enseña la cámara, para volver luego a ello: a dónde mira y cuántos metros de alto.
+func view() -> Vector3:
+	return Vector3(_looking_at.x, _looking_at.y, _height)
+
+
+func set_view(new_view: Vector3) -> void:
+	_height = clampf(new_view.z, CLOSEST, FARTHEST)
+	look_at_ground(Vector2(new_view.x, new_view.y))
+
+
 func looking_at() -> Vector2:
 	return _looking_at
 
@@ -147,7 +163,7 @@ func ground_at(screen: Vector2) -> Vector2:
 	return Vector2(hit.x, hit.z)
 
 
-## Lo que se ha tocado durante la jornada: {"item": PlacedItem}, {"spot": Spot}, {"stain": Stain} o vacío si es el suelo.
+## Lo que se ha tocado durante la jornada: {"item": PlacedItem}, {"spot": Spot} o vacío si es el suelo.
 func pick(screen: Vector2) -> Dictionary:
 	return _pick(screen, _pick_options())
 
@@ -170,8 +186,6 @@ func _pick_options() -> Array[Dictionary]:
 	for item in _building.items:
 		if _building.is_workplace(item):
 			options.append({"item": item, "at": ModelBuilder.to_3d(item.position, 0.8), "radius": PICK_STATION})
-	for stain in _day.stains:
-		options.append({"stain": stain, "at": ModelBuilder.to_3d(stain.position), "radius": PICK_STAIN})
 	for customer in _day.customers:
 		if customer.state == Customer.State.WAITING:
 			var spot := customer.waiting_at()
@@ -193,11 +207,9 @@ func mark(point: Vector2) -> void:
 func update(delta: float) -> void:
 	if _day == null:
 		return
-	var player := _day.player
-	_player.position = ModelBuilder.to_3d(player.position)
-	_player.turn_to(player.look, delta)
-	_player.hold(player.carrying)
-	_player.play("walk" if player.is_walking() else "work" if player.working else "idle")
+	_update_worker(_player, _day.player, delta)
+	for worker in _workers:
+		_update_worker(_workers[worker], worker, delta)
 	_update_making()
 	for customer in _customers.keys():
 		if not _day.customers.has(customer):
@@ -221,6 +233,13 @@ func ground_to_screen(point: Vector2) -> Vector2:
 
 func head_position(point: Vector2) -> Vector2:
 	return camera.unproject_position(ModelBuilder.to_3d(point, ORDER_HEIGHT))
+
+
+func _update_worker(view: CharacterView, worker: Worker, delta: float) -> void:
+	view.position = ModelBuilder.to_3d(worker.position)
+	view.turn_to(worker.look, delta)
+	view.hold(worker.carrying)
+	view.play("walk" if worker.is_walking() else "work" if worker.working else "idle")
 
 
 func _update_customer(customer: Customer, delta: float) -> void:
@@ -291,34 +310,9 @@ func _update_stains() -> void:
 			_stains.erase(stain)
 	for stain in _day.stains:
 		if not _stains.has(stain):
-			_stains[stain] = _stain_mesh(stain)
+			_stains[stain] = ModelBuilder.build_stain(_skin, stain.variant)
+			_stains[stain].position = ModelBuilder.to_3d(stain.position, 0.07)
 			add_child(_stains[stain])
-
-
-## Un charco: un círculo grande y unas gotas alrededor, distintas en cada mancha.
-func _stain_mesh(stain: Stain) -> Node3D:
-	var root := Node3D.new()
-	root.position = ModelBuilder.to_3d(stain.position, 0.07)
-	var rng := RandomNumberGenerator.new()
-	rng.seed = stain.variant
-	var material := StandardMaterial3D.new()
-	material.albedo_color = _skin.color("stain")
-	for i in 6:
-		var drop := MeshInstance3D.new()
-		var disc := CylinderMesh.new()
-		var radius := 0.42 if i == 0 else rng.randf_range(0.1, 0.26)
-		disc.top_radius = radius
-		disc.bottom_radius = radius
-		disc.height = 0.02
-		disc.radial_segments = 14
-		disc.rings = 0
-		drop.mesh = disc
-		drop.material_override = material
-		drop.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		if i > 0:
-			drop.position = Vector3(rng.randf_range(0.35, 0.65), 0, 0).rotated(Vector3.UP, rng.randf() * TAU)
-		root.add_child(drop)
-	return root
 
 
 ## Vuelve a dibujar el local, tras cambiar de tamaño.
@@ -379,15 +373,8 @@ func _add_plane(at: Vector2, size: Vector2, height: float, color: Color) -> Mesh
 	return plane
 
 
-## El mueble y sus asientos, sin girar y alrededor del centro.
 func _build_item(item: PlacedItem) -> Node3D:
-	var data := _building.rules.kind(item.kind)
-	var size := GameRules.point(data["size"])
-	var root := ModelBuilder.build(_skin, item.kind, Vector3(size.x, TABLE_HEIGHT, size.y))
-	for seat: Dictionary in data.get("spots", []):
-		var node := ModelBuilder.build(_skin, "spot", Vector3(0.6, 0.5, 0.6))
-		node.position = ModelBuilder.to_3d(GameRules.point(seat["position"]))
-		root.add_child(node)
+	var root := ModelBuilder.build_item(_skin, _building.rules.kind(item.kind))
 	_room_root.add_child(root)
 	return root
 
@@ -399,8 +386,8 @@ func _place(id: String, at: Vector2, box: Vector3) -> Node3D:
 	return node
 
 
-## Un aro en el suelo: bajo el jugador, para verlo de un vistazo, y donde se toca.
-func _ring_mesh() -> MeshInstance3D:
+## Un aro en el suelo: bajo el jugador y los empleados, para verlos de un vistazo, y donde se toca.
+func _ring_mesh(color := "accent") -> MeshInstance3D:
 	var mark := MeshInstance3D.new()
 	var ring := TorusMesh.new()
 	ring.inner_radius = 0.6
@@ -411,7 +398,7 @@ func _ring_mesh() -> MeshInstance3D:
 	mark.scale.y = 0.2
 	mark.position.y = 0.08
 	var material := StandardMaterial3D.new()
-	material.albedo_color = _skin.color("accent")
+	material.albedo_color = _skin.color(color)
 	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	mark.material_override = material
 	mark.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

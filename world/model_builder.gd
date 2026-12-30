@@ -1,6 +1,8 @@
 class_name ModelBuilder
 ## Convierte lo que dice la skin en nodos 3D.
 
+const TABLE_HEIGHT := 1.0
+
 
 ## Junta las piezas de un modelo. Si la skin no lo trae, una caja: se puede jugar igual.
 static func build(skin: GameSkin, id: String, box := Vector3(0.4, 0.4, 0.4)) -> Node3D:
@@ -13,6 +15,17 @@ static func build(skin: GameSkin, id: String, box := Vector3(0.4, 0.4, 0.4)) -> 
 	mesh.mesh.size = box
 	mesh.position.y = box.y / 2.0
 	root.add_child(mesh)
+	return root
+
+
+## Un mueble de las reglas y sus asientos, sin girar y alrededor del centro.
+static func build_item(skin: GameSkin, data: Dictionary) -> Node3D:
+	var size := GameRules.point(data["size"])
+	var root := build(skin, data["id"], Vector3(size.x, TABLE_HEIGHT, size.y))
+	for seat: Dictionary in data.get("spots", []):
+		var node := build(skin, "spot", Vector3(0.6, 0.5, 0.6))
+		node.position = to_3d(GameRules.point(seat["position"]))
+		root.add_child(node)
 	return root
 
 
@@ -42,3 +55,28 @@ static func to_3d(point: Vector2, height: float = 0.0) -> Vector3:
 ## Giro de alguien que mira hacia ahí.
 static func angle(look: Vector2) -> float:
 	return atan2(look.x, look.y)
+
+
+## Un charco: un círculo grande y unas gotas alrededor, distintas en cada mancha.
+static func build_stain(skin: GameSkin, variant: int) -> Node3D:
+	var root := Node3D.new()
+	var rng := RandomNumberGenerator.new()
+	rng.seed = variant
+	var material := StandardMaterial3D.new()
+	material.albedo_color = skin.color("stain")
+	for i in 6:
+		var drop := MeshInstance3D.new()
+		var disc := CylinderMesh.new()
+		var radius := 0.42 if i == 0 else rng.randf_range(0.1, 0.26)
+		disc.top_radius = radius
+		disc.bottom_radius = radius
+		disc.height = 0.02
+		disc.radial_segments = 14
+		disc.rings = 0
+		drop.mesh = disc
+		drop.material_override = material
+		drop.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		if i > 0:
+			drop.position = Vector3(rng.randf_range(0.35, 0.65), 0, 0).rotated(Vector3.UP, rng.randf() * TAU)
+		root.add_child(drop)
+	return root

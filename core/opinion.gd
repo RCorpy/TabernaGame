@@ -10,6 +10,11 @@ static func speed(rules: GameRules, waited: float) -> float:
 	return clampf(inverse_lerp(float(rules.customer["patience"]), fast, waited), 0.0, 1.0)
 
 
+## Nota por el ambiente: la decoración la sube y las manchas estropean lo que haya. Las dos van de 0 a 1.
+static func ambience(rules: GameRules, decoration: float, dirt: float) -> float:
+	return lerpf(float(rules.ambience["base"]), 1.0, decoration) * (1.0 - float(rules.ambience["dirt"]) * dirt)
+
+
 ## La media de las notas, contando lo que pesa cada una.
 static func satisfaction(rules: GameRules, scores: Dictionary) -> float:
 	var total := 0.0

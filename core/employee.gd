@@ -1,0 +1,68 @@
+class_name Employee
+extends RefCounted
+## Alguien contratado, o que se ofrece. Esto es lo que se guarda; en la jornada lo mueve un Worker.
+
+## Número para elegir su nombre y su aspecto. El motor no sabe cuáles son.
+var variant: int = 0
+## Trabajo -> lo bien que se le da, desde 1. Solo cambia lo rápido que lo hace.
+var skills: Dictionary[String, int] = {}
+## Trabajo -> tareas hechas desde la última mejora en él.
+var experience: Dictionary[String, int] = {}
+## El trabajo que tiene asignado.
+var job: String
+
+
+## Lo que valen todas sus habilidades juntas: de ahí sale su sueldo.
+func total_skill() -> int:
+	var total := 0
+	for id in skills:
+		total += skills[id]
+	return total
+
+
+func best_job() -> String:
+	var best := ""
+	for id in skills:
+		if best.is_empty() or skills[id] > skills[best]:
+			best = id
+	return best
+
+
+## Lo rápido que hace su trabajo de ahora. 1 es como el jugador.
+func pace(rules: GameRules) -> float:
+	return float(rules.staff["pace"]) + float(rules.staff["pace_per_skill"]) * skills.get(job, 1)
+
+
+static func random(rules: GameRules, rng: RandomNumberGenerator, new_variant: int) -> Employee:
+	var employee := Employee.new()
+	employee.variant = new_variant
+	for data in rules.jobs:
+		employee.skills[data["id"]] = rng.randi_range(1, int(rules.staff["start_skill_max"]))
+		employee.experience[data["id"]] = 0
+	employee.job = employee.best_job()
+	return employee
+
+
+func to_data() -> Dictionary:
+	return {"variant": variant, "skills": skills, "experience": experience, "job": job}
+
+
+## null si lo guardado no vale. Un trabajo que antes no existía empieza en 1.
+static func from_data(rules: GameRules, data: Variant) -> Employee:
+	if not data is Dictionary or not data.get("skills") is Dictionary:
+		return null
+	var employee := Employee.new()
+	employee.variant = maxi(_int(data.get("variant")), 0)
+	var done: Variant = data.get("experience")
+	for item in rules.jobs:
+		var id: String = item["id"]
+		employee.skills[id] = clampi(_int(data["skills"].get(id)), 1, int(rules.staff["skill_max"]))
+		employee.experience[id] = maxi(_int(done.get(id)) if done is Dictionary else 0, 0)
+	employee.job = str(data.get("job"))
+	if not employee.skills.has(employee.job):
+		employee.job = employee.best_job()
+	return employee
+
+
+static func _int(value: Variant) -> int:
+	return int(value) if value is float or value is int else 0

@@ -18,7 +18,6 @@ const SPOT_REACH := 1.3
 const SIT_REACH := 1.3
 ## Por encima del mostrador se llega más lejos.
 const COUNTER_REACH := 4.7
-const STAIN_REACH := 0.9
 ## Si se toca un sitio ocupado, a qué distancia vale quedarse.
 const POINT_REACH := 1.6
 ## Segundos junto a la papelera para tirar un producto.
@@ -30,6 +29,7 @@ var rules: GameRules
 var building: Building
 var room: Room
 var player: Worker
+var workers: Array[Worker] = []
 ## Asientos y huecos del mostrador.
 var spots: Array[Spot] = []
 var counter_spots: Array[Spot] = []
@@ -47,19 +47,25 @@ var tips: float = 0.0
 var reputation: float
 ## La suma de cada nota de los clientes atendidos.
 var score_totals: Dictionary[String, float] = {}
+var satisfaction_total: float = 0.0
 var served: int = 0
 var lost: int = 0
 ## Los que no llegaron a entrar, al ver la cola.
 var turned_away: int = 0
 
 var _rng: RandomNumberGenerator
+## No cambia durante la jornada.
+var _decoration: float
+## Lo que cambia con el nivel del local.
+var _level_data: Dictionary
 var _next_arrival: float
 ## Segundos que tienen que andar los clientes, entre todos, hasta la próxima mancha.
 var _next_stain: float
 
 
-func _init(new_building: Building, rng: RandomNumberGenerator, start_reputation: float) -> void:
+func _init(new_building: Building, rng: RandomNumberGenerator, start_reputation: float, level: int = 1, employees: Array[Employee] = []) -> void:
 	reputation = start_reputation
+	_level_data = new_building.rules.levels[level - 1]
 	building = new_building
 	rules = building.rules
 	_rng = rng
@@ -74,6 +80,9 @@ func _init(new_building: Building, rng: RandomNumberGenerator, start_reputation:
 	time_left = rules.day["seconds"]
 	_next_arrival = rules.day["first_arrival"]
 	_next_stain = _stain_seconds()
+	_decoration = building.decoration()
+	for employee in employees:
+		workers.append(_new_worker(employee))
 
 
 ## El jugador va a un punto del suelo. False si no se puede.
@@ -96,19 +105,11 @@ func send_to_spot(spot: Spot) -> bool:
 	return _send(room.path_to_reach(player.position, Rect2(spot.position, Vector2.ZERO), spot.reach), null)
 
 
-## El jugador va a limpiar una mancha.
-func send_to_stain(stain: Stain) -> bool:
-	if player.stain == stain:
-		return true
-	return _send(room.path_to_reach(player.position, Rect2(stain.position, Vector2.ZERO), STAIN_REACH), null, stain)
-
-
-func _send(path: PackedVector2Array, task: PlacedItem, stain: Stain = null) -> bool:
+func _send(path: PackedVector2Array, task: PlacedItem) -> bool:
 	if path.is_empty():
 		return false
 	player.go(path)
 	player.task = task
-	player.stain = stain
 	player.working = false
 	player.progress = 0.0
 	return true
@@ -119,6 +120,9 @@ func step(delta: float) -> void:
 		return
 	_step_clock(delta)
 	_step_player(delta)
+	for worker in workers:
+		Job.step(self, worker, delta)
+		_serve(worker)
 	_advance_queue()
 	for customer: Customer in customers.duplicate():
 		_step_customer(customer, delta)
@@ -132,7 +136,31 @@ func clear() -> void:
 	for spot in spots + counter_spots:
 		spot.customer = null
 	queue.clear()
+	for worker in workers:
+		worker.customer = null
 	customers.clear()
+
+
+## Los empleados esperan en la zona de empleados, o en la puerta si no la hay.
+func _new_worker(employee: Employee) -> Worker:
+	var start := room.entrance()
+	for id in building.areas:
+		if building.area(id).get("staff", false):
+			var path := room.path_to_reach(start, Rect2(building.area_rect(id).get_center(), Vector2.ZERO), POINT_REACH)
+			start = start if path.is_empty() else path[-1]
+			break
+	var worker := Worker.new(rules.staff, start)
+	worker.employee = employee
+	worker.start_job(rules)
+	return worker
+
+
+## Cambia de trabajo a un empleado, también en mitad de la jornada.
+func set_job(worker: Worker, job: String) -> void:
+	if worker.employee.job == job:
+		return
+	worker.employee.job = job
+	worker.start_job(rules)
 
 
 func _step_clock(delta: float) -> void:
@@ -145,7 +173,7 @@ func _step_clock(delta: float) -> void:
 		return
 	_next_arrival -= delta
 	if _next_arrival <= 0.0 and _add_customer():
-		_next_arrival = Opinion.arrival_seconds(rules, reputation) * _rng.randf_range(0.7, 1.3)
+		_next_arrival = Opinion.arrival_seconds(rules, reputation) / float(_level_data["customers"]) * _rng.randf_range(0.7, 1.3)
 
 
 ## False si no queda sitio: entrará en cuanto lo haya.
@@ -230,15 +258,11 @@ func _random_product() -> String:
 
 func _step_player(delta: float) -> void:
 	var arrived := player.walk(player.speed * delta)
-	_serve()
+	_serve(player)
 	var at_task := arrived and player.task != null
 	var at_bin := at_task and player.task.kind == Building.BIN
-	var at_stain := arrived and player.stain != null
-	player.working = at_stain or (at_task and not at_bin and not player.is_full())
-	if at_stain:
-		player.look = player.position.direction_to(player.stain.position)
-		_clean(delta)
-	elif player.working:
+	player.working = at_task and not at_bin and not player.is_full()
+	if player.working:
 		_look_at_task()
 		_work(delta)
 	elif at_bin:
@@ -251,15 +275,15 @@ func _look_at_task() -> void:
 
 
 ## Sirve a quien pille al lado, también de camino.
-func _serve() -> void:
+func _serve(person: Worker) -> void:
 	for customer in customers:
 		if customer.state != Customer.State.WAITING:
 			continue
 		var place := customer.waiting_at()
-		if player.carrying.has(customer.product) and player.position.distance_to(place.position) <= place.reach:
-			player.carrying.erase(customer.product)
+		if person.carrying.has(customer.product) and person.position.distance_to(place.position) <= place.reach:
+			person.carrying.erase(customer.product)
 			customer.scores["speed"] = Opinion.speed(rules, float(rules.customer["patience"]) - customer.time_left)
-			customer.scores["quality"] = building.level_data(_station_of(customer.product))["quality"]
+			customer.scores["quality"] = building.level_data(station_of(customer.product))["quality"]
 			if customer.counter != null:
 				customer.state = Customer.State.CARRYING
 				customer.go(_path_to_seat(customer, customer.position))
@@ -267,11 +291,13 @@ func _serve() -> void:
 			else:
 				_start_consuming(customer)
 			customer_served.emit(customer)
+			if person.employee != null:
+				person.finish_task()
 
 
 func _start_consuming(customer: Customer) -> void:
 	customer.state = Customer.State.CONSUMING
-	customer.scores["clean"] = cleanliness()
+	customer.scores["ambience"] = Opinion.ambience(rules, _decoration, dirt())
 	customer.position = customer.spot.position
 	customer.look = customer.spot.look
 	customer.time_left = rules.customer["consume_seconds"]
@@ -283,27 +309,17 @@ func _free_counter(customer: Customer) -> void:
 		customer.counter = null
 
 
-func _station_of(product: String) -> PlacedItem:
+## El puesto donde se prepara algo.
+func station_of(product: String) -> PlacedItem:
 	for item in building.items:
 		if item.kind == rules.product(product)["station"]:
 			return item
 	return null
 
 
-## De 1, sin manchas, a 0, con "limit" o más.
-func cleanliness() -> float:
-	return clampf(1.0 - stains.size() / float(rules.stains["limit"]), 0.0, 1.0)
-
-
-## Se puede limpiar con las manos ocupadas.
-func _clean(delta: float) -> void:
-	player.progress += delta / float(rules.player["clean_seconds"])
-	if player.progress < 1.0:
-		return
-	stains.erase(player.stain)
-	player.stain = null
-	player.progress = 0.0
-	player.working = false
+## De 0, sin manchas, a 1, con "limit" o más.
+func dirt() -> float:
+	return clampf(stains.size() / float(rules.stains["limit"]), 0.0, 1.0)
 
 
 ## Cuanta más gente anda por dentro, antes se ensucia el suelo.
@@ -321,7 +337,7 @@ func _step_stains(customer: Customer, delta: float) -> void:
 
 
 func _stain_seconds() -> float:
-	return float(rules.stains["seconds"]) * _rng.randf_range(0.6, 1.4)
+	return float(rules.stains["seconds"]) / float(_level_data["stains"]) * _rng.randf_range(0.6, 1.4)
 
 
 ## Lo que está preparando el jugador, o "" si nada.
@@ -334,11 +350,16 @@ func product_in_progress() -> String:
 	return ""
 
 
+## Lo que se tarda en preparar algo, según el nivel de su puesto.
+func making_seconds(product: String) -> float:
+	return float(rules.product(product)["seconds"]) / float(building.level_data(station_of(product))["speed"])
+
+
 func _work(delta: float) -> void:
 	var product := product_in_progress()
 	if product.is_empty():
 		return
-	player.progress += delta * float(building.level_data(player.task)["speed"]) / float(rules.product(product)["seconds"])
+	player.progress += delta / making_seconds(product)
 	if player.progress >= 1.0:
 		player.progress = 0.0
 		player.carrying.append(product)
@@ -403,12 +424,18 @@ func _pay(customer: Customer) -> void:
 	for id in customer.scores:
 		score_totals[id] = score_totals.get(id, 0.0) + customer.scores[id]
 	var satisfaction := Opinion.satisfaction(rules, customer.scores)
+	satisfaction_total += satisfaction
 	reputation = Opinion.new_reputation(rules, reputation, satisfaction)
 	var price: float = rules.product(customer.product)["price"]
 	var tip := Opinion.tip(rules, price, satisfaction)
 	tips += tip
 	earned += price + tip
 	money_earned.emit(price, tip, satisfaction, customer.position)
+
+
+## La nota del día, de 0 a 1. Los que se van sin nada cuentan como un 0.
+func grade() -> float:
+	return satisfaction_total / maxi(served + lost, 1)
 
 
 ## La nota media de los clientes atendidos en algo, de 0 a 1.

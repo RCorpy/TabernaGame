@@ -132,6 +132,14 @@ func upgrade_cost(item: PlacedItem) -> float:
 	return list[item.level]["cost"] if item.level < list.size() else INF
 
 
+## Lo decorado que está, de 0 a 1. Se puede repetir el mismo adorno: cada uno suma lo suyo.
+func decoration() -> float:
+	var total := 0.0
+	for item in items:
+		total += float(rules.kind(item.kind).get("decor", 0.0))
+	return clampf(total / float(rules.ambience["full_decor"]), 0.0, 1.0)
+
+
 ## True si no se puede mover.
 func is_fixed(item: PlacedItem) -> bool:
 	return rules.kind(item.kind).get("fixed", false)

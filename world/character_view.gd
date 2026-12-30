@@ -31,6 +31,12 @@ func _init(skin: GameSkin, file: String) -> void:
 	_player.add_animation_library("", _library(skin))
 
 
+# Desde el primer momento en su postura, y no con los brazos en cruz.
+func _ready() -> void:
+	if _player != null:
+		_player.advance(0.0)
+
+
 ## Nombres: los de "animations" en la skin, y los mismos con "_carry" para ir cargado.
 func play(id: String) -> void:
 	if not _held.is_empty() and _player != null and _player.has_animation(id + "_carry"):
