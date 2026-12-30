@@ -1,0 +1,26 @@
+class_name Stock
+extends RefCounted
+## Las raciones que quedan en un puesto. Al acabarse hay que llenarlo otra vez: guisar o cambiar el barril.
+
+var left: int
+var most: int
+## Segundos que cuesta llenarlo y cuánto va hecho, de 0 a 1. Si se deja a medias, no se pierde.
+var seconds: float
+var progress: float = 0.0
+
+
+func _init(data: Dictionary) -> void:
+	most = int(data["servings"])
+	seconds = data["seconds"]
+	left = most if data.get("starts_full", false) else 0
+
+
+func is_empty() -> bool:
+	return left == 0
+
+
+func fill(amount: float) -> void:
+	progress += amount
+	if progress >= 1.0:
+		progress = 0.0
+		left = most

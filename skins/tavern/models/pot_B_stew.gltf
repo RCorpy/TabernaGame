@@ -15,7 +15,7 @@
     "nodes" : [
         {
             "mesh" : 0,
-            "name" : "pot_A_stew"
+            "name" : "pot_B_stew"
         }
     ],
     "materials" : [
@@ -32,7 +32,7 @@
     ],
     "meshes" : [
         {
-            "name" : "Cylinder.231",
+            "name" : "Cylinder.002",
             "primitives" : [
                 {
                     "attributes" : {
@@ -130,7 +130,7 @@
     "buffers" : [
         {
             "byteLength" : 27064,
-            "uri" : "pot_A_stew.bin"
+            "uri" : "pot_B_stew.bin"
         }
     ]
 }

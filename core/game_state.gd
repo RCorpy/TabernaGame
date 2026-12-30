@@ -9,7 +9,7 @@ var reputation: float
 var day_number: int = 1
 ## Nivel del local, desde 1. No baja nunca.
 var level: int = 1
-## Días seguidos con la nota que pide el nivel siguiente.
+## Días seguidos con la nota que pide el nivel siguiente, si pide nota.
 var streak: int = 0
 var building: Building
 var employees: Array[Employee] = []
@@ -36,9 +36,13 @@ func end_day(earned: float, new_reputation: float, grade: float) -> bool:
 	_find_candidates()
 	if is_top_level():
 		return false
-	streak = streak + 1 if roundi(grade * 100.0) >= next_grade() else 0
-	if streak < rules.level_days:
-		return false
+	if next_reputation() > 0:
+		if roundi(reputation * 100.0) < next_reputation():
+			return false
+	else:
+		streak = streak + 1 if roundi(grade * 100.0) >= next_grade() else 0
+		if streak < rules.level_days:
+			return false
 	streak = 0
 	level += 1
 	return true
@@ -68,7 +72,14 @@ func hire(candidate: Employee) -> bool:
 	money -= cost
 	candidates.erase(candidate)
 	employees.append(candidate)
+	_give_possible_job(candidate)
 	return true
+
+
+## Si su trabajo aún no se puede hacer aquí, le da el que mejor se le dé de los demás.
+func _give_possible_job(employee: Employee) -> void:
+	if not building.can_do(employee.job):
+		employee.job = employee.best_job(employee.skills.keys().filter(building.can_do))
 
 
 func dismiss(employee: Employee) -> void:
@@ -117,18 +128,42 @@ func is_top_level() -> bool:
 	return level >= rules.levels.size()
 
 
+## Los clientes que se esperan en la próxima jornada. No se enseña: servirá para la publicidad.
+func expected_customers() -> int:
+	return Opinion.expected_customers(rules, reputation, level)
+
+
+## La fama que pide el nivel siguiente, de 0 a 100. 0 si lo que pide es nota.
+func next_reputation() -> int:
+	return int(rules.levels[level - 1].get("next_reputation", 0))
+
+
 ## La nota del día que pide el nivel siguiente, de 0 a 100.
 func next_grade() -> int:
 	return int(rules.levels[level - 1].get("next_grade", 0))
 
 
-## Compra una zona entera. False si no llega el dinero o no toca al local.
+## True si el local ya tiene el nivel que pide esa zona.
+func is_unlocked(area: String) -> bool:
+	return level >= int(building.area(area).get("level", 1))
+
+
+## Las zonas que se abren justo en el nivel de ahora.
+func new_areas() -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	for data: Dictionary in rules.room["areas"]:
+		if int(data.get("level", 1)) == level:
+			result.append(data)
+	return result
+
+
+## Compra una zona entera. False si no llega el dinero, no toca al local o pide más nivel.
 func buy_area(id: String) -> bool:
 	var cost: float = building.area(id).get("cost", INF)
-	if money < cost or not building.available_areas().has(id):
+	if money < cost or not building.available_areas().has(id) or not is_unlocked(id):
 		return false
 	money -= cost
-	building.areas.append(id)
+	building.add_area(id)
 	return true
 
 
@@ -176,8 +211,11 @@ func restore(data: Dictionary) -> void:
 	var saved := Building.new(rules)
 	if saved.restore(data.get("areas"), data.get("items")):
 		building = saved
+		money += saved.removed_value
 	else:
 		money += building.refund(data.get("areas"), data.get("items"))
+	for employee in employees:
+		_give_possible_job(employee)
 
 
 func _read_employees(list: Variant, most: int) -> Array[Employee]:

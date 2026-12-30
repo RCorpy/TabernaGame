@@ -5,27 +5,28 @@ var _failed := 0
 
 
 func _initialize() -> void:
-	_test_rules()
-	_test_skins_are_complete()
-	_test_same_rules_other_skin()
-	_test_skin_per_export()
-	_test_save()
-	_test_room()
-	_test_building()
-	_test_shopping()
-	_test_counter()
-	_test_queue()
-	_test_opinion()
-	_test_decoration()
-	_test_levels()
-	_test_cleaning()
-	_test_jobs()
-	_test_employees()
-	_test_orders()
-	_test_day()
-	_test_world_without_models()
+	var tests: Array[Callable] = [
+		_test_rules, _test_skins_are_complete, _test_same_rules_other_skin, _test_skin_per_export, _test_save,
+		_test_room, _test_building, _test_shopping, _test_kitchen, _test_queue, _test_opinion, _test_crowd, _test_stock, _test_decoration,
+		_test_levels, _test_employees, _test_orders, _test_world_without_models,
+		_test_counter, _test_cleaning, _test_jobs, _test_day,
+	]
+	# Con «-- 0 4» hace solo la primera de cuatro partes, para lanzar las cuatro a la vez.
+	var args := OS.get_cmdline_user_args()
+	var part := int(args[0]) if args.size() == 2 else 0
+	var parts := int(args[1]) if args.size() == 2 else 1
+	for i in tests.size():
+		if i % parts == part:
+			tests[i].call()
 	print("Pruebas correctas" if _failed == 0 else "%d fallos" % _failed)
 	quit(1 if _failed > 0 else 0)
+
+
+## Un local con la cocina ya comprada.
+func _with_kitchen() -> Building:
+	var building := Building.new(GameRules.from_file())
+	building.add_area("area_5")
+	return building
 
 
 func _test_rules() -> void:
@@ -86,11 +87,14 @@ func _test_room() -> void:
 	var building := Building.new(GameRules.from_file())
 	_check(building.available_areas() == ["area_3", "area_4", "area_5"], "solo se ofrecen zonas pegadas al local")
 	_check_room(building, "al empezar")
-	building.areas.append("area_4")
+	_check_room(_with_kitchen(), "con cocina")
+	building.add_area("area_4")
 	_check_room(building, "ampliado al fondo")
 	_check(building.available_areas().size() == 3, "ampliar ofrece zonas nuevas")
 	_check(not Room.new(building).path(Vector2(10, 12), Vector2(13, 5)).is_empty(), "se entra en la ampliación")
-	building.areas.append("area_3")
+	building.add_area("area_5")
+	_check_room(building, "con cocina y ampliado")
+	building.add_area("area_3")
 	var hidden := Room.new(building).walls().filter(func(w: Dictionary) -> bool:
 		return w["cell"] == Vector2i(4, 2) and w["side"] == Vector2i.UP)
 	_check(hidden[0]["low"], "una pared que taparía otra sala es baja")
@@ -120,7 +124,7 @@ func _test_building() -> void:
 	table.turn = 1
 	_check(building.seats(table)[0]["position"].is_equal_approx(Vector2(10, 8.5)), "asiento girado")
 	_check(building.seats(table)[0]["look"].is_equal_approx(Vector2(0, 1)), "el asiento girado mira a la mesa")
-	var item := building.items[5]
+	var item := building.items[4]
 	item.position = building.items[0].position
 	_check(not building.fits(item), "no se puede poner encima de otro")
 	item.position = Vector2(16, 14)
@@ -129,8 +133,107 @@ func _test_building() -> void:
 	_check(building.fits(item) and not building.is_usable(), "no se puede tapar la puerta")
 	item.position = Vector2(2, 16)
 	_check(not building.fits(item), "las mesas no van en la zona de empleados")
-	building.items[3].position = Vector2(8, 16)
-	_check(not building.fits(building.items[3]), "la cocina no sale de la zona de empleados")
+	var kitchen := _with_kitchen()
+	var stove := kitchen.station_of("product_2")
+	stove.position = Vector2(1, 11)
+	_check(not kitchen.fits(stove), "el fogón no sale de la cocina, ni siquiera a la barra")
+
+
+## Sin cocina solo se sirve lo de la barra. La cocina pide nivel, trae el fogón y va aparte de la sala.
+func _test_kitchen() -> void:
+	var state := GameState.new(GameRules.from_file())
+	state.money = 2000.0
+	_check(not state.building.can_do("job_3") and state.building.can_do("job_1") and state.building.can_do("job_2"), "sin fogón no hay trabajo de cocina")
+	var candidate := state.candidates[0]
+	candidate.job = "job_3"
+	_check(state.hire(candidate) and candidate.job != "job_3", "a quien cocina se le da otro trabajo si no hay cocina")
+	_check(not state.buy_area("area_5"), "la cocina pide más nivel")
+	_check(_orders(state.building).keys() == ["product_1"], "sin cocina nadie pide comida")
+	state.level = 2
+	_check(state.buy_area("area_5") and state.building.can_do("job_3") and state.building.is_usable(), "la cocina trae el fogón y se llega")
+	_check(_orders(state.building).size() == 2, "con cocina se pide de todo")
+	var room := Room.new(state.building)
+	_check(not room.is_free(Vector2(6, 8)) and not room.is_free(Vector2(8, 4)) and room.is_free(Vector2(2, 8)), "la cocina solo se abre a la barra")
+	# Guardar y cargar con la cocina, y una partida de cuando la olla estaba en la barra.
+	var loaded := GameState.new(state.rules)
+	loaded.restore(JSON.parse_string(JSON.stringify(state.to_data())))
+	_check(loaded.building.can_do("job_3") and loaded.money == state.money, "la cocina se guarda")
+	var old: Dictionary = JSON.parse_string(JSON.stringify(GameState.new(state.rules).to_data()))
+	old["money"] = 100.0
+	old["items"].insert(3, {"kind": "station_2", "position": [1.0, 11.0], "turn": 0.0, "level": 2.0})
+	loaded = GameState.new(state.rules)
+	loaded.restore(old)
+	_check(not loaded.building.can_do("job_3") and loaded.money == 180.0 and loaded.building.items.size() == 6, "la olla antigua se retira y se devuelve su mejora")
+	old["areas"].append("area_5")
+	loaded = GameState.new(state.rules)
+	loaded.restore(old)
+	_check(loaded.building.can_do("job_3") and loaded.building.station_of("product_2").level == 2 and loaded.building.is_usable(), "la olla antigua pasa a la cocina")
+
+
+## La jornada dura según los clientes que vengan, y vienen todos los anunciados.
+func _test_crowd() -> void:
+	var rules := GameRules.from_file()
+	var times: Array[float] = []
+	for level: int in [1, 5]:
+		var rng := RandomNumberGenerator.new()
+		rng.seed = level
+		var state := GameState.new(rules)
+		state.level = level
+		var day := Day.new(state.building, rng, state.reputation, level)
+		var bot := TestBot.new(day)
+		var time := 0.0
+		var before := day.remaining()
+		_check(before == 1.0, "la barra empieza llena")
+		while not day.is_finished and time < 600.0:
+			bot.think()
+			day.step(0.02)
+			time += 0.02
+			_check(day.remaining() <= before, "la barra solo baja")
+			before = day.remaining()
+		_check(absf(day.total_customers - state.expected_customers()) <= ceilf(state.expected_customers() * 0.1), "vienen más o menos los anunciados")
+		_check(day.served + day.lost + day.turned_away == day.total_customers, "cada cliente cuenta una vez")
+		times.append(time)
+	_check(times[1] > times[0] * 1.5, "con más clientes la jornada dura más: %s" % [times])
+
+
+## Los puestos se gastan por raciones y hay que llenarlos. Lo que se deja a medias no se pierde.
+func _test_stock() -> void:
+	var day := _day_with([], 1)
+	var pot := day.building.station_of("product_2")
+	var keg := day.building.station_of("product_1")
+	_check(day.stocks[pot].is_empty() and day.stocks[keg].left == day.stocks[keg].most, "la olla empieza vacía y el barril, lleno")
+	var cook := Worker.new(day.rules.player, Vector2.ZERO)
+	_check(not day.prepare(cook, "product_2", 5.0) and day.stocks[pot].progress > 0.0, "guisar lleva su tiempo")
+	var helper := Worker.new(day.rules.player, Vector2.ZERO)
+	var before := day.stocks[pot].progress
+	day.prepare(helper, "product_2", 5.0)
+	_check(day.stocks[pot].progress > before, "otro puede seguir con lo que está a medias")
+	day.prepare(cook, "product_2", 100.0)
+	_check(day.stocks[pot].left == day.stocks[pot].most and cook.carrying.is_empty(), "al terminar hay un puchero entero")
+	for i in day.stocks[pot].most:
+		_check(day.prepare(cook, "product_2", 100.0), "llenar un plato gasta una ración")
+	_check(day.stocks[pot].is_empty() and cook.carrying.size() == day.stocks[pot].most, "salen justo las raciones que caben")
+	day.player.carrying.append("product_2")
+	day.stocks[keg].left = 0
+	day.send_to_item(keg)
+	for i in 600:
+		day.step(0.02)
+	_check(day.stocks[keg].left == day.stocks[keg].most and day.player.carrying.size() == 1, "se cambia el barril aunque se lleve algo en las manos")
+	day.clear()
+
+
+## Lo que se pide en una jornada.
+func _orders(building: Building) -> Dictionary[String, bool]:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 2
+	var day := Day.new(building, rng, 1.0)
+	var seen: Dictionary[String, bool] = {}
+	for i in 3000:
+		day.step(0.04)
+		for customer in day.customers:
+			seen[customer.product] = true
+	day.clear()
+	return seen
 
 
 func _test_shopping() -> void:
@@ -170,7 +273,6 @@ func _test_counter() -> void:
 		var rng := RandomNumberGenerator.new()
 		rng.seed = i
 		var day := Day.new(Building.new(GameRules.from_file()), rng, 0.3)
-		day.rules.products.remove_at(1)
 		var bot := TestBot.new(day)
 		var seen: Dictionary[int, bool] = {}
 		var stood := true
@@ -196,13 +298,12 @@ func _test_queue() -> void:
 	state.buy_area("area_3")
 	for i in 3:
 		_check(state.buy_item("furniture_1", Vector2(15, 14)) != null, "hay sitio para más mesas")
-	state.rules.products.remove_at(1)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 1
-	var day := Day.new(state.building, rng, 1.0)
+	var day := Day.new(state.building, rng, 1.0, 5)
 	var longest := 0
 	var before: Dictionary[Customer, Vector2] = {}
-	for i in 9000:
+	for i in 20000:
 		day.step(0.02)
 		longest = maxi(longest, day.queue.size())
 		for customer in day.customers:
@@ -214,7 +315,7 @@ func _test_queue() -> void:
 	day.clear()
 	# Una partida anterior con una mesa donde ahora hay cola.
 	var data: Dictionary = JSON.parse_string(JSON.stringify(GameState.new(GameRules.from_file()).to_data()))
-	data["items"][5]["position"] = [8, 17]
+	data["items"][4]["position"] = [8, 17]
 	data["items"][2]["position"] = [4, 14]
 	var loaded := GameState.new(GameRules.from_file())
 	loaded.restore(data)
@@ -235,7 +336,7 @@ func _test_opinion() -> void:
 		worse[id] = 0.0
 		_check(Opinion.satisfaction(rules, worse) < 1.0, "%s cuenta" % id)
 	_check(Opinion.tip(rules, 9, 1.0) > 0.0 and Opinion.tip(rules, 9, 0.5) == 0.0, "solo hay propina si está contento")
-	_check(Opinion.arrival_seconds(rules, 0.9) < Opinion.arrival_seconds(rules, 0.1), "con fama vienen más")
+	_check(Opinion.expected_customers(rules, 0.9, 1) > Opinion.expected_customers(rules, 0.1, 1), "con fama vienen más")
 
 
 ## Decorar sube el ambiente, repetir suma igual, lo caro suma más y la suciedad lo estropea.
@@ -263,13 +364,19 @@ func _test_decoration() -> void:
 ## Se sube tras varios días buenos seguidos, y no se baja.
 func _test_levels() -> void:
 	var state := GameState.new(GameRules.from_file())
+	# Los primeros, en cuanto se llega a la fama que piden.
+	while state.next_reputation() > 0:
+		var level := state.level
+		var goal := state.next_reputation() / 100.0
+		_check(not state.end_day(0, goal - 0.01, 1.0), "sin fama suficiente no se sube del %d" % level)
+		_check(state.end_day(0, goal, 0.0) and state.level == level + 1, "con la fama del nivel %d se sube ese mismo día" % level)
+	_check(state.level == 4, "los tres primeros niveles se suben por fama")
 	var good := state.next_grade() / 100.0
 	_check(not state.end_day(0, 0.3, good) and not state.end_day(0, 0.3, good), "dos días buenos no bastan")
 	_check(not state.end_day(0, 0.3, good - 0.01) and state.streak == 0, "un día malo pone la cuenta a cero")
 	_check(not state.end_day(0, 0.3, good) and not state.end_day(0, 0.3, good) and state.end_day(0, 0.3, good), "tres seguidos suben de nivel")
-	_check(state.level == 2 and state.next_grade() / 100.0 > good, "el siguiente nivel pide más")
 	state.end_day(0, 0.0, 0.0)
-	_check(state.level == 2, "el nivel no baja")
+	_check(state.level == 5, "el nivel no baja")
 	for i in 50:
 		state.end_day(0, 1.0, 1.0)
 	_check(state.level == state.rules.levels.size() and state.is_top_level(), "se llega al último nivel y no se pasa")
@@ -305,10 +412,10 @@ func _test_cleaning() -> void:
 		clean.clear()
 
 
-func _day_with(employees: Array[Employee], rng_seed: int) -> Day:
+func _day_with(employees: Array[Employee], rng_seed: int, level := 1) -> Day:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = rng_seed
-	return Day.new(Building.new(GameRules.from_file()), rng, 1.0, 1, employees)
+	return Day.new(_with_kitchen(), rng, 1.0, level, employees)
 
 
 func _employee(job: String, skill: int) -> Employee:
@@ -320,14 +427,18 @@ func _employee(job: String, skill: int) -> Employee:
 func _test_jobs() -> void:
 	for data in GameRules.from_file().jobs:
 		var job: String = data["id"]
-		var done: Array[int] = []
+		# Segundos ocupado por cada tarea terminada.
+		var pace: Array[float] = []
 		for skill in [1, 10]:
 			var total := 0
+			var busy := 0.0
 			for i in 4:
 				var employee := _employee(job, skill)
-				var day := _day_with([employee], i)
+				var day := _day_with([employee], i, 5)
 				for step in 20000:
 					day.step(0.02)
+					if day.workers[0].is_walking() or day.workers[0].working:
+						busy += 0.02
 					if not day.room.is_free(day.workers[0].position):
 						_check(false, "%s: el empleado pisa algo en %s" % [job, day.workers[0].position])
 						break
@@ -336,8 +447,10 @@ func _test_jobs() -> void:
 				_check(day.is_finished, "%s: la jornada termina" % job)
 				total += employee.experience[job]
 				day.clear()
-			done.append(total)
-		_check(done[0] > 0 and done[1] > done[0], "%s: con más habilidad hace más %s" % [job, done])
+			_check(total > 0, "%s: hace su trabajo" % job)
+			pace.append(busy / maxi(total, 1))
+		_check(pace[1] < pace[0] * 0.7, "%s: con más habilidad tarda bastante menos %s" % [job, pace])
+		print("%s: %.1f segundos por tarea con habilidad 1 y %.1f con 10" % [job, pace[0], pace[1]])
 	# Cambiar cada 18 segundos, con las manos llenas o vacías.
 	var worker_day := _day_with([_employee("job_2", 5), _employee("job_3", 5)], 1)
 	var jobs := worker_day.rules.jobs
@@ -346,8 +459,10 @@ func _test_jobs() -> void:
 			for i in 2:
 				worker_day.set_job(worker_day.workers[i], jobs[(step / 900 + i) % jobs.size()]["id"])
 		worker_day.step(0.02)
-	var used := worker_day.workers[0].employee.experience
-	_check(jobs.all(func(j: Dictionary) -> bool: return used[j["id"]] > 0), "tras cambiar de trabajo sigue trabajando: %s" % used)
+	for data in jobs:
+		var id: String = data["id"]
+		var done := worker_day.workers.map(func(w: Worker) -> int: return w.employee.experience[id])
+		_check(done.max() > 0, "tras cambiar de trabajo se sigue haciendo %s" % id)
 	worker_day.clear()
 
 
@@ -384,14 +499,14 @@ func _test_employees() -> void:
 
 ## Las órdenes que da el jugador con un toque.
 func _test_orders() -> void:
-	var day := Day.new(Building.new(GameRules.from_file()), RandomNumberGenerator.new(), 0.3)
-	_check(day.send_to_item(day.building.items[3]), "va a un puesto")
-	for i in 600:
+	var day := Day.new(_with_kitchen(), RandomNumberGenerator.new(), 0.3)
+	_check(day.send_to_item(day.building.station_of("product_2")), "va a un puesto")
+	for i in 1200:
 		day.step(0.02)
 	_check(", ".join(day.player.carrying) == "product_2", "prepara lo del puesto tocado hasta llenarse")
 	_check(day.send_to_point(Vector2(10, 11)), "tocar encima de una mesa acerca al jugador")
-	_check(not day.send_to_point(Vector2(1, 1)), "tocar lejos del local no hace nada")
-	day.send_to_item(day.building.items[4])
+	_check(not day.send_to_point(Vector2(18, 1)), "tocar lejos del local no hace nada")
+	day.send_to_item(day.building.items[3])
 	for i in 400:
 		day.step(0.02)
 	_check(day.player.carrying.is_empty() and day.player.task == null, "vacía las manos en la papelera")
@@ -400,16 +515,17 @@ func _test_orders() -> void:
 
 func _test_day() -> void:
 	# Sin hacer nada no se gana: todos se van enfadados y la jornada termina.
-	var idle := _play(1, false)
+	var idle := _play(1, false, Building.new(GameRules.from_file()))
 	_check(idle.is_finished and idle.earned == 0.0 and idle.served == 0 and idle.lost > 0, "sin jugar no hay dinero")
-	var total := Vector3.ZERO
-	for i in 8:
-		var day := _play(i, true)
-		_check(day.is_finished and day.served > 0, "la jornada %d termina con clientes atendidos" % i)
-		_check(day.spots.all(func(s: Spot) -> bool: return s.is_free()), "todo recogido al cerrar")
-		total += Vector3(day.earned, day.served, day.lost) / 8.0
-	_check(total.y > total.z * 4.0, "jugando bien se atiende a casi todos")
-	print("Media del bot: %.0f de dinero, %.1f atendidos, %.1f perdidos" % [total.x, total.y, total.z])
+	for building: Building in [Building.new(GameRules.from_file()), _with_kitchen()]:
+		var total := Vector3.ZERO
+		for i in 8:
+			var day := _play(i, true, building)
+			_check(day.is_finished and day.served > 0, "la jornada %d termina con clientes atendidos" % i)
+			_check(day.spots.all(func(s: Spot) -> bool: return s.is_free()), "todo recogido al cerrar")
+			total += Vector3(day.earned, day.served, day.lost) / 8.0
+		_check(total.y > total.z * 4.0, "jugando bien se atiende a casi todos")
+		print("Media del bot con %d zonas: %.0f de dinero, %.1f atendidos, %.1f perdidos" % [building.areas.size(), total.x, total.y, total.z])
 
 
 ## Una skin sin modelos se ve con cajas, pero se puede jugar.
@@ -429,10 +545,10 @@ func _test_world_without_models() -> void:
 	world.free()
 
 
-func _play(rng_seed: int, with_bot: bool) -> Day:
+func _play(rng_seed: int, with_bot: bool, building: Building) -> Day:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = rng_seed
-	var day := Day.new(Building.new(GameRules.from_file()), rng, 0.3)
+	var day := Day.new(building, rng, 0.3)
 	var bot := TestBot.new(day)
 	for i in 20000:
 		if day.is_finished:

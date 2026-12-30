@@ -6,6 +6,8 @@ const STAIN_REACH := 0.9
 
 
 static func step(day: Day, worker: Worker, delta: float) -> void:
+	if not day.building.can_do(worker.employee.job):
+		return
 	var data := day.rules.job(worker.employee.job)
 	match data.get("task"):
 		"clean":
@@ -62,7 +64,7 @@ static func _serve(day: Day, worker: Worker, product: String, delta: float) -> v
 
 
 static func _prepare(day: Day, worker: Worker, product: String, delta: float) -> void:
-	var station := day.station_of(product)
+	var station := day.building.station_of(product)
 	if worker.task != station:
 		worker.task = station
 		worker.go(day.room.path_to_reach(worker.position, day.building.work_area(station), Day.STATION_REACH))
@@ -70,12 +72,9 @@ static func _prepare(day: Day, worker: Worker, product: String, delta: float) ->
 	if not worker.working:
 		return
 	worker.look = worker.position.direction_to(station.position)
-	worker.progress += delta * worker.pace / day.making_seconds(product)
-	if worker.progress >= 1.0:
-		worker.progress = 0.0
+	if day.prepare(worker, product, delta):
 		worker.working = false
 		worker.task = null
-		worker.carrying.append(product)
 
 
 static func _choose_customer(day: Day, worker: Worker, product: String) -> void:

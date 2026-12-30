@@ -7,6 +7,9 @@ const TABLE_HEIGHT := ModelBuilder.TABLE_HEIGHT
 const PLATE_DISTANCE := 0.85
 const ORDER_SCALE := 1.7
 const ORDER_HEIGHT := 3.1
+const STOCK_HEIGHT := 2.2
+## Lo que se añade al id de un puesto para su modelo cuando está vacío. Es opcional.
+const EMPTY := "_empty"
 ## Inclinación y giro de la cámara, y metros que enseña de arriba abajo.
 ## A lo ancho, cada pantalla enseña lo que le quepa.
 const CAMERA_ANGLES := Vector3(-35, 45, 0)
@@ -31,6 +34,8 @@ var _building: Building
 var _room: Room
 var _height := CAMERA_HEIGHT
 var _items: Dictionary[PlacedItem, Node3D] = {}
+## Los puestos que ahora se ven vacíos.
+var _empty_items: Array[PlacedItem] = []
 var _highlight: Node3D
 ## Todo lo que se rehace al ampliar.
 var _room_root: Node3D
@@ -136,6 +141,11 @@ func set_view(new_view: Vector3) -> void:
 	look_at_ground(Vector2(new_view.x, new_view.y))
 
 
+## El centro de todo el local.
+func room_center() -> Vector2:
+	return _room.center()
+
+
 func looking_at() -> Vector2:
 	return _looking_at
 
@@ -220,11 +230,17 @@ func update(delta: float) -> void:
 	for spot in _day.spots:
 		_update_plate(spot)
 	_update_stains()
+	_update_stocks()
 
 
 ## Dónde pintar en pantalla el aro de espera de un cliente.
 func order_position(customer: Customer) -> Vector2:
 	return camera.unproject_position(ModelBuilder.to_3d(customer.position, ORDER_HEIGHT))
+
+
+## Dónde pintar lo que queda en un puesto.
+func station_position(item: PlacedItem) -> Vector2:
+	return camera.unproject_position(ModelBuilder.to_3d(item.position, STOCK_HEIGHT))
 
 
 func ground_to_screen(point: Vector2) -> Vector2:
@@ -271,6 +287,20 @@ func _show_above(product: String, at: Vector2) -> Node3D:
 	node.scale = Vector3.ONE * ORDER_SCALE
 	add_child(node)
 	return node
+
+
+## Cambia el modelo de los puestos que se vacían o se llenan, si la skin trae los dos.
+func _update_stocks() -> void:
+	for item in _day.stocks:
+		var is_empty := _day.stocks[item].is_empty()
+		if is_empty == _empty_items.has(item) or _skin.model(item.kind + EMPTY).is_empty():
+			continue
+		if is_empty:
+			_empty_items.append(item)
+		else:
+			_empty_items.erase(item)
+		_items[item].queue_free()
+		add_item(item)
 
 
 func _update_making() -> void:
@@ -346,7 +376,12 @@ func _is_decor_visible(part: Dictionary) -> bool:
 	var at := Vector2(part["position"].x, part["position"].z)
 	if part["outside"]:
 		return not _room.is_inside(at)
-	return part["wall"] == Vector2.ZERO or not _room.is_inside(at + part["wall"])
+	if part["wall"] == Vector2.ZERO:
+		return true
+	# Lo que cuelga de una pared necesita que esté y que sea alta.
+	var cell := Vector2i((at / _room.cell_size).floor())
+	return _room.walls().any(func(w: Dictionary) -> bool:
+		return w["cell"] == cell and Vector2(w["side"]) == part["wall"] and not w["low"])
 
 
 ## El suelo de fuera: la parcela, con las zonas sin comprar marcadas, y la calle.
@@ -374,7 +409,11 @@ func _add_plane(at: Vector2, size: Vector2, height: float, color: Color) -> Mesh
 
 
 func _build_item(item: PlacedItem) -> Node3D:
-	var root := ModelBuilder.build_item(_skin, _building.rules.kind(item.kind))
+	var root: Node3D
+	if _empty_items.has(item):
+		root = ModelBuilder.build(_skin, item.kind + EMPTY)
+	else:
+		root = ModelBuilder.build_item(_skin, _building.rules.kind(item.kind))
 	_room_root.add_child(root)
 	return root
 

@@ -13,13 +13,40 @@ var rules: GameRules
 ## ids de las zonas compradas.
 var areas: Array[String] = []
 var items: Array[PlacedItem] = []
+## Lo pagado por mejoras de muebles que se han retirado al cargar una partida anterior.
+var removed_value: float = 0.0
 
 
 func _init(new_rules: GameRules) -> void:
 	rules = new_rules
 	areas.assign(rules.room["start_areas"])
 	for data: Dictionary in rules.room["items"]:
-		items.append(PlacedItem.new(data["kind"], GameRules.point(data["position"]), int(data.get("turn", 0))))
+		_place_from_rules(data)
+
+
+## Suma una zona, con lo que traiga puesto.
+func add_area(id: String) -> void:
+	areas.append(id)
+	for data: Dictionary in area(id).get("items", []):
+		_place_from_rules(data)
+
+
+func _place_from_rules(data: Dictionary) -> void:
+	items.append(PlacedItem.new(data["kind"], GameRules.point(data["position"]), int(data.get("turn", 0))))
+
+
+## El puesto donde se prepara algo, o null si aún no se tiene.
+func station_of(product: String) -> PlacedItem:
+	for item in items:
+		if item.kind == rules.product(product)["station"]:
+			return item
+	return null
+
+
+## True si ese trabajo se puede hacer: servir algo pide tener su puesto.
+func can_do(job: String) -> bool:
+	var product: String = rules.job(job).get("product", "")
+	return product.is_empty() or station_of(product) != null
 
 
 ## Lo gastado en una partida guardada cuyo local ya no vale, para devolverlo.
@@ -35,10 +62,16 @@ func refund(saved_areas: Variant, saved_items: Variant) -> float:
 			kinds.erase(kind)
 		else:
 			total += rules.kind(kind).get("cost", 0.0)
-		var level: Variant = data.get("level") if data is Dictionary else null
-		if level is float:
-			for step: Dictionary in rules.kind(kind).get("levels", []).slice(1, maxi(int(level), 1)):
-				total += step["cost"]
+		total += _upgrades_cost(kind, data.get("level") if data is Dictionary else null)
+	return total
+
+
+## Lo que costó llevar un puesto hasta ese nivel.
+func _upgrades_cost(kind: String, level: Variant) -> float:
+	var total := 0.0
+	if level is float:
+		for step: Dictionary in rules.kind(kind).get("levels", []).slice(1, maxi(int(level), 1)):
+			total += step["cost"]
 	return total
 
 
@@ -226,6 +259,10 @@ func restore(saved_areas: Variant, saved_items: Variant) -> bool:
 	for data: Variant in saved_items:
 		if not data is Dictionary or rules.kind(str(data.get("kind"))).is_empty():
 			return false
+		if not areas.has(rules.kind(data["kind"]).get("area", areas[0])):
+			# De antes de que este puesto tuviera su propia zona.
+			removed_value += _upgrades_cost(data["kind"], data.get("level"))
+			continue
 		var turn: Variant = data.get("turn")
 		var item := PlacedItem.new(data["kind"], GameRules.point(data.get("position")), int(turn) if turn is float else 0)
 		var level: Variant = data.get("level")
@@ -233,9 +270,22 @@ func restore(saved_areas: Variant, saved_items: Variant) -> bool:
 			item.level = clampi(int(level), 1, maxi(levels(item).size(), 1))
 		items.append(item)
 		needed.erase(data["kind"])
+	_place_area_items()
 	_place_fixed()
 	_clear_queue()
 	return needed.is_empty() and items.all(fits) and is_usable()
+
+
+## Lo que trae una zona tiene que estar, y dentro de ella.
+func _place_area_items() -> void:
+	for id in areas:
+		for data: Dictionary in area(id).get("items", []):
+			var found := items.filter(func(i: PlacedItem) -> bool: return i.kind == data["kind"])
+			if found.is_empty():
+				_place_from_rules(data)
+			elif not fits(found[0]):
+				found[0].position = GameRules.point(data["position"])
+				found[0].turn = int(data.get("turn", 0))
 
 
 ## Lo fijo va siempre donde digan las reglas de ahora, no donde estaba al guardar.
@@ -263,13 +313,15 @@ func _clear_queue() -> void:
 			moved.level = item.level
 
 
-## True si está en su zona y no pisa a otro mueble. Lo de empleados, solo en zonas de empleados.
+## True si está en su zona y no pisa a otro mueble. Lo de empleados, solo en zonas de empleados,
+## y lo que tenga "area", solo en esa.
 func fits(item: PlacedItem) -> bool:
 	if is_fixed(item):
 		return true
 	var owned: Array[Vector2i] = []
+	var data := rules.kind(item.kind)
 	for id in areas:
-		if area(id).get("staff", false) == rules.kind(item.kind).get("staff", false):
+		if area(id).get("staff", false) == data.get("staff", false) and data.get("area", id) == id:
 			owned.append_array(area_cells(area(id)))
 	var cell: float = rules.room["cell"]
 	for block in blocks(item):

@@ -1,12 +1,17 @@
 class_name Rings
 extends Control
-## Aros sobre el local: cuánta paciencia le queda a cada cliente y cuánto falta para preparar algo.
+## Marcas sobre el local: la paciencia de cada cliente, cuánto falta para preparar algo
+## y las raciones que quedan en cada puesto.
 
 const RADIUS := 36.0
 const WIDTH := 8.0
 ## Los de la cola son más pequeños: no se les puede servir y así no tapan las comandas.
 const QUEUE_SCALE := 0.45
 const WORKER_SCALE := 0.6
+## La barra de raciones de un puesto. Con más de estas raciones no se pintan las divisiones.
+const STOCK_SIZE := Vector2(64, 12)
+const MOST_MARKS := 6
+const STOCK_LOW := 0.25
 
 var day: Day
 var world: WorldView
@@ -26,6 +31,10 @@ func _draw() -> void:
 			var left := customer.time_left / patience
 			var scale_factor := QUEUE_SCALE if customer.state == Customer.State.QUEUING else 1.0
 			_ring(world.order_position(customer), left, skin.color("danger").lerp(skin.color("good"), left), scale_factor)
+	for station in day.stocks:
+		# Mientras alguien lo llena, ya lo dice el aro de su cabeza.
+		if not day.stocks[station].is_empty() or not _is_busy(station):
+			_stock(world.station_position(station), day.stocks[station])
 	for worker in day.workers:
 		if worker.working:
 			_ring(world.head_position(worker.position), worker.progress, skin.color("accent"), WORKER_SCALE)
@@ -37,3 +46,25 @@ func _ring(center: Vector2, amount: float, color: Color, scale_factor := 1.0) ->
 	var size := world.zoom_level() * scale_factor
 	draw_arc(center, RADIUS * size, 0, TAU, 40, Color(0, 0, 0, 0.45), WIDTH * size + 4.0, true)
 	draw_arc(center, RADIUS * size, -PI / 2.0, -PI / 2.0 + TAU * amount, 40, color, WIDTH * size, true)
+
+
+func _is_busy(station: PlacedItem) -> bool:
+	return (day.workers + [day.player]).any(func(w: Worker) -> bool: return w.working and w.task == station)
+
+
+## Las raciones que quedan o, si está vacío, cuánto va de llenarlo.
+func _stock(center: Vector2, stock: Stock) -> void:
+	var size := STOCK_SIZE * world.zoom_level()
+	var box := Rect2(center - size / 2.0, size)
+	draw_rect(box.grow(3.0), Color(0, 0, 0, 0.55))
+	var amount := stock.left / float(stock.most)
+	var color := skin.color("danger" if amount <= STOCK_LOW else "good")
+	if stock.is_empty():
+		amount = stock.progress
+		color = skin.color("accent")
+	draw_rect(Rect2(box.position, Vector2(box.size.x * amount, box.size.y)), color)
+	if stock.most > MOST_MARKS:
+		return
+	for i in range(1, stock.most):
+		var x := box.position.x + box.size.x * i / stock.most
+		draw_line(Vector2(x, box.position.y), Vector2(x, box.end.y), Color(0, 0, 0, 0.55), 2.0)

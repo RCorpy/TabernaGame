@@ -7,10 +7,14 @@ signal finished
 signal bought
 
 ## Margen de los carteles de precio con los marcadores de arriba y la barra de abajo.
-const TAG_MARGIN := Vector2(20, 110)
+const TAG_MARGIN := Vector2(20, 20)
 const BAR_HEIGHT := 246.0
 ## Metros de alto que se ven al elegir una zona: la parcela entera.
 const AREA_VIEW := 24.0
+## Ancho de la foto en el cartel de una zona que trae algo.
+const TAG_PHOTO := 72
+## Lo que se oscurece el cartel de una zona que pide más nivel.
+const LOCKED := Color(0.72, 0.72, 0.72)
 const ICON_TURN := preload("res://ui/icons/turn.svg")
 const ICON_DONE := preload("res://ui/icons/done.svg")
 const ICON_BACK := preload("res://ui/icons/back.svg")
@@ -28,6 +32,8 @@ var _expand_button: Button
 var _area := ""
 ## Zona -> su cartel con el precio.
 var _tags: Dictionary[String, Button] = {}
+## Zona -> la foto de lo que trae puesto.
+var _area_photos: Dictionary[String, Thumbnail] = {}
 ## Mueble en venta -> su botón.
 var _shop_buttons: Dictionary[String, Button] = {}
 ## La vista de antes de reformar.
@@ -157,7 +163,7 @@ func _refresh(problem: String) -> void:
 	var text := _skin.text("build_info", {"decoration": roundi(_state.building.decoration() * 100.0)})
 	if not _area.is_empty():
 		_world.highlight([_state.building.area_rect(_area).grow(-0.4)] as Array[Rect2])
-		text = _skin.text("build_area")
+		text = _area_text()
 	elif _selected != null:
 		_world.update_item(_selected)
 		# Lo fijo está encima del mostrador: en el suelo no se vería la marca.
@@ -178,6 +184,19 @@ func _refresh(problem: String) -> void:
 		_refresh_price()
 
 
+## Una zona vacía, o una habitación con su puesto y lo que se podrá servir.
+func _area_text() -> String:
+	var items: Array = _state.building.area(_area).get("items", [])
+	if items.is_empty():
+		return _skin.text("build_area")
+	var kind: String = items[0]["kind"]
+	var product := ""
+	for data in _state.rules.products:
+		if data["station"] == kind:
+			product = _skin.name_of(data["id"])
+	return _skin.text("build_room", {"name": _skin.name_of(kind), "product": product})
+
+
 ## True si lo elegido es un puesto: se puede mejorar.
 func _is_upgrade() -> bool:
 	return _selected != null and not _state.building.levels(_selected).is_empty()
@@ -185,8 +204,13 @@ func _is_upgrade() -> bool:
 
 ## El botón de comprar la zona elegida o mejorar el puesto elegido.
 func _refresh_price() -> void:
-	var cost: float = _state.building.upgrade_cost(_selected) if _is_upgrade() else _state.building.area(_area)["cost"]
-	_buy_button.icon = ICON_UPGRADE if _is_upgrade() else ICON_EXPAND
+	if not _is_upgrade():
+		_buy_button.icon = ICON_EXPAND
+		_buy_button.disabled = not _state.is_unlocked(_area) or _state.money < float(_state.building.area(_area)["cost"])
+		_buy_button.text = _area_price(_area)
+		return
+	var cost := _state.building.upgrade_cost(_selected)
+	_buy_button.icon = ICON_UPGRADE
 	_buy_button.disabled = _state.money < cost
 	_buy_button.text = _skin.text("build_max") if cost == INF else _price(cost)
 
@@ -196,8 +220,13 @@ func _buy() -> void:
 		_state.buy_upgrade(_selected)
 		_refresh("")
 	elif _state.buy_area(_area):
+		var center := _state.building.area_rect(_area).get_center()
 		_world.rebuild()
+		# Al terminar, a la vista cabe también lo nuevo. Ahora se mira lo que se acaba de comprar.
+		_old_view = Vector3(_world.room_center().x, _world.room_center().y, _old_view.z)
 		_stop_expanding()
+		_world.look_at_ground(center)
+		_world.drag(Vector2(0, BAR_HEIGHT / 2.0), Vector2.ZERO)
 	bought.emit()
 
 
@@ -225,6 +254,10 @@ func _make_shop() -> void:
 		var button := _shop_button(photo.image(), _price(data["cost"]))
 		button.pressed.connect(_buy_item.bind(kind))
 		_shop_buttons[kind] = button
+	for data: Dictionary in _state.rules.room["areas"]:
+		for item: Dictionary in data.get("items", []):
+			_area_photos[data["id"]] = Thumbnail.new(ModelBuilder.build_item(_skin, _state.rules.kind(item["kind"])))
+			add_child(_area_photos[data["id"]])
 
 
 func _shop_button(picture: Texture2D, text: String) -> Button:
@@ -264,12 +297,25 @@ func _stop_expanding() -> void:
 func _make_tags() -> void:
 	for id in _state.building.available_areas():
 		var tag := Button.new()
-		tag.text = _price(_state.building.area(id)["cost"])
+		tag.text = _area_price(id)
+		if not _state.is_unlocked(id):
+			tag.modulate = LOCKED
+		if _area_photos.has(id):
+			tag.icon = _area_photos[id].image()
+			tag.add_theme_constant_override("icon_max_width", TAG_PHOTO)
 		tag.add_theme_font_size_override("font_size", 30)
-		tag.theme_type_variation = "SmallButton"
+		tag.theme_type_variation = "PhotoButton" if _area_photos.has(id) else "SmallButton"
 		tag.pressed.connect(_select_area.bind(id))
 		_tag_root.add_child(tag)
 		_tags[id] = tag
+
+
+## Lo que cuesta una zona, o el nivel que pide si aún no se puede comprar.
+func _area_price(id: String) -> String:
+	var data := _state.building.area(id)
+	if not _state.is_unlocked(id):
+		return _skin.text("build_needs_level", {"level": int(data["level"])})
+	return _price(data["cost"])
 
 
 func _price(amount: float) -> String:

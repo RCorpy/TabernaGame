@@ -167,9 +167,15 @@ func _close_day() -> void:
 ## Lo que falta para subir de nivel, o lo que trae el nuevo.
 func _level_text(is_level_up: bool) -> String:
 	if is_level_up:
-		return _skin.text("level_up_info")
+		var text := _skin.text("level_up_info")
+		for area in _state.new_areas():
+			for item: Dictionary in area.get("items", []):
+				text += "\n" + _skin.text("level_up_room", {"name": _skin.name_of(item["kind"])})
+		return text
 	if _state.is_top_level():
 		return _skin.text("level_top")
+	if _state.next_reputation() > 0:
+		return _skin.text("level_reputation", {"next": _state.level + 1, "reputation": _state.next_reputation()})
 	return _skin.text("level_progress", {
 		"next": _state.level + 1,
 		"streak": _state.streak,
@@ -195,7 +201,7 @@ func _update_labels() -> void:
 		"level": _state.level,
 		"reputation": _percent(_day.reputation if playing else _state.reputation),
 	})
-	_clock.value = _day.time_left / float(_rules.day["seconds"]) if playing else 1.0
+	_clock.value = _day.remaining() if playing else 1.0
 
 
 func _percent(value: float) -> int:

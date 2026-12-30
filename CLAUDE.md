@@ -41,6 +41,8 @@ Qué está decidido y qué no: `docs/DISENO.md`. No programar mecánicas que sig
 - Un mueble con `cost` sale en la tienda, y con `decor` suma ambiente. Basta con añadirlo a `furniture` y a las skins.
 - `core/employee.gd` es un contratado (se guarda) y `core/worker.gd`, quien se mueve en la jornada. Cada trabajo, en `core/job.gd`; sus números, en `jobs` y `staff`.
 - `core/building.gd` es lo que ha construido el jugador (zonas y muebles). `core/room.gd` calcula por dónde se anda y se rehace si cambia.
+- `core/stock.gd` son las raciones que quedan en un puesto, si tiene `batch` en las reglas. La skin puede traer su modelo vacío: `station_2_empty`.
+- En una zona de `rules.json`, `level` es el nivel que pide, `items` lo que trae y `walled` la separa de la sala. En un puesto, `area` es la única zona donde cabe.
 - En `rules.json`, `staff` marca la zona de empleados y lo que solo va en ella; `fixed`, lo que no se mueve.
 - Posiciones del motor: [x, y] desde arriba. La cámara está girada 45° e inclinada 35°: la x va hacia abajo a la derecha y la y, hacia abajo a la izquierda.
 - La skin activa está en `game/skin`, en `project.godot`. Para exportar otro juego: `skin.spa="spa"` en esa sección y la
@@ -58,6 +60,8 @@ Godot está en `C:/Users/Usuario/Desktop/Godot_v4.7-stable_win64.exe`.
 <godot> --headless --path . --quit-after 5
 <godot> --headless --path . -s res://tests/test_core.gd
 ```
+
+Con `-- 0 4` al final, las pruebas hacen solo la primera de cuatro partes: lanzar las cuatro (0 a 3) a la vez.
 
 `tests/capture.tscn` es el juego de verdad jugado por `tests/bot.gd`: sirve para verlo y para capturas.
 Con `-- big` enseña el local ampliado. Tras tocar `ui/main.tscn`, rehacerla igual, con `tests/auto_play.gd` como script.

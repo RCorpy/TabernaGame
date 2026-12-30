@@ -10,6 +10,8 @@ const LISTS: Array[String] = ["products", "stations", "furniture", "jobs"]
 
 var start_money: float = 0.0
 var products: Array[Dictionary] = []
+## Puestos. "batch" son las raciones que caben y los segundos que cuesta llenarlo (ver Stock).
+## Sin "batch" no se acaba nunca.
 var stations: Array[Dictionary] = []
 ## Muebles. "spots" son sus asientos, contados desde su centro.
 var furniture: Array[Dictionary] = []
@@ -17,20 +19,25 @@ var furniture: Array[Dictionary] = []
 var jobs: Array[Dictionary] = []
 ## Lo común a todos los empleados: lo que cuestan y cuánto influyen sus habilidades.
 var staff: Dictionary = {}
+## "crowd": por cuánto se multiplican los clientes sin fama y con toda. "seat_wait": lo que se tarda en
+## dar por perdido a uno si no queda sitio.
 var day: Dictionary = {}
 var customer: Dictionary = {}
 ## Cuánto pesa cada cosa en lo que opina un cliente, y qué consigue eso.
 var opinion: Dictionary = {}
 ## Nota sin decorar, puntos de "decor" para el máximo y lo que resta la suciedad.
 var ambience: Dictionary = {}
-## Los niveles del local. "customers" y "stains" multiplican la gente y las manchas,
-## y "workers" es a cuántos empleados se puede tener.
-## "next_grade" es la nota que hay que sacar "level_days" días seguidos para subir. El último no la tiene.
+## Los niveles del local. "customers" son los clientes de una jornada con fama media, "arrival" los segundos
+## entre uno y otro, "stains" multiplica las manchas y "workers" es a cuántos empleados se puede tener.
+## Para subir, "next_reputation" es la fama que hay que alcanzar, y "next_grade", la nota que hay que
+## sacar "level_days" días seguidos. El último nivel no tiene ninguna.
 var levels: Array = []
 var level_days: int = 1
 ## Cada cuántos segundos andando deja un cliente una mancha, y con cuántas está todo sucio.
 var stains: Dictionary = {}
 var player: Dictionary = {}
+## La parcela y sus zonas. En una zona, "level" es el nivel del local que pide, "items" lo que trae puesto
+## y "walled" la separa con paredes de lo que no sea de empleados.
 var room: Dictionary = {}
 ## Lo que está mal en el archivo. Las pruebas exigen que esté vacío.
 var errors: Array[String] = []
@@ -45,7 +52,7 @@ static func from_data(data: Dictionary) -> GameRules:
 	rules.start_money = float(data.get("start_money", 0.0))
 	for section: String in ["day", "customer", "opinion", "ambience", "stains", "staff", "player", "room"]:
 		rules.set(section, data.get(section, {}))
-	rules.levels = data.get("levels", [{"customers": 1.0, "stains": 1.0, "workers": 0}])
+	rules.levels = data.get("levels", [{"customers": 10, "arrival": 5.0, "stains": 1.0, "workers": 0}])
 	rules.level_days = int(data.get("level_days", 1))
 	var used: Dictionary[String, bool] = {}
 	for list in LISTS:

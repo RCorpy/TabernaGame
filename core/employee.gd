@@ -20,9 +20,10 @@ func total_skill() -> int:
 	return total
 
 
-func best_job() -> String:
+## El trabajo que mejor se le da, de todos o de esa lista.
+func best_job(options: Array = skills.keys()) -> String:
 	var best := ""
-	for id in skills:
+	for id: String in options:
 		if best.is_empty() or skills[id] > skills[best]:
 			best = id
 	return best

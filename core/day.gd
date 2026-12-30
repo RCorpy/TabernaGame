@@ -1,6 +1,7 @@
 class_name Day
 extends RefCounted
 ## Una jornada: llegan clientes, el jugador los atiende y al final se echan cuentas.
+## Dura lo que se tarde en atender a los que vengan.
 ## No dibuja nada. La pantalla lee estas variables y escucha las señales.
 
 signal product_made(product: String)
@@ -24,6 +25,8 @@ const POINT_REACH := 1.6
 const BIN_SECONDS := 0.5
 ## A qué distancia de la puerta aparecen los clientes por la calle, y se van.
 const STREET_WALK := 10.0
+## Lo que puede variar el número de clientes sobre lo esperado.
+const CROWD_CHANGE := 0.1
 
 var rules: GameRules
 var building: Building
@@ -38,7 +41,11 @@ var queue_spots: Array[Dictionary] = []
 var queue: Array[Customer] = []
 var customers: Array[Customer] = []
 var stains: Array[Stain] = []
-var time_left: float
+## Lo que queda en cada puesto que se gasta.
+var stocks: Dictionary[PlacedItem, Stock] = {}
+## Los que vendrán hoy y los que ya han venido.
+var total_customers: int
+var arrived: int = 0
 var is_open := true
 var is_finished := false
 ## Lo ganado, propinas incluidas.
@@ -50,7 +57,7 @@ var score_totals: Dictionary[String, float] = {}
 var satisfaction_total: float = 0.0
 var served: int = 0
 var lost: int = 0
-## Los que no llegaron a entrar, al ver la cola.
+## Los que no se quedaron: había mucha cola o ningún asiento.
 var turned_away: int = 0
 
 var _rng: RandomNumberGenerator
@@ -59,6 +66,8 @@ var _decoration: float
 ## Lo que cambia con el nivel del local.
 var _level_data: Dictionary
 var _next_arrival: float
+## Los segundos que se han dado para la próxima llegada.
+var _arrival_seconds: float
 ## Segundos que tienen que andar los clientes, entre todos, hasta la próxima mancha.
 var _next_stain: float
 
@@ -75,10 +84,14 @@ func _init(new_building: Building, rng: RandomNumberGenerator, start_reputation:
 		for seat in building.seats(item):
 			spots.append(Spot.new(seat, SPOT_REACH))
 		queue_spots.append_array(building.queue_spots(item))
+		if rules.kind(item.kind).has("batch"):
+			stocks[item] = Stock.new(rules.kind(item.kind)["batch"])
 		for place in building.counter_spots(item):
 			counter_spots.append(Spot.new(place, COUNTER_REACH))
-	time_left = rules.day["seconds"]
-	_next_arrival = rules.day["first_arrival"]
+	var expected := Opinion.expected_customers(rules, reputation, level)
+	total_customers = maxi(roundi(expected * _rng.randf_range(1.0 - CROWD_CHANGE, 1.0 + CROWD_CHANGE)), 1)
+	_arrival_seconds = rules.day["first_arrival"]
+	_next_arrival = _arrival_seconds
 	_next_stain = _stain_seconds()
 	_decoration = building.decoration()
 	for employee in employees:
@@ -166,36 +179,49 @@ func set_job(worker: Worker, job: String) -> void:
 func _step_clock(delta: float) -> void:
 	if not is_open:
 		return
-	time_left = maxf(time_left - delta, 0.0)
-	if time_left == 0.0:
+	_next_arrival -= delta
+	if _next_arrival > 0.0:
+		return
+	# Sin asientos libres se espera un poco. Si no queda ninguno, vendrá y se irá.
+	var free := spots.filter(func(s: Spot) -> bool: return s.is_free())
+	if free.is_empty() and _next_arrival > -float(rules.day["seat_wait"]):
+		return
+	_add_customer(null if free.is_empty() else free[_rng.randi() % free.size()])
+	arrived += 1
+	_arrival_seconds = float(_level_data["arrival"]) * _rng.randf_range(0.7, 1.3)
+	_next_arrival = _arrival_seconds
+	if arrived >= total_customers:
 		is_open = false
 		closed.emit()
-		return
-	_next_arrival -= delta
-	if _next_arrival <= 0.0 and _add_customer():
-		_next_arrival = Opinion.arrival_seconds(rules, reputation) / float(_level_data["customers"]) * _rng.randf_range(0.7, 1.3)
 
 
-## False si no queda sitio: entrará en cuanto lo haya.
-func _add_customer() -> bool:
-	var free := spots.filter(func(s: Spot) -> bool: return s.is_free())
-	if free.is_empty():
-		return false
+## Lo que queda de jornada, de 1 a 0, según los clientes que faltan por venir.
+func remaining() -> float:
+	if not is_open:
+		return 0.0
+	return (total_customers - arrived - 1 + clampf(_next_arrival / _arrival_seconds, 0.0, 1.0)) / total_customers
+
+
+## spot es su asiento, o null si no hay para él.
+func _add_customer(spot: Spot) -> void:
 	var customer := Customer.new()
-	customer.spot = free[_rng.randi() % free.size()]
-	customer.spot.customer = customer
+	customer.spot = spot
+	if spot != null:
+		spot.customer = customer
 	customer.product = _random_product()
 	customer.time_left = rules.customer["patience"]
 	customer.variant = _rng.randi() % 1000
 	customer.position = room.street(_random_side())
 	customer.go(PackedVector2Array([room.street(0.0), room.entrance()]))
 	customers.append(customer)
-	return true
 
 
 ## Ya está en la puerta: va a su mesa, a la cola, o se marcha si ya hay demasiada gente.
 func _enter(customer: Customer) -> void:
-	if rules.product(customer.product).get("delivery") != "counter":
+	if customer.spot == null:
+		turned_away += 1
+		_leave(customer)
+	elif rules.product(customer.product).get("delivery") != "counter":
 		customer.state = Customer.State.ENTERING
 		customer.go(_path_to_seat(customer, room.entrance()))
 	elif queue.size() < queue_spots.size() or (queue.is_empty() and _free_counter_spot() != null):
@@ -248,12 +274,13 @@ func _random_side() -> float:
 	return STREET_WALK if _rng.randf() < 0.5 else -STREET_WALK
 
 
-## Los productos con más "weight" se piden más.
+## Solo se pide lo que se puede preparar. Los productos con más "weight" se piden más.
 func _random_product() -> String:
+	var menu := rules.products.filter(func(p: Dictionary) -> bool: return building.station_of(p["id"]) != null)
 	var weights := PackedFloat32Array()
-	for product in rules.products:
+	for product: Dictionary in menu:
 		weights.append(product.get("weight", 1.0))
-	return rules.products[_rng.rand_weighted(weights)]["id"]
+	return menu[_rng.rand_weighted(weights)]["id"]
 
 
 func _step_player(delta: float) -> void:
@@ -261,7 +288,9 @@ func _step_player(delta: float) -> void:
 	_serve(player)
 	var at_task := arrived and player.task != null
 	var at_bin := at_task and player.task.kind == Building.BIN
-	player.working = at_task and not at_bin and not player.is_full()
+	# Con las manos llenas no se prepara nada, pero sí se llena un puesto vacío.
+	var is_refilling := at_task and stocks.has(player.task) and stocks[player.task].is_empty()
+	player.working = is_refilling or (at_task and not at_bin and not player.is_full())
 	if player.working:
 		_look_at_task()
 		_work(delta)
@@ -283,7 +312,7 @@ func _serve(person: Worker) -> void:
 		if person.carrying.has(customer.product) and person.position.distance_to(place.position) <= place.reach:
 			person.carrying.erase(customer.product)
 			customer.scores["speed"] = Opinion.speed(rules, float(rules.customer["patience"]) - customer.time_left)
-			customer.scores["quality"] = building.level_data(station_of(customer.product))["quality"]
+			customer.scores["quality"] = building.level_data(building.station_of(customer.product))["quality"]
 			if customer.counter != null:
 				customer.state = Customer.State.CARRYING
 				customer.go(_path_to_seat(customer, customer.position))
@@ -307,14 +336,6 @@ func _free_counter(customer: Customer) -> void:
 	if customer.counter != null:
 		customer.counter.customer = null
 		customer.counter = null
-
-
-## El puesto donde se prepara algo.
-func station_of(product: String) -> PlacedItem:
-	for item in building.items:
-		if item.kind == rules.product(product)["station"]:
-			return item
-	return null
 
 
 ## De 0, sin manchas, a 1, con "limit" o más.
@@ -350,19 +371,29 @@ func product_in_progress() -> String:
 	return ""
 
 
-## Lo que se tarda en preparar algo, según el nivel de su puesto.
-func making_seconds(product: String) -> float:
-	return float(rules.product(product)["seconds"]) / float(building.level_data(station_of(product))["speed"])
+## Alguien trabaja en el puesto de un producto: lo llena si está vacío y, si no, prepara uno.
+## True cuando ya lo tiene en las manos.
+func prepare(person: Worker, product: String, delta: float) -> bool:
+	var station := building.station_of(product)
+	var work := delta * person.pace * float(building.level_data(station)["speed"])
+	var stock: Stock = stocks.get(station)
+	if stock != null and stock.is_empty():
+		stock.fill(work / stock.seconds)
+		person.progress = stock.progress
+		return false
+	person.progress += work / float(rules.product(product)["seconds"])
+	if person.progress < 1.0:
+		return false
+	person.progress = 0.0
+	person.carrying.append(product)
+	if stock != null:
+		stock.left -= 1
+	return true
 
 
 func _work(delta: float) -> void:
 	var product := product_in_progress()
-	if product.is_empty():
-		return
-	player.progress += delta / making_seconds(product)
-	if player.progress >= 1.0:
-		player.progress = 0.0
-		player.carrying.append(product)
+	if not product.is_empty() and prepare(player, product, delta):
 		player.working = not player.is_full()
 		product_made.emit(product)
 
@@ -457,8 +488,9 @@ func _leave(customer: Customer) -> void:
 	path.append_array(room.path(customer.access, room.entrance()))
 	path.append_array([room.street(0.0), room.street(_random_side())])
 	customer.go(path)
-	customer.spot.customer = null
-	customer.spot = null
+	if customer.spot != null:
+		customer.spot.customer = null
+		customer.spot = null
 
 
 func _finish() -> void:

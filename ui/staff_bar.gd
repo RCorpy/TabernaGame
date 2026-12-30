@@ -64,6 +64,7 @@ func _person_button(worker: Worker) -> Button:
 
 func _job_button(worker: Worker, id: String) -> Button:
 	var button := JobButton.new(_photos.job(id), worker.employee.job == id, SIDE)
+	button.disabled = not _day.building.can_do(id)
 	button.pressed.connect(func() -> void:
 		_day.set_job(worker, id)
 		_open = null

@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://dfcxrv1m77k87"
-path="res://.godot/imported/pot_A_stew.gltf-3a4d3e96e02a958310913f5df0737d7d.scn"
+uid="uid://c1cma2gxvj88w"
+path="res://.godot/imported/pot_B.gltf-2c68511c7cd5faa78a4f5bd61b4100c9.scn"
 
 [deps]
 
-source_file="res://skins/tavern/models/pot_A_stew.gltf"
-dest_files=["res://.godot/imported/pot_A_stew.gltf-3a4d3e96e02a958310913f5df0737d7d.scn"]
+source_file="res://skins/tavern/models/pot_B.gltf"
+dest_files=["res://.godot/imported/pot_B.gltf-2c68511c7cd5faa78a4f5bd61b4100c9.scn"]
 
 [params]
 

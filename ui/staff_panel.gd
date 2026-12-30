@@ -107,6 +107,7 @@ func _add_skill(card: Control, employee: Employee, job: String) -> void:
 		button.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_add_bar(line, employee.skills[job], int(_state.rules.staff["skill_max"]))
 		return
+	button.disabled = not _state.building.can_do(job)
 	button.pressed.connect(func() -> void:
 		employee.job = job
 		_after_change())

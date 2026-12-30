@@ -48,8 +48,8 @@ Propuestas, sin decidir:
 
 ## Zona de empleados y barra
 
-- La zona de la izquierda viene incluida y es solo para trabajar: cocina, barril y papelera no salen de ella,
-  y las mesas no entran. La barra y el barril son fijos; la cocina y la papelera se pueden mover.
+- La zona de la izquierda viene incluida y es solo para trabajar: barril y papelera no salen de ella,
+  y las mesas no entran. La barra y el barril son fijos; la papelera se puede mover.
 - La cerveza se pide de pie en la barra, el cliente la coge y se la lleva a su asiento. La comida se sirve en la mesa.
 - Se sirve por encima de la barra, sin dar la vuelta. El barril se usa desde dentro.
 - Se pide a un lado del barril, de dos en dos. Si está ocupado, se hace cola (tres sitios) y la espera cuenta.
@@ -76,10 +76,18 @@ Propuestas, sin decidir:
 
 ## Niveles del local
 
-- No bajan nunca. Se sube tras 3 días seguidos con la nota del día que pide el nivel: 55, 65, 75 y 85.
-  Un día por debajo pone la cuenta a cero. La lista está en `levels`, en `rules.json`: se alarga añadiendo líneas.
-- Cada nivel trae más clientes (hasta un 50 % más) y más manchas (hasta dos veces y media).
+- No bajan nunca. Los primeros son para aprender y se suben rápido, al llegar a cierta fama: 36, 45 y 65.
+- Para el nivel 5 hacen falta 3 días seguidos con nota 85. Un día por debajo pone la cuenta a cero.
+- La lista está en `levels`, en `rules.json`, y se alarga añadiendo líneas. `next_reputation` pide fama y `next_grade`, nota.
+- Cada nivel trae más clientes (12, 17, 24, 34 y 45 con fama media), más seguidos, y más manchas.
 - El nivel también dice cuántos empleados caben: 1, 2, 2, 3 y 4.
+
+## Jornada
+
+- Dura lo que se tarde en atender a los clientes del día. Cuántos vienen depende del nivel y de la fama, hasta un 30 % más o menos.
+- Cuántos se esperan es un dato oculto, para no llenar la pantalla. Se enseñará con la publicidad.
+- La barra baja según van llegando.
+- Si no queda ningún asiento, el siguiente espera un poco, se asoma y se va: «Sin sitio». Por eso hacen falta más mesas.
 
 ## Empleados
 
@@ -91,32 +99,67 @@ Propuestas, sin decidir:
 - **Sueldo:** 2 de oro al día por cada punto de habilidad, sumándolas todas. Si no llega el oro, no se queda a deber.
 - Los números están en `jobs` y `staff`, en `rules.json`. Lo que hace cada trabajo, en `core/job.gd`.
 
+## Cocina
+
+- Se empieza solo con cerveza. Nadie pide lo que no se puede preparar.
+- Es una habitación de empleados de 8 x 8 m, arriba del todo. Cuesta 120, trae el caldero y pide nivel 2.
+  Con menos nivel se ve su cartel, pero no se puede comprar.
+- Solo se abre a la barra: la comida da la vuelta hasta la mesa. Por eso vale 12 y la cerveza, 5.
+- El caldero se mueve dentro de la cocina, y no sale de ella. Hay sitio para más puestos.
+- Sin cocina, el trabajo de cocinar sale apagado.
+
+## Raciones
+
+- Los puestos se llenan y se gastan. Una barra encima enseña lo que queda; en rojo, si es poco.
+- **Caldero:** 12 segundos para guisar 5 raciones. Después solo hay que llenar el plato. Empieza el día vacío.
+- **Barril:** 12 cervezas. Cambiarlo son 4 segundos, sin coste. Empieza el día lleno.
+- Si se deja a medias, se sigue luego por donde iba, y puede seguir otro.
+- El trabajo de cocina guisa y también lleva los platos. Separar cocinero y camarero está por decidir.
+- El cambio de barril es provisional. La idea es comprar cada día los del siguiente y tener una despensa.
+
 ## Construcción con imágenes
 
 Cada cosa en venta enseña su modelo y su precio, sin nombre. Las fotos salen solas de los modelos de la skin
 (`ui/thumbnail.gd`). Los iconos de `ui/icons` son propios y valen para cualquier skin.
 
-## Hacia dónde crece (idea del usuario, sin programar)
+## Hacia dónde crece (sin programar)
 
-- Empezar con muy poco: barra pequeña y solo cerveza. La comida llega después.
+Dicho por el usuario:
+
+- Se empieza solo con cerveza. La barra no hace falta alargarla: quien sirve casi no se mueve. Más larga, en niveles altos.
+- Para dar comida hay que comprar un fogón, y necesita más sitio a lo ancho, quizá su propia habitación.
 - El local se amplía hacia la derecha y hacia abajo. Arriba queda la cocina.
-- Un menú de mejoras para lo de arriba: ampliar la barra y la cocina, o añadir un cuarto de empleados.
-- En el cuarto de empleados se cambian los trabajos, y quizá cada uno va a ponerse el atuendo del suyo.
+- Cambiar de trabajo a un empleado debe costar más que un par de toques. Quizá con un cuarto donde cambiarse de ropa.
+- Un tablón de anuncios: empleados, un pregonero que trae más clientes y encargos («20 cervezas para una boda, mañana»).
+
+Propuesta, por confirmar:
+
+1. **Cocina:** hecha, ver «Cocina».
+2. **Tablón:** un objeto del local que se toca entre jornadas. Primero, empleados y pregonero (se paga y vale para un día).
+3. **Encargos:** se preparan durante la jornada, sin dejar de atender. Dan uso a quien está en la barra y le sobra tiempo.
+   Cumplir da oro y fama; fallar quita fama.
+4. **Vestuario:** se sigue eligiendo el trabajo con un toque, pero el empleado tiene que ir hasta allí y cambiarse.
+   Durante ese rato no trabaja, y la ropa enseña su trabajo.
 
 ## Ideas aceptadas, sin definir (no programar aún)
 
 - **Más niveles:** cinco son pocos para un juego completo. Harán falta también más mejoras y adornos.
-- **Cocinar:** una mecánica propia para la comida, no solo esperar y servirla.
+- **Despensa:** barriles e ingredientes que se compran para el día siguiente.
 
 ## Ritmo
 
-Con el bot, que es más rápido que una persona, comprando mejoras y decoración, en tres partidas simuladas de 16 días:
+Simulado con un jugador que tarda segundo y medio en decidir cada cosa. Los minutos son de juego, sin contar los menús.
 
-| Empleados | Oro por jornada, antes de sueldos | Sueldos | Nivel |
-|---|---|---|---|
-| Ninguno | 218 a 251 | 0 | 4 |
-| Primero limpieza | 282 a 293 | 78 a 96 | 5 |
-| Primero barra | 316 a 324 | 66 a 74 | 4 o 5 |
+| Momento | Cuándo |
+|---|---|
+| Nivel 2 | Día 1, minuto 1 |
+| Nivel 3 | Día 2, minuto 3 |
+| Cocina comprada | Antes del día 3 |
+| Nivel 4, con empleados | Días 7 a 9, minutos 15 a 21 |
+| Nivel 4, sin empleados | Días 11 y 12, minutos 28 a 31 |
+
+- La jornada va de 1 minuto en el nivel 1 a unos 3 minutos en el 4. Al nivel 5 no se llegó en 14 días.
+- Oro por jornada: 50 al empezar y, en el nivel 4, unos 370 con empleados (y 70 de sueldos) o 240 sin ellos.
 
 ## Hecho
 
