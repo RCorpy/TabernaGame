@@ -1,0 +1,6 @@
+{
+	"name": "Spa",
+	"colors": {"accent": "#40c0b0", "text": 7},
+	"texts": {"money": "{amount} €"},
+	"names": {"product_1": "Masaje", "station_1": "Camilla"}
+}

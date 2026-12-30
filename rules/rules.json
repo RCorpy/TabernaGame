@@ -1,0 +1,12 @@
+{
+	"start_money": 20,
+	"products": [
+		{"id": "product_1", "station": "station_1", "price": 5, "seconds": 2.0}
+	],
+	"stations": [
+		{"id": "station_1", "cost": 0}
+	],
+	"workers": [
+		{"id": "worker_1", "cost": 50}
+	]
+}

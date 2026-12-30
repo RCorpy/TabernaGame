@@ -1,0 +1,15 @@
+# Godot
+.godot/
+/android/
+*.tmp
+
+# Juegos exportados
+/build/
+*.apk
+*.aab
+*.idsig
+
+# Claves de firma: nunca subirlas
+*.keystore
+*.jks
+export_credentials.cfg

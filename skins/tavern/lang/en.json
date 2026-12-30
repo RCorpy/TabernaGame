@@ -1,0 +1,12 @@
+{
+	"name": "Tavern",
+	"texts": {
+		"money": "{amount} coins",
+		"product_line": "{product} · {station} · {price}"
+	},
+	"names": {
+		"product_1": "Mug of beer",
+		"station_1": "Barrel",
+		"worker_1": "Waiter"
+	}
+}

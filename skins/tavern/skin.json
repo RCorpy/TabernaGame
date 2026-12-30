@@ -1,0 +1,18 @@
+{
+	"name": "Taberna",
+	"languages": {"es": "Español", "en": "English"},
+	"colors": {
+		"background": "#2b1d14",
+		"text": "#f7ead2",
+		"accent": "#f2b035"
+	},
+	"texts": {
+		"money": "{amount} monedas",
+		"product_line": "{product} · {station} · {price}"
+	},
+	"names": {
+		"product_1": "Jarra de cerveza",
+		"station_1": "Barril",
+		"worker_1": "Camarero"
+	}
+}

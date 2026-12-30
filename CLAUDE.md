@@ -1,0 +1,50 @@
+# TabernaGame
+
+Juego ligero de gestionar un local, para móvil, en Godot 4.7 y GDScript. El primero es una taberna.
+Las mismas mecánicas deben servir para otro juego (supermercado, gremio de fantasía, spa) cambiando solo la skin.
+Hereda la filosofía de `../incremental-base`, que está terminado y no se toca desde aquí.
+
+Qué está decidido y qué no: `docs/DISENO.md`. No programar mecánicas que sigan abiertas.
+
+## Cómo trabajar
+
+- Responder en español, frases cortas y directas.
+- Avanzar por secciones pequeñas. El usuario prueba cada una antes de seguir.
+- Explicar lo justo para que el usuario entienda el código: está retomando la programación.
+- Commit solo cuando el usuario lo pida.
+
+## Las piezas
+
+| Carpeta | Qué es | Qué no puede hacer |
+|---|---|---|
+| `core/` | Motor: simulación, dinero, guardado | Dibujar, o nombrar cervezas, tabernas ni ninguna skin |
+| `rules/` | Números: precios, tiempos, qué se produce dónde | Contener textos visibles o imágenes |
+| `skins/` | Apariencia: textos, nombres, colores, imágenes, sonidos | Contener precios, reglas o código |
+| `ui/` | Pantallas. Lee el motor y lo viste con la skin | Decidir reglas |
+
+## Reglas
+
+- Ids neutros: `product_1`, `station_1`, `worker_1`. La skin dice que `product_1` es «Jarra de cerveza».
+  Lo mismo en el código: `customer`, `station`, `product`. Nunca `beer` ni `tavern`.
+- Los `id` no se cambian tras publicar: los usará la partida guardada.
+- Algo nuevo en `rules/rules.json` necesita nombre en cada skin y traducción en cada `lang/`. Las pruebas lo exigen.
+- Diferencia con incremental-base: allí los precios van en la skin. Aquí no, para equilibrar una sola vez.
+- Ningún texto visible ni precio escrito en el código.
+- La skin puede traer imágenes y modelos. Nunca scripts.
+- La skin activa está en `game/skin`, en `project.godot`. Para exportar otro juego: `skin.spa="spa"` en esa sección y la
+  etiqueta `spa` en su exportación. Los JSON no se exportan solos: ponerlos en `include_filter`.
+- Todo asset ajeno se apunta con su autor, enlace y licencia al añadirlo.
+- Código en inglés, con tipos. Comentarios en español.
+- Pensar en móviles lentos: renderizador Compatibility, vertical, botones grandes.
+
+## Comprobar
+
+Godot está en `C:/Users/Usuario/Desktop/Godot_v4.7-stable_win64.exe`.
+
+```
+<godot> --headless --path . --import
+<godot> --headless --path . --quit-after 5
+<godot> --headless --path . -s res://tests/test_core.gd
+```
+
+`tests/skins/other` es una skin incompleta a propósito: comprueba que las reglas valen para otro juego.
