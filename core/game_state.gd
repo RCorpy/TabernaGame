@@ -1,9 +1,11 @@
 class_name GameState
 extends RefCounted
-## La partida: dinero, día y lo construido. Aquí se compra, y esto es lo que se guarda.
+## La partida: dinero, reputación, día y lo construido. Aquí se compra, y esto es lo que se guarda.
 
 var rules: GameRules
 var money: float
+## De 0 a 1. Decide cuántos clientes vienen.
+var reputation: float
 var day_number: int = 1
 var building: Building
 
@@ -11,12 +13,14 @@ var building: Building
 func _init(new_rules: GameRules) -> void:
 	rules = new_rules
 	money = rules.start_money
+	reputation = rules.opinion["start_reputation"]
 	building = Building.new(rules)
 
 
 ## Se cierra una jornada.
-func end_day(earned: float) -> void:
+func end_day(earned: float, new_reputation: float) -> void:
 	money += earned
+	reputation = new_reputation
 	day_number += 1
 
 
@@ -41,17 +45,28 @@ func buy_item(kind: String, near: Vector2) -> PlacedItem:
 	return item
 
 
+## Sube de nivel un puesto. False si no llega el dinero o ya está al máximo.
+func buy_upgrade(item: PlacedItem) -> bool:
+	var cost := building.upgrade_cost(item)
+	if money < cost:
+		return false
+	money -= cost
+	item.level += 1
+	return true
+
+
 func to_data() -> Dictionary:
 	var items: Array[Dictionary] = []
 	for item in building.items:
-		items.append({"kind": item.kind, "position": [item.position.x, item.position.y], "turn": item.turn})
-	return {"money": money, "day": day_number, "areas": building.areas, "items": items}
+		items.append({"kind": item.kind, "position": [item.position.x, item.position.y], "turn": item.turn, "level": item.level})
+	return {"money": money, "reputation": reputation, "day": day_number, "areas": building.areas, "items": items}
 
 
 ## Recupera una partida guardada. Si lo construido ya no vale con las reglas de ahora,
 ## se devuelve lo gastado y se vuelve al local del principio.
 func restore(data: Dictionary) -> void:
 	money = maxf(_number(data.get("money"), money), 0.0)
+	reputation = clampf(_number(data.get("reputation"), reputation), 0.0, 1.0)
 	day_number = maxi(int(_number(data.get("day"), day_number)), 1)
 	var saved := Building.new(rules)
 	if saved.restore(data.get("areas"), data.get("items")):

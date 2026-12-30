@@ -37,14 +37,15 @@ Qué está decidido y qué no: `docs/DISENO.md`. No programar mecánicas que sig
 - En `models`, de `skin.json`, cada cosa es una lista de piezas. Los personajes de una skin comparten esqueleto y animaciones.
 - Los modelos salen de los zip de KayKit. Copiar solo los que se usan, con su `.bin` y su textura, y apuntarlos en `skins/tavern/CREDITS.md`.
 - `core/game_state.gd` es la partida: dinero, día y edificio. Compra y se guarda. Al cargar se valida todo.
+- `core/opinion.gd` calcula la satisfacción, la reputación y la propina. Los pesos van en `opinion`, en `rules.json`.
 - `core/building.gd` es lo que ha construido el jugador (zonas y muebles). `core/room.gd` calcula por dónde se anda y se rehace si cambia.
 - En `rules.json`, `staff` marca la zona de empleados y lo que solo va en ella; `fixed`, lo que no se mueve.
-- Posiciones del motor: [x, y] desde arriba. La cámara está girada 45°: la x va hacia abajo a la derecha y la y, hacia abajo a la izquierda.
+- Posiciones del motor: [x, y] desde arriba. La cámara está girada 45° e inclinada 35°: la x va hacia abajo a la derecha y la y, hacia abajo a la izquierda.
 - La skin activa está en `game/skin`, en `project.godot`. Para exportar otro juego: `skin.spa="spa"` en esa sección y la
   etiqueta `spa` en su exportación. Los JSON no se exportan solos: ponerlos en `include_filter`.
 - Todo asset ajeno se apunta con su autor, enlace y licencia al añadirlo.
 - Código en inglés, con tipos. Comentarios en español.
-- Pensar en móviles lentos: renderizador Compatibility, vertical, botones grandes.
+- Pensar en móviles lentos: renderizador Compatibility, horizontal, botones grandes.
 
 ## Comprobar
 

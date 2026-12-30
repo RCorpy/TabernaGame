@@ -18,10 +18,11 @@ const DEFAULT_COLORS: Dictionary[String, Color] = {
 	"ground": Color("50604a"),
 	"plot": Color("5e7056"),
 	"street": Color("77706a"),
+	"stain": Color("6b5236"),
 }
 const DEFAULT_TEXTS: Dictionary[String, String] = {
 	"money": "{amount}",
-	"day": "{day}",
+	"day": "{reputation} | {day}",
 	"closing": "!",
 	"start_info": "",
 	"start": ">",
@@ -34,11 +35,17 @@ const DEFAULT_TEXTS: Dictionary[String, String] = {
 	"build_done": "OK",
 	"build_no_room": "X",
 	"build_blocked": "X",
+	"build_queue": "X",
 	"build_area": "+",
 	"build_buy": "+ {money}",
 	"build_missing": "- {money}",
 	"build_tag": "+ {amount}",
 	"build_full": "X",
+	"build_level": "{name} {level}",
+	"build_upgrade": "^",
+	"build_max": "OK",
+	"gain": "+{price}",
+	"gain_tip": "+{price} +{tip}",
 }
 
 var path: String

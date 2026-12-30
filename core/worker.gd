@@ -9,7 +9,9 @@ var capacity: int
 var carrying: Array[String] = []
 ## El puesto donde ha ido a preparar, o la papelera si va a tirar lo que lleva. null si nada.
 var task: PlacedItem
-## True si está preparando algo, y cuánto lleva hecho, de 0 a 1.
+## La mancha que va a limpiar, o null.
+var stain: Stain
+## True si está preparando o limpiando algo, y cuánto lleva hecho, de 0 a 1.
 var working := false
 var progress: float = 0.0
 

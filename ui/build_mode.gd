@@ -1,6 +1,6 @@
 class_name BuildMode
 extends PanelContainer
-## Reformar el local entre jornadas: mover y girar muebles, y comprar mesas y zonas.
+## Reformar el local entre jornadas: mover y girar muebles, comprar mesas y zonas, y mejorar puestos.
 
 signal finished
 ## Se ha gastado dinero.
@@ -8,8 +8,9 @@ signal bought
 
 ## Lo que se puede comprar aquí, además de las zonas.
 const ITEM_FOR_SALE := "furniture_1"
-## Margen de los carteles de precio con el borde y con las barras de arriba y abajo.
-const TAG_MARGIN := Vector2(20, 180)
+## Margen de los carteles de precio con los marcadores de arriba y la barra de abajo.
+const TAG_MARGIN := Vector2(20, 110)
+const BAR_HEIGHT := 180.0
 
 var _skin: GameSkin
 var _world: WorldView
@@ -46,6 +47,8 @@ func setup(skin: GameSkin, world: WorldView, state: GameState) -> void:
 func open() -> void:
 	_select(null)
 	_make_tags()
+	# Sube el local para que la barra no tape la entrada.
+	_world.drag(Vector2(0, BAR_HEIGHT / 2.0), Vector2.ZERO)
 	show()
 
 
@@ -56,7 +59,7 @@ func _process(_delta: float) -> void:
 	for id in _tags:
 		var tag := _tags[id]
 		var center := _world.ground_to_screen(_state.building.area_rect(id).get_center())
-		var limit := _tag_root.size - tag.size - TAG_MARGIN
+		var limit := _tag_root.size - tag.size - Vector2(TAG_MARGIN.x, BAR_HEIGHT)
 		tag.position = (center - tag.size / 2.0).clamp(TAG_MARGIN, limit.max(TAG_MARGIN))
 
 
@@ -69,6 +72,8 @@ func start_drag(at: Vector2) -> void:
 	if item == null:
 		return
 	_select(item)
+	if _state.building.is_fixed(item):
+		return
 	_moving = true
 	_old_position = item.position
 	_grab = item.position - _world.ground_at(at)
@@ -107,6 +112,8 @@ func _turn() -> void:
 func _problem() -> String:
 	if not _state.building.fits(_selected):
 		return _skin.text("build_no_room")
+	if not _state.building.leaves_queue_free(_selected):
+		return _skin.text("build_queue")
 	return "" if _state.building.is_usable() else _skin.text("build_blocked")
 
 
@@ -124,24 +131,37 @@ func _select_area(id: String) -> void:
 
 func _refresh(problem: String) -> void:
 	_turn_button.visible = _area.is_empty()
-	_turn_button.disabled = _selected == null
+	_turn_button.disabled = _selected == null or _state.building.is_fixed(_selected)
 	var text := _skin.text("build_info")
 	if not _area.is_empty():
 		_world.highlight([_state.building.area_rect(_area).grow(-0.4)] as Array[Rect2])
 		text = _skin.text("build_area")
 	elif _selected != null:
 		_world.update_item(_selected)
-		_world.highlight(_state.building.blocks(_selected))
+		# Lo fijo está encima del mostrador: en el suelo no se vería la marca.
+		var height := WorldView.TABLE_HEIGHT + 0.05 if _state.building.is_fixed(_selected) else 0.08
+		_world.highlight(_state.building.blocks(_selected), true, height)
 		text = _skin.name_of(_selected.kind)
+		if _is_upgrade():
+			text = _skin.text("build_level", {"name": text, "level": _selected.level})
 	else:
 		_world.highlight([])
 	_label.text = text if problem.is_empty() else problem
 	_refresh_price()
 
 
-## El botón de comprar: la zona elegida o, si no hay ninguna, una mesa.
+## True si lo elegido es un puesto: se ofrece mejorarlo en vez de comprar una mesa.
+func _is_upgrade() -> bool:
+	return _selected != null and not _state.building.levels(_selected).is_empty()
+
+
+## El botón de comprar: la zona elegida, mejorar el puesto elegido o, si no, una mesa.
 func _refresh_price() -> void:
 	var cost := _cost()
+	if cost == INF:
+		_buy_button.disabled = true
+		_buy_button.text = _skin.text("build_max")
+		return
 	var missing := cost - _state.money
 	_buy_button.disabled = missing > 0.0
 	if missing > 0.0:
@@ -149,16 +169,22 @@ func _refresh_price() -> void:
 	else:
 		_buy_button.text = _skin.text("build_buy", {"money": _money(cost)})
 	if _area.is_empty():
-		_buy_button.text = "%s\n%s" % [_skin.name_of(ITEM_FOR_SALE), _buy_button.text]
+		var title := _skin.text("build_upgrade") if _is_upgrade() else _skin.name_of(ITEM_FOR_SALE)
+		_buy_button.text = "%s\n%s" % [title, _buy_button.text]
 
 
 func _cost() -> float:
+	if _is_upgrade():
+		return _state.building.upgrade_cost(_selected)
 	var data := _state.rules.kind(ITEM_FOR_SALE) if _area.is_empty() else _state.building.area(_area)
 	return data["cost"]
 
 
 func _buy() -> void:
-	if _area.is_empty():
+	if _is_upgrade():
+		_state.buy_upgrade(_selected)
+		_refresh("")
+	elif _area.is_empty():
 		var item := _state.buy_item(ITEM_FOR_SALE, _world.looking_at())
 		if item == null:
 			_refresh(_skin.text("build_full"))
@@ -196,5 +222,6 @@ func _finish() -> void:
 	for tag: Button in _tags.values():
 		tag.queue_free()
 	_tags.clear()
+	_world.drag(Vector2.ZERO, Vector2(0, BAR_HEIGHT / 2.0))
 	hide()
 	finished.emit()

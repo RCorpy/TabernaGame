@@ -4,13 +4,13 @@ Investigación del 30-12-2026. Lo que no está en «Decidido» son propuestas.
 
 ## Decidido
 
-- Godot 4.7, móvil, vertical, ligero. Primera skin: taberna.
+- Godot 4.7, móvil, horizontal, ligero. Primera skin: taberna.
 - Las mecánicas no dependen de la skin.
 - No es un juego incremental: sin reinicios. Un local nuevo sería contenido, no volver a empezar.
 - Assets: probar primero lo gratuito de KayKit. Comprar solo cuando falte algo concreto.
 - Juego activo, por jornadas: sin jugar no pasa nada. Sin esperas de tiempo real.
 - Entre jornadas: construir, comprar existencias y subir de nivel a los trabajadores que tengan experiencia.
-- Cámara isométrica: girada 45° e inclinada. Se mueve deslizando el dedo y se acerca pellizcando.
+- Cámara isométrica: girada 45° e inclinada 35°. Se mueve deslizando el dedo y se acerca pellizcando.
 - Control: un toque manda al encargado allí. Tocar un puesto prepara; tocar a un cliente, le sirve.
   Sin cola de órdenes: un toque nuevo sustituye al anterior.
   Se lleva una sola cosa, y mientras se prepara se ve dentro del círculo. El cliente paga solo, al terminar.
@@ -52,18 +52,41 @@ Propuestas, sin decidir:
   y las mesas no entran. La barra y el barril son fijos; la cocina y la papelera se pueden mover.
 - La cerveza se pide de pie en la barra, el cliente la coge y se la lleva a su asiento. La comida se sirve en la mesa.
 - Se sirve por encima de la barra, sin dar la vuelta. El barril se usa desde dentro.
+- Se pide a un lado del barril, de dos en dos. Si está ocupado, se hace cola (tres sitios) y la espera cuenta.
+  Con la cola llena, quien llega se da la vuelta en la puerta: no baja la fama, pero se pierde la venta.
+- El hueco de pedir y el de la cola están reservados: ahí no se colocan muebles.
 - En `rules.json` cada producto dice cómo se entrega: `"delivery": "counter"` o `"table"`.
 - Más adelante, un empleado podrá dedicarse a la barra.
 
+## Satisfacción, reputación y propina
+
+- Cada cliente se va con una satisfacción: la media de sus notas, según los pesos de `opinion`, en `rules.json`.
+  - **Rapidez** (4): perfecta hasta 5 segundos y baja hasta 0 cuando está a punto de irse.
+  - **Calidad** (3): el nivel del barril o de la cocina. Mejorarlos también los hace más rápidos.
+  - **Limpieza** (2): los clientes dejan manchas en el suelo por donde pasan. Cuenta las que haya al empezar a
+    consumir: ninguna es un 1 y seis, un 0. Tocar una mancha la limpia. Las mesas se recogen solas.
+- **Reputación** («fama», de 0 a 100): cada cliente la acerca un poco a su satisfacción. Quien se va sin nada cuenta como 0.
+  Decide cada cuánto llega gente. Las mesas no atraen clientes, pero dan sitio.
+- **Propina:** solo desde un 70 % de satisfacción, y crece hasta el 60 % del precio.
+- El resumen del día enseña cada nota, para saber qué mejorar.
+
 ## Ideas aceptadas, sin definir (no programar aún)
 
-- **Clientes:** no dependen de las mesas. Los decidirán niveles, mejoras y reputación. Mientras, llegan a ritmo fijo.
+- **Decoración:** será otra nota de la satisfacción. Objetos que se compran y se colocan al reformar.
+- **Nivel de la taberna:** sube con la reputación y desbloquea productos, zonas y empleados.
 - **Cocinar:** una mecánica propia para la comida, no solo esperar y servirla.
 
 ## Ritmo
 
-Con el bot, que juega mejor que una persona, una jornada da unas 125 monedas con 2, 3 o 4 mesas.
-Hasta que haya niveles y reputación, comprar mesas o zonas da sitio, pero apenas más dinero.
+Con el bot, que juega mejor que una persona, monedas por jornada al décimo día:
+
+| Cómo juega | Monedas | Fama |
+|---|---|---|
+| No limpia ni compra | 156 | 60 |
+| Limpia | 166 | 65 |
+| Limpia y mejora los puestos | 242 | 90 |
+
+Hacia los 30 clientes por jornada una persona sola no da más: ahí hacen falta empleados.
 
 ## Hecho
 

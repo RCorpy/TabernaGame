@@ -7,16 +7,18 @@ const TABLE_HEIGHT := 1.0
 const PLATE_DISTANCE := 0.85
 const ORDER_SCALE := 1.7
 const ORDER_HEIGHT := 3.1
-## Inclinación y giro de la cámara, y ancho del local que enseña.
-const CAMERA_ANGLES := Vector3(-45, 45, 0)
+## Inclinación y giro de la cámara, y metros que enseña de arriba abajo.
+## A lo ancho, cada pantalla enseña lo que le quepa.
+const CAMERA_ANGLES := Vector3(-35, 45, 0)
 const CAMERA_FOV := 22.0
-const CAMERA_WIDTH := 17.2
-const CLOSEST := 9.0
-const FARTHEST := 26.0
+const CAMERA_HEIGHT := 17.0
+const CLOSEST := 8.0
+const FARTHEST := 28.0
 ## Lo cerca que hay que tocar de algo para elegirlo, en metros.
 const PICK_STATION := 1.3
 const PICK_TABLE := 1.9
 const PICK_PERSON := 0.9
+const PICK_STAIN := 0.9
 const MARK_TIME := 0.5
 ## Separación entre las zonas de la parcela.
 const AREA_GAP := 0.3
@@ -28,7 +30,7 @@ var camera := Camera3D.new()
 var _skin: GameSkin
 var _building: Building
 var _room: Room
-var _width := CAMERA_WIDTH
+var _height := CAMERA_HEIGHT
 var _items: Dictionary[PlacedItem, Node3D] = {}
 var _highlight: Node3D
 ## Todo lo que se rehace al ampliar.
@@ -45,6 +47,7 @@ var _orders: Dictionary[Customer, Node3D] = {}
 ## Lo que hay en la mesa de cada sitio y qué es, para cambiarlo solo cuando toca.
 var _plates: Dictionary[Spot, Node3D] = {}
 var _plate_ids: Dictionary[Spot, String] = {}
+var _stains: Dictionary[Stain, Node3D] = {}
 
 
 func setup(skin: GameSkin, building: Building) -> void:
@@ -63,7 +66,7 @@ func setup(skin: GameSkin, building: Building) -> void:
 
 func show_day(day: Day) -> void:
 	_day = day
-	for map: Dictionary in [_customers, _orders, _plates]:
+	for map: Dictionary in [_customers, _orders, _plates, _stains]:
 		for node: Node in map.values():
 			node.queue_free()
 		map.clear()
@@ -82,8 +85,8 @@ func update_item(item: PlacedItem) -> void:
 	_items[item].rotation.y = -item.turn * PI / 2.0
 
 
-## Pinta huecos en el suelo. Sin huecos, quita la marca.
-func highlight(blocks: Array[Rect2], is_good := true) -> void:
+## Pinta huecos en el suelo, o a otra altura. Sin huecos, quita la marca.
+func highlight(blocks: Array[Rect2], is_good := true, height := 0.08) -> void:
 	if _highlight != null:
 		_highlight.queue_free()
 		_highlight = null
@@ -93,7 +96,7 @@ func highlight(blocks: Array[Rect2], is_good := true) -> void:
 	add_child(_highlight)
 	var color := _skin.color("good" if is_good else "danger")
 	for block in blocks:
-		var plane := _add_plane(block.get_center(), block.size + Vector2.ONE * 0.4, 0.08, color)
+		var plane := _add_plane(block.get_center(), block.size + Vector2.ONE * 0.4, height, color)
 		plane.reparent(_highlight)
 		plane.material_override.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 
@@ -102,7 +105,7 @@ func highlight(blocks: Array[Rect2], is_good := true) -> void:
 func pick_item(screen: Vector2) -> PlacedItem:
 	var options: Array[Dictionary] = []
 	for item in _building.items:
-		if _building.is_fixed(item):
+		if _building.is_fixed(item) and _building.levels(item).is_empty():
 			continue
 		var radius := PICK_STATION if _building.seats(item).is_empty() else PICK_TABLE
 		options.append({"item": item, "at": ModelBuilder.to_3d(item.position, 0.8), "radius": radius})
@@ -112,7 +115,7 @@ func pick_item(screen: Vector2) -> PlacedItem:
 ## factor mayor que 1 acerca. Lo que hay bajo el dedo se queda en su sitio.
 func zoom(factor: float, at: Vector2) -> void:
 	var before := ground_at(at)
-	_width = clampf(_width / factor, CLOSEST, FARTHEST)
+	_height = clampf(_height / factor, CLOSEST, FARTHEST)
 	camera.position = _camera_position(_looking_at)
 	look_at_ground(_looking_at + before - ground_at(at))
 
@@ -123,7 +126,7 @@ func looking_at() -> Vector2:
 
 ## Cuánto más grande se ve todo que al empezar.
 func zoom_level() -> float:
-	return CAMERA_WIDTH / _width
+	return CAMERA_HEIGHT / _height
 
 
 ## Mueve la cámara para que el suelo siga al dedo. Sin salirse de la parcela.
@@ -144,7 +147,7 @@ func ground_at(screen: Vector2) -> Vector2:
 	return Vector2(hit.x, hit.z)
 
 
-## Lo que se ha tocado durante la jornada: {"item": PlacedItem}, {"spot": Spot} o vacío si es el suelo.
+## Lo que se ha tocado durante la jornada: {"item": PlacedItem}, {"spot": Spot}, {"stain": Stain} o vacío si es el suelo.
 func pick(screen: Vector2) -> Dictionary:
 	return _pick(screen, _pick_options())
 
@@ -167,6 +170,8 @@ func _pick_options() -> Array[Dictionary]:
 	for item in _building.items:
 		if _building.is_workplace(item):
 			options.append({"item": item, "at": ModelBuilder.to_3d(item.position, 0.8), "radius": PICK_STATION})
+	for stain in _day.stains:
+		options.append({"stain": stain, "at": ModelBuilder.to_3d(stain.position), "radius": PICK_STAIN})
 	for customer in _day.customers:
 		if customer.state == Customer.State.WAITING:
 			var spot := customer.waiting_at()
@@ -202,6 +207,7 @@ func update(delta: float) -> void:
 		_update_customer(customer, delta)
 	for spot in _day.spots:
 		_update_plate(spot)
+	_update_stains()
 
 
 ## Dónde pintar en pantalla el aro de espera de un cliente.
@@ -231,7 +237,7 @@ func _update_customer(customer: Customer, delta: float) -> void:
 	view.hold(carried)
 	view.position = ModelBuilder.to_3d(customer.position)
 	view.turn_to(customer.look, delta)
-	view.play("sit" if customer.is_seated() else "idle" if waiting else "customer_walk")
+	view.play("sit" if customer.is_seated() else "customer_walk" if customer.is_walking() else "idle")
 	if waiting and not _orders.has(customer):
 		_orders[customer] = _show_above(customer.product, customer.position)
 	elif not waiting and _orders.has(customer):
@@ -278,6 +284,43 @@ func _update_plate(spot: Spot) -> void:
 	_plates[spot] = plate
 
 
+func _update_stains() -> void:
+	for stain in _stains.keys():
+		if not _day.stains.has(stain):
+			_stains[stain].queue_free()
+			_stains.erase(stain)
+	for stain in _day.stains:
+		if not _stains.has(stain):
+			_stains[stain] = _stain_mesh(stain)
+			add_child(_stains[stain])
+
+
+## Un charco: un círculo grande y unas gotas alrededor, distintas en cada mancha.
+func _stain_mesh(stain: Stain) -> Node3D:
+	var root := Node3D.new()
+	root.position = ModelBuilder.to_3d(stain.position, 0.07)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = stain.variant
+	var material := StandardMaterial3D.new()
+	material.albedo_color = _skin.color("stain")
+	for i in 6:
+		var drop := MeshInstance3D.new()
+		var disc := CylinderMesh.new()
+		var radius := 0.42 if i == 0 else rng.randf_range(0.1, 0.26)
+		disc.top_radius = radius
+		disc.bottom_radius = radius
+		disc.height = 0.02
+		disc.radial_segments = 14
+		disc.rings = 0
+		drop.mesh = disc
+		drop.material_override = material
+		drop.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		if i > 0:
+			drop.position = Vector3(rng.randf_range(0.35, 0.65), 0, 0).rotated(Vector3.UP, rng.randf() * TAU)
+		root.add_child(drop)
+	return root
+
+
 ## Vuelve a dibujar el local, tras cambiar de tamaño.
 func rebuild() -> void:
 	highlight([])
@@ -315,8 +358,8 @@ func _is_decor_visible(part: Dictionary) -> bool:
 ## El suelo de fuera: la parcela, con las zonas sin comprar marcadas, y la calle.
 func _add_ground(room: Room) -> void:
 	var size := Vector2(room.plot) * room.cell_size
-	_add_plane(size / 2.0, Vector2(80, 80), -0.3, _skin.color("ground"))
-	_add_plane(Vector2(size.x / 2.0, room.street(0.0).y), Vector2(80, Room.STREET * 1.6), -0.25, _skin.color("street"))
+	_add_plane(size / 2.0, Vector2(140, 140), -0.3, _skin.color("ground"))
+	_add_plane(Vector2(size.x / 2.0, room.street(0.0).y), Vector2(140, Room.STREET * 1.6), -0.25, _skin.color("street"))
 	for area: Dictionary in _building.rules.room["areas"]:
 		if not _building.areas.has(area["id"]):
 			var area_size := GameRules.point(area["size"]) * room.cell_size
@@ -393,9 +436,9 @@ func _add_light() -> void:
 	add_child(environment)
 
 
-## Se aleja lo justo para que quepa el ancho del local, sea cual sea la pantalla.
+## Se aleja lo justo para que quepa el alto del local, sea cual sea la pantalla.
 func _add_camera() -> void:
-	camera.keep_aspect = Camera3D.KEEP_WIDTH
+	camera.keep_aspect = Camera3D.KEEP_HEIGHT
 	camera.fov = CAMERA_FOV
 	camera.rotation_degrees = CAMERA_ANGLES
 	camera.position = _camera_position(_looking_at)
@@ -405,5 +448,5 @@ func _add_camera() -> void:
 
 
 func _camera_position(target: Vector2) -> Vector3:
-	var distance := _width / 2.0 / tan(deg_to_rad(CAMERA_FOV / 2.0))
+	var distance := _height / 2.0 / tan(deg_to_rad(CAMERA_FOV / 2.0))
 	return ModelBuilder.to_3d(target) + camera.basis.z * distance

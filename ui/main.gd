@@ -13,7 +13,8 @@ var _day: Day
 @onready var _rings: Rings = %Rings
 @onready var _money_label: Label = %Money
 @onready var _day_label: Label = %Day
-@onready var _top_panel: PanelContainer = %TopPanel
+@onready var _money_panel: PanelContainer = %MoneyPanel
+@onready var _day_panel: PanelContainer = %DayPanel
 @onready var _clock: ProgressBar = %Clock
 @onready var _panel: PanelContainer = %Panel
 @onready var _panel_title: Label = %PanelTitle
@@ -92,6 +93,9 @@ func _on_tapped(at: Vector2) -> void:
 	if target.has("item"):
 		sent = _day.send_to_item(target["item"])
 		point = target["item"].position
+	elif target.has("stain"):
+		sent = _day.send_to_stain(target["stain"])
+		point = target["stain"].position
 	elif target.has("spot"):
 		sent = _day.send_to_spot(target["spot"])
 		point = target["spot"].position
@@ -104,7 +108,7 @@ func _on_tapped(at: Vector2) -> void:
 func _open_day() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.randomize()
-	_day = Day.new(_state.building, rng)
+	_day = Day.new(_state.building, rng, _state.reputation)
 	_day.money_earned.connect(_show_gain)
 	_day.finished.connect(_close_day)
 	_world.show_day(_day)
@@ -115,10 +119,21 @@ func _open_day() -> void:
 func _close_day() -> void:
 	_show_panel(
 		_skin.text("summary_title", {"day": _state.day_number}),
-		_skin.text("summary", {"earned": _money_text(_day.earned), "served": _day.served, "lost": _day.lost}),
+		_skin.text("summary", {
+			"earned": _money_text(_day.earned),
+			"tips": roundi(_day.tips),
+			"served": _day.served,
+			"lost": _day.lost,
+			"away": _day.turned_away,
+			"speed": _percent(_day.average_score("speed")),
+			"quality": _percent(_day.average_score("quality")),
+			"clean": _percent(_day.average_score("clean")),
+			"before": _percent(_state.reputation),
+			"after": _percent(_day.reputation),
+		}),
 		_skin.text("next_day"),
 	)
-	_state.end_day(_day.earned)
+	_state.end_day(_day.earned, _day.reputation)
 	_save()
 	_update_labels()
 
@@ -134,26 +149,33 @@ func _update_labels() -> void:
 	var playing := _day != null and not _day.is_finished
 	_money_label.text = _money_text(_state.money + (_day.earned if playing else 0.0))
 	var closing := playing and not _day.is_open
-	_day_label.text = _skin.text("closing") if closing else _skin.text("day", {"day": _state.day_number})
+	_day_label.text = _skin.text("closing") if closing else _skin.text("day", {
+		"day": _state.day_number,
+		"reputation": _percent(_day.reputation if playing else _state.reputation),
+	})
 	_clock.value = _day.time_left / float(_rules.day["seconds"]) if playing else 1.0
+
+
+func _percent(value: float) -> int:
+	return roundi(value * 100.0)
 
 
 func _money_text(amount: float) -> String:
 	return _skin.text("money", {"amount": roundi(amount)})
 
 
-## Un «+5» que sube desde el cliente.
-func _show_gain(amount: float, at: Vector2) -> void:
-	if amount <= 0.0:
-		return
+## Un «+5» que sube desde el cliente, de rojo a verde según lo contento que esté.
+func _show_gain(price: float, tip: float, satisfaction: float, at: Vector2) -> void:
 	var label := Label.new()
-	label.text = "+%d" % roundi(amount)
+	label.text = _skin.text("gain_tip" if tip > 0.0 else "gain", {"price": roundi(price), "tip": roundi(tip)})
 	label.add_theme_font_size_override("font_size", 44)
-	label.add_theme_color_override("font_color", _skin.color("accent"))
+	label.add_theme_color_override("font_color", _skin.color("danger").lerp(_skin.color("good"), satisfaction))
 	label.add_theme_constant_override("outline_size", 12)
 	label.add_theme_color_override("font_outline_color", _skin.color("background"))
 	label.position = _world.head_position(at)
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_rings.add_child(label)
+	label.position.x -= label.get_minimum_size().x / 2.0
 	var tween := label.create_tween().set_parallel()
 	tween.tween_property(label, "position:y", label.position.y - 80.0, FLOAT_TIME)
 	tween.tween_property(label, "modulate:a", 0.0, FLOAT_TIME).set_ease(Tween.EASE_IN)
@@ -166,8 +188,9 @@ func _apply_colors() -> void:
 	theme.set_color("font_color", "Label", _skin.color("text"))
 	_money_label.add_theme_color_override("font_color", _skin.color("accent"))
 	_panel_title.add_theme_color_override("font_color", _skin.color("accent"))
-	_panel.add_theme_stylebox_override("panel", _box(_skin.color("panel"), 40))
-	_top_panel.add_theme_stylebox_override("panel", _box(_skin.color("panel"), 20))
+	_panel.add_theme_stylebox_override("panel", _box(_skin.color("panel"), 32))
+	for corner: PanelContainer in [_money_panel, _day_panel]:
+		corner.add_theme_stylebox_override("panel", _box(_skin.color("panel"), 16))
 	_clock.add_theme_stylebox_override("background", _box(_skin.color("background"), 0))
 	_clock.add_theme_stylebox_override("fill", _box(_skin.color("accent"), 0))
 	_build.add_theme_stylebox_override("panel", _box(_skin.color("panel"), 20))

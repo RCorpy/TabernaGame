@@ -8,6 +8,8 @@ var kind: String
 var position: Vector2
 ## Cuartos de vuelta, de 0 a 3.
 var turn: int = 0
+## Nivel de mejora, desde 1. Solo cambia en los puestos.
+var level: int = 1
 
 
 func _init(new_kind: String, at: Vector2, new_turn: int = 0) -> void:

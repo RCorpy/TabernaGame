@@ -1,0 +1,37 @@
+class_name Opinion
+extends RefCounted
+## Lo que opina un cliente al irse. Cada nota va de 0 a 1, y "weights", en las reglas,
+## dice cuánto pesa cada una. De aquí salen la reputación y la propina.
+
+
+## Nota por la espera: perfecta hasta "fast_seconds" y 0 si casi se va.
+static func speed(rules: GameRules, waited: float) -> float:
+	var fast: float = rules.opinion["fast_seconds"]
+	return clampf(inverse_lerp(float(rules.customer["patience"]), fast, waited), 0.0, 1.0)
+
+
+## La media de las notas, contando lo que pesa cada una.
+static func satisfaction(rules: GameRules, scores: Dictionary) -> float:
+	var total := 0.0
+	var weights := 0.0
+	for id: String in rules.opinion["weights"]:
+		var weight: float = rules.opinion["weights"][id]
+		total += weight * float(scores.get(id, 0.0))
+		weights += weight
+	return total / weights
+
+
+## Solo hay propina si ha quedado bastante contento. Cuanto más, mayor.
+static func tip(rules: GameRules, price: float, value: float) -> float:
+	var from: float = rules.opinion["tip_from"]
+	return roundf(price * float(rules.opinion["tip_share"]) * clampf(inverse_lerp(from, 1.0, value), 0.0, 1.0))
+
+
+## Cada cliente acerca un poco la reputación a lo que él opina.
+static func new_reputation(rules: GameRules, reputation: float, value: float) -> float:
+	return lerpf(reputation, value, float(rules.opinion["reputation_step"]))
+
+
+## Segundos entre clientes: con más reputación, vienen más seguidos.
+static func arrival_seconds(rules: GameRules, reputation: float) -> float:
+	return lerpf(float(rules.day["arrival_slowest"]), float(rules.day["arrival_fastest"]), reputation)

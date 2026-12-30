@@ -13,19 +13,20 @@
 		"panel": "#3a271b",
 		"ground": "#6f9a4a",
 		"plot": "#80ac56",
-		"street": "#b08d62"
+		"street": "#b08d62",
+		"stain": "#7d5630"
 	},
 	"texts": {
 		"money": "{amount} monedas",
-		"day": "Día {day}",
+		"day": "Fama {reputation} · Día {day}",
 		"closing": "¡Últimos clientes!",
-		"start_info": "Prepara cerveza en el barril y comida en la olla.\nLa cerveza se pide en la barra. La comida se lleva a la mesa.\nToca a un cliente para servirle.\n\nDesliza para mover la cámara y pellizca para acercarla.",
+		"start_info": "Prepara cerveza en el barril y comida en la olla.\nLa cerveza se pide en la barra; la comida, en la mesa.\nToca a un cliente para servirle.\nToca las manchas del suelo para limpiarlas.\n\nCon clientes contentos hay propinas y más fama.",
 		"start": "Abrir la taberna",
 		"summary_title": "Fin del día {day}",
-		"summary": "Ganado: {earned}\nClientes atendidos: {served}\nSe fueron sin nada: {lost}",
+		"summary": "Ganado: {earned} (propinas: {tips})\nAtendidos: {served} · Perdidos: {lost}\nSe fueron al ver la cola: {away}\n\nRapidez: {speed} % · Calidad: {quality} % · Limpieza: {clean} %\nFama: {before} → {after}",
 		"next_day": "Abrir otro día",
 		"build": "Reformar y ampliar",
-		"build_info": "Arrastra un mueble para moverlo.\nTócalo para poder girarlo.",
+		"build_info": "Arrastra un mueble para moverlo. Tócalo para girarlo.\nToca el barril o la olla para mejorarlos.",
 		"build_turn": "Girar",
 		"build_done": "Hecho",
 		"build_no_room": "Ahí no cabe.",
@@ -34,7 +35,13 @@
 		"build_buy": "Comprar: {money}",
 		"build_missing": "Te faltan {money}",
 		"build_tag": "Ampliar\n{amount}",
-		"build_full": "No hay sitio para otra."
+		"build_full": "No hay sitio para otra.",
+		"build_level": "{name}, nivel {level}\nAl mejorar: más calidad y más rapidez.",
+		"build_upgrade": "Mejorar",
+		"build_max": "Nivel máximo",
+		"gain": "+{price}",
+		"gain_tip": "+{price}\n+{tip} propina",
+		"build_queue": "Ahí espera la gente para pedir."
 	},
 	"names": {
 		"product_1": "Jarra de cerveza",

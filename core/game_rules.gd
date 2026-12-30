@@ -16,6 +16,10 @@ var furniture: Array[Dictionary] = []
 var workers: Array[Dictionary] = []
 var day: Dictionary = {}
 var customer: Dictionary = {}
+## Cuánto pesa cada cosa en lo que opina un cliente, y qué consigue eso.
+var opinion: Dictionary = {}
+## Cada cuántos segundos andando deja un cliente una mancha, y con cuántas la limpieza es 0.
+var stains: Dictionary = {}
 var player: Dictionary = {}
 var room: Dictionary = {}
 ## Lo que está mal en el archivo. Las pruebas exigen que esté vacío.
@@ -29,7 +33,7 @@ static func from_file(path: String = PATH) -> GameRules:
 static func from_data(data: Dictionary) -> GameRules:
 	var rules := GameRules.new()
 	rules.start_money = float(data.get("start_money", 0.0))
-	for section: String in ["day", "customer", "player", "room"]:
+	for section: String in ["day", "customer", "opinion", "stains", "player", "room"]:
 		rules.set(section, data.get(section, {}))
 	var used: Dictionary[String, bool] = {}
 	for list in LISTS:

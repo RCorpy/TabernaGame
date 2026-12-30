@@ -35,6 +35,10 @@ func refund(saved_areas: Variant, saved_items: Variant) -> float:
 			kinds.erase(kind)
 		else:
 			total += rules.kind(kind).get("cost", 0.0)
+		var level: Variant = data.get("level") if data is Dictionary else null
+		if level is float:
+			for step: Dictionary in rules.kind(kind).get("levels", []).slice(1, maxi(int(level), 1)):
+				total += step["cost"]
 	return total
 
 
@@ -91,9 +95,41 @@ func available_areas() -> Array[String]:
 	return result
 
 
-## Los sitios de pie donde se pide en un mostrador: {"position", "look"}.
+## Los sitios de pie donde se pide lo de un puesto con mostrador: {"position", "look"}.
 func counter_spots(item: PlacedItem) -> Array[Dictionary]:
 	return _spots(item, "counter_spots")
+
+
+## Donde se espera si el mostrador está ocupado. El primero es el siguiente en pedir.
+func queue_spots(item: PlacedItem) -> Array[Dictionary]:
+	return _spots(item, "queue")
+
+
+## True si un mueble no estorba a los que piden ni a la cola.
+func leaves_queue_free(item: PlacedItem) -> bool:
+	for other in items:
+		for place in counter_spots(other) + queue_spots(other):
+			for block in blocks(item):
+				if block.grow(Room.BODY).has_point(place["position"]):
+					return false
+	return true
+
+
+## Los niveles de un puesto. Vacío si no se mejora.
+func levels(item: PlacedItem) -> Array:
+	return rules.kind(item.kind).get("levels", [])
+
+
+## Los datos de su nivel de ahora: {"quality", "speed"}.
+func level_data(item: PlacedItem) -> Dictionary:
+	var list := levels(item)
+	return {} if list.is_empty() else list[item.level - 1]
+
+
+## Lo que cuesta el nivel siguiente. INF si no hay más.
+func upgrade_cost(item: PlacedItem) -> float:
+	var list := levels(item)
+	return list[item.level]["cost"] if item.level < list.size() else INF
 
 
 ## True si no se puede mover.
@@ -183,9 +219,40 @@ func restore(saved_areas: Variant, saved_items: Variant) -> bool:
 		if not data is Dictionary or rules.kind(str(data.get("kind"))).is_empty():
 			return false
 		var turn: Variant = data.get("turn")
-		items.append(PlacedItem.new(data["kind"], GameRules.point(data.get("position")), int(turn) if turn is float else 0))
+		var item := PlacedItem.new(data["kind"], GameRules.point(data.get("position")), int(turn) if turn is float else 0)
+		var level: Variant = data.get("level")
+		if level is float:
+			item.level = clampi(int(level), 1, maxi(levels(item).size(), 1))
+		items.append(item)
 		needed.erase(data["kind"])
+	_place_fixed()
+	_clear_queue()
 	return needed.is_empty() and items.all(fits) and is_usable()
+
+
+## Lo fijo va siempre donde digan las reglas de ahora, no donde estaba al guardar.
+func _place_fixed() -> void:
+	var places: Array = rules.room["items"].duplicate()
+	for item in items.filter(is_fixed):
+		for data: Dictionary in places:
+			if data["kind"] == item.kind:
+				item.position = GameRules.point(data["position"])
+				item.turn = int(data.get("turn", 0))
+				places.erase(data)
+				break
+
+
+## Aparta los muebles de una partida anterior que estén donde ahora se hace cola.
+func _clear_queue() -> void:
+	for item: PlacedItem in items.duplicate():
+		if is_fixed(item) or leaves_queue_free(item):
+			continue
+		items.erase(item)
+		var moved := place_new(item.kind, item.position)
+		if moved == null:
+			items.append(item)
+		else:
+			moved.level = item.level
 
 
 ## True si está en su zona y no pisa a otro mueble. Lo de empleados, solo en zonas de empleados.
@@ -216,9 +283,11 @@ func is_usable() -> bool:
 	if not room.is_free(entrance):
 		return false
 	for item in items:
+		if not is_fixed(item) and not leaves_queue_free(item):
+			return false
 		if is_workplace(item) and not room.can_reach(entrance, work_area(item), Day.STATION_REACH):
 			return false
-		for seat in seats(item) + counter_spots(item):
+		for seat in seats(item) + counter_spots(item) + queue_spots(item):
 			if not room.can_reach(entrance, Rect2(seat["position"], Vector2.ZERO), Day.SIT_REACH):
 				return false
 	return true

@@ -1,11 +1,11 @@
 class_name Customer
 extends Walker
-## Un cliente: entra, espera lo que ha pedido, lo consume, paga y se va.
-## Si lo ha pedido en el mostrador, después se lo lleva a su asiento.
+## Un cliente: llega hasta la puerta, entra, espera lo que ha pedido, lo consume, paga y se va.
+## Si lo pide en el mostrador, hace cola si hace falta y después se lo lleva a su asiento.
 
-enum State { ENTERING, WAITING, CARRYING, CONSUMING, LEAVING }
+enum State { ARRIVING, QUEUING, ENTERING, WAITING, CARRYING, CONSUMING, LEAVING }
 
-var state := State.ENTERING
+var state := State.ARRIVING
 var product: String
 ## Su asiento, reservado desde que entra.
 var spot: Spot
@@ -13,8 +13,10 @@ var spot: Spot
 var counter: Spot
 ## Desde dónde se sienta y se levanta: el asiento en sí no se puede pisar.
 var access: Vector2
-## Segundos que le quedan de espera o de consumir.
+## Segundos que le quedan de espera, contando la cola, o de consumir.
 var time_left: float = 0.0
+## Sus notas, de 0 a 1: "speed", "quality" y "clean". Ver Opinion.
+var scores: Dictionary[String, float] = {}
 ## Se ha ido sin que le atiendan.
 var upset := false
 ## Número para elegir su aspecto. El motor no sabe cuál es.

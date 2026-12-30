@@ -8,6 +8,8 @@ const GAP := 12.0
 
 @onready var _top := get_theme_constant("margin_top")
 @onready var _bottom := get_theme_constant("margin_bottom")
+@onready var _left := get_theme_constant("margin_left")
+@onready var _right := get_theme_constant("margin_right")
 
 
 func _ready() -> void:
@@ -25,6 +27,8 @@ func _update() -> void:
 	var unit := get_viewport_rect().size.y / window.y
 	_grow("margin_top", _top, safe.position.y * unit)
 	_grow("margin_bottom", _bottom, (window.y - safe.end.y) * unit)
+	_grow("margin_left", _left, safe.position.x * unit)
+	_grow("margin_right", _right, (window.x - safe.end.x) * unit)
 
 
 func _grow(side: String, normal: int, covered: float) -> void:

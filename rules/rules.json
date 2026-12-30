@@ -1,15 +1,39 @@
 {
 	"start_money": 0,
-	"day": {"seconds": 120, "arrival_seconds": 6, "first_arrival": 1.0},
+	"day": {"seconds": 120, "arrival_slowest": 8, "arrival_fastest": 3, "first_arrival": 1.0},
 	"customer": {"speed": 3.5, "patience": 28, "consume_seconds": 6},
-	"player": {"speed": 5.0, "capacity": 1},
+	"opinion": {
+		"weights": {"speed": 4, "quality": 3, "clean": 2},
+		"fast_seconds": 5,
+		"tip_from": 0.7,
+		"tip_share": 0.6,
+		"start_reputation": 0.3,
+		"reputation_step": 0.03
+	},
+	"stains": {"seconds": 9, "limit": 6, "apart": 1.2},
+	"player": {"speed": 5.0, "capacity": 1, "clean_seconds": 1.2},
 	"products": [
 		{"id": "product_1", "station": "station_1", "delivery": "counter", "price": 5, "seconds": 1.2, "weight": 2},
 		{"id": "product_2", "station": "station_2", "delivery": "table", "price": 9, "seconds": 2.4, "weight": 1}
 	],
 	"stations": [
-		{"id": "station_1", "size": [1, 1], "staff": true, "fixed": true, "access": [-1.5, 0]},
-		{"id": "station_2", "size": [2, 2], "staff": true}
+		{"id": "station_1", "size": [1, 1], "staff": true, "fixed": true, "access": [-1.5, 0], "counter_spots": [
+			{"position": [1.5, 3.5], "look": [-1, 0]},
+			{"position": [1.5, 5.5], "look": [-1, 0]}
+		], "queue": [
+			{"position": [3, 4.5], "look": [-1, 0]},
+			{"position": [4.5, 4.5], "look": [-1, 0]},
+			{"position": [6, 4.5], "look": [-1, 0]}
+		], "levels": [
+			{"quality": 0.4, "speed": 1.0},
+			{"quality": 0.7, "speed": 1.25, "cost": 80},
+			{"quality": 1.0, "speed": 1.5, "cost": 220}
+		]},
+		{"id": "station_2", "size": [2, 2], "staff": true, "levels": [
+			{"quality": 0.4, "speed": 1.0},
+			{"quality": 0.7, "speed": 1.25, "cost": 80},
+			{"quality": 1.0, "speed": 1.5, "cost": 220}
+		]}
 	],
 	"furniture": [
 		{"id": "furniture_1", "cost": 60, "size": [2, 2], "spots": [
@@ -17,10 +41,7 @@
 			{"position": [1.5, 0], "look": [-1, 0]}
 		]},
 		{"id": "bin", "size": [1, 1], "staff": true},
-		{"id": "counter_1", "size": [2, 4], "staff": true, "fixed": true, "counter_spots": [
-			{"position": [1.5, -1], "look": [-1, 0]},
-			{"position": [1.5, 1], "look": [-1, 0]}
-		]}
+		{"id": "counter_1", "size": [2, 4], "staff": true, "fixed": true}
 	],
 	"workers": [],
 	"room": {
@@ -39,7 +60,7 @@
 		"items": [
 			{"kind": "counter_1", "position": [4, 14]},
 			{"kind": "counter_1", "position": [4, 18]},
-			{"kind": "station_1", "position": [4, 14]},
+			{"kind": "station_1", "position": [4, 13]},
 			{"kind": "station_2", "position": [1, 11]},
 			{"kind": "bin", "position": [0.5, 19.5]},
 			{"kind": "furniture_1", "position": [10, 11]},
