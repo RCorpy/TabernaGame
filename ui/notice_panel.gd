@@ -11,9 +11,9 @@ signal restart_chosen
 
 const PHOTO := 130.0
 ## Las filas de la despensa.
-const SUPPLY_PHOTO := 76.0
+const SUPPLY_PHOTO := 66.0
 const SUPPLY_WIDTH := 250.0
-const STEP_BUTTON := Vector2(76, 72)
+const STEP_BUTTON := Vector2(76, 66)
 
 var _skin: GameSkin
 var _state: GameState
@@ -54,17 +54,18 @@ func open_publicity() -> void:
 func open_pantry() -> void:
 	_start(_skin.text("pantry"))
 	var most := _state.building.storage()
-	for data in _state.rules.supplies:
-		var id: String = data["id"]
-		if _state.building.items.any(func(i: PlacedItem) -> bool: return i.kind == data["station"]):
-			_add_supply(id, most)
+	var supplies := _state.used_supplies()
+	for data in supplies:
+		_add_supply(data["id"], most)
 	var cost := _state.restock_cost()
 	var button := _add_button(_skin.text("pantry_restock", {"cost": _money(cost)}), func() -> void:
 		_state.restock()
 		open_pantry()
 		changed.emit())
 	button.disabled = cost == 0.0 or _state.money < cost
-	_add_label(_skin.text("pantry_info"), 22)
+	# Con más filas no cabe todo.
+	if supplies.size() <= 3:
+		_add_label(_skin.text("pantry_info"), 22)
 
 
 func _add_supply(id: String, most: int) -> void:

@@ -20,6 +20,9 @@ var level: int = 1
 var streak: int = 0
 ## La gente de más que traerá la publicidad en la próxima jornada. 0.5 es la mitad más.
 var publicity: float = 0.0
+## El cliente especial de la próxima jornada, o "", y lo que cambiaron los clientes los de ayer: 0.2 son un 20 % más.
+var guest := ""
+var crowd_change: float = 0.0
 ## El encargo que se ofrece para la próxima jornada, o "", y si se ha aceptado.
 var offer := ""
 var is_accepted := false
@@ -56,7 +59,9 @@ func close_day(day: Day) -> bool:
 	}
 	# Un día sin nadie a quien atender no dice nada del local.
 	var is_empty := day.served + day.lost + day.without_seat == 0
-	return end_day(day.earned, day.reputation, NO_GRADE if is_empty else day.grade())
+	var is_level_up := end_day(day.earned, day.reputation, NO_GRADE if is_empty else day.grade())
+	crowd_change = day.crowd_change
+	return is_level_up
 
 
 ## Se cierra una jornada y se pagan los sueldos, hasta donde llegue el dinero. True si el local sube de nivel.
@@ -64,10 +69,12 @@ func end_day(earned: float, new_reputation: float, grade: float) -> bool:
 	money = maxf(money + earned - wages(), 0.0)
 	reputation = new_reputation
 	publicity = 0.0
+	crowd_change = 0.0
 	day_number += 1
 	_find_candidates()
 	var is_level_up := _try_level_up(grade)
 	_find_offer(is_level_up and new_unlock() == "request")
+	_find_guest(is_level_up and new_unlock() == "guests")
 	if is_level_up and new_unlock() == "pantry":
 		# El primer día se regala llena.
 		pantry.fill(building.storage())
@@ -98,6 +105,17 @@ func _find_offer(is_sure: bool) -> void:
 		offer = possible[_rng.randi() % possible.size()]["id"]
 
 
+## Casi todos los días viene un cliente especial, distinto del de ayer. Al desbloquearlos, seguro, y es el primero.
+func _find_guest(is_first: bool) -> void:
+	var before := guest
+	guest = ""
+	if is_first:
+		guest = rules.guests[0]["id"]
+	elif has_unlocked("guests") and _rng.randf() < rules.guests_chance:
+		var others := rules.guests.filter(func(data: Dictionary) -> bool: return data["id"] != before)
+		guest = others[_rng.randi() % others.size()]["id"]
+
+
 ## El encargo aceptado para la próxima jornada, o vacío.
 func accepted_request() -> Dictionary:
 	return rules.request(offer) if is_accepted else {}
@@ -106,6 +124,12 @@ func accepted_request() -> Dictionary:
 ## La despensa, o null mientras todo sea gratis y no se acabe.
 func active_pantry() -> Pantry:
 	return pantry if has_unlocked("pantry") else null
+
+
+## Lo que se gasta en los puestos que ya se tienen.
+func used_supplies() -> Array[Dictionary]:
+	return rules.supplies.filter(func(data: Dictionary) -> bool:
+		return building.items.any(func(i: PlacedItem) -> bool: return i.kind == data["station"]))
 
 
 ## Compra una unidad. False si no cabe o no llega el dinero.
@@ -166,9 +190,8 @@ func is_ruined() -> bool:
 
 ## El regalo de quien se arruina: lo justo para un día. No se debe nada.
 func take_gift() -> void:
-	for data in rules.supplies:
-		if building.items.any(func(i: PlacedItem) -> bool: return i.kind == data["station"]):
-			pantry.units[data["id"]] += int(data.get("gift", 0))
+	for data in used_supplies():
+		pantry.units[data["id"]] += int(data.get("gift", 0))
 
 
 ## True si los sueldos de un día se llevan más de lo que vale el regalo: con tanta gente no se sale de la ruina.
@@ -277,7 +300,7 @@ func is_top_level() -> bool:
 
 ## Los clientes que se esperan en la próxima jornada. Solo se enseña al hablar de publicidad.
 func expected_customers(extra: float = publicity) -> int:
-	return Opinion.expected_customers(rules, reputation, level, extra)
+	return Opinion.expected_customers(rules, reputation, level, extra, crowd_change)
 
 
 ## Los clientes que añade una opción de publicidad.
@@ -385,7 +408,7 @@ func to_data() -> Dictionary:
 	for item in building.items:
 		items.append({"kind": item.kind, "position": [item.position.x, item.position.y], "turn": item.turn, "level": item.level, "left": item.servings_left})
 	var to_dictionary := func(e: Employee) -> Dictionary: return e.to_data()
-	return {"employees": employees.map(to_dictionary), "candidates": candidates.map(to_dictionary), "money": money, "reputation": reputation, "day": day_number, "level": level, "streak": streak, "publicity": publicity, "offer": offer, "accepted": is_accepted, "last_day": last_day, "pantry": pantry.to_data(), "areas": building.areas, "items": items}
+	return {"employees": employees.map(to_dictionary), "candidates": candidates.map(to_dictionary), "money": money, "reputation": reputation, "day": day_number, "level": level, "streak": streak, "publicity": publicity, "guest": guest, "crowd_change": crowd_change, "offer": offer, "accepted": is_accepted, "last_day": last_day, "pantry": pantry.to_data(), "areas": building.areas, "items": items}
 
 
 ## Recupera una partida guardada. Si lo construido ya no vale con las reglas de ahora,
@@ -398,6 +421,10 @@ func restore(data: Dictionary) -> void:
 	streak = clampi(int(_number(data.get("streak"), streak)), 0, level_days() - 1)
 	var paid := _number(data.get("publicity"), 0.0)
 	publicity = paid if paid in rules.publicity["options"] else 0.0
+	guest = str(data.get("guest", ""))
+	if rules.guest(guest).is_empty():
+		guest = ""
+	crowd_change = clampf(_number(data.get("crowd_change"), 0.0), -0.5, 0.5)
 	offer = str(data.get("offer", ""))
 	if rules.request(offer).is_empty():
 		offer = ""

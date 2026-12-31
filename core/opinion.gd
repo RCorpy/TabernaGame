@@ -40,13 +40,13 @@ static func tip(rules: GameRules, price: float, value: float) -> float:
 	return roundf(price * float(rules.opinion["tip_share"]) * clampf(inverse_lerp(from, 1.0, value), 0.0, 1.0))
 
 
-## Cada cliente acerca un poco la reputación a lo que él opina.
-static func new_reputation(rules: GameRules, reputation: float, value: float) -> float:
-	return lerpf(reputation, value, float(rules.opinion["reputation_step"]))
+## Cada cliente acerca un poco la reputación a lo que él opina. "weight" es por cuántos cuenta.
+static func new_reputation(rules: GameRules, reputation: float, value: float, weight := 1.0) -> float:
+	return lerpf(reputation, value, minf(float(rules.opinion["reputation_step"]) * weight, 1.0))
 
 
 ## Los clientes que se esperan en una jornada: más con más nivel, más reputación y publicidad
-## (0.5 es la mitad más).
-static func expected_customers(rules: GameRules, reputation: float, level: int, publicity: float = 0.0) -> int:
+## (0.5 es la mitad más). "change" es lo que han cambiado los clientes especiales de ayer.
+static func expected_customers(rules: GameRules, reputation: float, level: int, publicity: float = 0.0, change: float = 0.0) -> int:
 	var crowd: Array = rules.day["crowd"]
-	return roundi(float(rules.levels[level - 1]["customers"]) * lerpf(crowd[0], crowd[1], reputation) * (1.0 + publicity))
+	return roundi(float(rules.levels[level - 1]["customers"]) * lerpf(crowd[0], crowd[1], reputation) * (1.0 + publicity) * (1.0 + change))

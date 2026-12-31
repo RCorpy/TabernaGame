@@ -11,6 +11,8 @@ var _photos := Photos.new()
 var _slots: SaveSlots
 ## Lo que hay que explicar porque acaba de desbloquearse, o "".
 var _unlock := ""
+## Quién es el cliente especial que acaba de entrar, y qué hacer con él.
+var _guest_note: GuestNote
 
 @onready var _world: WorldView = %World
 @onready var _touch: TouchArea = %TouchArea
@@ -40,6 +42,8 @@ func _ready() -> void:
 	_rings.world = _world
 	_rings.skin = _skin
 	_page.setup(_skin)
+	_guest_note = GuestNote.new(_skin, _photos)
+	_money_panel.get_parent().add_child(_guest_note)
 	# El primer día no hay nada que mirar en el tablón: se abre directamente.
 	_page.closed.connect(func() -> void:
 		if _state.last_day.is_empty():
@@ -129,7 +133,15 @@ func _show_gift() -> void:
 	var text := _skin.text("gift")
 	if _state.has_too_many_employees():
 		text += "\n" + _skin.text("gift_staff")
-	_page.show_text(_skin.text("gift_title"), text, _skin.text("to_board"), _photos.thing(_rules.supplies[0]["id"]))
+	_page.show_text(_skin.text("gift_title"), text, _skin.text("to_board"), _gift_picture())
+
+
+## Lo trae el cliente especial que hace regalos.
+func _gift_picture() -> Texture2D:
+	for data in _rules.guests:
+		if data["task"] == "gift":
+			return _photos.guest(data["id"])
+	return _photos.thing(_rules.supplies[0]["id"])
 
 
 ## Con un candidato enseña su currículum; con null, los que ya están, que ocupan todo el ancho.
@@ -156,6 +168,8 @@ func _show_unlock() -> void:
 			picture = _photos.thing("crate")
 		"pantry":
 			picture = _photos.model("storage_1")
+		"guests":
+			picture = _photos.guest(_rules.guests[0]["id"])
 		"publicity":
 			picture = _photos.character(_skin.crier_file())
 		_:
@@ -206,6 +220,10 @@ func _on_tapped(at: Vector2) -> void:
 	if target.has("item"):
 		sent = _day.send_to_item(target["item"])
 		point = target["item"].position
+	elif target.has("guest"):
+		_day.send_to_guest(target["guest"])
+		point = target["guest"].position
+		sent = true
 	elif target.has("spot"):
 		sent = _day.send_to_spot(target["spot"])
 		point = target["spot"].position
@@ -218,7 +236,10 @@ func _on_tapped(at: Vector2) -> void:
 func _open_day() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.randomize()
-	_day = Day.new(_state.building, rng, _state.reputation, _state.level, _state.employees, _state.publicity, _state.accepted_request(), _state.active_pantry())
+	_day = Day.new(_state.building, rng, _state.reputation, _state.level, _state.employees, _state.publicity, _state.accepted_request(), _state.active_pantry(), _rules.guest(_state.guest), _state.crowd_change)
+	_day.purse = _state.money
+	_day.guest_came.connect(func(customer: Customer) -> void: _guest_note.open(customer.guest, "info"))
+	_day.guest_done.connect(func(customer: Customer, result: String) -> void: _guest_note.open(customer.guest, result))
 	_day.sold_out.connect(func(station: PlacedItem) -> void:
 		_float_text(_skin.text("sold_out"), _skin.color("danger"), station.position))
 	_day.money_earned.connect(_show_gain)
@@ -243,12 +264,13 @@ func _close_early() -> void:
 
 func _close_day() -> void:
 	_close_button.hide()
+	_guest_note.hide()
 	var is_level_up := _state.close_day(_day)
 	_unlock = _state.new_unlock() if is_level_up else ""
 	_save()
 	_update_labels()
 	var title := _skin.text("level_up" if is_level_up else "summary_title", {"day": roundi(_state.last_day["day"]), "level": _state.level})
-	_show_page(title, _problem_text() + _request_text() + _level_text(is_level_up))
+	_show_page(title, _problem_text() + _request_text() + _crowd_text() + _level_text(is_level_up))
 	# Para quitar de la vista lo que solo está durante la jornada.
 	_world.update(0.0)
 
@@ -278,6 +300,13 @@ func _request_text() -> String:
 		"name": _skin.name_of(_day.request["id"]), "money": _money_text(_day.request["reward"]),
 		"made": count - _day.request_left, "count": count,
 	}) + "\n"
+
+
+## Si un cliente especial ha cambiado los clientes de mañana.
+func _crowd_text() -> String:
+	if _state.crowd_change == 0.0:
+		return ""
+	return _skin.text("crowd_more" if _state.crowd_change > 0.0 else "crowd_less", {"percent": roundi(absf(_state.crowd_change) * 100.0)}) + "\n"
 
 
 ## Lo que falta para subir de nivel, o lo que cambia en el nuevo.

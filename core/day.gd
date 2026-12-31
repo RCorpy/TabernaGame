@@ -16,6 +16,10 @@ signal finished
 signal request_done
 ## El jugador ha ido a un puesto que no se puede llenar: no queda nada en la despensa.
 signal sold_out(station: PlacedItem)
+## Un cliente especial cruza la puerta.
+signal guest_came(customer: Customer)
+## Cómo ha acabado: "good" (bien para el local), "bad", "fair" (ni una cosa ni otra) o "poor" (no hay para pagarle).
+signal guest_done(customer: Customer, result: String)
 
 ## A qué distancia se alcanza un puesto y a cuál a un cliente.
 const STATION_REACH := 0.9
@@ -27,6 +31,12 @@ const COUNTER_REACH := 4.7
 const POINT_REACH := 1.6
 ## Lo que cuentan los empleados con un jugador que lleva algo y no hace nada, en segundos.
 const PLAYER_WAIT := 3.0
+## Lo cerca que hay que estar de un cliente especial, y cada cuántos segundos se mira por dónde anda.
+const GUEST_REACH := 1.6
+const CHASE_SECONDS := 0.4
+## En qué parte del día puede venir, de 0 a 1.
+const GUEST_FROM := 0.15
+const GUEST_TO := 0.6
 ## Lejos del centro de su zona que pueden esperar los empleados.
 const HOME_REACH := 2.5
 ## A qué distancia de la puerta aparecen los empleados al empezar, y lo que se separan entre ellos.
@@ -61,6 +71,11 @@ var pantry: Pantry
 var request: Dictionary = {}
 var request_left: int = 0
 var crate: PlacedItem
+## El cliente especial de hoy, de las reglas, o vacío. Cambia los clientes de mañana: 0.2 son un 20 % más.
+var guest: Dictionary = {}
+var crowd_change: float = 0.0
+## El dinero que hay además de lo ganado hoy, para saber si llega para pagar algo.
+var purse: float = INF
 ## Los que vendrán hoy y los que ya han venido.
 var total_customers: int
 var arrived: int = 0
@@ -85,6 +100,10 @@ var missing: Dictionary[String, int] = {}
 var _rng: RandomNumberGenerator
 ## Segundos que lleva parado el jugador.
 var _player_wait: float = 0.0
+## A partir de cuántos clientes viene el especial.
+var _guest_at: int = 0
+var _has_guest_come := false
+var _chase_wait: float = 0.0
 ## No cambia durante la jornada.
 var _decoration: float
 ## Lo que cambia con el nivel del local.
@@ -99,7 +118,7 @@ var _arrival_seconds: float
 var _next_stain: float
 
 
-func _init(new_building: Building, rng: RandomNumberGenerator, start_reputation: float, level: int = 1, employees: Array[Employee] = [], publicity: float = 0.0, new_request: Dictionary = {}, new_pantry: Pantry = null) -> void:
+func _init(new_building: Building, rng: RandomNumberGenerator, start_reputation: float, level: int = 1, employees: Array[Employee] = [], publicity: float = 0.0, new_request: Dictionary = {}, new_pantry: Pantry = null, new_guest: Dictionary = {}, change: float = 0.0) -> void:
 	reputation = start_reputation
 	_level = level
 	_level_data = new_building.rules.levels[level - 1]
@@ -119,8 +138,11 @@ func _init(new_building: Building, rng: RandomNumberGenerator, start_reputation:
 			stocks[item] = _new_stock(item)
 		for place in building.counter_spots(item):
 			counter_spots.append(Spot.new(place, COUNTER_REACH))
-	var expected := Opinion.expected_customers(rules, reputation, level, publicity)
+	var expected := Opinion.expected_customers(rules, reputation, level, publicity, change)
 	total_customers = maxi(roundi(expected * _rng.randf_range(1.0 - CROWD_CHANGE, 1.0 + CROWD_CHANGE)), 1)
+	guest = new_guest
+	if not guest.is_empty():
+		_guest_at = roundi(total_customers * _rng.randf_range(GUEST_FROM, GUEST_TO))
 	# Con publicidad vienen más en el mismo tiempo: hay que dar abasto.
 	_arrival_every = float(_level_data["arrival"]) / (1.0 + publicity)
 	_arrival_seconds = rules.day["first_arrival"]
@@ -241,6 +263,13 @@ func send_to_spot(spot: Spot) -> bool:
 	return true
 
 
+## El jugador va a ver a un cliente especial, y le sigue si se mueve.
+func send_to_guest(customer: Customer) -> void:
+	_send(PackedVector2Array([player.position]), null)
+	player.guest = customer
+	_chase_wait = 0.0
+
+
 ## A quién servir al tocar una mesa: a quien quiera lo que lleva el jugador o, si no, al que menos
 ## paciencia le quede. null si nadie espera en ella.
 func waiting_spot(item: PlacedItem) -> Spot:
@@ -261,6 +290,7 @@ func _send(path: PackedVector2Array, task: PlacedItem) -> bool:
 		return false
 	player.go(path)
 	player.task = task
+	player.guest = null
 	player.fetching = false
 	player.customer = null
 	player.working = false
@@ -291,6 +321,7 @@ func clear() -> void:
 	queue.clear()
 	for worker in workers + [player]:
 		worker.customer = null
+		worker.guest = null
 	customers.clear()
 
 
@@ -367,8 +398,15 @@ func remaining() -> float:
 func _add_customer(spot: Spot) -> void:
 	var customer := Customer.new()
 	customer.product = _random_product()
-	# Quien se va a dar la vuelta no le quita el asiento a nadie.
-	if building.station_of(customer.product) == null or is_sold_out(customer.product):
+	if _is_guest_turn(spot):
+		_has_guest_come = true
+		customer.guest = guest
+		if Guest.needs_seat(guest):
+			customer.product = _guest_product()
+	# Quien se va a dar la vuelta, o no viene a sentarse, no le quita el asiento a nadie.
+	if not customer.guest.is_empty() and not Guest.needs_seat(guest):
+		pass
+	elif building.station_of(customer.product) == null or is_sold_out(customer.product):
 		customer.missing = customer.product
 	elif spot == null:
 		customer.missing = rules.seat_kind()
@@ -382,8 +420,30 @@ func _add_customer(spot: Spot) -> void:
 	customers.append(customer)
 
 
+## El especial espera a que haya sitio y algo que servirle en la mesa: la cola sería mala suerte, no mal servicio.
+func _is_guest_turn(spot: Spot) -> bool:
+	if guest.is_empty() or _has_guest_come or arrived < _guest_at:
+		return false
+	return not Guest.needs_seat(guest) or (spot != null and not _guest_product().is_empty())
+
+
+## El plato más caro que se pueda preparar, o "".
+func _guest_product() -> String:
+	var best := ""
+	for product in rules.products:
+		if product.get("delivery") != "counter" and can_make(product["id"]) \
+				and (best.is_empty() or float(product["price"]) > float(rules.product(best)["price"])):
+			best = product["id"]
+	return best
+
+
 ## Ya está en la puerta: va a su mesa, a la cola, o se marcha si ya hay demasiada gente.
 func _enter(customer: Customer) -> void:
+	if not customer.guest.is_empty():
+		guest_came.emit(customer)
+		if not Guest.needs_seat(customer.guest):
+			Guest.enter(self, customer)
+			return
 	if customer.missing == customer.product:
 		missing[customer.product] = missing.get(customer.product, 0) + 1
 		_lose(customer)
@@ -391,7 +451,7 @@ func _enter(customer: Customer) -> void:
 		turned_away += 1
 		without_seat += 1
 		_complain(customer)
-		_leave(customer)
+		leave(customer)
 	elif rules.product(customer.product).get("delivery") != "counter":
 		customer.state = Customer.State.ENTERING
 		customer.go(_path_to_seat(customer, room.entrance()))
@@ -402,7 +462,7 @@ func _enter(customer: Customer) -> void:
 		_go_to_queue(customer)
 	else:
 		turned_away += 1
-		_leave(customer)
+		leave(customer)
 
 
 ## El primero de la cola pasa al mostrador en cuanto hay hueco, y los demás avanzan.
@@ -456,6 +516,9 @@ func _random_product() -> String:
 
 
 func _step_player(delta: float) -> void:
+	if player.guest != null:
+		_chase(delta)
+		return
 	var arrived := player.walk(player.speed * delta)
 	if crate != null and player.task == crate:
 		# Lo que se lleva a la caja no se lo queda un cliente.
@@ -482,6 +545,36 @@ func _step_player(delta: float) -> void:
 	player.working = true
 	_look_at_task()
 	_work(delta)
+
+
+## El jugador sigue a un cliente especial hasta alcanzarlo.
+func _chase(delta: float) -> void:
+	var customer := player.guest
+	player.working = false
+	_player_wait = 0.0
+	if not customers.has(customer) or not Guest.needs_player(customer):
+		player.guest = null
+		player.go([])
+		return
+	if player.position.distance_to(customer.position) <= GUEST_REACH:
+		player.guest = null
+		player.go([])
+		player.look = player.position.direction_to(customer.position)
+		Guest.meet(self, customer)
+		return
+	var arrived_there := player.walk(player.speed * delta)
+	_chase_wait -= delta
+	if arrived_there or _chase_wait <= 0.0:
+		_chase_wait = CHASE_SECONDS
+		player.go(room.path_to_reach(player.position, Rect2(customer.position, Vector2.ZERO), SPOT_REACH))
+
+
+## Un punto cualquiera de la sala. Puede estar ocupado.
+func random_hall_point() -> Vector2:
+	var staff := building.staff_cells()
+	var hall := room.cells.filter(func(c: Vector2i) -> bool: return not staff.has(c))
+	var cell: Vector2i = hall[_rng.randi() % hall.size()]
+	return room.cell_center(cell) + Vector2(_rng.randf_range(-0.5, 0.5), _rng.randf_range(-0.5, 0.5)) * room.cell_size
 
 
 func _look_at_task() -> void:
@@ -542,13 +635,19 @@ func _step_stains(customer: Customer, delta: float) -> void:
 	if not customer.is_walking() or not room.is_free(customer.position):
 		return
 	_next_stain -= delta
-	if _next_stain > 0.0 or stains.size() >= int(rules.stains["limit"]):
-		return
+	if _next_stain <= 0.0 and add_stain(customer.position):
+		_next_stain = _stain_seconds()
+
+
+## Mancha el suelo. False si ya hay demasiadas, o una al lado.
+func add_stain(at: Vector2) -> bool:
+	if stains.size() >= int(rules.stains["limit"]):
+		return false
 	for stain in stains:
-		if stain.position.distance_to(customer.position) < float(rules.stains["apart"]):
-			return
-	stains.append(Stain.new(customer.position, _rng.randi() % 1000))
-	_next_stain = _stain_seconds()
+		if stain.position.distance_to(at) < float(rules.stains["apart"]):
+			return false
+	stains.append(Stain.new(at, _rng.randi() % 1000))
+	return true
 
 
 func _stain_seconds() -> float:
@@ -678,10 +777,15 @@ func _step_customer(customer: Customer, delta: float) -> void:
 			customer.time_left -= delta
 			if customer.time_left <= 0.0:
 				_pay(customer)
-				_leave(customer)
+				leave(customer)
+		Customer.State.VISITING:
+			Guest.step(self, customer, delta)
 		Customer.State.LEAVING:
-			if customer.walk(step):
+			# Quien se va sin pagar lo hace despacio, disimulando.
+			if customer.walk(step * (float(customer.guest["pace"]) if customer.owes > 0.0 else 1.0)):
 				customers.erase(customer)
+				if customer.owes > 0.0:
+					Guest.give_up(self, customer)
 
 
 ## Se le acaba la paciencia, o lo que quería, y se va sin nada.
@@ -699,8 +803,9 @@ func _wait(customer: Customer, delta: float) -> void:
 func _lose(customer: Customer) -> void:
 	lost += 1
 	_complain(customer)
+	Guest.opine(self, customer, 0.0)
 	customer_lost.emit(customer)
-	_leave(customer)
+	leave(customer)
 
 
 func _complain(customer: Customer) -> void:
@@ -717,10 +822,20 @@ func _pay(customer: Customer) -> void:
 	satisfaction_total += satisfaction
 	reputation = Opinion.new_reputation(rules, reputation, satisfaction)
 	var price := Opinion.price(rules, float(rules.product(customer.product)["price"]), customer.quality)
+	if customer.guest.get("task") == "unpaid":
+		customer.owes = price * float(customer.guest["fine"])
+		return
+	Guest.opine(self, customer, satisfaction)
 	var tip := Opinion.tip(rules, price, satisfaction)
 	tips += tip
 	earned += price + tip
 	money_earned.emit(price, tip, satisfaction, customer.position)
+
+
+## Cobra algo a un cliente, sin propina.
+func charge(customer: Customer, amount: float) -> void:
+	earned += amount
+	money_earned.emit(amount, 0.0, 1.0, customer.position)
 
 
 ## La nota del día, de 0 a 1. Los que se van sin nada, o por no haber mesa, cuentan como un 0.
@@ -733,7 +848,8 @@ func average_score(id: String) -> float:
 	return score_totals.get(id, 0.0) / maxi(served, 1)
 
 
-func _leave(customer: Customer) -> void:
+## Se va del local, desde donde esté.
+func leave(customer: Customer) -> void:
 	# Quien no se ha sentado sale desde donde está.
 	if not customer.is_seated():
 		customer.access = customer.position
@@ -788,6 +904,9 @@ func finish_now() -> void:
 			Customer.State.QUEUING, Customer.State.ENTERING, Customer.State.WAITING:
 				lost += 1
 				reputation = Opinion.new_reputation(rules, reputation, 0.0)
+				Guest.opine(self, customer, 0.0)
+			Customer.State.VISITING:
+				Guest.give_up(self, customer)
 	clear()
 	_finish()
 

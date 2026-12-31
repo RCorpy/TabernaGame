@@ -6,7 +6,7 @@ extends RefCounted
 
 const PATH := "res://rules/rules.json"
 ## Listas con cosas que la skin nombra. Cada elemento tiene un "id" único en todo el juego.
-const LISTS: Array[String] = ["products", "stations", "furniture", "jobs", "requests", "supplies"]
+const LISTS: Array[String] = ["products", "stations", "furniture", "jobs", "requests", "supplies", "guests"]
 
 var start_money: float = 0.0
 var products: Array[Dictionary] = []
@@ -22,6 +22,9 @@ var jobs: Array[Dictionary] = []
 var requests: Array[Dictionary] = []
 var requests_chance: float = 0.0
 var requests_fail: float = 0.0
+## Clientes especiales, y lo a menudo que viene uno. "task" dice lo que hacen: ver Guest.
+var guests: Array[Dictionary] = []
+var guests_chance: float = 0.0
 ## Lo común a todos los empleados: lo que cuestan y cuánto influyen sus habilidades.
 var staff: Dictionary = {}
 ## "crowd": por cuánto se multiplican los clientes sin fama y con toda.
@@ -40,7 +43,7 @@ var ambience: Dictionary = {}
 ## Para subir, "next_reputation" es la fama con la que hay que acabar "days" días seguidos (uno, si no lo dice).
 ## El último nivel no la tiene.
 ## "seat_wait" son los segundos que espera el siguiente cliente si no quedan asientos, antes de irse.
-## "unlock" es lo nuevo que se explica al llegar: una zona, un puesto, "staff", "publicity", "request", "pantry" o "team" (más empleados).
+## "unlock" es lo nuevo que se explica al llegar: una zona, un puesto, "staff", "publicity", "request", "pantry", "team" (más empleados) o "guests".
 var levels: Array = []
 ## La parte de lo pagado que se recupera al vender.
 var resale: float = 0.5
@@ -73,6 +76,7 @@ static func from_data(data: Dictionary) -> GameRules:
 		rules.set(section, data.get(section, {}))
 	rules.levels = data.get("levels", [{"customers": 10, "arrival": 5.0, "stains": 1.0, "workers": 0}])
 	rules.requests_chance = float(data.get("requests_chance", 0.0))
+	rules.guests_chance = float(data.get("guests_chance", 0.0))
 	rules.requests_fail = float(data.get("requests_fail", 0.0))
 	rules.resale = float(data.get("resale", 0.5))
 	rules.improvement = float(data.get("improvement", 0.0))
@@ -149,6 +153,13 @@ func request(id: String) -> Dictionary:
 	return {}
 
 
+func guest(id: String) -> Dictionary:
+	for item in guests:
+		if item["id"] == id:
+			return item
+	return {}
+
+
 ## El primer mueble con asientos: lo que echa de menos quien no tiene sitio.
 func seat_kind() -> String:
 	for item in furniture:
@@ -169,7 +180,7 @@ func is_station(kind: String) -> bool:
 ## Todo lo que una skin tiene que nombrar.
 func ids() -> Array[String]:
 	var result: Array[String] = []
-	for list: Array[Dictionary] in [products, stations, furniture, jobs, requests, supplies]:
+	for list: Array[Dictionary] in [products, stations, furniture, jobs, requests, supplies, guests]:
 		for item in list:
 			result.append(item["id"])
 	return result

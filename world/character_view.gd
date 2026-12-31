@@ -19,7 +19,8 @@ var _held: Array[String] = []
 var _held_root := Node3D.new()
 
 
-func _init(skin: GameSkin, file: String) -> void:
+## tint le da un color encima, para reconocerlo entre los que comparten personaje.
+func _init(skin: GameSkin, file: String, tint := Color.TRANSPARENT) -> void:
 	_skin = skin
 	add_child(_held_root)
 	var scene := skin.scene(file)
@@ -28,9 +29,19 @@ func _init(skin: GameSkin, file: String) -> void:
 		return
 	var body := scene.instantiate()
 	add_child(body)
+	if tint.a > 0.0:
+		_paint(body, tint)
 	_player = AnimationPlayer.new()
 	body.add_child(_player)
 	_player.add_animation_library("", _library(skin))
+
+
+func _paint(body: Node, tint: Color) -> void:
+	var material := StandardMaterial3D.new()
+	material.albedo_color = tint
+	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	for mesh: MeshInstance3D in body.find_children("*", "MeshInstance3D", true, false):
+		mesh.material_overlay = material
 
 
 # Desde el primer momento en su postura, y no con los brazos en cruz.

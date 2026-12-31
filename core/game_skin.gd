@@ -66,6 +66,29 @@ const DEFAULT_TEXTS: Dictionary[String, String] = {
 	"gift_title": "+",
 	"gift": "",
 	"gift_staff": "",
+	"unlock_station_4_title": "!",
+	"unlock_station_4": "",
+	"unlock_guests_title": "!",
+	"unlock_guests": "",
+	"crowd_more": "+{percent} %",
+	"crowd_less": "-{percent} %",
+	"guest_1_info": "",
+	"guest_1_good": "",
+	"guest_1_fair": "",
+	"guest_1_bad": "",
+	"guest_2_info": "",
+	"guest_2_good": "",
+	"guest_2_bad": "",
+	"guest_3_info": "",
+	"guest_3_good": "",
+	"guest_3_poor": "",
+	"guest_3_bad": "",
+	"guest_4_info": "",
+	"guest_4_good": "",
+	"guest_4_bad": "",
+	"guest_5_info": "",
+	"guest_5_good": "",
+	"guest_5_bad": "",
 	"build_storage": "+{count}",
 	"unlock_team_title": "!",
 	"unlock_team": "",
@@ -212,6 +235,16 @@ func characters() -> Dictionary:
 ## El personaje y el nombre propio de un empleado, según su número.
 func worker_file(variant: int) -> String:
 	return _choose("workers", variant)
+
+
+## El aspecto de un cliente especial: su personaje y el color que lo tiñe. Si la skin no lo dice, como un cliente.
+func guest_file(id: String) -> String:
+	return str(_section(_section(characters(), "guests"), id).get("file", _choose("customers", 0)))
+
+
+## Transparente si no lo tiñe.
+func guest_tint(id: String) -> Color:
+	return Color.from_string(str(_section(_section(characters(), "guests"), id).get("tint", "")), Color.TRANSPARENT)
 
 
 ## Quien anuncia el local. Si la skin no lo dice, el primer cliente.

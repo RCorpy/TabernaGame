@@ -19,6 +19,8 @@ var task: PlacedItem
 var stain: Stain
 ## A qué cliente va a servir, o null.
 var customer: Customer
+## Solo para el jugador: el cliente especial al que va a ver, aunque se mueva.
+var guest: Customer
 ## Solo para empleados: quién es, su trabajo de ahora, su ritmo y dónde espera.
 var employee: Employee
 ## True si prepara algo para la caja del encargo, no para un cliente.

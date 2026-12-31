@@ -71,7 +71,7 @@ Propuestas, sin decidir:
   - **Calidad** (3): el nivel del barril o del caldero (40, 60 y 80 %) más 2,5 por cada punto de habilidad de quien
     prepara. El jugador no suma, así que el máximo solo se alcanza con buenos empleados.
   - **Ambiente** (3): decoración y suelo juntos. El 100 % de decoración es lo que se espera en cada nivel (`decor`, en
-    `levels`): 4, 5, 8, 11, 15, 20, 22 y 25 puntos. Al subir de nivel, lo mismo vale menos. Sin decorar es un 40 %; cada adorno lo sube y las manchas quitan
+    `levels`): 4, 5, 8, 11, 15, 20, 22, 25, 28 y 31 puntos. Al subir de nivel, lo mismo vale menos. Sin decorar es un 40 %; cada adorno lo sube y las manchas quitan
     hasta el 70 % de lo que haya. Se puede repetir adorno: suma igual. Los caros decoran más.
 - Los adornos se compran y se colocan al reformar. Ocupan suelo, así que compiten con las mesas.
 - Los clientes dejan manchas por donde pasan, como mucho seis. Cada día empieza limpio. El jugador no limpia: hace
@@ -87,13 +87,13 @@ Propuestas, sin decidir:
 
 ## Niveles del local
 
-- No bajan nunca. Los primeros son para aprender y se suben rápido, al llegar a cierta fama: 36, 42, 60, 70, 74, 77 y 78.
+- No bajan nunca. Los primeros son para aprender y se suben rápido, al llegar a cierta fama: 36, 42, 60, 70, 74, 77, 78, 78 y 79.
 - Basta con acabar un día con esa fama. En niveles más altos se podrá pedir mantenerla varios días seguidos, con `days`:
   está programado, pero ningún nivel lo usa.
   Si la nota no llega, la hoja del día dice qué es lo que más falla.
 - La lista está en `levels`, en `rules.json`, y se alarga añadiendo líneas. `next_reputation` pide fama y `days`, si lo hay, cuántos días seguidos.
-- Cada nivel trae más clientes (8, 11, 16, 30, 42, 50, 57 y 65 con fama media), más seguidos, y más manchas.
-- El nivel también dice cuántos empleados caben: 0, 0, 2, 3, 4, 4, 4 y 6.
+- Cada nivel trae más clientes (8, 11, 16, 30, 42, 50, 57, 65, 68 y 72 con fama media), más seguidos, y más manchas.
+- El nivel también dice cuántos empleados caben: 0, 0, 2, 3, 4, 4, 4, 6, 6 y 6.
 - **Cada nivel enseña una cosa nueva,** y un papiro la explica al llegar (`unlock`, en `levels`):
 
 | Nivel | Novedad |
@@ -106,6 +106,8 @@ Propuestas, sin decidir:
 | 6 | Hidromiel |
 | 7 | Despensa: los barriles y los ingredientes se compran |
 | 8 | Hasta seis empleados, y mucha más gente |
+| 9 | Clientes especiales |
+| 10 | Guiso de carne, con su caldero |
 
   Más arriba ya no hace falta algo nuevo en cada uno.
 
@@ -202,6 +204,30 @@ al cerrar con tres empleados y hacia el minuto 1 con cuatro. Al usuario le parec
 - Se pide en la barra, como la cerveza. **Bebidas en la barra y comidas en la mesa**, siempre: lo que venga, igual.
 - En la barra comparte los dos huecos y la cola con la cerveza. Simulado con 60 o 70 clientes, se van uno o dos por cola llena.
 
+## Guiso de carne
+
+- El segundo plato, desde el nivel 10. Vale 17 y tiene su propio caldero, que cuesta 400 y va en la cocina. Lo lleva quien se ocupa de las comidas.
+- Gasta carne, que se compra aparte, a 65. Guisar son 11 segundos y salen 5 raciones (7 y 9).
+- Simulado, sube lo que se gana de unos 1.000 a unos 1.400 al día, y la despensa cuesta unos 360.
+
+## Clientes especiales
+
+Desde el nivel 9. Como mucho uno al día, y no todos los días (`guests_chance`, 70 %). Nunca el mismo dos días seguidos; el primero es el crítico.
+
+| Cliente | Qué hace | Qué puede hacer el jugador |
+|---|---|---|
+| Crítico | Su nota mueve la fama como 5 clientes. Con 80 % o más, mañana viene un 20 % más de gente; con menos de 60 %, un 20 % menos | Servirle rápido y bien, con el suelo limpio |
+| Borracho | No pide: ensucia durante 25 segundos | Tocarlo para echarlo |
+| Matón | Pide 90. Si no se le paga en 25 segundos, mañana viene un 25 % menos de gente. No espanta a nadie | Tocarlo para pagarle |
+| Gorrón | Come y se va despacio sin pagar | Tocarlo antes de que salga: paga el doble |
+| Granjero | Si queda contento (70 %), deja una unidad de lo que menos haya en la despensa | Servirle bien. Es también quien trae el regalo de la cosecha |
+
+- Se reconocen por el color, lo que llevan en las manos y un aro rojo en el suelo. Al entrar, un aviso arriba dice quién es y qué hacer, y otro cómo ha acabado.
+- Con un círculo encima se pueden tocar: el personaje va hasta él y lo sigue si se mueve.
+- El crítico, el gorrón y el granjero piden siempre comida: no dependen de la suerte de la cola. Los empleados también les sirven.
+- Los clientes de más o de menos no vienen más seguidos: solo cambia cuántos son.
+- Los números van en `guests`, en `rules.json`.
+
 ## Adornos de cocina
 
 Suben la calidad de lo que se prepara. Solo caben en la zona de empleados, y se pueden repetir.
@@ -213,7 +239,7 @@ Suben la calidad de lo que se prepara. Solo caben en la zona de empleados, y se 
 | Mesa de cortar | Comidas | 220 | 3 | 5 |
 | Mesa de catas | Bebidas | 220 | 3 | 5 |
 
-- Con todos los puntos que espera el nivel (`improve`: 2, 4, 6, 7 y 8 en los niveles 4 a 8) la calidad sube un 25 % (`improvement`).
+- Con todos los puntos que espera el nivel (`improve`: 2, 4, 6, 7, 8, 9 y 10 en los niveles 4 a 10) la calidad sube un 25 % (`improvement`).
   Se suma a la del puesto y a la habilidad de quien prepara, y también sube el precio.
 - Simulado en el nivel 6, al día: un cocinero de 9 cobra 20 más que uno de 1 y deja unos 50 limpios más. Uno de cada adorno deja unos 80 más,
   y se paga en una semana. Con adornos y cocinero de 4, subirlo a 9 solo cubre su sueldo.
@@ -256,7 +282,7 @@ Dicho por el usuario:
 - Para dar comida hay que comprar un fogón, y necesita más sitio a lo ancho, quizá su propia habitación.
 - El local se amplía hacia la derecha y hacia abajo. Arriba queda la cocina.
 - Cambiar de trabajo a un empleado debe costar más que un par de toques. Hecho: solo antes de abrir.
-- Un segundo plato: primero lo descartó y luego lo ha propuesto para el nivel 10. Ver «Guiso».
+- Un segundo plato: primero lo descartó y luego lo propuso para el nivel 10. Hecho: ver «Guiso de carne».
 
 Propuesta, por confirmar:
 
@@ -270,13 +296,6 @@ Propuesta, por confirmar:
   taberna mucho más grande, o comprar otra propiedad cuando esta se quede pequeña. Propuesta, por confirmar:
   - Esta taberna llega hasta el nivel 10, con 8 empleados como mucho. Con más no se ve qué hace cada uno y el móvil sufre.
   - En el 11 se compra otra propiedad, más grande. Nada se pierde: la primera sigue abierta sola y da oro cada día.
-- **Clientes especiales** (nivel 9, aceptada la idea; faltan los números). Como mucho uno al día:
-  - Crítico: su nota cuenta mucho más, para bien o para mal, y cambia los clientes del día siguiente.
-  - Borracho: solo ensucia.
-  - Matón: lo contrario del pregonero. Pide dinero por protección y, si no se le paga, al día siguiente vienen menos clientes. No espanta a nadie.
-  - Gorrón: quiere comer gratis.
-  - Granjero: trae en persona el regalo de la cosecha.
-- **Guiso** (nivel 10, idea del usuario): un segundo plato con su propio caldero. Habrá uno para el estofado y otro para el guiso.
 - **Sonido:** al final, cuando esté todo lo demás. No es jugabilidad. Con un papel para el volumen y el idioma.
 
 ## Despensa
@@ -286,8 +305,9 @@ Se abre en el nivel 7. Hasta entonces es gratis e infinita, y solo se ve.
 | Se compra | Precio | Llena |
 |---|---|---|
 | Cerveza | 36 | El barril de cerveza |
-| Ingredientes | 45 | Un caldero |
+| Verduras | 45 | El caldero de estofado |
 | Hidromiel | 70 | El barril de hidromiel |
+| Carne | 65 | El caldero de guiso, desde el nivel 10 |
 
 - Cada vez que se llena un puesto se gasta una unidad. Si el día acaba a medias, vuelve.
 - **Hay que ir a por ello.** Un toque en el puesto vacío basta: el personaje pasa por la despensa, coge el barril o los ingredientes

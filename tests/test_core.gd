@@ -9,7 +9,7 @@ func _initialize() -> void:
 		_test_rules, _test_skins_are_complete, _test_same_rules_other_skin, _test_skin_per_export, _test_save,
 		_test_room, _test_building, _test_shopping, _test_kitchen, _test_queue, _test_opinion, _test_crowd, _test_stock, _test_decoration,
 		_test_levels, _test_employees, _test_orders, _test_world_without_models,
-		_test_counter, _test_cleaning, _test_help, _test_chosen_customer, _test_last_day, _test_two_stations, _test_close_early, _test_unlocks, _test_offers, _test_second_drink, _test_deliveries, _test_improvers, _test_quality_price, _test_big_team, _test_forbidden, _test_pantry, _test_pantry_day, _test_gift, _test_bigger_kitchen, _test_staff_idle, _test_sell, _test_speed_skill, _test_waiting_spot, _test_no_seat, _test_skill_quality, _test_slots, _test_missing_product, _test_request, _test_publicity, _test_jobs, _test_day,
+		_test_counter, _test_cleaning, _test_help, _test_chosen_customer, _test_last_day, _test_two_stations, _test_close_early, _test_unlocks, _test_offers, _test_second_drink, _test_deliveries, _test_improvers, _test_quality_price, _test_big_team, _test_guests, _test_meat, _test_forbidden, _test_pantry, _test_pantry_day, _test_gift, _test_bigger_kitchen, _test_staff_idle, _test_sell, _test_speed_skill, _test_waiting_spot, _test_no_seat, _test_skill_quality, _test_slots, _test_missing_product, _test_request, _test_publicity, _test_jobs, _test_day,
 	]
 	# Con «-- 0 4» hace solo la primera de cuatro partes, para lanzar las cuatro a la vez.
 	var args := OS.get_cmdline_user_args()
@@ -579,7 +579,7 @@ func _test_unlocks() -> void:
 		var id: String = data.get("unlock", "")
 		if not id.is_empty():
 			_check(not skin.text("unlock_" + id).is_empty() and skin.text("unlock_%s_title" % id) != "!", "la skin explica %s" % id)
-			_check(id in ["staff", "publicity", "request", "team", "pantry"] or not state.building.area(id).is_empty() or state.rules.is_station(id), "%s existe" % id)
+			_check(id in ["staff", "publicity", "request", "team", "pantry", "guests"] or not state.building.area(id).is_empty() or state.rules.is_station(id), "%s existe" % id)
 	state.level = 3
 	_check(state.has_unlocked("staff") and state.has_unlocked("area_5") and not state.has_unlocked("publicity"), "se abre por orden")
 
@@ -999,6 +999,135 @@ func _step_until(day: Day, is_done: Callable) -> void:
 		if is_done.call():
 			return
 		day.step(0.02)
+
+
+func _guest_day(id: String, employees: Array[Employee], seed_number := 5) -> Day:
+	var building := _with_kitchen()
+	var pantry := Pantry.new(building.rules)
+	pantry.fill(3)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_number
+	return Day.new(building, rng, 0.6, 5, employees, 0.0, {}, pantry, building.rules.guest(id))
+
+
+## El cliente especial, cuando ya ha entrado, o null si no llega.
+func _wait_guest(day: Day, is_ready: Callable) -> Customer:
+	for i in 20000:
+		for customer in day.customers:
+			if not customer.guest.is_empty() and is_ready.call(customer):
+				return customer
+		if day.is_finished:
+			return null
+		day.step(0.02)
+	return null
+
+
+## Los clientes especiales: cada uno hace lo suyo, como mucho uno al día.
+func _test_guests() -> void:
+	var team: Array[Employee] = [_employee("job_2", 8), _employee("job_3", 8), _employee("job_1", 8)]
+	var results: Array[String] = []
+	var note := func(_c: Customer, result: String) -> void: results.append(result)
+	for has_tapped: bool in [true, false]:
+		for id: String in ["guest_2", "guest_3", "guest_4"]:
+			results.clear()
+			var day := _guest_day(id, team)
+			day.purse = 500.0
+			day.guest_done.connect(note)
+			var customer := _wait_guest(day, Guest.needs_player)
+			_check(customer != null, "%s viene y se le puede tocar" % id)
+			if customer == null:
+				continue
+			var owed := customer.owes
+			var before := day.earned
+			if has_tapped:
+				day.send_to_guest(customer)
+				_step_until(day, func() -> bool: return not results.is_empty())
+			else:
+				for i in 6000:
+					if not results.is_empty():
+						break
+					day.step(0.02)
+			_check(results == (["good"] if has_tapped else ["bad"]), "%s: %s" % [id, results])
+			if id == "guest_3":
+				_check(is_equal_approx(day.crowd_change, 0.0 if has_tapped else -0.25), "sin pagarle, mañana viene menos gente")
+			if id == "guest_4":
+				_check(owed > 0.0 and (day.earned >= before + owed) == has_tapped, "paga solo si se le alcanza")
+			day.finish_now()
+	# El matón, sin dinero con que pagarle.
+	results.clear()
+	var poor := _guest_day("guest_3", [])
+	poor.purse = -1000.0
+	poor.guest_done.connect(note)
+	poor.send_to_guest(_wait_guest(poor, Guest.needs_player))
+	_step_until(poor, func() -> bool: return not results.is_empty())
+	_check(results == ["poor"], "sin dinero no se le paga: %s" % [results])
+	poor.clear()
+	# El crítico pesa más que uno cualquiera, para bien y para mal.
+	for value: float in [1.0, 0.0]:
+		var day := _guest_day("guest_1", [])
+		var critic := Customer.new()
+		critic.guest = day.guest
+		var before := day.reputation
+		Guest.opine(day, critic, value)
+		var normal := absf(Opinion.new_reputation(day.rules, before, value) - before)
+		_check(absf(day.reputation - before) > normal * 3.0 and is_equal_approx(day.crowd_change, 0.2 if value > 0.5 else -0.2), "el crítico cuenta mucho (%s)" % value)
+		day.clear()
+	for id: String in ["guest_1", "guest_5"]:
+		results.clear()
+		var day := _guest_day(id, team)
+		day.guest_done.connect(note)
+		while not day.is_finished:
+			day.step(0.02)
+		_check(results.size() == 1, "%s da su opinión una vez: %s" % [id, results])
+		day.clear()
+	var gift := _guest_day("guest_5", [])
+	gift.pantry.units["supply_2"] = 1
+	var farmer := Customer.new()
+	farmer.guest = gift.guest
+	Guest.opine(gift, farmer, 1.0)
+	_check(gift.pantry.units["supply_2"] == 2, "el regalo es de lo que menos queda")
+	gift.clear()
+	var state := GameState.new(GameRules.from_file())
+	for i in 20:
+		state.end_day(0.0, 0.5, 0.5)
+	_check(state.guest.is_empty(), "antes de su nivel no vienen")
+	state.level = 9
+	var last := ""
+	var came := 0
+	for i in 60:
+		state.end_day(0.0, 0.5, 0.5)
+		_check(state.guest.is_empty() or state.guest != last, "no repite el de ayer")
+		last = state.guest
+		came += 0 if last.is_empty() else 1
+	_check(came > 25 and came < 58, "vienen casi todos los días: %d de 60" % came)
+	state.crowd_change = -0.25
+	var loaded := GameState.new(state.rules)
+	loaded.restore(JSON.parse_string(JSON.stringify(state.to_data())))
+	_check(loaded.guest == state.guest and loaded.crowd_change == -0.25 and loaded.expected_customers() == state.expected_customers(), "se guarda quién viene y cuánta gente")
+	state.crowd_change = 0.0
+	_check(loaded.expected_customers() < state.expected_customers(), "el matón quita clientes")
+
+
+## El segundo plato tiene su propio caldero y su propia carne, y lo lleva el mismo cocinero.
+func _test_meat() -> void:
+	var state := GameState.new(GameRules.from_file())
+	state.money = 5000.0
+	state.level = 9
+	state.buy_area("area_5")
+	_check(state.buy_item("station_4", Vector2(5, 5)) == null, "pide su nivel")
+	state.level = 10
+	_check(state.used_supplies().size() == 2, "la despensa solo enseña lo que se usa")
+	var pot := state.buy_item("station_4", Vector2(5, 5))
+	_check(pot != null and state.building.is_usable() and not state.is_for_sale("station_4"), "cabe uno, y solo uno")
+	state.pantry.fill(4)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 4
+	var cook := _employee("job_3", 8)
+	var day := Day.new(state.building, rng, 0.7, 10, [cook, _employee("job_2", 8)], 0.0, {}, state.active_pantry())
+	while not day.is_finished:
+		day.step(0.02)
+	_check(state.pantry.used["supply_2"] > 0 and state.pantry.used["supply_4"] > 0, "cada caldero gasta lo suyo")
+	day.clear()
 
 
 ## Cada tarea pasa por tres estados, siempre hay una principal, y lo prohibido no se hace ni para ayudar.

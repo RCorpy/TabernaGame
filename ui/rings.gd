@@ -31,6 +31,10 @@ func _draw() -> void:
 			var left := customer.time_left / patience
 			var scale_factor := QUEUE_SCALE if customer.state == Customer.State.QUEUING else 1.0
 			_ring(world.order_position(customer), left, skin.color("danger").lerp(skin.color("good"), left), scale_factor)
+		elif Guest.needs_player(customer):
+			# El tiempo que queda para hacer algo con él. Quien se escapa, hasta la puerta.
+			var left := 1.0 if customer.owes > 0.0 else customer.time_left / float(customer.guest["seconds"])
+			_ring(world.order_position(customer), left, skin.color("accent"))
 		elif world.is_missing_order(customer):
 			_ring(world.order_position(customer), 1.0, skin.color("danger"))
 	for station in day.stocks:

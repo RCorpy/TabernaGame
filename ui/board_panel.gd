@@ -18,6 +18,8 @@ const NARROW_PAPER := Vector2(268, 224)
 const RESUME := Vector2(156, 214)
 const PHOTO := Vector2(110, 110)
 const SMALL_PHOTO := Vector2(76, 96)
+## Lo que ocupan juntas las cosas de la despensa.
+const SUPPLIES_WIDTH := 208.0
 const NAIL := 8.0
 const PLANKS := 6
 const BATTEN := 34.0
@@ -127,13 +129,15 @@ func _add_pantry() -> void:
 	var lines := _add_low_paper(1, 0.0, 1.5, pantry_chosen.emit)
 	_add_label(lines, _skin.text("pantry"), 32)
 	var line := _add_line(lines)
-	line.add_theme_constant_override("separation", 14)
-	for data in _state.rules.supplies:
+	line.add_theme_constant_override("separation", 10)
+	var supplies := _state.used_supplies()
+	var side := minf(66.0, SUPPLIES_WIDTH / supplies.size())
+	for data in supplies:
 		var column := VBoxContainer.new()
 		column.alignment = BoxContainer.ALIGNMENT_CENTER
 		column.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		line.add_child(column)
-		column.add_child(Photos.frame(_photos.thing(data["id"]), Vector2(66, 66)))
+		column.add_child(Photos.frame(_photos.thing(data["id"]), Vector2(side, 66)))
 		var units := _state.pantry.units[data["id"]]
 		var label := _add_label(column, str(units), 30)
 		if units == 0:

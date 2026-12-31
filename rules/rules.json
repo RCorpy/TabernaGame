@@ -20,6 +20,14 @@
 		{"id": "request_3", "product": "product_1", "count": 10, "reward": 75, "reputation": 0.03},
 		{"id": "request_4", "product": "product_3", "count": 12, "reward": 220, "reputation": 0.06}
 	],
+	"guests_chance": 0.7,
+	"guests": [
+		{"id": "guest_1", "task": "judge", "weight": 5, "happy": 0.8, "angry": 0.6, "crowd": 0.2},
+		{"id": "guest_2", "task": "mess", "seconds": 25, "stain_seconds": 3, "pace": 0.6},
+		{"id": "guest_3", "task": "extort", "seconds": 25, "cost": 90, "crowd": 0.25},
+		{"id": "guest_4", "task": "unpaid", "pace": 0.5, "fine": 2},
+		{"id": "guest_5", "task": "gift", "happy": 0.7}
+	],
 	"resale": 0.5,
 	"improvement": 0.25,
 	"levels": [
@@ -30,7 +38,9 @@
 		{"customers": 42, "arrival": 2.8, "seat_wait": 0.5, "stains": 2.5, "workers": 4, "decor": 15, "improve": 4, "unlock": "request", "next_reputation": 74},
 		{"customers": 50, "arrival": 2.6, "seat_wait": 0.5, "stains": 2.8, "workers": 4, "decor": 20, "improve": 6, "unlock": "station_3", "next_reputation": 77},
 		{"customers": 57, "arrival": 2.4, "seat_wait": 0.5, "stains": 3.0, "workers": 4, "decor": 22, "improve": 7, "unlock": "pantry", "next_reputation": 78},
-		{"customers": 65, "arrival": 2.2, "seat_wait": 0.5, "stains": 3.2, "workers": 6, "decor": 25, "improve": 8, "unlock": "team"}
+		{"customers": 65, "arrival": 2.2, "seat_wait": 0.5, "stains": 3.2, "workers": 6, "decor": 25, "improve": 8, "unlock": "team", "next_reputation": 78},
+		{"customers": 68, "arrival": 2.2, "seat_wait": 0.5, "stains": 3.4, "workers": 6, "decor": 28, "improve": 9, "unlock": "guests", "next_reputation": 79},
+		{"customers": 72, "arrival": 2.2, "seat_wait": 0.5, "stains": 3.6, "workers": 6, "decor": 31, "improve": 10, "unlock": "station_4"}
 	],
 	"ambience": {"base": 0.4, "dirt": 0.7},
 	"stains": {"seconds": 9, "limit": 6, "apart": 1.2},
@@ -38,7 +48,8 @@
 	"products": [
 		{"id": "product_1", "station": "station_1", "delivery": "counter", "price": 5, "seconds": 1.2, "weight": 2},
 		{"id": "product_2", "level": 2, "station": "station_2", "delivery": "table", "price": 12, "seconds": 0.8, "weight": 1},
-		{"id": "product_3", "level": 6, "station": "station_3", "delivery": "counter", "price": 10, "seconds": 1.2, "weight": 1}
+		{"id": "product_3", "level": 6, "station": "station_3", "delivery": "counter", "price": 10, "seconds": 1.2, "weight": 1},
+		{"id": "product_4", "level": 10, "station": "station_4", "delivery": "table", "price": 17, "seconds": 0.8, "weight": 1}
 	],
 	"stations": [
 		{"id": "station_1", "size": [1, 1], "staff": true, "fixed": true, "access": [-1.5, 0], "batch": {"seconds": 4, "supplied_seconds": 2, "starts_full": true}, "counter_spots": [
@@ -62,12 +73,18 @@
 			{"servings": 10, "quality": 0.5, "speed": 1.0},
 			{"servings": 14, "quality": 0.7, "speed": 1.25, "cost": 180},
 			{"servings": 18, "quality": 0.9, "speed": 1.5, "cost": 400}
+		]},
+		{"id": "station_4", "size": [2, 2], "staff": true, "area": "area_5", "cost": 400, "level": 10, "most": 1, "batch": {"seconds": 14, "supplied_seconds": 11}, "levels": [
+			{"servings": 5, "quality": 0.5, "speed": 1.0},
+			{"servings": 7, "quality": 0.7, "speed": 1.25, "cost": 220},
+			{"servings": 9, "quality": 0.9, "speed": 1.5, "cost": 450}
 		]}
 	],
 	"supplies": [
 		{"id": "supply_1", "station": "station_1", "cost": 36, "gift": 1},
 		{"id": "supply_2", "station": "station_2", "cost": 45, "gift": 1},
-		{"id": "supply_3", "station": "station_3", "cost": 70}
+		{"id": "supply_3", "station": "station_3", "cost": 70},
+		{"id": "supply_4", "station": "station_4", "cost": 65}
 	],
 	"furniture": [
 		{"id": "furniture_1", "cost": 60, "size": [2, 2], "spots": [
@@ -91,7 +108,7 @@
 	"jobs": [
 		{"id": "job_1", "task": "clean", "seconds": 2.0},
 		{"id": "job_2", "task": "serve", "products": ["product_1", "product_3"]},
-		{"id": "job_3", "task": "serve", "products": ["product_2"]}
+		{"id": "job_3", "task": "serve", "products": ["product_2", "product_4"]}
 	],
 	"staff": {
 		"speed": 3.4,

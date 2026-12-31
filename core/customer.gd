@@ -3,7 +3,7 @@ extends Walker
 ## Un cliente: llega hasta la puerta, entra, espera lo que ha pedido, lo consume, paga y se va.
 ## Si lo pide en el mostrador, hace cola si hace falta y después se lo lleva a su asiento.
 
-enum State { ARRIVING, QUEUING, ENTERING, WAITING, CARRYING, CONSUMING, LEAVING }
+enum State { ARRIVING, QUEUING, ENTERING, WAITING, CARRYING, CONSUMING, LEAVING, VISITING }
 
 var state := State.ARRIVING
 var product: String
@@ -24,6 +24,12 @@ var upset := false
 ## Lo que ha echado en falta y le ha hecho darse la vuelta en la puerta: un producto que aquí
 ## todavía no se hace o, sin asiento, una mesa. "" si nada.
 var missing := ""
+## Si es un cliente especial, sus datos de las reglas. Ver Guest.
+var guest: Dictionary = {}
+## Lo que se va sin pagar. El jugador puede cobrárselo si lo alcanza.
+var owes: float = 0.0
+## Segundos hasta la próxima mancha de quien viene a ensuciar.
+var next_stain: float = 0.0
 ## Número para elegir su aspecto. El motor no sabe cuál es.
 var variant: int = 0
 

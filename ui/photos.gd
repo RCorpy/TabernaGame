@@ -25,6 +25,17 @@ func character(file: String) -> Texture2D:
 	return _made[file].image()
 
 
+## Un cliente especial, con lo que lleva en las manos.
+func guest(id: String) -> Texture2D:
+	if not _made.has(id):
+		var view := CharacterView.new(_skin, _skin.guest_file(id), _skin.guest_tint(id))
+		view.hold([id] as Array[String])
+		view.play("idle")
+		view.rotation.y = PI / 4.0
+		_add(id, view)
+	return _made[id].image()
+
+
 ## Un trabajo se enseña con su dibujo de la skin. Si no lo trae, con lo primero que sirve o, si es limpiar, con una mancha.
 func job(id: String) -> Texture2D:
 	if not _made.has(id):

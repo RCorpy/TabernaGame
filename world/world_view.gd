@@ -25,6 +25,8 @@ const PICK_STATION := 1.3
 const PICK_TABLE := 1.9
 const PICK_CRATE := 1.0
 const PICK_PERSON := 0.9
+## Se mueve: hay que poder tocarlo sin apuntar mucho.
+const PICK_GUEST := 1.4
 const MARK_TIME := 0.5
 ## Separación entre las zonas de la parcela.
 const AREA_GAP := 0.3
@@ -213,7 +215,7 @@ func ground_at(screen: Vector2) -> Vector2:
 	return Vector2(hit.x, hit.z)
 
 
-## Lo que se ha tocado durante la jornada: {"item": PlacedItem}, {"spot": Spot} o vacío si es el suelo.
+## Lo que se ha tocado durante la jornada: {"item": PlacedItem}, {"spot": Spot}, {"guest": Customer} o vacío si es el suelo.
 func pick(screen: Vector2) -> Dictionary:
 	return _pick(screen, _pick_options())
 
@@ -243,6 +245,9 @@ func _pick_options() -> Array[Dictionary]:
 	if _day.crate != null:
 		options.append({"item": _day.crate, "at": ModelBuilder.to_3d(_day.crate.position, 0.5), "radius": PICK_CRATE})
 	for customer in _day.customers:
+		if Guest.needs_player(customer):
+			for height: float in [1.0, ORDER_HEIGHT]:
+				options.append({"guest": customer, "at": ModelBuilder.to_3d(customer.position, height), "radius": PICK_GUEST})
 		if customer.state == Customer.State.WAITING:
 			var spot := customer.waiting_at()
 			for height: float in [1.0, ORDER_HEIGHT]:
@@ -311,27 +316,40 @@ func _update_worker(view: CharacterView, worker: Worker, delta: float) -> void:
 
 func _update_customer(customer: Customer, delta: float) -> void:
 	if not _customers.has(customer):
-		var files: Array = _skin.characters().get("customers", [""])
-		var created := CharacterView.new(_skin, files[customer.variant % files.size()])
+		var created := _new_customer_view(customer)
 		add_child(created)
 		_customers[customer] = created
 	var view := _customers[customer]
 	# Quien se va porque no hay lo que quería lo va enseñando.
-	var waiting := customer.state == Customer.State.WAITING or is_missing_order(customer)
+	var is_calling := Guest.needs_player(customer)
+	var waiting := customer.state == Customer.State.WAITING or is_missing_order(customer) or is_calling
 	var carried: Array[String] = []
 	if customer.state == Customer.State.CARRYING:
 		carried.append(customer.product)
+	elif not customer.guest.is_empty() and not customer.is_seated():
+		# Lo que lleva en las manos dice quién es.
+		carried.append(customer.guest["id"])
 	view.hold(carried)
 	view.position = ModelBuilder.to_3d(customer.position)
 	view.turn_to(customer.look, delta)
 	view.play("sit" if customer.is_seated() else "customer_walk" if customer.is_walking() else "idle")
 	if waiting and not _orders.has(customer):
-		_orders[customer] = _show_above(customer.missing if is_missing_order(customer) else customer.product, customer.position)
+		_orders[customer] = _show_above(str(customer.guest["id"]) if is_calling else customer.missing if is_missing_order(customer) else customer.product, customer.position)
 	elif waiting and customer.is_walking():
 		_orders[customer].position = ModelBuilder.to_3d(customer.position, ORDER_HEIGHT - 0.4)
 	elif not waiting and _orders.has(customer):
 		_orders[customer].queue_free()
 		_orders.erase(customer)
+
+
+func _new_customer_view(customer: Customer) -> CharacterView:
+	if customer.guest.is_empty():
+		var files: Array = _skin.characters().get("customers", [""])
+		return CharacterView.new(_skin, files[customer.variant % files.size()])
+	var id: String = customer.guest["id"]
+	var view := CharacterView.new(_skin, _skin.guest_file(id), _skin.guest_tint(id))
+	view.add_child(_ring_mesh("danger"))
+	return view
 
 
 func is_missing_order(customer: Customer) -> bool:

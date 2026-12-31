@@ -132,8 +132,31 @@
 		"sold_out": "¡No queda!",
 		"build_storage": "La despensa crece: caben {count} más de cada cosa.",
 		"gift_title": "Sin dinero, pero con suerte",
-		"gift": "Te has quedado sin dinero, pero no sin suerte.\nLa cosecha de este año ha sido abundante, y te han regalado un barril de cerveza y comida para hacer un puchero.",
-		"gift_staff": "Quizás tengas demasiados empleados."
+		"gift": "Te has quedado sin dinero, pero no sin suerte.\nLa cosecha de este año ha sido abundante, y un granjero te regala un barril de cerveza y comida para hacer un puchero.",
+		"gift_staff": "Quizás tengas demasiados empleados.",
+		"unlock_guests_title": "Clientes especiales",
+		"unlock_guests": "Algunos días vendrá alguien distinto: un crítico, un borracho, un matón...\nLlevan un aro rojo en el suelo, y al entrar se avisa de quién es y qué hacer.\nSi tiene un círculo encima, tócalo para ir a por él.",
+		"crowd_more": "Se habla bien de ti: mañana vendrá un {percent} % más de gente.",
+		"crowd_less": "Mañana vendrá un {percent} % menos de gente.",
+		"guest_1_info": "Lo que escriba de ti cuenta mucho. Sírvele rápido y bien, con el suelo limpio.",
+		"guest_1_good": "¡Le ha encantado! Mañana vendrá más gente.",
+		"guest_1_fair": "No le ha parecido ni bien ni mal.",
+		"guest_1_bad": "Se va descontento. Mañana vendrá menos gente.",
+		"guest_2_info": "No pide nada y lo ensucia todo. Tócalo para echarlo.",
+		"guest_2_good": "¡A dormir la mona a otra parte!",
+		"guest_2_bad": "Se ha cansado de dar vueltas y se marcha.",
+		"guest_3_info": "Quiere {cost} de oro por «protegerte». Tócalo para pagarle o mañana vendrá menos gente.",
+		"guest_3_good": "Se va contento con tus {cost} de oro.",
+		"guest_3_poor": "No te llega para darle {cost} de oro.",
+		"guest_3_bad": "Se va sin cobrar. Mañana vendrá menos gente.",
+		"guest_4_info": "Comerá y se irá sin pagar. Cuando se levante, tócalo antes de que salga y pagará el doble.",
+		"guest_4_good": "¡Pillado! Ha pagado el doble.",
+		"guest_4_bad": "Se ha ido sin pagar.",
+		"guest_5_info": "Si le gusta la comida, te dejará algo para la despensa.",
+		"guest_5_good": "Muy contento: te deja algo para la despensa.",
+		"guest_5_bad": "Se marcha sin dejarte nada.",
+		"unlock_station_4_title": "Guiso de carne",
+		"unlock_station_4": "La gente quiere carne, y se va si no hay.\nCompra su caldero: está en Reformas, en Cocina y barra. Va en la cocina, junto al otro.\nLa carne se compra aparte, en la despensa."
 	},
 	"names": {
 		"product_1": "Jarra de cerveza",
@@ -164,8 +187,16 @@
 		"request_3": "Cumpleaños",
 		"request_4": "Fiesta de la cosecha",
 		"supply_1": "Cerveza",
-		"supply_2": "Ingredientes",
-		"supply_3": "Hidromiel"
+		"supply_2": "Verduras",
+		"supply_3": "Hidromiel",
+		"guest_1": "Crítico",
+		"guest_2": "Borracho",
+		"guest_3": "Matón",
+		"guest_4": "Gorrón",
+		"guest_5": "Granjero",
+		"product_4": "Guiso de carne",
+		"station_4": "Caldero de guiso",
+		"supply_4": "Carne"
 	},
 	"models": {
 		"floor": [
@@ -561,20 +592,20 @@
 				"position": [
 					-0.5,
 					0,
-					-2.4
+					-2.55
 				],
-				"scale": 0.5,
+				"scale": 0.38,
 				"supply": "supply_1",
 				"from": 1
 			},
 			{
 				"file": "barrel_large.gltf",
 				"position": [
-					0.45,
+					0.3,
 					0,
-					-2.4
+					-2.55
 				],
-				"scale": 0.5,
+				"scale": 0.38,
 				"supply": "supply_1",
 				"from": 2
 			},
@@ -583,20 +614,20 @@
 				"position": [
 					-0.5,
 					0,
-					-1.45
+					-1.83
 				],
-				"scale": 0.5,
+				"scale": 0.38,
 				"supply": "supply_1",
 				"from": 3
 			},
 			{
 				"file": "barrel_large.gltf",
 				"position": [
-					0.45,
+					0.3,
 					0,
-					-1.45
+					-1.83
 				],
-				"scale": 0.5,
+				"scale": 0.38,
 				"supply": "supply_1",
 				"from": 4
 			},
@@ -605,9 +636,9 @@
 				"position": [
 					-0.5,
 					0,
-					-0.4
+					-1.05
 				],
-				"scale": 0.4,
+				"scale": 0.38,
 				"supply": "supply_3",
 				"from": 1
 			},
@@ -615,32 +646,32 @@
 				"file": "bottle_A_labeled_brown.gltf",
 				"position": [
 					-0.5,
-					0.8,
-					-0.4
+					0.76,
+					-1.05
 				],
-				"scale": 0.9,
+				"scale": 0.8,
 				"supply": "supply_3",
 				"from": 1
 			},
 			{
 				"file": "barrel_large.gltf",
 				"position": [
-					0.45,
+					0.3,
 					0,
-					-0.4
+					-1.05
 				],
-				"scale": 0.4,
+				"scale": 0.38,
 				"supply": "supply_3",
 				"from": 2
 			},
 			{
 				"file": "bottle_A_labeled_brown.gltf",
 				"position": [
-					0.45,
-					0.8,
-					-0.4
+					0.3,
+					0.76,
+					-1.05
 				],
-				"scale": 0.9,
+				"scale": 0.8,
 				"supply": "supply_3",
 				"from": 2
 			},
@@ -649,9 +680,9 @@
 				"position": [
 					-0.5,
 					0,
-					0.55
+					-0.33
 				],
-				"scale": 0.4,
+				"scale": 0.38,
 				"supply": "supply_3",
 				"from": 3
 			},
@@ -659,32 +690,32 @@
 				"file": "bottle_A_labeled_brown.gltf",
 				"position": [
 					-0.5,
-					0.8,
-					0.55
+					0.76,
+					-0.33
 				],
-				"scale": 0.9,
+				"scale": 0.8,
 				"supply": "supply_3",
 				"from": 3
 			},
 			{
 				"file": "barrel_large.gltf",
 				"position": [
-					0.45,
+					0.3,
 					0,
-					0.55
+					-0.33
 				],
-				"scale": 0.4,
+				"scale": 0.38,
 				"supply": "supply_3",
 				"from": 4
 			},
 			{
 				"file": "bottle_A_labeled_brown.gltf",
 				"position": [
-					0.45,
-					0.8,
-					0.55
+					0.3,
+					0.76,
+					-0.33
 				],
-				"scale": 0.9,
+				"scale": 0.8,
 				"supply": "supply_3",
 				"from": 4
 			},
@@ -693,9 +724,9 @@
 				"position": [
 					-0.5,
 					0,
-					1.5
+					0.45
 				],
-				"scale": 0.45,
+				"scale": 0.36,
 				"supply": "supply_2",
 				"from": 1
 			},
@@ -704,31 +735,31 @@
 				"position": [
 					-0.5,
 					0,
-					1.5
+					0.45
 				],
-				"scale": 0.45,
+				"scale": 0.36,
 				"supply": "supply_2",
 				"until": 1
 			},
 			{
 				"file": "crate_potatoes.gltf",
 				"position": [
-					0.45,
+					0.3,
 					0,
-					1.5
+					0.45
 				],
-				"scale": 0.45,
+				"scale": 0.36,
 				"supply": "supply_2",
 				"from": 2
 			},
 			{
 				"file": "crate.gltf",
 				"position": [
-					0.45,
+					0.3,
 					0,
-					1.5
+					0.45
 				],
-				"scale": 0.45,
+				"scale": 0.36,
 				"supply": "supply_2",
 				"until": 2
 			},
@@ -737,9 +768,9 @@
 				"position": [
 					-0.5,
 					0,
-					2.45
+					1.17
 				],
-				"scale": 0.45,
+				"scale": 0.36,
 				"supply": "supply_2",
 				"from": 3
 			},
@@ -748,32 +779,120 @@
 				"position": [
 					-0.5,
 					0,
-					2.45
+					1.17
 				],
-				"scale": 0.45,
+				"scale": 0.36,
 				"supply": "supply_2",
 				"until": 3
 			},
 			{
 				"file": "crate_carrots.gltf",
 				"position": [
-					0.45,
+					0.3,
 					0,
-					2.45
+					1.17
 				],
-				"scale": 0.45,
+				"scale": 0.36,
 				"supply": "supply_2",
 				"from": 4
 			},
 			{
 				"file": "crate.gltf",
 				"position": [
-					0.45,
+					0.3,
 					0,
-					2.45
+					1.17
 				],
-				"scale": 0.45,
+				"scale": 0.36,
 				"supply": "supply_2",
+				"until": 4
+			},
+			{
+				"file": "crate_steak.gltf",
+				"position": [
+					-0.5,
+					0,
+					1.9
+				],
+				"scale": 0.36,
+				"supply": "supply_4",
+				"from": 1
+			},
+			{
+				"file": "crate.gltf",
+				"position": [
+					-0.5,
+					0,
+					1.9
+				],
+				"scale": 0.36,
+				"supply": "supply_4",
+				"until": 1
+			},
+			{
+				"file": "crate_steak.gltf",
+				"position": [
+					0.3,
+					0,
+					1.9
+				],
+				"scale": 0.36,
+				"supply": "supply_4",
+				"from": 2
+			},
+			{
+				"file": "crate.gltf",
+				"position": [
+					0.3,
+					0,
+					1.9
+				],
+				"scale": 0.36,
+				"supply": "supply_4",
+				"until": 2
+			},
+			{
+				"file": "crate_steak.gltf",
+				"position": [
+					-0.5,
+					0,
+					2.62
+				],
+				"scale": 0.36,
+				"supply": "supply_4",
+				"from": 3
+			},
+			{
+				"file": "crate.gltf",
+				"position": [
+					-0.5,
+					0,
+					2.62
+				],
+				"scale": 0.36,
+				"supply": "supply_4",
+				"until": 3
+			},
+			{
+				"file": "crate_steak.gltf",
+				"position": [
+					0.3,
+					0,
+					2.62
+				],
+				"scale": 0.36,
+				"supply": "supply_4",
+				"from": 4
+			},
+			{
+				"file": "crate.gltf",
+				"position": [
+					0.3,
+					0,
+					2.62
+				],
+				"scale": 0.36,
+				"supply": "supply_4",
 				"until": 4
 			}
 		],
@@ -971,20 +1090,20 @@
 				"position": [
 					-0.45,
 					0,
-					-0.65
+					-0.72
 				],
-				"scale": 0.34,
+				"scale": 0.25,
 				"supply": "supply_1",
 				"from": 5
 			},
 			{
 				"file": "barrel_large.gltf",
 				"position": [
-					0.4,
+					0.2,
 					0,
-					-0.65
+					-0.72
 				],
-				"scale": 0.34,
+				"scale": 0.25,
 				"supply": "supply_1",
 				"from": 7
 			},
@@ -993,9 +1112,9 @@
 				"position": [
 					-0.45,
 					0,
-					0
+					-0.24
 				],
-				"scale": 0.272,
+				"scale": 0.25,
 				"supply": "supply_3",
 				"from": 5
 			},
@@ -1003,32 +1122,32 @@
 				"file": "bottle_A_labeled_brown.gltf",
 				"position": [
 					-0.45,
-					0.54,
-					0
+					0.5,
+					-0.24
 				],
-				"scale": 0.9,
+				"scale": 0.8,
 				"supply": "supply_3",
 				"from": 5
 			},
 			{
 				"file": "barrel_large.gltf",
 				"position": [
-					0.4,
+					0.2,
 					0,
-					0
+					-0.24
 				],
-				"scale": 0.272,
+				"scale": 0.25,
 				"supply": "supply_3",
 				"from": 7
 			},
 			{
 				"file": "bottle_A_labeled_brown.gltf",
 				"position": [
-					0.4,
-					0.54,
-					0
+					0.2,
+					0.5,
+					-0.24
 				],
-				"scale": 0.9,
+				"scale": 0.8,
 				"supply": "supply_3",
 				"from": 7
 			},
@@ -1037,9 +1156,9 @@
 				"position": [
 					-0.45,
 					0,
-					0.65
+					0.24
 				],
-				"scale": 0.31,
+				"scale": 0.23,
 				"supply": "supply_2",
 				"from": 5
 			},
@@ -1048,32 +1167,76 @@
 				"position": [
 					-0.45,
 					0,
-					0.65
+					0.24
 				],
-				"scale": 0.31,
+				"scale": 0.23,
 				"supply": "supply_2",
 				"until": 5
 			},
 			{
 				"file": "crate_potatoes.gltf",
 				"position": [
-					0.4,
+					0.2,
 					0,
-					0.65
+					0.24
 				],
-				"scale": 0.31,
+				"scale": 0.23,
 				"supply": "supply_2",
 				"from": 7
 			},
 			{
 				"file": "crate.gltf",
 				"position": [
-					0.4,
+					0.2,
 					0,
-					0.65
+					0.24
 				],
-				"scale": 0.31,
+				"scale": 0.23,
 				"supply": "supply_2",
+				"until": 7
+			},
+			{
+				"file": "crate_steak.gltf",
+				"position": [
+					-0.45,
+					0,
+					0.72
+				],
+				"scale": 0.23,
+				"supply": "supply_4",
+				"from": 5
+			},
+			{
+				"file": "crate.gltf",
+				"position": [
+					-0.45,
+					0,
+					0.72
+				],
+				"scale": 0.23,
+				"supply": "supply_4",
+				"until": 5
+			},
+			{
+				"file": "crate_steak.gltf",
+				"position": [
+					0.2,
+					0,
+					0.72
+				],
+				"scale": 0.23,
+				"supply": "supply_4",
+				"from": 7
+			},
+			{
+				"file": "crate.gltf",
+				"position": [
+					0.2,
+					0,
+					0.72
+				],
+				"scale": 0.23,
+				"supply": "supply_4",
 				"until": 7
 			}
 		],
@@ -1117,6 +1280,205 @@
 					0
 				],
 				"scale": 0.9
+			}
+		],
+		"guest_1": [
+			{
+				"file": "spellbook_open.gltf",
+				"position": [
+					0,
+					0,
+					0
+				],
+				"scale": 1
+			}
+		],
+		"guest_2": [
+			{
+				"file": "mug_full.gltf",
+				"position": [
+					0,
+					0,
+					0
+				],
+				"scale": 1.2
+			}
+		],
+		"guest_3": [
+			{
+				"file": "sword_1handed.gltf",
+				"position": [
+					0,
+					0,
+					0
+				],
+				"scale": 0.8
+			}
+		],
+		"guest_4": [
+			{
+				"file": "mug_empty.gltf",
+				"position": [
+					0,
+					0,
+					0
+				],
+				"scale": 1.2
+			}
+		],
+		"guest_5": [
+			{
+				"file": "crate_carrots.gltf",
+				"position": [
+					0,
+					0,
+					0
+				],
+				"scale": 0.4
+			}
+		],
+		"station_4": [
+			{
+				"file": "torch_lit.gltf",
+				"position": [
+					-0.65,
+					0.0,
+					-0.3
+				],
+				"scale": 1.1,
+				"turn": 0
+			},
+			{
+				"file": "torch_lit.gltf",
+				"position": [
+					0.65,
+					0.0,
+					-0.3
+				],
+				"scale": 1.1,
+				"turn": 40
+			},
+			{
+				"file": "torch_lit.gltf",
+				"position": [
+					-0.65,
+					0.0,
+					0.5
+				],
+				"scale": 1.1,
+				"turn": 80
+			},
+			{
+				"file": "torch_lit.gltf",
+				"position": [
+					0.65,
+					0.0,
+					0.5
+				],
+				"scale": 1.1,
+				"turn": 20
+			},
+			{
+				"file": "torch_lit.gltf",
+				"position": [
+					0,
+					0.0,
+					0.65
+				],
+				"scale": 1.1,
+				"turn": 60
+			},
+			{
+				"file": "pot_A_stew.gltf",
+				"position": [
+					0,
+					0.75,
+					0
+				],
+				"scale": 1.7
+			}
+		],
+		"station_4_empty": [
+			{
+				"file": "torch_lit.gltf",
+				"position": [
+					-0.65,
+					0.0,
+					-0.3
+				],
+				"scale": 1.1,
+				"turn": 0
+			},
+			{
+				"file": "torch_lit.gltf",
+				"position": [
+					0.65,
+					0.0,
+					-0.3
+				],
+				"scale": 1.1,
+				"turn": 40
+			},
+			{
+				"file": "torch_lit.gltf",
+				"position": [
+					-0.65,
+					0.0,
+					0.5
+				],
+				"scale": 1.1,
+				"turn": 80
+			},
+			{
+				"file": "torch_lit.gltf",
+				"position": [
+					0.65,
+					0.0,
+					0.5
+				],
+				"scale": 1.1,
+				"turn": 20
+			},
+			{
+				"file": "torch_lit.gltf",
+				"position": [
+					0,
+					0.0,
+					0.65
+				],
+				"scale": 1.1,
+				"turn": 60
+			},
+			{
+				"file": "pot_A.gltf",
+				"position": [
+					0,
+					0.75,
+					0
+				],
+				"scale": 1.7
+			}
+		],
+		"product_4": [
+			{
+				"file": "food_dinner.gltf",
+				"position": [
+					0,
+					0,
+					0
+				],
+				"scale": 0.9
+			}
+		],
+		"supply_4": [
+			{
+				"file": "crate_steak.gltf",
+				"position": [
+					0,
+					0,
+					0
+				],
+				"scale": 1
 			}
 		]
 	},
@@ -1213,6 +1575,28 @@
 			"Fermín",
 			"Mencía"
 		],
-		"crier": "Rogue_Hooded.glb"
+		"crier": "Rogue_Hooded.glb",
+		"guests": {
+			"guest_1": {
+				"file": "Mage.glb",
+				"tint": "#ffd24a66"
+			},
+			"guest_2": {
+				"file": "Barbarian.glb",
+				"tint": "#7ad05a66"
+			},
+			"guest_3": {
+				"file": "Knight.glb",
+				"tint": "#30101099"
+			},
+			"guest_4": {
+				"file": "Rogue_Hooded.glb",
+				"tint": "#a050e066"
+			},
+			"guest_5": {
+				"file": "Ranger.glb",
+				"tint": "#e0904066"
+			}
+		}
 	}
 }
