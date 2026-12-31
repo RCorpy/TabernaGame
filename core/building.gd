@@ -241,11 +241,16 @@ func has_servings(station: PlacedItem) -> bool:
 	return station.servings_left > 0
 
 
+## Los muebles de la despensa.
+func storages() -> Array[PlacedItem]:
+	return items.filter(func(i: PlacedItem) -> bool: return rules.kind(i.kind).has("storage"))
+
+
 ## Las unidades de cada cosa que caben en la despensa.
 func storage() -> int:
 	var total := 0
-	for item in items:
-		total += int(rules.kind(item.kind).get("storage", 0))
+	for item in storages():
+		total += int(rules.kind(item.kind)["storage"])
 	return total
 
 
@@ -368,7 +373,7 @@ func restore(saved_areas: Variant, saved_items: Variant) -> bool:
 			needed.erase(data["kind"])
 	_place_fixed()
 	_clear_queue()
-	return needed.is_empty() and seat_count() > 0 and items.all(fits) and is_usable()
+	return needed.is_empty() and seat_count() > 0 and items.all(fits) and is_usable(false)
 
 
 ## Lo que trae una zona tiene que estar, y dentro de ella.
@@ -433,11 +438,13 @@ func fits(item: PlacedItem) -> bool:
 	return true
 
 
-## True si desde la puerta se llega a todos los puestos y asientos.
-func is_usable() -> bool:
+## True si desde la puerta se llega a todos los puestos y asientos, y a la despensa. Una partida de antes puede tenerla tapada.
+func is_usable(with_storage := true) -> bool:
 	var room := Room.new(self)
 	var entrance := room.entrance()
 	if not room.is_free(entrance):
+		return false
+	if with_storage and not storages().is_empty() and not storages().any(func(i: PlacedItem) -> bool: return room.can_reach(entrance, body(i), Day.STATION_REACH)):
 		return false
 	for item in items:
 		if not is_fixed(item) and not leaves_queue_free(item):

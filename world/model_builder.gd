@@ -5,10 +5,10 @@ const TABLE_HEIGHT := 1.0
 
 
 ## Junta las piezas de un modelo. Si la skin no lo trae, una caja: se puede jugar igual.
-static func build(skin: GameSkin, id: String, box := Vector3(0.4, 0.4, 0.4)) -> Node3D:
+static func build(skin: GameSkin, id: String, box := Vector3(0.4, 0.4, 0.4), units: Dictionary = {}) -> Node3D:
 	var parts := skin.model(id)
 	if not parts.is_empty():
-		return build_parts(parts)
+		return build_parts(parts.filter(_is_part_visible.bind(units)))
 	var root := Node3D.new()
 	var mesh := MeshInstance3D.new()
 	mesh.mesh = BoxMesh.new()
@@ -18,10 +18,19 @@ static func build(skin: GameSkin, id: String, box := Vector3(0.4, 0.4, 0.4)) -> 
 	return root
 
 
+## Las piezas con "supply" son lo que hay en la despensa: se ven con "from" unidades o más, y antes de llegar a "until".
+## Sin saber cuántas hay, está llena.
+static func _is_part_visible(part: Dictionary, units: Dictionary) -> bool:
+	if part["supply"].is_empty():
+		return true
+	var amount: float = units.get(part["supply"], INF)
+	return amount >= part["from"] and (part["until"] == 0 or amount < part["until"])
+
+
 ## Un mueble de las reglas y sus asientos, sin girar y alrededor del centro.
-static func build_item(skin: GameSkin, data: Dictionary) -> Node3D:
+static func build_item(skin: GameSkin, data: Dictionary, units: Dictionary = {}) -> Node3D:
 	var size := GameRules.point(data["size"])
-	var root := build(skin, data["id"], Vector3(size.x, TABLE_HEIGHT, size.y))
+	var root := build(skin, data["id"], Vector3(size.x, TABLE_HEIGHT, size.y), units)
 	for seat: Dictionary in data.get("spots", []):
 		var node := build(skin, "spot", Vector3(0.6, 0.5, 0.6))
 		node.position = to_3d(GameRules.point(seat["position"]))

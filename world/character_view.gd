@@ -7,6 +7,8 @@ const TURN_SPEED := 12.0
 const BLEND := 0.15
 const HANDS := Vector3(0, 0.95, 0.75)
 const HELD_GAP := 0.5
+## Un barril o una caja son más grandes que un plato.
+const SUPPLY_SCALE := 0.45
 
 ## Las animaciones ya preparadas se guardan en la skin, para hacerlo una sola vez.
 const CACHE := "animation_library"
@@ -49,16 +51,21 @@ func turn_to(look: Vector2, delta: float) -> void:
 	rotation.y = lerp_angle(rotation.y, ModelBuilder.angle(look), minf(TURN_SPEED * delta, 1.0))
 
 
-## Enseña en las manos lo que lleva.
-func hold(products: Array[String]) -> void:
-	if products == _held:
+## Enseña en las manos lo que lleva. Lo de la despensa ocupa las dos: tapa lo demás.
+func hold(products: Array[String], supply := "") -> void:
+	var things := products.duplicate()
+	if not supply.is_empty():
+		things.assign([supply])
+	if things == _held:
 		return
-	_held = products.duplicate()
+	_held = things
 	for child in _held_root.get_children():
 		child.queue_free()
 	for i in _held.size():
 		var item := ModelBuilder.build(_skin, _held[i])
 		item.position = HANDS + Vector3((i - (_held.size() - 1) / 2.0) * HELD_GAP, 0, 0)
+		if not supply.is_empty():
+			item.scale = Vector3.ONE * SUPPLY_SCALE
 		_held_root.add_child(item)
 
 

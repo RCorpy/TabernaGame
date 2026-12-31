@@ -146,10 +146,10 @@ func _shortest(from: Vector2, points: Array) -> PackedVector2Array:
 	var best_length := INF
 	for point: Vector2 in points:
 		var option := path(from, point)
-		var length := _length(from, option)
-		if not option.is_empty() and length < best_length:
+		var distance_there := length(from, option)
+		if not option.is_empty() and distance_there < best_length:
 			best = option
-			best_length = length
+			best_length = distance_there
 	return best
 
 
@@ -201,7 +201,8 @@ func _is_clear(from: Vector2, to: Vector2) -> bool:
 	return true
 
 
-static func _length(from: Vector2, points: PackedVector2Array) -> float:
+## Los metros de un camino.
+static func length(from: Vector2, points: PackedVector2Array) -> float:
 	var total := 0.0
 	for point in points:
 		total += from.distance_to(point)

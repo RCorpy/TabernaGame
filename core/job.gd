@@ -23,6 +23,8 @@ static func step(day: Day, worker: Worker, delta: float) -> void:
 ## Busca algo que hacer: alguien o algo que atender en su trabajo, dejar lleno su puesto,
 ## ayudar en lo que mejor se le dé de lo demás, llenar la caja del encargo o, sin nada, volver a su sitio.
 static func _choose(day: Day, worker: Worker) -> void:
+	if _finish_bringing(day, worker):
+		return
 	var own := worker.employee.job
 	if _find_task(day, worker, own) or _refill(day, worker, own):
 		return
@@ -34,6 +36,18 @@ static func _choose(day: Day, worker: Worker) -> void:
 			return
 	if not _choose_crate(day, worker):
 		_go_home(day, worker)
+
+
+## Si se quedó con algo de la despensa en las manos, lo lleva a su puesto. Si ya no hace falta, vuelve a su sitio.
+static func _finish_bringing(day: Day, worker: Worker) -> bool:
+	if worker.supply.is_empty():
+		return false
+	for station in day.stocks:
+		if day.rules.supply_of(station.kind) == worker.supply and day.needs_refill(station) and not day.stocks[station].is_supplied:
+			_go_to_station(day, worker, station)
+			return true
+	day.put_back(worker)
+	return false
 
 
 static func _find_task(day: Day, worker: Worker, job: String) -> bool:
@@ -83,7 +97,7 @@ static func _clean(day: Day, worker: Worker, arrived: bool, delta: float) -> voi
 static func _choose_customer(day: Day, worker: Worker, job: String) -> bool:
 	var waiting: Array[Customer] = []
 	for product: String in day.rules.products_of(job):
-		if day.can_make(product) or worker.carrying.has(product):
+		if day.station_for(worker, product) != null or worker.carrying.has(product):
 			waiting.append_array(_waiting_for(day, product))
 	if waiting.is_empty():
 		return false
@@ -121,8 +135,7 @@ static func _go_to_customer(day: Day, worker: Worker) -> void:
 
 
 static func _go_to_station(day: Day, worker: Worker, station: PlacedItem) -> void:
-	worker.task = station
-	worker.go(day.room.path_to_reach(worker.position, day.building.work_area(station), Day.STATION_REACH, day.taken_by_others(worker)))
+	day.go_to_station(worker, station)
 
 
 ## Prepara una unidad del encargo, si no hay ya bastantes empleados con ello.
@@ -131,7 +144,7 @@ static func _choose_crate(day: Day, worker: Worker) -> bool:
 	if busy >= day.request_left:
 		return false
 	var product: String = day.request["product"]
-	if not day.can_make(product) and not worker.carrying.has(product):
+	if day.station_for(worker, product) == null and not worker.carrying.has(product):
 		return false
 	for job in day.rules.jobs:
 		if day.rules.products_of(job["id"]).has(product):
@@ -154,7 +167,7 @@ static func _go_to_crate(day: Day, worker: Worker) -> void:
 static func _refill(day: Day, worker: Worker, job: String) -> bool:
 	var empty: Array[PlacedItem] = []
 	for product: String in day.rules.products_of(job):
-		empty.append_array(day.building.stations_of(product).filter(func(s: PlacedItem) -> bool: return day.needs_refill(s) and not day.is_useless(s)))
+		empty.append_array(day.building.stations_of(product).filter(func(s: PlacedItem) -> bool: return day.needs_refill(s) and day.can_use(worker, s)))
 	if empty.is_empty():
 		return false
 	var alone := empty.filter(func(s: PlacedItem) -> bool:
@@ -182,9 +195,11 @@ static func _serve(day: Day, worker: Worker, arrived: bool, delta: float) -> voi
 	if worker.customer == null and not worker.for_crate and not day.needs_refill(worker.task):
 		worker.drop_task()
 		return
-	if day.is_useless(worker.task):
-		# Otro se ha llevado lo último.
+	if not worker.fetching and not day.can_use(worker, worker.task):
+		# Otro se ha llevado lo último, o ya lo trae.
 		worker.drop_task()
+		return
+	if not day.is_ready(worker):
 		return
 	worker.working = true
 	worker.look = worker.position.direction_to(worker.task.position)

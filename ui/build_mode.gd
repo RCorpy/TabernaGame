@@ -395,10 +395,6 @@ func _make_shop() -> void:
 	for data: Dictionary in _state.rules.room["areas"]:
 		for item: Dictionary in data.get("items", []):
 			_area_photos[data["id"]] = _photo(item["kind"])
-	# Ampliar una habitación se enseña con lo que hay en ella.
-	for data: Dictionary in _state.rules.room["areas"]:
-		if data.has("part_of"):
-			_area_photos[data["id"]] = _area_photos[data["part_of"]]
 
 
 ## Un botón por sección, con la foto de lo primero que hay en ella.

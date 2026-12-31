@@ -49,7 +49,8 @@ Qué está decidido y qué no: `docs/DISENO.md`. No programar mecánicas que sig
 - `core/building.gd` es lo que ha construido el jugador (zonas y muebles). `core/room.gd` calcula por dónde se anda y se rehace si cambia.
 - Lo nuevo de cada nivel va en `unlock`, en `levels`, y se explica con los textos `unlock_<id>_title` y `unlock_<id>` de la skin.
 - Puede haber varios puestos iguales: usar `Day.station_for`, no `Building.station_of`, para saber a cuál ir.
-- `core/pantry.gd` es la despensa: las unidades de `supplies` que llenan los puestos. `Day.pantry` es null mientras sea gratis. Para saber si algo se puede preparar, `Day.can_make`, no `station_of`.
+- `core/pantry.gd` es la despensa: las unidades de `supplies` que llenan los puestos. `Day.pantry` es null mientras sea gratis. Para saber si algo se puede preparar, `Day.can_make`, no `station_of`; y si puede una persona concreta, `Day.can_use`. Lo que trae de ella va en `Worker.supply`.
+- En `models`, una pieza con `supply` es lo que queda en la despensa: se ve con `from` unidades o más, y antes de `until`.
 - `core/stock.gd` son las raciones que quedan en un puesto, si tiene `batch` en las reglas. La skin puede traer su modelo vacío: `station_2_empty`.
 - En un producto, `level` es desde cuándo lo piden los clientes: el mismo nivel en que se puede conseguir su puesto. Si no lo hay, se van.
 - Los encargos van en `requests`, en `rules.json`. `Day.request` es el de hoy y `Day.crate`, su caja: no es un mueble del local ni ocupa sitio.

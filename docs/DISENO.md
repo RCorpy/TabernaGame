@@ -92,7 +92,7 @@ Propuestas, sin decidir:
   está programado, pero ningún nivel lo usa.
   Si la nota no llega, la hoja del día dice qué es lo que más falla.
 - La lista está en `levels`, en `rules.json`, y se alarga añadiendo líneas. `next_reputation` pide fama y `days`, si lo hay, cuántos días seguidos.
-- Cada nivel trae más clientes (8, 11, 16, 30, 50, 62, 68 y 78 con fama media), más seguidos, y más manchas.
+- Cada nivel trae más clientes (8, 11, 16, 30, 42, 50, 57 y 65 con fama media), más seguidos, y más manchas.
 - El nivel también dice cuántos empleados caben: 0, 0, 2, 3, 4, 4, 4 y 6.
 - **Cada nivel enseña una cosa nueva,** y un papiro la explica al llegar (`unlock`, en `levels`):
 
@@ -101,7 +101,7 @@ Propuestas, sin decidir:
 | 1 | Servir cerveza y cambiar el barril |
 | 2 | Comida: se puede comprar la cocina |
 | 3 | Empleados |
-| 4 | Pregonero, y otro caldero en Reformas |
+| 4 | Pregonero |
 | 5 | Encargos |
 | 6 | Hidromiel |
 | 7 | Despensa: los barriles y los ingredientes se compran |
@@ -187,8 +187,8 @@ al cerrar con tres empleados y hacia el minuto 1 con cuatro. Al usuario le parec
 - Solo se abre a la barra: la comida da la vuelta hasta la mesa. Por eso vale 12 y la cerveza, 5.
 - **Ampliaciones:** 4 x 8 m a la izquierda, desde el nivel 5, por 250; y 8 x 4 m arriba, desde el nivel 6, por 500. Están en
   Terreno. Dejan sitio para lo que venga: adornos que suban la calidad.
-- El caldero se mueve dentro de la cocina y sus ampliaciones, y no sale de ella. Desde el nivel 4 se pueden comprar más, a 150, hasta cinco.
-  Cada uno se gasta y se mejora por su cuenta, y dos cocineros se los reparten.
+- El caldero se mueve dentro de la cocina y sus ampliaciones, y no sale de ella.
+- **Un caldero por plato** (`most`). El usuario va por el nivel 8 con uno y le sobra. El motor admite más, y quien ya tuviera otro lo conserva o lo vende.
 - Sin cocina, el trabajo de cocinar sale apagado.
 
 ## Hidromiel
@@ -237,7 +237,7 @@ elige desde cualquier sitio, menos en Terreno. Una sección sin nada que ofrecer
 
 | Sección | Qué tiene |
 |---|---|
-| Cocina y barra | Más calderos, el barril de hidromiel y los adornos de cocina. Antes de su nivel, se ven con el nivel que piden |
+| Cocina y barra | El barril de hidromiel y los adornos de cocina. Antes de su nivel, se ven con el nivel que piden |
 | Salón | Mesas y adornos |
 | Terreno | Zonas, con su precio sobre la parcela. También la cocina, que es una habitación |
 | Mejorar | Barril y calderos, con una flecha. Dan más raciones, calidad y rapidez |
@@ -253,7 +253,7 @@ Dicho por el usuario:
 - Para dar comida hay que comprar un fogón, y necesita más sitio a lo ancho, quizá su propia habitación.
 - El local se amplía hacia la derecha y hacia abajo. Arriba queda la cocina.
 - Cambiar de trabajo a un empleado debe costar más que un par de toques. Hecho: solo antes de abrir.
-- Un segundo plato no le gusta: descartado.
+- Un segundo plato: primero lo descartó y luego lo ha propuesto para el nivel 10. Ver «Guiso».
 
 Propuesta, por confirmar:
 
@@ -267,6 +267,15 @@ Propuesta, por confirmar:
   taberna mucho más grande, o comprar otra propiedad cuando esta se quede pequeña. Propuesta, por confirmar:
   - Esta taberna llega hasta el nivel 10, con 8 empleados como mucho. Con más no se ve qué hace cada uno y el móvil sufre.
   - En el 11 se compra otra propiedad, más grande. Nada se pierde: la primera sigue abierta sola y da oro cada día.
+- **Prohibiciones** (aceptado, lo siguiente): en Empleados, cada uno tiene un botón por tarea (limpiar, bebidas, comidas y reponer), con tres
+  estados: principal, ayuda si está libre y prohibido.
+- **Clientes especiales** (nivel 9, aceptada la idea; faltan los números). Como mucho uno al día:
+  - Crítico: su nota cuenta mucho más, para bien o para mal, y cambia los clientes del día siguiente.
+  - Borracho: solo ensucia.
+  - Matón: lo contrario del pregonero. Pide dinero por protección y, si no se le paga, al día siguiente vienen menos clientes. No espanta a nadie.
+  - Gorrón: quiere comer gratis.
+  - Granjero: trae en persona el regalo de la cosecha.
+- **Guiso** (nivel 10, idea del usuario): un segundo plato con su propio caldero. Habrá uno para el estofado y otro para el guiso.
 - **Sonido:** al final, cuando esté todo lo demás. No es jugabilidad. Con un papel para el volumen y el idioma.
 
 ## Despensa
@@ -279,7 +288,11 @@ Se abre en el nivel 7. Hasta entonces es gratis e infinita, y solo se ve.
 | Ingredientes | 45 | Un caldero |
 | Hidromiel | 70 | El barril de hidromiel |
 
-- Cada vez que se llena un puesto se gasta una unidad. Se saca al empezar: si el día acaba a medias, vuelve.
+- Cada vez que se llena un puesto se gasta una unidad. Si el día acaba a medias, vuelve.
+- **Hay que ir a por ello.** Un toque en el puesto vacío basta: el personaje pasa por la despensa, coge el barril o los ingredientes
+  y los lleva. Si se le desvía, los sigue llevando encima. Los empleados hacen lo mismo, y nunca van dos a por lo mismo.
+- Como se anda, llenar cuesta menos (`supplied_seconds`): el barril, 2 segundos en vez de 4; el de hidromiel, 2,5 en vez de 5; guisar, 9 en vez de 12.
+- En la despensa se ve lo que queda: los barriles desaparecen y las cajas se vacían.
 - Se compra en el tablón, antes de abrir. Lo comprado hoy se puede devolver por lo que costó. «Reponer» compra lo que se gastó ayer.
 - **A mitad del día no se puede comprar.** Si algo se acaba, quien lo quería se va enfadado, y los que vengan a por ello también.
 - Los puestos guardan sus raciones de un día a otro. El primer día la despensa se regala llena.
@@ -306,7 +319,8 @@ Simulado con un jugador que tarda segundo y medio en decidir cada cosa. Los minu
 | Nivel 7 | Con las partidas del usuario, de cuatro a ocho días después del 6 |
 | Nivel 8 | De seis a ocho días después del 7, con la despensa bien llevada; una de las dos partidas no llegó en ocho |
 
-- La jornada va de 1 minuto en el nivel 1 a unos 2 y medio en el 4.
+- La jornada va de 1 minuto en el nivel 1 a unos 2 y medio en el 4. Del 5 al 8 dura unos 3 minutos (3:20 en el 8), y debería crecer
+  despacio hasta unos 4 en el 20. Se ajusta con el número de clientes, no con lo seguidos que vienen: eso sube la dificultad.
 - Oro por jornada: 35 al empezar y, en el nivel 4, unos 280 con empleados y ocho asientos, menos unos 110 de sueldos.
 
 ## Hecho

@@ -255,6 +255,9 @@ func _parts(list: Variant) -> Array[Dictionary]:
 			"node_turns": _section(part, "node_turns"),
 			"outside": bool(part.get("outside", false)),
 			"wall": GameRules.point(part.get("wall")),
+			"supply": str(part.get("supply", "")),
+			"from": int(part.get("from", 0)),
+			"until": int(part.get("until", 0)),
 		})
 	return result
 

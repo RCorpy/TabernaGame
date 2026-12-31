@@ -515,6 +515,8 @@ func _test_two_stations() -> void:
 	var state := GameState.new(GameRules.from_file())
 	state.money = 5000.0
 	state.level = state.rules.levels.size()
+	# Esta taberna solo deja uno, pero el motor sirve para más.
+	state.rules.kind("station_2")["most"] = 5
 	_check(state.buy_item("station_2", Vector2(3, 5)) == null, "sin cocina no se compra otro caldero")
 	state.buy_area("area_5")
 	var second := state.buy_item("station_2", Vector2(3, 5))
@@ -749,6 +751,8 @@ func _test_sell() -> void:
 	state.buy_area("area_5")
 	var first := state.building.station_of("product_2")
 	_check(not state.sell(first), "el único caldero no se vende")
+	_check(not state.is_for_sale("station_2"), "solo hay un caldero por plato")
+	state.rules.kind("station_2")["most"] = 2
 	var second := state.buy_item("station_2", Vector2(3, 5))
 	state.buy_upgrade(second)
 	_check(state.sell_price(second) == roundf((150.0 + 80.0) * state.rules.resale) and state.sell(first), "con dos, sí, y las mejoras cuentan")
@@ -790,6 +794,7 @@ func _test_bigger_kitchen() -> void:
 	_check(JSON.stringify(loaded.building.areas.size()) == JSON.stringify(state.building.areas.size()) and loaded.building.can_do("job_3") and loaded.money == state.money, "una partida sin despensa la gana y conserva lo demás")
 	_check(loaded.building.items.filter(func(i: PlacedItem) -> bool: return i.kind == "storage_1").size() == 1, "una sola despensa")
 	_check(state.buy_area("area_8") and state.buy_area("area_9"), "la cocina se amplía por dos lados")
+	state.rules.kind("station_2")["most"] = 5
 	var most := int(state.rules.kind("station_2")["most"])
 	while state.building.stations_of("product_2").size() < most:
 		if state.buy_item("station_2", Vector2(-2, 1)) == null:
@@ -964,14 +969,36 @@ func _test_pantry_day() -> void:
 	for i in 600:
 		day.step(0.02)
 	_check(told.size() == 1 and told[0] == keg and day.player.task == null, "al jugador se le avisa una vez")
-	day.player.task = pot
-	day.prepare(day.player, "product_2", 1.0)
-	_check(pantry.units["supply_2"] == 0, "se saca al empezar a guisar")
+	day.send_to_item(pot)
+	_check(day.player.fetching and pantry.units["supply_2"] == 1, "para guisar se pasa antes por la despensa")
+	_step_until(day, func() -> bool: return day.player.supply == "supply_2")
+	_check(pantry.units["supply_2"] == 0 and not day.is_useless(pot), "coge los ingredientes, y aún cuentan")
+	day.send_to_point(day.room.entrance())
+	_step_until(day, func() -> bool: return not day.player.is_walking())
+	_check(day.player.supply == "supply_2", "si se desvía, los lleva encima")
+	day.send_to_item(pot)
+	_check(not day.player.fetching, "con ellos ya no vuelve a la despensa")
+	_step_until(day, func() -> bool: return day.stocks[pot].progress > 0.1)
+	_check(day.player.supply.is_empty() and day.stocks[pot].is_supplied, "los echa al caldero")
 	day.finish_now()
-	_check(pantry.units["supply_2"] == 1, "lo que no se llegó a guisar vuelve")
+	_check(pantry.units["supply_2"] == 1 and pantry.used["supply_2"] == 0, "lo que no se llegó a guisar vuelve")
+	# Dos empleados: solo uno va a por el barril, y el otro no se lleva una segunda unidad.
+	pantry.units["supply_1"] = 2
+	day = Day.new(building, rng, 1.0, 5, [_employee("job_2", 6), _employee("job_2", 6)], 0.0, {}, pantry)
+	_step_until(day, func() -> bool: return day.stocks[keg].left > 0)
+	_check(day.stocks[keg].left > 0 and pantry.units["supply_1"] == 1, "dos empleados no traen dos barriles")
+	day.finish_now()
+	_check(pantry.units["supply_1"] == 1 and pantry.used["supply_1"] == 1, "y no se pierde ninguno")
 	day = Day.new(building, rng, 1.0, 5)
 	_check(day.stocks[keg].left == day.stocks[keg].most, "sin despensa, el barril amanece lleno")
 	day.clear()
+
+
+func _step_until(day: Day, is_done: Callable) -> void:
+	for i in 1500:
+		if is_done.call():
+			return
+		day.step(0.02)
 
 
 ## Seis empleados trabajan a la vez: todos hacen algo y ninguno se queda atascado.

@@ -47,7 +47,7 @@
 		"unlock_staff_title": "Empleados",
 		"unlock_staff": "Ya puedes contratar. Mira los currículums del tablón.\nCada uno tiene una tarea para todo el día: se elige en Empleados.\nCon más habilidad va más rápido, prepara mejor y cobra más.",
 		"unlock_publicity_title": "El pregonero",
-		"unlock_publicity": "Págale y mañana vendrá más gente.\nLlegarán más seguidos: asegúrate de dar abasto.\nY en Reformas ya puedes comprar otro caldero.",
+		"unlock_publicity": "Págale y mañana vendrá más gente.\nLlegarán más seguidos: asegúrate de dar abasto.",
 		"unlock_request_title": "Encargos",
 		"unlock_request": "Bodas, banquetes... Saldrán a veces en el tablón.\nSi aceptas, llena la caja de la puerta antes de cerrar.\nLos empleados parados te ayudan.",
 		"request_goods": "Piden: {count} × {product}",
@@ -117,13 +117,13 @@
 		"build_upgrades": "Más raciones, más calidad y más rapidez.",
 		"unlock_station_3_title": "Hidromiel",
 		"unlock_station_3": "La gente pide otra bebida, y se va si no hay.\nCompra su barril: está en Reformas, en Cocina y barra.\nVa detrás de la barra, y se pide en ella, como la cerveza.",
-		"build_bigger": "La cocina crece: caben más calderos. Hay sitio para cinco.",
+		"build_bigger": "La cocina crece: hay sitio para más adornos que mejoren lo que sirves.",
 		"build_improves": "{name}: más calidad en {job}.\nAhora, +{amount} %. Lo máximo es +{most} %.",
 		"build_quality": "{job} +{amount} %",
 		"unlock_team_title": "Más manos",
 		"unlock_team": "Ya caben seis empleados.\nReparte bien las tareas antes de abrir: están en el tablón, en Empleados.\nVendrá mucha más gente, y uno solo no da abasto con las bebidas.",
 		"unlock_pantry_title": "La despensa",
-		"unlock_pantry": "Desde hoy, los barriles y los ingredientes se compran.\nHazlo antes de abrir, en el tablón: si algo se acaba, no hay más hasta mañana.\nLo que sobra se guarda. Hoy te la encuentras llena.",
+		"unlock_pantry": "Desde hoy, los barriles y los ingredientes se compran en el tablón. Hoy hay de todo.\nPara cambiar un barril o guisar, ve a la despensa a por ello. Si se acaba, no hay más hasta mañana.",
 		"pantry": "Despensa",
 		"pantry_used": "Ayer: {count}",
 		"pantry_restock": "Reponer lo de ayer: {cost}",
@@ -558,50 +558,222 @@
 			{
 				"file": "barrel_large.gltf",
 				"position": [
-					-0.3,
+					-0.5,
 					0,
 					-2.4
 				],
-				"scale": 0.6
+				"scale": 0.5,
+				"supply": "supply_1",
+				"from": 1
 			},
 			{
 				"file": "barrel_large.gltf",
 				"position": [
-					-0.3,
+					0.45,
 					0,
-					-1.1
+					-2.4
 				],
-				"scale": 0.6
+				"scale": 0.5,
+				"supply": "supply_1",
+				"from": 2
+			},
+			{
+				"file": "barrel_large.gltf",
+				"position": [
+					-0.5,
+					0,
+					-1.45
+				],
+				"scale": 0.5,
+				"supply": "supply_1",
+				"from": 3
+			},
+			{
+				"file": "barrel_large.gltf",
+				"position": [
+					0.45,
+					0,
+					-1.45
+				],
+				"scale": 0.5,
+				"supply": "supply_1",
+				"from": 4
+			},
+			{
+				"file": "barrel_large.gltf",
+				"position": [
+					-0.5,
+					0,
+					-0.4
+				],
+				"scale": 0.4,
+				"supply": "supply_3",
+				"from": 1
+			},
+			{
+				"file": "bottle_A_labeled_brown.gltf",
+				"position": [
+					-0.5,
+					0.8,
+					-0.4
+				],
+				"scale": 0.9,
+				"supply": "supply_3",
+				"from": 1
+			},
+			{
+				"file": "barrel_large.gltf",
+				"position": [
+					0.45,
+					0,
+					-0.4
+				],
+				"scale": 0.4,
+				"supply": "supply_3",
+				"from": 2
+			},
+			{
+				"file": "bottle_A_labeled_brown.gltf",
+				"position": [
+					0.45,
+					0.8,
+					-0.4
+				],
+				"scale": 0.9,
+				"supply": "supply_3",
+				"from": 2
+			},
+			{
+				"file": "barrel_large.gltf",
+				"position": [
+					-0.5,
+					0,
+					0.55
+				],
+				"scale": 0.4,
+				"supply": "supply_3",
+				"from": 3
+			},
+			{
+				"file": "bottle_A_labeled_brown.gltf",
+				"position": [
+					-0.5,
+					0.8,
+					0.55
+				],
+				"scale": 0.9,
+				"supply": "supply_3",
+				"from": 3
+			},
+			{
+				"file": "barrel_large.gltf",
+				"position": [
+					0.45,
+					0,
+					0.55
+				],
+				"scale": 0.4,
+				"supply": "supply_3",
+				"from": 4
+			},
+			{
+				"file": "bottle_A_labeled_brown.gltf",
+				"position": [
+					0.45,
+					0.8,
+					0.55
+				],
+				"scale": 0.9,
+				"supply": "supply_3",
+				"from": 4
 			},
 			{
 				"file": "crate_carrots.gltf",
 				"position": [
-					-0.3,
+					-0.5,
 					0,
-					0.3
+					1.5
 				],
-				"scale": 0.9,
-				"turn": 90
+				"scale": 0.45,
+				"supply": "supply_2",
+				"from": 1
+			},
+			{
+				"file": "crate.gltf",
+				"position": [
+					-0.5,
+					0,
+					1.5
+				],
+				"scale": 0.45,
+				"supply": "supply_2",
+				"until": 1
 			},
 			{
 				"file": "crate_potatoes.gltf",
 				"position": [
-					-0.3,
+					0.45,
 					0,
 					1.5
 				],
-				"scale": 0.9,
-				"turn": 90
+				"scale": 0.45,
+				"supply": "supply_2",
+				"from": 2
+			},
+			{
+				"file": "crate.gltf",
+				"position": [
+					0.45,
+					0,
+					1.5
+				],
+				"scale": 0.45,
+				"supply": "supply_2",
+				"until": 2
 			},
 			{
 				"file": "crate_onions.gltf",
 				"position": [
-					-0.3,
+					-0.5,
 					0,
-					2.6
+					2.45
 				],
-				"scale": 0.9,
-				"turn": 90
+				"scale": 0.45,
+				"supply": "supply_2",
+				"from": 3
+			},
+			{
+				"file": "crate.gltf",
+				"position": [
+					-0.5,
+					0,
+					2.45
+				],
+				"scale": 0.45,
+				"supply": "supply_2",
+				"until": 3
+			},
+			{
+				"file": "crate_carrots.gltf",
+				"position": [
+					0.45,
+					0,
+					2.45
+				],
+				"scale": 0.45,
+				"supply": "supply_2",
+				"from": 4
+			},
+			{
+				"file": "crate.gltf",
+				"position": [
+					0.45,
+					0,
+					2.45
+				],
+				"scale": 0.45,
+				"supply": "supply_2",
+				"until": 4
 			}
 		],
 		"job_2": [
@@ -798,27 +970,110 @@
 				"position": [
 					-0.45,
 					0,
-					-0.45
+					-0.65
 				],
-				"scale": 0.6
+				"scale": 0.34,
+				"supply": "supply_1",
+				"from": 5
 			},
 			{
 				"file": "barrel_large.gltf",
 				"position": [
-					0.55,
+					0.4,
 					0,
-					-0.45
+					-0.65
 				],
-				"scale": 0.6
+				"scale": 0.34,
+				"supply": "supply_1",
+				"from": 7
+			},
+			{
+				"file": "barrel_large.gltf",
+				"position": [
+					-0.45,
+					0,
+					0
+				],
+				"scale": 0.272,
+				"supply": "supply_3",
+				"from": 5
+			},
+			{
+				"file": "bottle_A_labeled_brown.gltf",
+				"position": [
+					-0.45,
+					0.54,
+					0
+				],
+				"scale": 0.9,
+				"supply": "supply_3",
+				"from": 5
+			},
+			{
+				"file": "barrel_large.gltf",
+				"position": [
+					0.4,
+					0,
+					0
+				],
+				"scale": 0.272,
+				"supply": "supply_3",
+				"from": 7
+			},
+			{
+				"file": "bottle_A_labeled_brown.gltf",
+				"position": [
+					0.4,
+					0.54,
+					0
+				],
+				"scale": 0.9,
+				"supply": "supply_3",
+				"from": 7
 			},
 			{
 				"file": "crate_carrots.gltf",
 				"position": [
+					-0.45,
 					0,
-					0,
-					0.6
+					0.65
 				],
-				"scale": 0.8
+				"scale": 0.31,
+				"supply": "supply_2",
+				"from": 5
+			},
+			{
+				"file": "crate.gltf",
+				"position": [
+					-0.45,
+					0,
+					0.65
+				],
+				"scale": 0.31,
+				"supply": "supply_2",
+				"until": 5
+			},
+			{
+				"file": "crate_potatoes.gltf",
+				"position": [
+					0.4,
+					0,
+					0.65
+				],
+				"scale": 0.31,
+				"supply": "supply_2",
+				"from": 7
+			},
+			{
+				"file": "crate.gltf",
+				"position": [
+					0.4,
+					0,
+					0.65
+				],
+				"scale": 0.31,
+				"supply": "supply_2",
+				"until": 7
 			}
 		],
 		"supply_1": [

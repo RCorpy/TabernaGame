@@ -40,6 +40,8 @@ var _height := CAMERA_HEIGHT
 var _items: Dictionary[PlacedItem, Node3D] = {}
 ## Los puestos que ahora se ven vacíos.
 var _empty_items: Array[PlacedItem] = []
+## Lo que se ve en la despensa. Vacío si es infinita.
+var _units: Dictionary = {}
 ## La caja del encargo, si hoy hay.
 var _crate: Node3D
 var _highlight: Node3D
@@ -303,7 +305,7 @@ func head_position(point: Vector2) -> Vector2:
 func _update_worker(view: CharacterView, worker: Worker, delta: float) -> void:
 	view.position = ModelBuilder.to_3d(worker.position)
 	view.turn_to(worker.look, delta)
-	view.hold(worker.carrying)
+	view.hold(worker.carrying, worker.supply)
 	view.play("walk" if worker.is_walking() else "work" if worker.working else "idle")
 
 
@@ -358,6 +360,18 @@ func _update_stocks() -> void:
 			_empty_items.erase(item)
 		_items[item].queue_free()
 		add_item(item)
+
+
+## Enseña lo que queda en la despensa. Con null, llena.
+func show_pantry(pantry: Pantry) -> void:
+	var units: Dictionary = {} if pantry == null else pantry.units
+	if units == _units:
+		return
+	_units = units.duplicate()
+	for item in _building.storages():
+		if _items.has(item):
+			_items[item].queue_free()
+			add_item(item)
 
 
 func _update_making() -> void:
@@ -479,7 +493,7 @@ func _build_item(item: PlacedItem) -> Node3D:
 	if _empty_items.has(item):
 		root = ModelBuilder.build(_skin, item.kind + EMPTY)
 	else:
-		root = ModelBuilder.build_item(_skin, _building.rules.kind(item.kind))
+		root = ModelBuilder.build_item(_skin, _building.rules.kind(item.kind), _units)
 	_room_root.add_child(root)
 	return root
 

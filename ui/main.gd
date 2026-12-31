@@ -312,6 +312,7 @@ func _hint_text() -> String:
 
 
 func _update_labels() -> void:
+	_world.show_pantry(_state.active_pantry())
 	var playing := _day != null and not _day.is_finished
 	var amount := roundi(_state.money + (_day.earned if playing else 0.0))
 	_money_label.text = _skin.text("hud_money", {"amount": amount, "money": _money_text(amount)})

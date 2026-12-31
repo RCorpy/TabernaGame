@@ -7,6 +7,10 @@ var speed: float
 var capacity: int
 ## ids de los productos que lleva encima.
 var carrying: Array[String] = []
+## Lo que lleva de la despensa para llenar su puesto: un id de "supplies", o "".
+var supply := ""
+## True si va a la despensa a por ello. Luego irá a su puesto.
+var fetching := false
 ## La calidad de lo último que ha preparado. Puede pasar de 1.
 var quality: float = 0.0
 ## El puesto donde ha ido a preparar, o la caja del encargo. null si nada.
@@ -70,6 +74,7 @@ func finish_task() -> void:
 
 
 func drop_task() -> void:
+	fetching = false
 	for_crate = false
 	task = null
 	stain = null

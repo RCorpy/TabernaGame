@@ -116,7 +116,7 @@ func _init(new_building: Building, rng: RandomNumberGenerator, start_reputation:
 			spots.append(Spot.new(seat, SPOT_REACH))
 		queue_spots.append_array(building.queue_spots(item))
 		if rules.kind(item.kind).has("batch"):
-			stocks[item] = Stock.new(rules.kind(item.kind)["batch"], int(building.level_data(item)["servings"]), item.servings_left if pantry != null else -1)
+			stocks[item] = _new_stock(item)
 		for place in building.counter_spots(item):
 			counter_spots.append(Spot.new(place, COUNTER_REACH))
 	var expected := Opinion.expected_customers(rules, reputation, level, publicity)
@@ -135,6 +135,17 @@ func _init(new_building: Building, rng: RandomNumberGenerator, start_reputation:
 		workers.append(_new_worker(employee))
 
 
+## Con la despensa abierta se guarda lo de ayer, y llenar cuesta menos: ya se ha andado para traerlo.
+func _new_stock(station: PlacedItem) -> Stock:
+	var data: Dictionary = rules.kind(station.kind)["batch"]
+	var servings := int(building.level_data(station)["servings"])
+	if pantry == null:
+		return Stock.new(data, servings)
+	var stock := Stock.new(data, servings, station.servings_left)
+	stock.seconds = data.get("supplied_seconds", stock.seconds)
+	return stock
+
+
 ## El jugador va a un punto del suelo. False si no se puede.
 func send_to_point(point: Vector2) -> bool:
 	var path := room.path(player.position, point)
@@ -143,16 +154,83 @@ func send_to_point(point: Vector2) -> bool:
 	return _send(path, null)
 
 
-## El jugador va a un puesto a preparar, o a la caja del encargo.
+## El jugador va a un puesto a preparar, o a la caja del encargo. Si hay que llenarlo, pasa antes por la despensa.
 func send_to_item(item: PlacedItem) -> bool:
 	if player.task == item:
 		return true
-	return _send(path_to_item(player, item), item)
+	var is_far := can_fetch(player, item)
+	if not _send(path_to_storage(player) if is_far else path_to_item(player, item), item):
+		return false
+	player.fetching = is_far
+	return true
 
 
-func path_to_item(person: Worker, item: PlacedItem) -> PackedVector2Array:
+func path_to_item(person: Worker, item: PlacedItem, taken: Array[Vector2] = []) -> PackedVector2Array:
 	var reach: float = rules.kind(item.kind).get("reach", STATION_REACH)
-	return room.path_to_reach(person.position, building.work_area(item), reach)
+	return room.path_to_reach(person.position, building.work_area(item), reach, taken)
+
+
+## El camino al mueble de la despensa que esté más cerca.
+func path_to_storage(person: Worker, taken: Array[Vector2] = []) -> PackedVector2Array:
+	var best: PackedVector2Array = []
+	for item in building.storages():
+		var path := room.path_to_reach(person.position, building.body(item), STATION_REACH, taken)
+		if best.is_empty() or (not path.is_empty() and Room.length(person.position, path) < Room.length(person.position, best)):
+			best = path
+	return best
+
+
+## Un empleado va a un puesto, pasando antes por la despensa si hace falta. El jugador, cuando vuelve de ella.
+func go_to_station(person: Worker, station: PlacedItem) -> void:
+	var taken: Array[Vector2] = []
+	if person.employee != null:
+		taken = taken_by_others(person)
+	person.task = station
+	person.fetching = can_fetch(person, station)
+	person.go(path_to_storage(person, taken) if person.fetching else path_to_item(person, station, taken))
+
+
+## True si para llenar ese puesto le falta traer algo de la despensa.
+func needs_supply(person: Worker, station: PlacedItem) -> bool:
+	return pantry != null and needs_refill(station) and not stocks[station].is_supplied \
+			and person.supply != rules.supply_of(station.kind)
+
+
+## True si puede ir a buscarlo: queda y no lo trae ya otro.
+func can_fetch(person: Worker, station: PlacedItem) -> bool:
+	return needs_supply(person, station) and pantry.can_fill(station.kind) \
+			and not (workers + [player]).any(func(w: Worker) -> bool:
+				return w != person and w.task == station and (w.fetching or w.supply == rules.supply_of(station.kind)))
+
+
+## True si puede trabajar en ese puesto, aunque antes tenga que ir a la despensa.
+func can_use(person: Worker, station: PlacedItem) -> bool:
+	return not needs_supply(person, station) or can_fetch(person, station)
+
+
+## Alguien ha llegado a donde iba. True si es su puesto y puede empezar; si no, coge lo que falta y sigue andando.
+func is_ready(person: Worker) -> bool:
+	var station := person.task
+	if person.fetching:
+		person.fetching = false
+		if can_fetch(person, station):
+			put_back(person)
+			pantry.take(station.kind)
+			person.supply = rules.supply_of(station.kind)
+		go_to_station(person, station)
+		return false
+	if not needs_supply(person, station):
+		return true
+	if can_fetch(person, station):
+		go_to_station(person, station)
+	return false
+
+
+## Lo que llevaba para llenar un puesto vuelve a la despensa.
+func put_back(person: Worker) -> void:
+	if not person.supply.is_empty():
+		pantry.give_back(rules.supply(person.supply)["station"])
+		person.supply = ""
 
 
 ## El jugador va junto a un cliente. Lo que lleve, si le sirve, será para él.
@@ -183,6 +261,7 @@ func _send(path: PackedVector2Array, task: PlacedItem) -> bool:
 		return false
 	player.go(path)
 	player.task = task
+	player.fetching = false
 	player.customer = null
 	player.working = false
 	player.progress = 0.0
@@ -398,6 +477,8 @@ func _step_player(delta: float) -> void:
 	if not needs_refill(player.task) and player.carrying.has(product_of(player.task)):
 		player.task = null
 		return
+	if not is_ready(player):
+		return
 	player.working = true
 	_look_at_task()
 	_work(delta)
@@ -493,9 +574,10 @@ func needs_refill(station: PlacedItem) -> bool:
 	return stocks.has(station) and stocks[station].is_empty()
 
 
-## True si un puesto está vacío y no queda con qué llenarlo.
+## True si un puesto está vacío y no queda con qué llenarlo, ni en las manos de nadie.
 func is_useless(station: PlacedItem) -> bool:
-	return pantry != null and needs_refill(station) and not stocks[station].is_supplied and not pantry.can_fill(station.kind)
+	return pantry != null and needs_refill(station) and not stocks[station].is_supplied and not pantry.can_fill(station.kind) \
+			and not (workers + [player]).any(func(w: Worker) -> bool: return w.supply == rules.supply_of(station.kind))
 
 
 ## True si de algo ya no queda nada: ni en sus puestos, ni en la despensa, ni en las manos de nadie.
@@ -509,12 +591,13 @@ func can_make(product: String) -> bool:
 	return building.stations_of(product).any(func(s: PlacedItem) -> bool: return not is_useless(s))
 
 
-## El mejor puesto para que alguien prepare algo: el más cercano que no esté vacío ni ocupado. null si no hay o ya no queda.
+## El mejor puesto para que alguien prepare algo: el más cercano que no esté vacío ni ocupado.
+## null si no hay, ya no queda o hay que esperar a que otro traiga con qué llenarlo.
 func station_for(person: Worker, product: String) -> PlacedItem:
 	var best: PlacedItem = null
 	var best_cost := INF
 	for station in building.stations_of(product):
-		if is_useless(station):
+		if not can_use(person, station):
 			continue
 		var cost := person.position.distance_to(station.position)
 		if needs_refill(station):
@@ -534,14 +617,16 @@ func prepare(person: Worker, product: String, delta: float) -> bool:
 	var work := delta * person.pace * float(building.level_data(station)["speed"])
 	var stock: Stock = stocks.get(station)
 	if stock != null and stock.is_empty():
+		if needs_supply(person, station):
+			return false
 		if pantry != null and not stock.is_supplied:
-			if not pantry.can_fill(station.kind):
-				return false
-			pantry.take(station.kind)
+			person.supply = ""
 			stock.is_supplied = true
 		stock.fill(work / stock.seconds)
 		person.progress = stock.progress
 		return false
+	# Con un barril en los brazos no se sirve: se deja en su sitio.
+	put_back(person)
 	person.progress += work / float(rules.product(product)["seconds"])
 	if person.progress < 1.0:
 		return false
@@ -717,8 +802,10 @@ func _finish() -> void:
 	finished.emit()
 
 
-## Lo que queda en cada puesto se guarda para mañana. Lo que se estaba llenando vuelve a la despensa.
+## Lo que queda en cada puesto se guarda para mañana. Lo que se estaba llenando, o trayendo, vuelve a la despensa.
 func _keep_stocks() -> void:
+	for person in workers + [player]:
+		put_back(person)
 	for station in stocks:
 		station.servings_left = stocks[station].left
 		if stocks[station].is_supplied:
