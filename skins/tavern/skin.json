@@ -45,7 +45,7 @@
 		"unlock_area_5_title": "Comida caliente",
 		"unlock_area_5": "Los clientes ya piden comida, y se van si no hay.\nCompra la cocina: está en el tablón, en Reformas.\nToca el caldero para guisar. Luego llena un plato y llévalo a la mesa.",
 		"unlock_staff_title": "Empleados",
-		"unlock_staff": "Ya puedes contratar. Mira los currículums del tablón.\nCada uno tiene un trabajo, y si está parado ayuda a los demás.\nCon más habilidad va más rápido, prepara mejor y cobra más.",
+		"unlock_staff": "Ya puedes contratar. Mira los currículums del tablón.\nCada uno tiene una tarea para todo el día: se elige en Empleados.\nCon más habilidad va más rápido, prepara mejor y cobra más.",
 		"unlock_publicity_title": "El pregonero",
 		"unlock_publicity": "Págale y mañana vendrá más gente.\nLlegarán más seguidos: asegúrate de dar abasto.\nY en Reformas ya puedes comprar otro caldero.",
 		"unlock_request_title": "Encargos",
@@ -84,7 +84,7 @@
 		"staff": "Empleados",
 		"staff_count": "{count} de {max}",
 		"staff_title": "Empleados: {count} de {max} · Oro {gold}",
-		"staff_info": "Toca una tarea: limpiar, bebidas o comidas. Practicando mejora en ella y en velocidad (la bota). Lo que sirve alguien hábil se paga más.",
+		"staff_info": "Toca la tarea de cada uno: es para todo el día, y si está parado ayuda a los demás. Practicando mejora. Lo que sirve alguien hábil se paga más.",
 		"staff_empty": "Aún no has contratado a nadie.",
 		"staff_full": "Al subir de nivel la taberna podrás contratar a más.",
 		"staff_wage": "Sueldo {amount}",
@@ -119,7 +119,9 @@
 		"unlock_station_3": "La gente pide otra bebida, y se va si no hay.\nCompra su barril: está en Reformas, en Cocina y barra.\nVa detrás de la barra, y se pide en ella, como la cerveza.",
 		"build_bigger": "La cocina crece: caben más calderos. Hay sitio para cinco.",
 		"build_improves": "{name}: más calidad en {job}.\nAhora, +{amount} %. Lo máximo es +{most} %.",
-		"build_quality": "{job} +{amount} %"
+		"build_quality": "{job} +{amount} %",
+		"unlock_team_title": "Más manos",
+		"unlock_team": "Ya caben seis empleados.\nReparte bien las tareas antes de abrir: están en el tablón, en Empleados.\nVendrá mucha más gente, y uno solo no da abasto con las bebidas."
 	},
 	"names": {
 		"product_1": "Jarra de cerveza",

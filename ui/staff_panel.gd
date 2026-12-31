@@ -1,16 +1,22 @@
 class_name StaffPanel
 extends PanelContainer
 ## Los empleados, entre jornadas. Dos papeles del tablón: el currículum de alguien que se ofrece,
-## para contratarlo, y los que ya están, para repartir trabajos, mejorar y despedir.
+## para contratarlo, y los que ya están, uno por fila, para repartir trabajos, mejorar y despedir.
+## El trabajo de cada uno dura toda la jornada: aquí es donde se elige.
 
 signal finished
 ## Ha cambiado algo que hay que guardar.
 signal changed
 
-const CARD_WIDTH := 236.0
 const RESUME_WIDTH := 380.0
 const PHOTO := 92.0
 const JOB_SIDE := 56.0
+## Anchos de una fila: el nombre y lo que hay a la derecha de cada número.
+const NAME_WIDTH := 110.0
+const TRAIN_WIDTH := 118.0
+const NUMBER_WIDTH := 34.0
+const GAP := 6
+const COLUMN_GAP := 14
 ## En el currículum no se tocan: pueden ser más pequeños.
 const RESUME_SIDE := 42.0
 const ICON_UPGRADE := preload("res://ui/icons/upgrade.svg")
@@ -27,7 +33,7 @@ var _candidate: Employee
 var _dismissing: Employee
 
 @onready var _title: Label = %StaffTitle
-@onready var _cards: HBoxContainer = %StaffCards
+@onready var _cards: VBoxContainer = %StaffCards
 @onready var _info: Label = %StaffInfo
 @onready var _done_button: Button = %StaffDone
 
@@ -53,11 +59,12 @@ func _refresh() -> void:
 	for card in _cards.get_children():
 		_cards.remove_child(card)
 		card.queue_free()
-	var shown: Array[Employee] = _state.employees
 	if _candidate != null:
-		shown = [_candidate]
-	for employee in shown:
-		_add_card(employee)
+		_add_card(_candidate)
+	elif not _state.employees.is_empty():
+		_add_titles()
+		for employee in _state.employees:
+			_add_row(employee)
 	var is_full := _state.employees.size() >= _state.max_employees()
 	_title.text = _skin.text("resume") if _candidate != null else _skin.text("staff_title", {
 		"count": _state.employees.size(), "max": _state.max_employees(), "gold": roundi(_state.money),
@@ -68,33 +75,61 @@ func _refresh() -> void:
 		_info.text = _skin.text("staff_empty" if _state.employees.is_empty() else "staff_info")
 
 
+## El currículum de quien se ofrece.
 func _add_card(employee: Employee) -> void:
 	var card := VBoxContainer.new()
-	card.custom_minimum_size.x = CARD_WIDTH if _candidate == null else RESUME_WIDTH
+	card.custom_minimum_size.x = RESUME_WIDTH
+	card.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	card.add_theme_constant_override("separation", 8)
 	_cards.add_child(card)
-	var photo := TextureRect.new()
-	photo.texture = _photos.person(employee)
-	photo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	photo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	photo.custom_minimum_size.y = PHOTO
-	card.add_child(photo)
+	card.add_child(Photos.frame(_photos.person(employee), Vector2(0, PHOTO)))
 	_add_label(card, _skin.worker_name(employee.variant), 28)
-	for data in _state.rules.jobs:
-		_add_skill(card, employee, data["id"])
-	_add_skill(card, employee, Employee.SPEED)
+	for id in _skills():
+		_add_skill(card, employee, id)
 	_add_label(card, _skin.text("staff_wage", {"amount": roundi(_state.wage(employee))}), 22)
-	if _candidate != null:
-		_add_hire_button(card, employee)
-	else:
-		_add_dismiss_button(photo, employee)
+	_add_hire_button(card, employee)
+
+
+## Los trabajos y la velocidad, en el orden en que se ven.
+func _skills() -> Array[String]:
+	var result: Array[String] = []
+	for data in _state.rules.jobs:
+		result.append(data["id"])
+	result.append(Employee.SPEED)
+	return result
+
+
+## El nombre de cada trabajo, encima de su columna.
+func _add_titles() -> void:
+	var row := _add_line(_cards, COLUMN_GAP)
+	var space := Control.new()
+	space.custom_minimum_size.x = JOB_SIDE + COLUMN_GAP + NAME_WIDTH
+	row.add_child(space)
+	for data in _state.rules.jobs:
+		var title := _add_label(row, _skin.name_of(data["id"]), 20)
+		title.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		title.custom_minimum_size.x = JOB_SIDE + NUMBER_WIDTH + TRAIN_WIDTH + GAP * 2
+
+
+## Un empleado: quién es, lo que cobra, sus habilidades y el botón de despedirlo.
+func _add_row(employee: Employee) -> void:
+	var row := _add_line(_cards, COLUMN_GAP)
+	row.add_child(Photos.frame(_photos.person(employee), Vector2(JOB_SIDE, JOB_SIDE)))
+	var who := VBoxContainer.new()
+	who.custom_minimum_size.x = NAME_WIDTH
+	who.alignment = BoxContainer.ALIGNMENT_CENTER
+	who.add_theme_constant_override("separation", -4)
+	row.add_child(who)
+	_add_label(who, _skin.worker_name(employee.variant), 24).horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	_add_label(who, _skin.text("staff_wage", {"amount": roundi(_state.wage(employee))}), 18).horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	for id in _skills():
+		_add_skill(row, employee, id)
+	_add_dismiss_button(row, employee)
 
 
 ## Una habilidad: el trabajo, lo bien que se le da y, si está contratado, su experiencia o el botón de mejorar.
 func _add_skill(card: Control, employee: Employee, job: String) -> void:
-	var line := HBoxContainer.new()
-	line.add_theme_constant_override("separation", 10)
-	card.add_child(line)
+	var line := _add_line(card, 10 if _candidate != null else GAP)
 	var side := JOB_SIDE if _candidate == null else RESUME_SIDE
 	var button: JobButton = null
 	if job == Employee.SPEED:
@@ -106,7 +141,7 @@ func _add_skill(card: Control, employee: Employee, job: String) -> void:
 		button = JobButton.new(_photos.job(job), _candidate == null and employee.job == job, side)
 		line.add_child(button)
 	var number := _add_label(line, str(employee.skills[job]), 30)
-	number.custom_minimum_size.x = 38
+	number.custom_minimum_size.x = NUMBER_WIDTH
 	if _candidate != null:
 		if button != null:
 			button.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -118,11 +153,11 @@ func _add_skill(card: Control, employee: Employee, job: String) -> void:
 			employee.job = job
 			_after_change())
 	if not _state.is_ready_to_train(employee, job):
-		_add_bar(line, employee.experience.get(job, 0), _state.experience_needed(employee, job))
+		_add_bar(line, employee.experience.get(job, 0), _state.experience_needed(employee, job)).custom_minimum_size.x = TRAIN_WIDTH
 		return
 	var cost := _state.training_cost(employee, job)
-	var train := _action_button(line, ICON_UPGRADE, cost, 28)
-	train.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var train := _action_button(line, ICON_UPGRADE, cost, 26)
+	train.custom_minimum_size.x = TRAIN_WIDTH
 	train.pressed.connect(func() -> void:
 		if _state.train(employee, job):
 			_after_change())
@@ -141,7 +176,7 @@ func _add_hire_button(card: Control, employee: Employee) -> void:
 
 
 ## Hay que tocarlo dos veces: a la primera se pone rojo.
-func _add_dismiss_button(photo: Control, employee: Employee) -> void:
+func _add_dismiss_button(row: Control, employee: Employee) -> void:
 	var button := Button.new()
 	button.icon = ICON_DISMISS
 	button.expand_icon = true
@@ -149,9 +184,8 @@ func _add_dismiss_button(photo: Control, employee: Employee) -> void:
 	button.theme_type_variation = "SmallButton"
 	if employee == _dismissing:
 		button.modulate = _skin.color("danger")
-	photo.add_child(button)
-	button.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	button.offset_left = -button.custom_minimum_size.x
+	button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(button)
 	button.pressed.connect(func() -> void:
 		if employee != _dismissing:
 			_dismissing = employee
@@ -180,7 +214,7 @@ func _action_button(parent: Control, picture: Texture2D, cost: float, picture_si
 	return button
 
 
-func _add_bar(parent: Control, value: int, most: int) -> void:
+func _add_bar(parent: Control, value: int, most: int) -> ProgressBar:
 	var bar := ProgressBar.new()
 	bar.custom_minimum_size.y = 14
 	bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -189,6 +223,14 @@ func _add_bar(parent: Control, value: int, most: int) -> void:
 	bar.max_value = most
 	bar.value = value
 	parent.add_child(bar)
+	return bar
+
+
+func _add_line(parent: Control, gap: int) -> HBoxContainer:
+	var line := HBoxContainer.new()
+	line.add_theme_constant_override("separation", gap)
+	parent.add_child(line)
+	return line
 
 
 func _add_label(parent: Control, text: String, font_size: int) -> Label:

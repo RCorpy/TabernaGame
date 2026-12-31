@@ -28,7 +28,8 @@
 		{"customers": 16, "arrival": 5.0, "seat_wait": 5, "stains": 1.6, "workers": 2, "decor": 8, "unlock": "staff", "next_reputation": 60},
 		{"customers": 30, "arrival": 3.8, "seat_wait": 1, "stains": 2.0, "workers": 3, "decor": 11, "improve": 2, "unlock": "publicity", "next_reputation": 70},
 		{"customers": 50, "arrival": 2.8, "seat_wait": 0.5, "stains": 2.5, "workers": 4, "decor": 15, "improve": 4, "unlock": "request", "next_reputation": 74},
-		{"customers": 62, "arrival": 2.6, "seat_wait": 0.5, "stains": 2.8, "workers": 4, "decor": 20, "improve": 6, "unlock": "station_3"}
+		{"customers": 62, "arrival": 2.6, "seat_wait": 0.5, "stains": 2.8, "workers": 4, "decor": 20, "improve": 6, "unlock": "station_3", "next_reputation": 77},
+		{"customers": 78, "arrival": 2.2, "seat_wait": 0.5, "stains": 3.2, "workers": 6, "decor": 25, "improve": 8, "unlock": "team"}
 	],
 	"ambience": {"base": 0.4, "dirt": 0.7},
 	"stains": {"seconds": 9, "limit": 6, "apart": 1.2},

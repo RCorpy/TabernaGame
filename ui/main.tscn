@@ -8,7 +8,6 @@
 [ext_resource type="Script" path="res://ui/build_mode.gd" id="6"]
 [ext_resource type="Script" path="res://ui/staff_panel.gd" id="7"]
 [ext_resource type="Texture2D" path="res://ui/icons/done.svg" id="8"]
-[ext_resource type="Script" path="res://ui/staff_bar.gd" id="9"]
 [ext_resource type="Script" path="res://ui/board_panel.gd" id="10"]
 [ext_resource type="Script" path="res://ui/day_page.gd" id="11"]
 [ext_resource type="Script" path="res://ui/notice_panel.gd" id="12"]
@@ -101,15 +100,6 @@ mouse_filter = 2
 max_value = 1.0
 step = 0.0
 show_percentage = false
-
-[node name="StaffBar" type="VBoxContainer" parent="Margin"]
-unique_name_in_owner = true
-layout_mode = 2
-size_flags_horizontal = 0
-size_flags_vertical = 4
-mouse_filter = 2
-theme_override_constants/separation = 12
-script = ExtResource("9")
 
 [node name="BuildMode" type="PanelContainer" parent="Margin"]
 unique_name_in_owner = true
@@ -297,10 +287,10 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 34
 horizontal_alignment = 1
 
-[node name="StaffCards" type="HBoxContainer" parent="Center/StaffPanel/Lines"]
+[node name="StaffCards" type="VBoxContainer" parent="Center/StaffPanel/Lines"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_constants/separation = 24
+theme_override_constants/separation = 8
 alignment = 1
 
 [node name="Bottom" type="HBoxContainer" parent="Center/StaffPanel/Lines"]

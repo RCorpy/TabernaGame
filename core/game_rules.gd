@@ -40,7 +40,7 @@ var ambience: Dictionary = {}
 ## Para subir, "next_reputation" es la fama con la que hay que acabar "days" días seguidos (uno, si no lo dice).
 ## El último nivel no la tiene.
 ## "seat_wait" son los segundos que espera el siguiente cliente si no quedan asientos, antes de irse.
-## "unlock" es lo nuevo que se explica al llegar: una zona, un puesto, "staff", "publicity" o "request".
+## "unlock" es lo nuevo que se explica al llegar: una zona, un puesto, "staff", "publicity", "request" o "team" (más empleados).
 var levels: Array = []
 ## La parte de lo pagado que se recupera al vender.
 var resale: float = 0.5

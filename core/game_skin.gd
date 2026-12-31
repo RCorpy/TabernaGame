@@ -56,6 +56,8 @@ const DEFAULT_TEXTS: Dictionary[String, String] = {
 	"unlock_publicity": "",
 	"unlock_station_3_title": "!",
 	"unlock_station_3": "",
+	"unlock_team_title": "!",
+	"unlock_team": "",
 	"unlock_request_title": "!",
 	"unlock_request": "",
 	"request_goods": "{count} x {product}",

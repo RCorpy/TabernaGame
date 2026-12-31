@@ -9,7 +9,7 @@ func _initialize() -> void:
 		_test_rules, _test_skins_are_complete, _test_same_rules_other_skin, _test_skin_per_export, _test_save,
 		_test_room, _test_building, _test_shopping, _test_kitchen, _test_queue, _test_opinion, _test_crowd, _test_stock, _test_decoration,
 		_test_levels, _test_employees, _test_orders, _test_world_without_models,
-		_test_counter, _test_cleaning, _test_help, _test_chosen_customer, _test_last_day, _test_two_stations, _test_close_early, _test_unlocks, _test_offers, _test_second_drink, _test_deliveries, _test_improvers, _test_quality_price, _test_bigger_kitchen, _test_staff_idle, _test_sell, _test_speed_skill, _test_waiting_spot, _test_no_seat, _test_skill_quality, _test_slots, _test_missing_product, _test_request, _test_publicity, _test_jobs, _test_day,
+		_test_counter, _test_cleaning, _test_help, _test_chosen_customer, _test_last_day, _test_two_stations, _test_close_early, _test_unlocks, _test_offers, _test_second_drink, _test_deliveries, _test_improvers, _test_quality_price, _test_big_team, _test_bigger_kitchen, _test_staff_idle, _test_sell, _test_speed_skill, _test_waiting_spot, _test_no_seat, _test_skill_quality, _test_slots, _test_missing_product, _test_request, _test_publicity, _test_jobs, _test_day,
 	]
 	# Con «-- 0 4» hace solo la primera de cuatro partes, para lanzar las cuatro a la vez.
 	var args := OS.get_cmdline_user_args()
@@ -442,7 +442,7 @@ func _employee(job: String, skill: int) -> Employee:
 	return employee
 
 
-## Cada trabajo se hace solo, más rápido con más habilidad, y se puede cambiar a media jornada.
+## Cada trabajo se hace solo, más rápido con más habilidad, y los tres se hacen.
 func _test_jobs() -> void:
 	for data in GameRules.from_file().jobs:
 		var job: String = data["id"]
@@ -471,19 +471,6 @@ func _test_jobs() -> void:
 			pace.append(busy / maxi(total, 1))
 		_check(pace[1] < pace[0] * 0.7, "%s: con más habilidad tarda bastante menos %s" % [job, pace])
 		print("%s: %.1f segundos por tarea con habilidad 1 y %.1f con 10" % [job, pace[0], pace[1]])
-	# Cambiar cada 18 segundos, con las manos llenas o vacías.
-	var worker_day := _day_with([_employee("job_2", 5), _employee("job_3", 5)], 1)
-	var jobs := worker_day.rules.jobs
-	for step in 5900:
-		if step % 900 == 0:
-			for i in 2:
-				worker_day.set_job(worker_day.workers[i], jobs[(step / 900 + i) % jobs.size()]["id"])
-		worker_day.step(0.02)
-	for data in jobs:
-		var id: String = data["id"]
-		var done := worker_day.workers.map(func(w: Worker) -> int: return w.employee.experience[id])
-		_check(done.max() > 0, "tras cambiar de trabajo se sigue haciendo %s" % id)
-	worker_day.clear()
 
 
 ## Al llevar algo a un cliente no se lo queda otro que quiera lo mismo y esté de camino.
@@ -590,7 +577,7 @@ func _test_unlocks() -> void:
 		var id: String = data.get("unlock", "")
 		if not id.is_empty():
 			_check(not skin.text("unlock_" + id).is_empty() and skin.text("unlock_%s_title" % id) != "!", "la skin explica %s" % id)
-			_check(id in ["staff", "publicity", "request"] or not state.building.area(id).is_empty() or state.rules.is_station(id), "%s existe" % id)
+			_check(id in ["staff", "publicity", "request", "team"] or not state.building.area(id).is_empty() or state.rules.is_station(id), "%s existe" % id)
 	state.level = 3
 	_check(state.has_unlocked("staff") and state.has_unlocked("area_5") and not state.has_unlocked("publicity"), "se abre por orden")
 
@@ -884,6 +871,28 @@ func _test_improvers() -> void:
 	_check(state.sell(item, true), "se pueden quitar")
 
 
+## Seis empleados trabajan a la vez: todos hacen algo y ninguno se queda atascado.
+func _test_big_team() -> void:
+	var rules := GameRules.from_file()
+	_check(int(rules.levels[6]["workers"]) == 6, "en el nivel 7 caben seis")
+	var team: Array[Employee] = []
+	for job: String in ["job_1", "job_1", "job_2", "job_2", "job_3", "job_3"]:
+		team.append(_employee(job, 5))
+	var day := _day_with(team, 1, 7)
+	var still: Dictionary[Worker, float] = {}
+	var worst := 0.0
+	while not day.is_finished:
+		day.step(0.02)
+		var is_needed := day.customers.any(func(c: Customer) -> bool:
+			return c.state == Customer.State.WAITING and not day.workers.any(func(w: Worker) -> bool: return w.customer == c))
+		for worker in day.workers:
+			still[worker] = still.get(worker, 0.0) + 0.02 if is_needed and not worker.is_walking() and not worker.working else 0.0
+			worst = maxf(worst, still[worker])
+	_check(day.workers.all(func(w: Worker) -> bool: return w.employee.experience.values().any(func(e: int) -> bool: return e > 0)), "los seis hacen algo")
+	_check(worst < 4.0, "nadie se queda parado con gente esperando: %.1f s" % worst)
+	day.clear()
+
+
 ## La segunda bebida: su puesto se compra, lejos del primero, y quien lleva la barra sirve las dos.
 func _test_second_drink() -> void:
 	var state := GameState.new(GameRules.from_file())
@@ -1045,7 +1054,7 @@ func _test_employees() -> void:
 func _test_staff_idle() -> void:
 	var day := _day_with([_employee("job_2", 3), _employee("job_2", 3), _employee("job_1", 3)], 3, 5)
 	_check(day.workers.all(func(w: Worker) -> bool: return not day.room.is_inside(w.position)), "vienen de la calle")
-	day.set_job(day.workers[2], "job_2")
+	day.workers[2].employee.job = "job_2"
 	var idle := 0.0
 	var together := 0.0
 	while not day.is_finished:

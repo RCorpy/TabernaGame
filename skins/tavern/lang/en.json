@@ -27,7 +27,7 @@
 		"unlock_area_5_title": "Hot food",
 		"unlock_area_5": "Customers now want food, and leave if there is none.\nBuy the kitchen: open Renovations on the notice board.\nTap the cauldron to cook. Then fill a plate and take it to the table.",
 		"unlock_staff_title": "Staff",
-		"unlock_staff": "You can hire now. Look at the résumés on the board.\nEach one has a job, and helps the others when idle.\nMore skill means faster, better work and higher pay.",
+		"unlock_staff": "You can hire now. Read the résumés on the board.\nEach one has a task for the whole day: choose it in Staff.\nMore skill means faster work, better quality and higher wages.",
 		"unlock_publicity_title": "The town crier",
 		"unlock_publicity": "Pay him and more people will come tomorrow.\nThey will arrive faster: make sure you can keep up.\nAnd you can now buy another cauldron in Renovations.",
 		"unlock_request_title": "Special orders",
@@ -66,7 +66,7 @@
 		"staff": "Staff",
 		"staff_count": "{count} of {max}",
 		"staff_title": "Staff: {count} of {max} · Gold {gold}",
-		"staff_info": "Tap a task: clean, drinks or food. Practice improves it, and speed too (the boot). People pay more for what skilled staff serve.",
+		"staff_info": "Tap each one's task: it lasts all day, and they help others when idle. Practice improves it. People pay more for what skilled staff serve.",
 		"staff_empty": "You haven't hired anyone yet.",
 		"staff_full": "When the tavern levels up you can hire more.",
 		"staff_wage": "Wage {amount}",
@@ -101,7 +101,9 @@
 		"unlock_station_3": "People ask for another drink, and leave if there is none.\nBuy its barrel: Renovations, Kitchen and bar.\nIt goes behind the bar, and is ordered there, like beer.",
 		"build_bigger": "A bigger kitchen: room for more cauldrons, up to five.",
 		"build_improves": "{name}: more quality in {job}.\nNow +{amount}%, up to +{most}%.",
-		"build_quality": "{job} +{amount}%"
+		"build_quality": "{job} +{amount}%",
+		"unlock_team_title": "More hands",
+		"unlock_team": "There is room for six people now.\nShare out the tasks before opening: on the board, in Staff.\nMany more people will come, and one person cannot serve all the drinks."
 	},
 	"names": {
 		"product_1": "Mug of beer",

@@ -92,7 +92,7 @@ func _add_day_page() -> void:
 func _add_request() -> void:
 	var data := _state.rules.request(_state.offer)
 	var lines := _add_paper(Vector2(0.19, 0.75), PAPER, -2.5, request_chosen.emit)
-	_add_label(lines, _skin.name_of(_state.offer), 30)
+	_add_label(lines, _skin.name_of(_state.offer), 25)
 	var line := _add_line(lines)
 	line.add_child(Photos.frame(_photos.thing(data["product"]), PHOTO))
 	_add_label(line, "× %d" % int(data["count"]), 40)

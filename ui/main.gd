@@ -25,7 +25,6 @@ var _unlock := ""
 @onready var _notice: NoticePanel = %NoticePanel
 @onready var _close_button: Button = %CloseButton
 @onready var _staff: StaffPanel = %StaffPanel
-@onready var _staff_bar: StaffBar = %StaffBar
 @onready var _build: BuildMode = %BuildMode
 
 
@@ -65,7 +64,6 @@ func _ready() -> void:
 	_build.bought.connect(_update_labels)
 	_build.finished.connect(_save)
 	_build.finished.connect(_open_board)
-	_staff_bar.setup(_skin, _photos)
 	_staff.setup(_skin, _state, _photos)
 	_staff.changed.connect(_save)
 	_staff.changed.connect(_update_labels)
@@ -136,7 +134,7 @@ func _show_unlock() -> void:
 	_unlock = ""
 	var picture: Texture2D
 	match id:
-		"staff":
+		"staff", "team":
 			picture = _photos.person(_state.candidates[0])
 		"request":
 			picture = _photos.thing("crate")
@@ -208,7 +206,6 @@ func _open_day() -> void:
 	_day.closed.connect(func() -> void: _close_button.text = _skin.text("finish_day"))
 	_world.show_day(_day)
 	_rings.day = _day
-	_staff_bar.show_day(_day)
 	_page.hide()
 	_board.hide()
 	_show_corners(true)
@@ -225,7 +222,6 @@ func _close_early() -> void:
 
 
 func _close_day() -> void:
-	_staff_bar.show_day(null)
 	_close_button.hide()
 	var is_level_up := _state.close_day(_day)
 	_unlock = _state.new_unlock() if is_level_up else ""

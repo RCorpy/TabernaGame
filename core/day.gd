@@ -251,15 +251,6 @@ func is_player_busy_with(product: String) -> bool:
 	return player.customer == null and player.carrying.has(product) and _player_wait < PLAYER_WAIT
 
 
-## Cambia de trabajo a un empleado, también en mitad de la jornada.
-func set_job(worker: Worker, job: String) -> void:
-	if worker.employee.job == job:
-		return
-	worker.employee.job = job
-	if not worker.entering:
-		worker.start_job(rules)
-
-
 func _step_clock(delta: float) -> void:
 	if not is_open:
 		return
