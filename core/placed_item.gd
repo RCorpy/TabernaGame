@@ -10,6 +10,8 @@ var position: Vector2
 var turn: int = 0
 ## Nivel de mejora, desde 1. Solo cambia en los puestos.
 var level: int = 1
+## Las raciones que quedaron en el puesto al cerrar. -1 si no se cuentan: entonces empieza el día como digan las reglas.
+var servings_left: int = -1
 
 
 func _init(new_kind: String, at: Vector2, new_turn: int = 0) -> void:

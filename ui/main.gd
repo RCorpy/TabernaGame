@@ -87,6 +87,9 @@ func _ready() -> void:
 	_board.request_chosen.connect(func() -> void:
 		_board.hide()
 		_notice.open_request())
+	_board.pantry_chosen.connect(func() -> void:
+		_board.hide()
+		_notice.open_pantry())
 	_board.slots_chosen.connect(func() -> void:
 		_board.hide()
 		_notice.open_slots(_slots))
@@ -138,6 +141,8 @@ func _show_unlock() -> void:
 			picture = _photos.person(_state.candidates[0])
 		"request":
 			picture = _photos.thing("crate")
+		"pantry":
+			picture = _photos.model("storage_1")
 		"publicity":
 			picture = _photos.character(_skin.crier_file())
 		_:
@@ -200,7 +205,9 @@ func _on_tapped(at: Vector2) -> void:
 func _open_day() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.randomize()
-	_day = Day.new(_state.building, rng, _state.reputation, _state.level, _state.employees, _state.publicity, _state.accepted_request())
+	_day = Day.new(_state.building, rng, _state.reputation, _state.level, _state.employees, _state.publicity, _state.accepted_request(), _state.active_pantry())
+	_day.sold_out.connect(func(station: PlacedItem) -> void:
+		_float_text(_skin.text("sold_out"), _skin.color("danger"), station.position))
 	_day.money_earned.connect(_show_gain)
 	_day.finished.connect(_close_day)
 	_day.closed.connect(func() -> void: _close_button.text = _skin.text("finish_day"))
@@ -314,10 +321,16 @@ func _money_text(amount: float) -> String:
 
 ## Un «+5» que sube desde el cliente, de rojo a verde según lo contento que esté.
 func _show_gain(price: float, tip: float, satisfaction: float, at: Vector2) -> void:
+	var text := _skin.text("gain_tip" if tip > 0.0 else "gain", {"price": roundi(price), "tip": roundi(tip)})
+	_float_text(text, _skin.color("danger").lerp(_skin.color("good"), satisfaction), at)
+
+
+## Un texto que sube desde un punto del local y desaparece.
+func _float_text(text: String, color: Color, at: Vector2) -> void:
 	var label := Label.new()
-	label.text = _skin.text("gain_tip" if tip > 0.0 else "gain", {"price": roundi(price), "tip": roundi(tip)})
+	label.text = text
 	label.add_theme_font_size_override("font_size", 44)
-	label.add_theme_color_override("font_color", _skin.color("danger").lerp(_skin.color("good"), satisfaction))
+	label.add_theme_color_override("font_color", color)
 	label.add_theme_constant_override("outline_size", 12)
 	label.add_theme_color_override("font_outline_color", _skin.color("background"))
 	label.position = _world.head_position(at)

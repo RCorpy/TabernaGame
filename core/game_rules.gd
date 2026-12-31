@@ -6,7 +6,7 @@ extends RefCounted
 
 const PATH := "res://rules/rules.json"
 ## Listas con cosas que la skin nombra. Cada elemento tiene un "id" único en todo el juego.
-const LISTS: Array[String] = ["products", "stations", "furniture", "jobs", "requests"]
+const LISTS: Array[String] = ["products", "stations", "furniture", "jobs", "requests", "supplies"]
 
 var start_money: float = 0.0
 var products: Array[Dictionary] = []
@@ -40,7 +40,7 @@ var ambience: Dictionary = {}
 ## Para subir, "next_reputation" es la fama con la que hay que acabar "days" días seguidos (uno, si no lo dice).
 ## El último nivel no la tiene.
 ## "seat_wait" son los segundos que espera el siguiente cliente si no quedan asientos, antes de irse.
-## "unlock" es lo nuevo que se explica al llegar: una zona, un puesto, "staff", "publicity", "request" o "team" (más empleados).
+## "unlock" es lo nuevo que se explica al llegar: una zona, un puesto, "staff", "publicity", "request", "pantry" o "team" (más empleados).
 var levels: Array = []
 ## La parte de lo pagado que se recupera al vender.
 var resale: float = 0.5
@@ -48,6 +48,8 @@ var resale: float = 0.5
 var improvement: float = 0.0
 ## Cada cuántos segundos andando deja un cliente una mancha, y con cuántas está todo sucio.
 var stains: Dictionary = {}
+## Lo que se compra para la despensa: cada unidad llena una vez su puesto ("station"). Ver Pantry.
+var supplies: Array[Dictionary] = []
 var player: Dictionary = {}
 ## La parcela y sus zonas. En una zona, "level" es el nivel del local que pide, "items" lo que trae puesto
 ## "part_of", la habitación a la que se suma, y "walled" la separa con paredes de lo que no sea de empleados.
@@ -109,6 +111,21 @@ func product_of(kind_id: String) -> Dictionary:
 	return {}
 
 
+## Lo que gasta un puesto al llenarlo, o "" si nada.
+func supply_of(kind_id: String) -> String:
+	for item in supplies:
+		if item["station"] == kind_id:
+			return item["id"]
+	return ""
+
+
+func supply(id: String) -> Dictionary:
+	for item in supplies:
+		if item["id"] == id:
+			return item
+	return {}
+
+
 ## El trabajo que lleva un puesto, o "" si ninguno.
 func job_of_station(kind_id: String) -> String:
 	for item in jobs:
@@ -151,7 +168,7 @@ func is_station(kind: String) -> bool:
 ## Todo lo que una skin tiene que nombrar.
 func ids() -> Array[String]:
 	var result: Array[String] = []
-	for list: Array[Dictionary] in [products, stations, furniture, jobs, requests]:
+	for list: Array[Dictionary] in [products, stations, furniture, jobs, requests, supplies]:
 		for item in list:
 			result.append(item["id"])
 	return result

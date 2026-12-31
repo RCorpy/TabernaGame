@@ -29,6 +29,8 @@ var building: Building
 var employees: Array[Employee] = []
 ## Los que se ofrecen hoy. Cambian cada día.
 var candidates: Array[Employee] = []
+## Lo que hay para llenar los puestos. Hasta que se desbloquea no se usa: ver active_pantry.
+var pantry: Pantry
 
 var _rng := RandomNumberGenerator.new()
 
@@ -38,6 +40,7 @@ func _init(new_rules: GameRules) -> void:
 	money = rules.start_money
 	reputation = rules.opinion["start_reputation"]
 	building = Building.new(rules)
+	pantry = Pantry.new(rules)
 	_rng.randomize()
 	_find_candidates()
 
@@ -65,6 +68,9 @@ func end_day(earned: float, new_reputation: float, grade: float) -> bool:
 	_find_candidates()
 	var is_level_up := _try_level_up(grade)
 	_find_offer(is_level_up and new_unlock() == "request")
+	if is_level_up and new_unlock() == "pantry":
+		# El primer día se regala llena.
+		pantry.fill(building.storage())
 	return is_level_up
 
 
@@ -95,6 +101,56 @@ func _find_offer(is_sure: bool) -> void:
 ## El encargo aceptado para la próxima jornada, o vacío.
 func accepted_request() -> Dictionary:
 	return rules.request(offer) if is_accepted else {}
+
+
+## La despensa, o null mientras todo sea gratis y no se acabe.
+func active_pantry() -> Pantry:
+	return pantry if has_unlocked("pantry") else null
+
+
+## Compra una unidad. False si no cabe o no llega el dinero.
+func buy_supply(id: String) -> bool:
+	var cost: float = rules.supply(id)["cost"]
+	if pantry.units[id] >= building.storage() or money < cost:
+		return false
+	money -= cost
+	pantry.units[id] += 1
+	pantry.bought[id] += 1
+	return true
+
+
+## Devuelve una unidad comprada hoy, por lo que costó.
+func return_supply(id: String) -> bool:
+	if pantry.bought[id] == 0:
+		return false
+	money += float(rules.supply(id)["cost"])
+	pantry.units[id] -= 1
+	pantry.bought[id] -= 1
+	return true
+
+
+## Lo que falta de cada cosa para reponer lo que se gastó la última jornada, si cabe.
+func missing_supplies() -> Dictionary[String, int]:
+	var result: Dictionary[String, int] = {}
+	for id in pantry.units:
+		result[id] = clampi(pantry.used[id] - pantry.bought[id], 0, building.storage() - pantry.units[id])
+	return result
+
+
+func restock_cost() -> float:
+	var total := 0.0
+	var needed := missing_supplies()
+	for id in needed:
+		total += needed[id] * float(rules.supply(id)["cost"])
+	return total
+
+
+## Repone lo gastado, hasta donde llegue el dinero.
+func restock() -> void:
+	var needed := missing_supplies()
+	for id in needed:
+		for i in needed[id]:
+			buy_supply(id)
 
 
 func max_employees() -> int:
@@ -285,9 +341,9 @@ func buy_upgrade(item: PlacedItem) -> bool:
 func to_data() -> Dictionary:
 	var items: Array[Dictionary] = []
 	for item in building.items:
-		items.append({"kind": item.kind, "position": [item.position.x, item.position.y], "turn": item.turn, "level": item.level})
+		items.append({"kind": item.kind, "position": [item.position.x, item.position.y], "turn": item.turn, "level": item.level, "left": item.servings_left})
 	var to_dictionary := func(e: Employee) -> Dictionary: return e.to_data()
-	return {"employees": employees.map(to_dictionary), "candidates": candidates.map(to_dictionary), "money": money, "reputation": reputation, "day": day_number, "level": level, "streak": streak, "publicity": publicity, "offer": offer, "accepted": is_accepted, "last_day": last_day, "areas": building.areas, "items": items}
+	return {"employees": employees.map(to_dictionary), "candidates": candidates.map(to_dictionary), "money": money, "reputation": reputation, "day": day_number, "level": level, "streak": streak, "publicity": publicity, "offer": offer, "accepted": is_accepted, "last_day": last_day, "pantry": pantry.to_data(), "areas": building.areas, "items": items}
 
 
 ## Recupera una partida guardada. Si lo construido ya no vale con las reglas de ahora,
@@ -319,6 +375,10 @@ func restore(data: Dictionary) -> void:
 		money += saved.removed_value
 	else:
 		money += building.refund(data.get("areas"), data.get("items"))
+	if data.get("pantry") is Dictionary:
+		pantry.restore(data["pantry"], building.storage())
+	else:
+		pantry.fill(building.storage())
 	for employee in employees:
 		_give_possible_job(employee)
 

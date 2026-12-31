@@ -103,7 +103,15 @@
 		"build_improves": "{name}: more quality in {job}.\nNow +{amount}%, up to +{most}%.",
 		"build_quality": "{job} +{amount}%",
 		"unlock_team_title": "More hands",
-		"unlock_team": "There is room for six people now.\nShare out the tasks before opening: on the board, in Staff.\nMany more people will come, and one person cannot serve all the drinks."
+		"unlock_team": "There is room for six people now.\nShare out the tasks before opening: on the board, in Staff.\nMany more people will come, and one person cannot serve all the drinks.",
+		"unlock_pantry_title": "The pantry",
+		"unlock_pantry": "From today, you buy the barrels and the ingredients.\nDo it before opening, on the board: if something runs out, there is no more until tomorrow.\nLeftovers are kept. Today it comes full.",
+		"pantry": "Pantry",
+		"pantry_used": "Yesterday: {count}",
+		"pantry_restock": "Restock yesterday's: {cost}",
+		"pantry_info": "Each unit fills its barrel or cauldron once.",
+		"sold_out": "None left!",
+		"build_storage": "A bigger pantry: room for {count} more of each."
 	},
 	"names": {
 		"product_1": "Mug of beer",
@@ -115,6 +123,7 @@
 		"furniture_1": "Table",
 		"counter_1": "Bar",
 		"storage_1": "Pantry",
+		"storage_2": "More pantry",
 		"decor_1": "Candle table",
 		"decor_2": "Stacked barrels",
 		"decor_3": "Treasure chest",
@@ -131,6 +140,9 @@
 		"request_1": "Wedding",
 		"request_2": "Guild feast",
 		"request_3": "Birthday",
-		"request_4": "Harvest feast"
+		"request_4": "Harvest feast",
+		"supply_1": "Beer",
+		"supply_2": "Ingredients",
+		"supply_3": "Mead"
 	}
 }

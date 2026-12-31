@@ -71,7 +71,7 @@ Propuestas, sin decidir:
   - **Calidad** (3): el nivel del barril o del caldero (40, 60 y 80 %) más 2,5 por cada punto de habilidad de quien
     prepara. El jugador no suma, así que el máximo solo se alcanza con buenos empleados.
   - **Ambiente** (3): decoración y suelo juntos. El 100 % de decoración es lo que se espera en cada nivel (`decor`, en
-    `levels`): 4, 5, 8, 11, 15, 20 y 25 puntos. Al subir de nivel, lo mismo vale menos. Sin decorar es un 40 %; cada adorno lo sube y las manchas quitan
+    `levels`): 4, 5, 8, 11, 15, 20, 22 y 25 puntos. Al subir de nivel, lo mismo vale menos. Sin decorar es un 40 %; cada adorno lo sube y las manchas quitan
     hasta el 70 % de lo que haya. Se puede repetir adorno: suma igual. Los caros decoran más.
 - Los adornos se compran y se colocan al reformar. Ocupan suelo, así que compiten con las mesas.
 - Los clientes dejan manchas por donde pasan, como mucho seis. Cada día empieza limpio. El jugador no limpia: hace
@@ -87,13 +87,13 @@ Propuestas, sin decidir:
 
 ## Niveles del local
 
-- No bajan nunca. Los primeros son para aprender y se suben rápido, al llegar a cierta fama: 36, 42, 60, 70, 74 y 77.
+- No bajan nunca. Los primeros son para aprender y se suben rápido, al llegar a cierta fama: 36, 42, 60, 70, 74, 77 y 78.
 - Basta con acabar un día con esa fama. En niveles más altos se podrá pedir mantenerla varios días seguidos, con `days`:
   está programado, pero ningún nivel lo usa.
   Si la nota no llega, la hoja del día dice qué es lo que más falla.
 - La lista está en `levels`, en `rules.json`, y se alarga añadiendo líneas. `next_reputation` pide fama y `days`, si lo hay, cuántos días seguidos.
-- Cada nivel trae más clientes (8, 11, 16, 30, 50, 62 y 78 con fama media), más seguidos, y más manchas.
-- El nivel también dice cuántos empleados caben: 0, 0, 2, 3, 4, 4 y 6.
+- Cada nivel trae más clientes (8, 11, 16, 30, 50, 62, 68 y 78 con fama media), más seguidos, y más manchas.
+- El nivel también dice cuántos empleados caben: 0, 0, 2, 3, 4, 4, 4 y 6.
 - **Cada nivel enseña una cosa nueva,** y un papiro la explica al llegar (`unlock`, en `levels`):
 
 | Nivel | Novedad |
@@ -104,7 +104,8 @@ Propuestas, sin decidir:
 | 4 | Pregonero, y otro caldero en Reformas |
 | 5 | Encargos |
 | 6 | Hidromiel |
-| 7 | Hasta seis empleados, y mucha más gente |
+| 7 | Despensa: los barriles y los ingredientes se compran |
+| 8 | Hasta seis empleados, y mucha más gente |
 
   Más arriba ya no hace falta algo nuevo en cada uno.
 
@@ -209,7 +210,7 @@ Suben la calidad de lo que se prepara. Solo caben en la zona de empleados, y se 
 | Mesa de cortar | Comidas | 220 | 3 | 5 |
 | Mesa de catas | Bebidas | 220 | 3 | 5 |
 
-- Con todos los puntos que espera el nivel (`improve`: 2, 4, 6 y 8 en los niveles 4 a 7) la calidad sube un 25 % (`improvement`).
+- Con todos los puntos que espera el nivel (`improve`: 2, 4, 6, 7 y 8 en los niveles 4 a 8) la calidad sube un 25 % (`improvement`).
   Se suma a la del puesto y a la habilidad de quien prepara, y también sube el precio.
 - Simulado en el nivel 6, al día: un cocinero de 9 cobra 20 más que uno de 1 y deja unos 50 limpios más. Uno de cada adorno deja unos 80 más,
   y se paga en una semana. Con adornos y cocinero de 4, subirlo a 9 solo cubre su sueldo.
@@ -223,7 +224,7 @@ Suben la calidad de lo que se prepara. Solo caben en la zona de empleados, y se 
 - Si se deja a medias, se sigue luego por donde iba, y puede seguir otro. Mientras tanto se ve vacío.
 - Al llenarlos, el círculo es blanco y enseña el caldero o el barril; al servir, es dorado y enseña el plato o la jarra.
 - El trabajo de cocina guisa y también lleva los platos. No hace falta separarlos: quien esté parado ayuda.
-- El cambio de barril es provisional: ver «Despensa».
+- Hasta el nivel 7 los puestos se llenan gratis y el barril amanece lleno. Después, ver «Despensa».
 
 ## Construcción con imágenes
 
@@ -267,13 +268,27 @@ Propuesta, por confirmar:
   - Esta taberna llega hasta el nivel 10, con 8 empleados como mucho. Con más no se ve qué hace cada uno y el móvil sufre.
   - En el 11 se compra otra propiedad, más grande. Nada se pierde: la primera sigue abierta sola y da oro cada día.
 - **Sonido:** al final, cuando esté todo lo demás. No es jugabilidad. Con un papel para el volumen y el idioma.
-- **Despensa** (lo siguiente; es lo más complicado). Dicho por el usuario:
-  - Su sitio ya existe: una habitación junto a la barra, abierta desde el nivel 1. Por ahora solo se ve, no hace nada.
-  - La esquina de delante, junto a la barra, queda libre para ampliarla: 4 x 4 m, pegada a la despensa.
-  - Barriles e ingredientes que se compran para el día siguiente.
-  - Debe llegar pronto: en vez del pregonero, o ya con la cocina, por los ingredientes del estofado.
-  - Desde entonces los puestos guardan sus raciones de un día a otro: el barril no amanece lleno.
-  - Habrá que ganar algo más por venta, para compensar el gasto.
+- **Salvavidas de la despensa:** sin oro y sin nada que vender, la partida se queda atascada. Vender muebles ayuda, pero no lo arregla
+  siempre. Dicho por el usuario: hará falta algo que lo evite, o quizá un «game over». Por decidir. Propuesta: que el proveedor
+  fíe lo justo para un día y se lo cobre al siguiente.
+
+## Despensa
+
+Se abre en el nivel 7. Hasta entonces es gratis e infinita, y solo se ve.
+
+| Se compra | Precio | Llena |
+|---|---|---|
+| Cerveza | 36 | El barril de cerveza |
+| Ingredientes | 45 | Un caldero |
+| Hidromiel | 70 | El barril de hidromiel |
+
+- Cada vez que se llena un puesto se gasta una unidad. Se saca al empezar: si el día acaba a medias, vuelve.
+- Se compra en el tablón, antes de abrir. Lo comprado hoy se puede devolver por lo que costó. «Reponer» compra lo que se gastó ayer.
+- **A mitad del día no se puede comprar.** Si algo se acaba, quien lo quería se va enfadado, y los que vengan a por ello también.
+- Los puestos guardan sus raciones de un día a otro. El primer día la despensa se regala llena.
+- Caben 4 de cada cosa. La esquina de delante la amplía a 8, por 300.
+- Simulado: se gastan de 200 a 270 al día, cerca de la cuarta parte de lo que se gana. El oro ya no se acumula tan deprisa.
+- Las compras van en `supplies`, en `rules.json`, y lo que cabe, en `storage`, en cada mueble de la despensa.
 
 ## Ritmo
 
@@ -286,7 +301,8 @@ Simulado con un jugador que tarda segundo y medio en decidir cada cosa. Los minu
 | Nivel 4 | Día 7 a 9, minuto 11 a 15 |
 | Nivel 5 | Día 16, minuto 35, en una de las dos partidas. La otra no puso más mesas y no llegó en 24 días |
 | Nivel 6 | Con las partidas del usuario, en uno o dos días. Al llegar baja la fama a 50 y se recupera en unos diez |
-| Nivel 7 | Con las partidas del usuario, de cuatro a ocho días después del 6. Con seis empleados casi no se va nadie, y se ganan de 850 a 1500 al día |
+| Nivel 7 | Con las partidas del usuario, de cuatro a ocho días después del 6 |
+| Nivel 8 | De seis a ocho días después del 7, con la despensa bien llevada; una de las dos partidas no llegó en ocho |
 
 - La jornada va de 1 minuto en el nivel 1 a unos 2 y medio en el 4.
 - Oro por jornada: 35 al empezar y, en el nivel 4, unos 280 con empleados y ocho asientos, menos unos 110 de sueldos.

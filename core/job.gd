@@ -83,7 +83,7 @@ static func _clean(day: Day, worker: Worker, arrived: bool, delta: float) -> voi
 static func _choose_customer(day: Day, worker: Worker, job: String) -> bool:
 	var waiting: Array[Customer] = []
 	for product: String in day.rules.products_of(job):
-		if day.building.station_of(product) != null:
+		if day.can_make(product) or worker.carrying.has(product):
 			waiting.append_array(_waiting_for(day, product))
 	if waiting.is_empty():
 		return false
@@ -131,6 +131,8 @@ static func _choose_crate(day: Day, worker: Worker) -> bool:
 	if busy >= day.request_left:
 		return false
 	var product: String = day.request["product"]
+	if not day.can_make(product) and not worker.carrying.has(product):
+		return false
 	for job in day.rules.jobs:
 		if day.rules.products_of(job["id"]).has(product):
 			worker.use_job(day.rules, job["id"])
@@ -152,7 +154,7 @@ static func _go_to_crate(day: Day, worker: Worker) -> void:
 static func _refill(day: Day, worker: Worker, job: String) -> bool:
 	var empty: Array[PlacedItem] = []
 	for product: String in day.rules.products_of(job):
-		empty.append_array(day.building.stations_of(product).filter(day.needs_refill))
+		empty.append_array(day.building.stations_of(product).filter(func(s: PlacedItem) -> bool: return day.needs_refill(s) and not day.is_useless(s)))
 	if empty.is_empty():
 		return false
 	var alone := empty.filter(func(s: PlacedItem) -> bool:
@@ -178,6 +180,10 @@ static func _serve(day: Day, worker: Worker, arrived: bool, delta: float) -> voi
 		worker.finish_task()
 		return
 	if worker.customer == null and not worker.for_crate and not day.needs_refill(worker.task):
+		worker.drop_task()
+		return
+	if day.is_useless(worker.task):
+		# Otro se ha llevado lo último.
 		worker.drop_task()
 		return
 	worker.working = true

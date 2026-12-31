@@ -295,9 +295,12 @@ func _improver_text() -> String:
 
 ## Una zona vacía, o una habitación con su puesto y lo que se podrá servir.
 func _area_text() -> String:
-	if _state.building.area(_area).has("part_of"):
-		return _skin.text("build_bigger")
 	var items: Array = _state.building.area(_area).get("items", [])
+	if _state.building.area(_area).has("part_of"):
+		var room := 0
+		for item: Dictionary in items:
+			room += int(_state.rules.kind(item["kind"]).get("storage", 0))
+		return _skin.text("build_bigger") if room == 0 else _skin.text("build_storage", {"count": room})
 	if items.is_empty():
 		return _skin.text("build_area")
 	var kind: String = items[0]["kind"]

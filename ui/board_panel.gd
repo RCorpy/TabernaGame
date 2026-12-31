@@ -10,8 +10,11 @@ signal team_chosen
 signal request_chosen
 signal open_chosen
 signal slots_chosen
+signal pantry_chosen
 
 const PAPER := Vector2(300, 224)
+## Los de abajo, cuando son cuatro.
+const NARROW_PAPER := Vector2(268, 224)
 const RESUME := Vector2(156, 214)
 const PHOTO := Vector2(110, 110)
 const SMALL_PHOTO := Vector2(76, 96)
@@ -54,6 +57,8 @@ func open() -> void:
 		_add_request()
 	if _state.has_unlocked("publicity"):
 		_add_publicity()
+	if _state.active_pantry() != null:
+		_add_pantry()
 	if _state.max_employees() > 0 or not _state.employees.is_empty():
 		_add_team()
 	show()
@@ -91,8 +96,8 @@ func _add_day_page() -> void:
 
 func _add_request() -> void:
 	var data := _state.rules.request(_state.offer)
-	var lines := _add_paper(Vector2(0.19, 0.75), PAPER, -2.5, request_chosen.emit)
-	_add_label(lines, _skin.name_of(_state.offer), 25)
+	var lines := _add_low_paper(0, 0.19, -2.5, request_chosen.emit)
+	_add_label(lines, _skin.name_of(_state.offer), 25 if _state.active_pantry() == null else 23)
 	var line := _add_line(lines)
 	line.add_child(Photos.frame(_photos.thing(data["product"]), PHOTO))
 	_add_label(line, "× %d" % int(data["count"]), 40)
@@ -101,7 +106,7 @@ func _add_request() -> void:
 
 
 func _add_publicity() -> void:
-	var lines := _add_paper(Vector2(0.53, 0.74), PAPER, -1.5, publicity_chosen.emit)
+	var lines := _add_low_paper(2, 0.53, -1.5, publicity_chosen.emit)
 	_add_label(lines, _skin.text("publicity"), 32)
 	lines.add_child(Photos.frame(_photos.character(_skin.crier_file()), PHOTO))
 	if _state.publicity > 0.0:
@@ -109,12 +114,37 @@ func _add_publicity() -> void:
 
 
 func _add_team() -> void:
-	var lines := _add_paper(Vector2(0.83, 0.74), PAPER, 2.0, team_chosen.emit)
+	var lines := _add_low_paper(3, 0.83, 2.0, team_chosen.emit)
 	_add_label(lines, _skin.text("staff"), 32)
 	var photos: HBoxContainer = null if _state.employees.is_empty() else _add_line(lines)
 	for employee in _state.employees:
-		photos.add_child(Photos.frame(_photos.person(employee), Vector2(minf(PHOTO.x, 260.0 / _state.employees.size()), PHOTO.y)))
+		photos.add_child(Photos.frame(_photos.person(employee), Vector2(minf(PHOTO.x, 230.0 / _state.employees.size()), PHOTO.y)))
 	_add_label(lines, _skin.text("staff_count", {"count": _state.employees.size(), "max": _state.max_employees()}), 24)
+
+
+## Lo que queda de cada cosa. En rojo lo que se ha acabado.
+func _add_pantry() -> void:
+	var lines := _add_low_paper(1, 0.0, 1.5, pantry_chosen.emit)
+	_add_label(lines, _skin.text("pantry"), 32)
+	var line := _add_line(lines)
+	line.add_theme_constant_override("separation", 14)
+	for data in _state.rules.supplies:
+		var column := VBoxContainer.new()
+		column.alignment = BoxContainer.ALIGNMENT_CENTER
+		column.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		line.add_child(column)
+		column.add_child(Photos.frame(_photos.thing(data["id"]), Vector2(66, 66)))
+		var units := _state.pantry.units[data["id"]]
+		var label := _add_label(column, str(units), 30)
+		if units == 0:
+			label.add_theme_color_override("font_color", _skin.color("danger").darkened(0.2))
+
+
+## Un papel de la fila de abajo: en su sitio de siempre o, si hay despensa, en uno de cuatro huecos.
+func _add_low_paper(place: int, x: float, angle: float, chosen: Callable) -> VBoxContainer:
+	if _state.active_pantry() == null:
+		return _add_paper(Vector2(x, 0.745), PAPER, angle, chosen)
+	return _add_paper(Vector2(0.142 + place * 0.239, 0.745), NARROW_PAPER, angle, chosen)
 
 
 ## Un papel clavado, que se toca entero. at va de 0 a 1 en el tablón. Devuelve dónde poner lo que lleva.
@@ -152,9 +182,10 @@ func _add_line(parent: Control) -> HBoxContainer:
 	return line
 
 
-func _add_label(parent: Control, text: String, font_size: int) -> void:
+func _add_label(parent: Control, text: String, font_size: int) -> Label:
 	var label := Label.new()
 	label.text = text
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.add_theme_font_size_override("font_size", font_size)
 	parent.add_child(label)
+	return label

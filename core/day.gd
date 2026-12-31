@@ -14,6 +14,8 @@ signal closed
 signal finished
 ## Se ha completado el encargo.
 signal request_done
+## El jugador ha ido a un puesto que no se puede llenar: no queda nada en la despensa.
+signal sold_out(station: PlacedItem)
 
 ## A qué distancia se alcanza un puesto y a cuál a un cliente.
 const STATION_REACH := 0.9
@@ -53,6 +55,8 @@ var customers: Array[Customer] = []
 var stains: Array[Stain] = []
 ## Lo que queda en cada puesto que se gasta.
 var stocks: Dictionary[PlacedItem, Stock] = {}
+## De donde sale lo que los llena. null si aún no hay que comprarlo.
+var pantry: Pantry
 ## El encargo de hoy, de las reglas, o vacío. Lo que se prepara se deja en su caja.
 var request: Dictionary = {}
 var request_left: int = 0
@@ -95,13 +99,16 @@ var _arrival_seconds: float
 var _next_stain: float
 
 
-func _init(new_building: Building, rng: RandomNumberGenerator, start_reputation: float, level: int = 1, employees: Array[Employee] = [], publicity: float = 0.0, new_request: Dictionary = {}) -> void:
+func _init(new_building: Building, rng: RandomNumberGenerator, start_reputation: float, level: int = 1, employees: Array[Employee] = [], publicity: float = 0.0, new_request: Dictionary = {}, new_pantry: Pantry = null) -> void:
 	reputation = start_reputation
 	_level = level
 	_level_data = new_building.rules.levels[level - 1]
 	building = new_building
 	rules = building.rules
 	_rng = rng
+	pantry = new_pantry
+	if pantry != null:
+		pantry.start_day()
 	room = Room.new(building)
 	player = Worker.new(rules.player, room.entrance())
 	for item in building.items:
@@ -109,7 +116,7 @@ func _init(new_building: Building, rng: RandomNumberGenerator, start_reputation:
 			spots.append(Spot.new(seat, SPOT_REACH))
 		queue_spots.append_array(building.queue_spots(item))
 		if rules.kind(item.kind).has("batch"):
-			stocks[item] = Stock.new(rules.kind(item.kind)["batch"], int(building.level_data(item)["servings"]))
+			stocks[item] = Stock.new(rules.kind(item.kind)["batch"], int(building.level_data(item)["servings"]), item.servings_left if pantry != null else -1)
 		for place in building.counter_spots(item):
 			counter_spots.append(Spot.new(place, COUNTER_REACH))
 	var expected := Opinion.expected_customers(rules, reputation, level, publicity)
@@ -282,7 +289,7 @@ func _add_customer(spot: Spot) -> void:
 	var customer := Customer.new()
 	customer.product = _random_product()
 	# Quien se va a dar la vuelta no le quita el asiento a nadie.
-	if building.station_of(customer.product) == null:
+	if building.station_of(customer.product) == null or is_sold_out(customer.product):
 		customer.missing = customer.product
 	elif spot == null:
 		customer.missing = rules.seat_kind()
@@ -383,6 +390,10 @@ func _step_player(delta: float) -> void:
 	player.working = false
 	if not arrived or player.task == null:
 		return
+	if is_useless(player.task):
+		sold_out.emit(player.task)
+		player.task = null
+		return
 	# Un toque es una sola cosa. Con lo mismo en las manos no se prepara otra, pero sí se llena un puesto vacío.
 	if not needs_refill(player.task) and player.carrying.has(product_of(player.task)):
 		player.task = null
@@ -482,11 +493,29 @@ func needs_refill(station: PlacedItem) -> bool:
 	return stocks.has(station) and stocks[station].is_empty()
 
 
-## El mejor puesto para que alguien prepare algo: el más cercano que no esté vacío ni ocupado. null si no hay.
+## True si un puesto está vacío y no queda con qué llenarlo.
+func is_useless(station: PlacedItem) -> bool:
+	return pantry != null and needs_refill(station) and not stocks[station].is_supplied and not pantry.can_fill(station.kind)
+
+
+## True si de algo ya no queda nada: ni en sus puestos, ni en la despensa, ni en las manos de nadie.
+func is_sold_out(product: String) -> bool:
+	return pantry != null and not can_make(product) \
+			and not (workers + [player]).any(func(w: Worker) -> bool: return w.carrying.has(product))
+
+
+## True si hay algún puesto donde preparar otro.
+func can_make(product: String) -> bool:
+	return building.stations_of(product).any(func(s: PlacedItem) -> bool: return not is_useless(s))
+
+
+## El mejor puesto para que alguien prepare algo: el más cercano que no esté vacío ni ocupado. null si no hay o ya no queda.
 func station_for(person: Worker, product: String) -> PlacedItem:
 	var best: PlacedItem = null
 	var best_cost := INF
 	for station in building.stations_of(product):
+		if is_useless(station):
+			continue
 		var cost := person.position.distance_to(station.position)
 		if needs_refill(station):
 			cost += EMPTY_COST
@@ -505,6 +534,11 @@ func prepare(person: Worker, product: String, delta: float) -> bool:
 	var work := delta * person.pace * float(building.level_data(station)["speed"])
 	var stock: Stock = stocks.get(station)
 	if stock != null and stock.is_empty():
+		if pantry != null and not stock.is_supplied:
+			if not pantry.can_fill(station.kind):
+				return false
+			pantry.take(station.kind)
+			stock.is_supplied = true
 		stock.fill(work / stock.seconds)
 		person.progress = stock.progress
 		return false
@@ -565,10 +599,14 @@ func _step_customer(customer: Customer, delta: float) -> void:
 				customers.erase(customer)
 
 
-## Se le acaba la paciencia y se va sin nada.
+## Se le acaba la paciencia, o lo que quería, y se va sin nada.
 func _wait(customer: Customer, delta: float) -> void:
 	customer.time_left -= delta
-	if customer.time_left <= 0.0:
+	if is_sold_out(customer.product):
+		customer.missing = customer.product
+		missing[customer.product] = missing.get(customer.product, 0) + 1
+		_lose(customer)
+	elif customer.time_left <= 0.0:
 		_lose(customer)
 
 
@@ -673,5 +711,15 @@ func finish_now() -> void:
 func _finish() -> void:
 	if request_left > 0:
 		reputation = maxf(reputation - rules.requests_fail, 0.0)
+	if pantry != null:
+		_keep_stocks()
 	is_finished = true
 	finished.emit()
+
+
+## Lo que queda en cada puesto se guarda para mañana. Lo que se estaba llenando vuelve a la despensa.
+func _keep_stocks() -> void:
+	for station in stocks:
+		station.servings_left = stocks[station].left
+		if stocks[station].is_supplied:
+			pantry.give_back(station.kind)

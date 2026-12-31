@@ -121,7 +121,15 @@
 		"build_improves": "{name}: más calidad en {job}.\nAhora, +{amount} %. Lo máximo es +{most} %.",
 		"build_quality": "{job} +{amount} %",
 		"unlock_team_title": "Más manos",
-		"unlock_team": "Ya caben seis empleados.\nReparte bien las tareas antes de abrir: están en el tablón, en Empleados.\nVendrá mucha más gente, y uno solo no da abasto con las bebidas."
+		"unlock_team": "Ya caben seis empleados.\nReparte bien las tareas antes de abrir: están en el tablón, en Empleados.\nVendrá mucha más gente, y uno solo no da abasto con las bebidas.",
+		"unlock_pantry_title": "La despensa",
+		"unlock_pantry": "Desde hoy, los barriles y los ingredientes se compran.\nHazlo antes de abrir, en el tablón: si algo se acaba, no hay más hasta mañana.\nLo que sobra se guarda. Hoy te la encuentras llena.",
+		"pantry": "Despensa",
+		"pantry_used": "Ayer: {count}",
+		"pantry_restock": "Reponer lo de ayer: {cost}",
+		"pantry_info": "Cada unidad llena una vez su barril o caldero.",
+		"sold_out": "¡No queda!",
+		"build_storage": "La despensa crece: caben {count} más de cada cosa."
 	},
 	"names": {
 		"product_1": "Jarra de cerveza",
@@ -133,6 +141,7 @@
 		"furniture_1": "Mesa",
 		"counter_1": "Barra",
 		"storage_1": "Despensa",
+		"storage_2": "Más despensa",
 		"decor_1": "Mesita con velas",
 		"decor_2": "Barriles apilados",
 		"decor_3": "Cofre del tesoro",
@@ -149,7 +158,10 @@
 		"request_1": "Boda",
 		"request_2": "Banquete del gremio",
 		"request_3": "Cumpleaños",
-		"request_4": "Fiesta de la cosecha"
+		"request_4": "Fiesta de la cosecha",
+		"supply_1": "Cerveza",
+		"supply_2": "Ingredientes",
+		"supply_3": "Hidromiel"
 	},
 	"models": {
 		"floor": [
@@ -775,6 +787,77 @@
 					-0.5
 				],
 				"scale": 1
+			}
+		],
+		"storage_2": [
+			{
+				"file": "barrel_large.gltf",
+				"position": [
+					-0.45,
+					0,
+					-0.45
+				],
+				"scale": 0.6
+			},
+			{
+				"file": "barrel_large.gltf",
+				"position": [
+					0.55,
+					0,
+					-0.45
+				],
+				"scale": 0.6
+			},
+			{
+				"file": "crate_carrots.gltf",
+				"position": [
+					0,
+					0,
+					0.6
+				],
+				"scale": 0.8
+			}
+		],
+		"supply_1": [
+			{
+				"file": "keg.gltf",
+				"position": [
+					0,
+					0,
+					0
+				],
+				"scale": 1
+			}
+		],
+		"supply_2": [
+			{
+				"file": "crate_carrots.gltf",
+				"position": [
+					0,
+					0,
+					0
+				],
+				"scale": 1
+			}
+		],
+		"supply_3": [
+			{
+				"file": "barrel_large.gltf",
+				"position": [
+					0,
+					0,
+					0
+				],
+				"scale": 0.5
+			},
+			{
+				"file": "bottle_A_labeled_brown.gltf",
+				"position": [
+					0,
+					1,
+					0
+				],
+				"scale": 0.9
 			}
 		]
 	},

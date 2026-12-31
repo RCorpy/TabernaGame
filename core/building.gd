@@ -234,6 +234,14 @@ func quality(station: PlacedItem, level: int) -> float:
 	return float(level_data(station)["quality"]) + improvement(rules.job_of_station(station.kind), level)
 
 
+## Las unidades de cada cosa que caben en la despensa.
+func storage() -> int:
+	var total := 0
+	for item in items:
+		total += int(rules.kind(item.kind).get("storage", 0))
+	return total
+
+
 ## True si no se puede mover.
 func is_fixed(item: PlacedItem) -> bool:
 	return rules.kind(item.kind).get("fixed", false)
@@ -341,6 +349,9 @@ func restore(saved_areas: Variant, saved_items: Variant) -> bool:
 		var level: Variant = data.get("level")
 		if level is float:
 			item.level = clampi(int(level), 1, maxi(levels(item).size(), 1))
+		var servings: Variant = data.get("left")
+		if servings is float:
+			item.servings_left = maxi(int(servings), -1)
 		items.append(item)
 		needed.erase(data["kind"])
 	_place_area_items()

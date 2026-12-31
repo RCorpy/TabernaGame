@@ -9,7 +9,7 @@ func _initialize() -> void:
 		_test_rules, _test_skins_are_complete, _test_same_rules_other_skin, _test_skin_per_export, _test_save,
 		_test_room, _test_building, _test_shopping, _test_kitchen, _test_queue, _test_opinion, _test_crowd, _test_stock, _test_decoration,
 		_test_levels, _test_employees, _test_orders, _test_world_without_models,
-		_test_counter, _test_cleaning, _test_help, _test_chosen_customer, _test_last_day, _test_two_stations, _test_close_early, _test_unlocks, _test_offers, _test_second_drink, _test_deliveries, _test_improvers, _test_quality_price, _test_big_team, _test_bigger_kitchen, _test_staff_idle, _test_sell, _test_speed_skill, _test_waiting_spot, _test_no_seat, _test_skill_quality, _test_slots, _test_missing_product, _test_request, _test_publicity, _test_jobs, _test_day,
+		_test_counter, _test_cleaning, _test_help, _test_chosen_customer, _test_last_day, _test_two_stations, _test_close_early, _test_unlocks, _test_offers, _test_second_drink, _test_deliveries, _test_improvers, _test_quality_price, _test_big_team, _test_pantry, _test_pantry_day, _test_bigger_kitchen, _test_staff_idle, _test_sell, _test_speed_skill, _test_waiting_spot, _test_no_seat, _test_skill_quality, _test_slots, _test_missing_product, _test_request, _test_publicity, _test_jobs, _test_day,
 	]
 	# Con «-- 0 4» hace solo la primera de cuatro partes, para lanzar las cuatro a la vez.
 	var args := OS.get_cmdline_user_args()
@@ -85,12 +85,12 @@ func _test_save() -> void:
 
 func _test_room() -> void:
 	var building := Building.new(GameRules.from_file())
-	_check(building.available_areas() == ["area_3", "area_4", "area_5"], "solo se ofrecen zonas pegadas al local")
+	_check(building.available_areas() == ["area_3", "area_4", "area_5", "area_10"], "solo se ofrecen zonas pegadas al local")
 	_check_room(building, "al empezar")
 	_check_room(_with_kitchen(), "con cocina")
 	building.add_area("area_4")
 	_check_room(building, "ampliado al fondo")
-	_check(building.available_areas().size() == 3, "ampliar ofrece zonas nuevas")
+	_check(building.available_areas().size() == 4, "ampliar ofrece zonas nuevas")
 	_check(not Room.new(building).path(Vector2(10, 12), Vector2(13, 5)).is_empty(), "se entra en la ampliación")
 	building.add_area("area_5")
 	_check_room(building, "con cocina y ampliado")
@@ -577,7 +577,7 @@ func _test_unlocks() -> void:
 		var id: String = data.get("unlock", "")
 		if not id.is_empty():
 			_check(not skin.text("unlock_" + id).is_empty() and skin.text("unlock_%s_title" % id) != "!", "la skin explica %s" % id)
-			_check(id in ["staff", "publicity", "request", "team"] or not state.building.area(id).is_empty() or state.rules.is_station(id), "%s existe" % id)
+			_check(id in ["staff", "publicity", "request", "team", "pantry"] or not state.building.area(id).is_empty() or state.rules.is_station(id), "%s existe" % id)
 	state.level = 3
 	_check(state.has_unlocked("staff") and state.has_unlocked("area_5") and not state.has_unlocked("publicity"), "se abre por orden")
 
@@ -871,14 +871,88 @@ func _test_improvers() -> void:
 	_check(state.sell(item, true), "se pueden quitar")
 
 
+## La despensa: se regala llena al llegar, se compra, se devuelve y se guarda.
+func _test_pantry() -> void:
+	var state := GameState.new(GameRules.from_file())
+	state.level = 6
+	_check(state.active_pantry() == null, "hasta el nivel 7 todo es gratis")
+	state.end_day(0.0, 1.0, 1.0)
+	_check(state.level == 7 and state.active_pantry() != null, "la despensa se abre en el nivel 7")
+	var most := state.building.storage()
+	_check(most > 0 and state.pantry.units["supply_1"] == most, "el primer día está llena")
+	state.money = 100.0
+	_check(not state.buy_supply("supply_1") and state.money == 100.0, "no se compra lo que no cabe")
+	state.pantry.units["supply_1"] = 0
+	state.pantry.used["supply_1"] = 2
+	var cost: float = state.rules.supply("supply_1")["cost"]
+	_check(state.buy_supply("supply_1") and state.money == 100.0 - cost, "se compra una unidad")
+	_check(state.return_supply("supply_1") and state.money == 100.0 and not state.return_supply("supply_1"), "se devuelve lo comprado hoy, y nada más")
+	_check(state.restock_cost() == cost * 2.0, "reponer cuesta lo gastado")
+	state.restock()
+	_check(state.pantry.units["supply_1"] == 2 and state.restock_cost() == 0.0, "repone lo gastado una sola vez")
+	state.money = 0.0
+	_check(not state.buy_supply("supply_1"), "sin dinero no se compra")
+	state.building.station_of("product_1").servings_left = 5
+	var loaded := GameState.new(state.rules)
+	loaded.restore(JSON.parse_string(JSON.stringify(state.to_data())))
+	_check(loaded.pantry.units == state.pantry.units and loaded.pantry.used == state.pantry.used, "se guarda")
+	_check(loaded.building.station_of("product_1").servings_left == 5, "se guardan las raciones del barril")
+	loaded.restore({"pantry": {"units": {"supply_1": 999.0, "supply_2": "x"}}, "level": 7.0})
+	_check(loaded.pantry.units["supply_1"] == most and loaded.pantry.units["supply_2"] == 0, "lo imposible se corrige")
+	state.money = 5000.0
+	_check(state.buy_area("area_10") and state.building.storage() > most and state.building.is_usable(), "ampliar la despensa da sitio")
+
+
+## En la jornada se gasta una unidad al llenar un puesto. Sin nada, se van; lo que sobra queda para mañana.
+func _test_pantry_day() -> void:
+	var building := _with_kitchen()
+	var pantry := Pantry.new(building.rules)
+	pantry.units["supply_1"] = 1
+	pantry.units["supply_2"] = 1
+	var keg := building.station_of("product_1")
+	var pot := building.station_of("product_2")
+	keg.servings_left = 3
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 2
+	var day := Day.new(building, rng, 1.0, 5, [_employee("job_2", 6), _employee("job_3", 6)], 0.0, {}, pantry)
+	_check(day.stocks[keg].left == 3, "el barril no amanece lleno")
+	var seconds := 0.0
+	while not day.is_finished and seconds < 1200.0:
+		day.step(0.02)
+		seconds += 0.02
+	_check(day.is_finished, "la jornada acaba aunque falte de todo")
+	_check(pantry.units["supply_1"] == 0 and pantry.used["supply_1"] == 1 and pantry.used["supply_2"] == 1, "cada llenado gasta una unidad")
+	var most := 3 + day.stocks[keg].most + day.stocks[pot].most
+	_check(day.served > 0 and day.served <= most, "no se sirve más de lo que había: %d de %d" % [day.served, most])
+	_check(day.missing.has("product_1") and day.missing.has("product_2"), "cuando no queda, se van")
+	_check(keg.servings_left == 0 and pot.servings_left == 0, "se apunta lo que queda")
+	day.clear()
+	pantry.units["supply_2"] = 1
+	day = Day.new(building, rng, 1.0, 5, [], 0.0, {}, pantry)
+	var told: Array[PlacedItem] = []
+	day.sold_out.connect(func(s: PlacedItem) -> void: told.append(s))
+	day.send_to_item(keg)
+	for i in 600:
+		day.step(0.02)
+	_check(told.size() == 1 and told[0] == keg and day.player.task == null, "al jugador se le avisa una vez")
+	day.player.task = pot
+	day.prepare(day.player, "product_2", 1.0)
+	_check(pantry.units["supply_2"] == 0, "se saca al empezar a guisar")
+	day.finish_now()
+	_check(pantry.units["supply_2"] == 1, "lo que no se llegó a guisar vuelve")
+	day = Day.new(building, rng, 1.0, 5)
+	_check(day.stocks[keg].left == day.stocks[keg].most, "sin despensa, el barril amanece lleno")
+	day.clear()
+
+
 ## Seis empleados trabajan a la vez: todos hacen algo y ninguno se queda atascado.
 func _test_big_team() -> void:
 	var rules := GameRules.from_file()
-	_check(int(rules.levels[6]["workers"]) == 6, "en el nivel 7 caben seis")
+	_check(int(rules.levels[7]["workers"]) == 6, "en el nivel 8 caben seis")
 	var team: Array[Employee] = []
 	for job: String in ["job_1", "job_1", "job_2", "job_2", "job_3", "job_3"]:
 		team.append(_employee(job, 5))
-	var day := _day_with(team, 1, 7)
+	var day := _day_with(team, 1, 8)
 	var still: Dictionary[Worker, float] = {}
 	var worst := 0.0
 	while not day.is_finished:

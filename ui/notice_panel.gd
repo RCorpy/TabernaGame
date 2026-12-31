@@ -1,6 +1,6 @@
 class_name NoticePanel
 extends PanelContainer
-## Un papel del tablón visto de cerca, con algo que aceptar: el pregonero, un encargo o las partidas.
+## Un papel del tablón visto de cerca, con algo que aceptar: el pregonero, la despensa, un encargo o las partidas.
 
 signal finished
 ## Se ha pagado o aceptado algo: hay que guardar.
@@ -10,6 +10,10 @@ signal slot_chosen(slot: int)
 signal restart_chosen
 
 const PHOTO := 130.0
+## Las filas de la despensa.
+const SUPPLY_PHOTO := 76.0
+const SUPPLY_WIDTH := 250.0
+const STEP_BUTTON := Vector2(76, 72)
 
 var _skin: GameSkin
 var _state: GameState
@@ -44,6 +48,58 @@ func open_publicity() -> void:
 				open_publicity()
 				changed.emit())
 		button.disabled = _state.money < cost
+
+
+## La despensa: lo que queda, lo que se gastó y botones para comprar. Lo comprado hoy se puede devolver.
+func open_pantry() -> void:
+	_start(_skin.text("pantry"))
+	var most := _state.building.storage()
+	for data in _state.rules.supplies:
+		var id: String = data["id"]
+		if _state.building.items.any(func(i: PlacedItem) -> bool: return i.kind == data["station"]):
+			_add_supply(id, most)
+	var cost := _state.restock_cost()
+	var button := _add_button(_skin.text("pantry_restock", {"cost": _money(cost)}), func() -> void:
+		_state.restock()
+		open_pantry()
+		changed.emit())
+	button.disabled = cost == 0.0 or _state.money < cost
+	_add_label(_skin.text("pantry_info"), 22)
+
+
+func _add_supply(id: String, most: int) -> void:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 14)
+	_lines.add_child(row)
+	row.add_child(Photos.frame(_photos.thing(id), Vector2(SUPPLY_PHOTO, SUPPLY_PHOTO)))
+	var about := _make_label("%s\n%s" % [_skin.name_of(id), _skin.text("pantry_used", {"count": _state.pantry.used[id]})], 23)
+	about.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	about.custom_minimum_size.x = SUPPLY_WIDTH
+	row.add_child(about)
+	var less := _step_button(row, "−", _state.return_supply.bind(id))
+	less.disabled = _state.pantry.bought[id] == 0
+	var count := _make_label("%d/%d" % [_state.pantry.units[id], most], 34)
+	count.custom_minimum_size.x = 76
+	if _state.pantry.units[id] == 0:
+		count.add_theme_color_override("font_color", _skin.color("danger").darkened(0.2))
+	row.add_child(count)
+	var cost: float = _state.rules.supply(id)["cost"]
+	var more := _step_button(row, "+ " + _skin.text("price", {"amount": roundi(cost)}), _state.buy_supply.bind(id))
+	more.custom_minimum_size.x = 120
+	more.disabled = _state.pantry.units[id] >= most or _state.money < cost
+
+
+func _step_button(row: Control, text: String, action: Callable) -> Button:
+	var button := Button.new()
+	button.text = text
+	button.custom_minimum_size = STEP_BUTTON
+	button.add_theme_font_size_override("font_size", 28)
+	button.pressed.connect(func() -> void:
+		action.call()
+		open_pantry()
+		changed.emit())
+	row.add_child(button)
+	return button
 
 
 ## Un encargo: qué piden, qué dan y qué se pierde si no llega.
@@ -110,8 +166,13 @@ func _add_button(text: String, action: Callable) -> Button:
 
 
 func _add_label(text: String, font_size := 26) -> void:
+	_lines.add_child(_make_label(text, font_size))
+
+
+func _make_label(text: String, font_size: int) -> Label:
 	var label := Label.new()
 	label.text = text
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	label.add_theme_font_size_override("font_size", font_size)
-	_lines.add_child(label)
+	return label

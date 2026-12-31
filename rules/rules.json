@@ -29,6 +29,7 @@
 		{"customers": 30, "arrival": 3.8, "seat_wait": 1, "stains": 2.0, "workers": 3, "decor": 11, "improve": 2, "unlock": "publicity", "next_reputation": 70},
 		{"customers": 50, "arrival": 2.8, "seat_wait": 0.5, "stains": 2.5, "workers": 4, "decor": 15, "improve": 4, "unlock": "request", "next_reputation": 74},
 		{"customers": 62, "arrival": 2.6, "seat_wait": 0.5, "stains": 2.8, "workers": 4, "decor": 20, "improve": 6, "unlock": "station_3", "next_reputation": 77},
+		{"customers": 68, "arrival": 2.4, "seat_wait": 0.5, "stains": 3.0, "workers": 4, "decor": 22, "improve": 7, "unlock": "pantry", "next_reputation": 78},
 		{"customers": 78, "arrival": 2.2, "seat_wait": 0.5, "stains": 3.2, "workers": 6, "decor": 25, "improve": 8, "unlock": "team"}
 	],
 	"ambience": {"base": 0.4, "dirt": 0.7},
@@ -63,6 +64,11 @@
 			{"servings": 18, "quality": 0.9, "speed": 1.5, "cost": 400}
 		]}
 	],
+	"supplies": [
+		{"id": "supply_1", "station": "station_1", "cost": 36},
+		{"id": "supply_2", "station": "station_2", "cost": 45},
+		{"id": "supply_3", "station": "station_3", "cost": 70}
+	],
 	"furniture": [
 		{"id": "furniture_1", "cost": 60, "size": [2, 2], "spots": [
 			{"position": [-1.5, 0], "look": [1, 0]},
@@ -79,7 +85,8 @@
 		{"id": "improver_4", "cost": 220, "level": 5, "improves": "job_2", "improve": 3, "size": [2, 2], "staff": true},
 		{"id": "crate", "size": [1, 1], "access": [0, 0], "reach": 3.2},
 		{"id": "counter_1", "size": [2, 4], "staff": true, "fixed": true},
-		{"id": "storage_1", "size": [2, 6], "staff": true, "fixed": true}
+		{"id": "storage_1", "size": [2, 6], "staff": true, "fixed": true, "storage": 4},
+		{"id": "storage_2", "size": [2, 2], "staff": true, "fixed": true, "storage": 4}
 	],
 	"jobs": [
 		{"id": "job_1", "task": "clean", "seconds": 2.0},
@@ -117,7 +124,10 @@
 				{"kind": "storage_1", "position": [-3, 12]}
 			]},
 			{"id": "area_8", "position": [-1, 0], "size": [1, 2], "cost": 250, "level": 5, "staff": true, "walled": true, "part_of": "area_5"},
-			{"id": "area_9", "position": [0, -1], "size": [2, 1], "cost": 500, "level": 6, "staff": true, "walled": true, "part_of": "area_5"}
+			{"id": "area_9", "position": [0, -1], "size": [2, 1], "cost": 500, "level": 6, "staff": true, "walled": true, "part_of": "area_5"},
+			{"id": "area_10", "position": [-1, 4], "size": [1, 1], "cost": 300, "level": 7, "staff": true, "part_of": "area_7", "items": [
+				{"kind": "storage_2", "position": [-2.5, 18.5]}
+			]}
 		],
 		"land_costs": [120, 220, 360],
 		"start_areas": ["area_1", "area_2", "area_7"],
