@@ -268,9 +268,6 @@ Propuesta, por confirmar:
   - Esta taberna llega hasta el nivel 10, con 8 empleados como mucho. Con más no se ve qué hace cada uno y el móvil sufre.
   - En el 11 se compra otra propiedad, más grande. Nada se pierde: la primera sigue abierta sola y da oro cada día.
 - **Sonido:** al final, cuando esté todo lo demás. No es jugabilidad. Con un papel para el volumen y el idioma.
-- **Salvavidas de la despensa:** sin oro y sin nada que vender, la partida se queda atascada. Vender muebles ayuda, pero no lo arregla
-  siempre. Dicho por el usuario: hará falta algo que lo evite, o quizá un «game over». Por decidir. Propuesta: que el proveedor
-  fíe lo justo para un día y se lo cobre al siguiente.
 
 ## Despensa
 
@@ -287,6 +284,11 @@ Se abre en el nivel 7. Hasta entonces es gratis e infinita, y solo se ve.
 - **A mitad del día no se puede comprar.** Si algo se acaba, quien lo quería se va enfadado, y los que vengan a por ello también.
 - Los puestos guardan sus raciones de un día a otro. El primer día la despensa se regala llena.
 - Caben 4 de cada cosa. La esquina de delante la amplía a 8, por 300.
+- **Si te arruinas:** sin raciones, sin despensa y sin oro para una sola unidad, un papiro cuenta que la cosecha ha sido abundante y te
+  regalan un barril de cerveza y comida para un puchero (`gift`, en `supplies`). Sin deudas y sin «game over», y las veces que haga falta.
+  Simulado: con hasta cuatro empleados basta un regalo para volver a crecer. Con seis muy hábiles (267 al día de sueldos) no se sale:
+  hay que despedir a alguien. Es el castigo por gestionar mal, y el papiro lo insinúa: «Quizás tengas demasiados empleados» sale si los
+  sueldos de un día pasan de lo que vale lo regalado.
 - Simulado: se gastan de 200 a 270 al día, cerca de la cuarta parte de lo que se gana. El oro ya no se acumula tan deprisa.
 - Las compras van en `supplies`, en `rules.json`, y lo que cabe, en `storage`, en cada mueble de la despensa.
 

@@ -111,7 +111,10 @@
 		"pantry_restock": "Restock yesterday's: {cost}",
 		"pantry_info": "Each unit fills its barrel or cauldron once.",
 		"sold_out": "None left!",
-		"build_storage": "A bigger pantry: room for {count} more of each."
+		"build_storage": "A bigger pantry: room for {count} more of each.",
+		"gift_title": "Out of money, not out of luck",
+		"gift": "You have run out of money, but not out of luck.\nThis year's harvest was plentiful, and you have been given a barrel of beer and food for one stew.",
+		"gift_staff": "Maybe you have too many employees."
 	},
 	"names": {
 		"product_1": "Mug of beer",

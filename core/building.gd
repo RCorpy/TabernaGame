@@ -234,6 +234,13 @@ func quality(station: PlacedItem, level: int) -> float:
 	return float(level_data(station)["quality"]) + improvement(rules.job_of_station(station.kind), level)
 
 
+## True si en ese puesto quedan raciones de ayer, o va a empezar el día lleno.
+func has_servings(station: PlacedItem) -> bool:
+	if station.servings_left < 0:
+		return rules.kind(station.kind).get("batch", {}).get("starts_full", false)
+	return station.servings_left > 0
+
+
 ## Las unidades de cada cosa que caben en la despensa.
 func storage() -> int:
 	var total := 0

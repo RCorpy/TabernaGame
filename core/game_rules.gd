@@ -49,6 +49,7 @@ var improvement: float = 0.0
 ## Cada cuántos segundos andando deja un cliente una mancha, y con cuántas está todo sucio.
 var stains: Dictionary = {}
 ## Lo que se compra para la despensa: cada unidad llena una vez su puesto ("station"). Ver Pantry.
+## "gift" son las que se regalan a quien se queda sin nada. Ver GameState.take_gift.
 var supplies: Array[Dictionary] = []
 var player: Dictionary = {}
 ## La parcela y sus zonas. En una zona, "level" es el nivel del local que pide, "items" lo que trae puesto

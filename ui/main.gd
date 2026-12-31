@@ -113,10 +113,23 @@ func _ready() -> void:
 
 ## El dinero se sigue viendo, porque aquí se gasta.
 func _open_board() -> void:
+	if _state.is_ruined():
+		_show_gift()
+		return
 	_page.hide()
 	_money_panel.show()
 	_day_panel.hide()
 	_board.open()
+
+
+## Quien se queda sin oro y sin nada que servir recibe algo para volver a empezar.
+func _show_gift() -> void:
+	_state.take_gift()
+	_save()
+	var text := _skin.text("gift")
+	if _state.has_too_many_employees():
+		text += "\n" + _skin.text("gift_staff")
+	_page.show_text(_skin.text("gift_title"), text, _skin.text("to_board"), _photos.thing(_rules.supplies[0]["id"]))
 
 
 ## Con un candidato enseña su currículum; con null, los que ya están, que ocupan todo el ancho.

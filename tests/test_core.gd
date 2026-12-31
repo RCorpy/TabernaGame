@@ -9,7 +9,7 @@ func _initialize() -> void:
 		_test_rules, _test_skins_are_complete, _test_same_rules_other_skin, _test_skin_per_export, _test_save,
 		_test_room, _test_building, _test_shopping, _test_kitchen, _test_queue, _test_opinion, _test_crowd, _test_stock, _test_decoration,
 		_test_levels, _test_employees, _test_orders, _test_world_without_models,
-		_test_counter, _test_cleaning, _test_help, _test_chosen_customer, _test_last_day, _test_two_stations, _test_close_early, _test_unlocks, _test_offers, _test_second_drink, _test_deliveries, _test_improvers, _test_quality_price, _test_big_team, _test_pantry, _test_pantry_day, _test_bigger_kitchen, _test_staff_idle, _test_sell, _test_speed_skill, _test_waiting_spot, _test_no_seat, _test_skill_quality, _test_slots, _test_missing_product, _test_request, _test_publicity, _test_jobs, _test_day,
+		_test_counter, _test_cleaning, _test_help, _test_chosen_customer, _test_last_day, _test_two_stations, _test_close_early, _test_unlocks, _test_offers, _test_second_drink, _test_deliveries, _test_improvers, _test_quality_price, _test_big_team, _test_pantry, _test_pantry_day, _test_gift, _test_bigger_kitchen, _test_staff_idle, _test_sell, _test_speed_skill, _test_waiting_spot, _test_no_seat, _test_skill_quality, _test_slots, _test_missing_product, _test_request, _test_publicity, _test_jobs, _test_day,
 	]
 	# Con «-- 0 4» hace solo la primera de cuatro partes, para lanzar las cuatro a la vez.
 	var args := OS.get_cmdline_user_args()
@@ -901,6 +901,35 @@ func _test_pantry() -> void:
 	_check(loaded.pantry.units["supply_1"] == most and loaded.pantry.units["supply_2"] == 0, "lo imposible se corrige")
 	state.money = 5000.0
 	_check(state.buy_area("area_10") and state.building.storage() > most and state.building.is_usable(), "ampliar la despensa da sitio")
+
+
+## Solo recibe el regalo quien no tiene nada que servir ni con qué comprarlo.
+func _test_gift() -> void:
+	var state := GameState.new(GameRules.from_file())
+	state.money = 5000.0
+	state.level = 7
+	state.buy_area("area_5")
+	var stations: Array = state.rules.supplies.map(func(s: Dictionary) -> PlacedItem: return state.building.items.filter(func(i: PlacedItem) -> bool: return i.kind == s["station"]).pop_back())
+	state.money = 0.0
+	state.pantry.fill(0)
+	_check(not state.is_ruined(), "con el barril lleno aún se puede vender")
+	for station: PlacedItem in stations:
+		if station != null:
+			station.servings_left = 0
+	_check(state.is_ruined(), "sin oro, sin raciones y sin despensa no se puede seguir")
+	state.money = 36.0
+	_check(not state.is_ruined(), "con oro para un barril, sí")
+	state.money = 35.0
+	state.take_gift()
+	_check(not state.is_ruined() and state.pantry.units["supply_1"] == 1 and state.pantry.units["supply_2"] == 1, "se regala cerveza y comida")
+	_check(state.pantry.units["supply_3"] == 0 and state.money == 35.0 and not state.return_supply("supply_1"), "ni oro, ni deudas, ni se puede vender")
+	_check(not state.has_too_many_employees(), "sin empleados no se avisa")
+	for i in 6:
+		state.employees.append(_employee("job_2", 10))
+	_check(state.has_too_many_employees(), "con sueldos mayores que el regalo, sí")
+	state.pantry.fill(0)
+	state.level = 6
+	_check(not state.is_ruined(), "antes de la despensa no hace falta")
 
 
 ## En la jornada se gasta una unidad al llenar un puesto. Sin nada, se van; lo que sobra queda para mañana.

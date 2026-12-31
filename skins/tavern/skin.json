@@ -129,7 +129,10 @@
 		"pantry_restock": "Reponer lo de ayer: {cost}",
 		"pantry_info": "Cada unidad llena una vez su barril o caldero.",
 		"sold_out": "¡No queda!",
-		"build_storage": "La despensa crece: caben {count} más de cada cosa."
+		"build_storage": "La despensa crece: caben {count} más de cada cosa.",
+		"gift_title": "Sin dinero, pero con suerte",
+		"gift": "Te has quedado sin dinero, pero no sin suerte.\nLa cosecha de este año ha sido abundante, y te han regalado un barril de cerveza y comida para hacer un puchero.",
+		"gift_staff": "Quizás tengas demasiados empleados."
 	},
 	"names": {
 		"product_1": "Jarra de cerveza",

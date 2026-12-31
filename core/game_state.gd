@@ -153,6 +153,36 @@ func restock() -> void:
 			buy_supply(id)
 
 
+## True si no queda nada que servir ni oro para comprarlo: así no se podría seguir.
+func is_ruined() -> bool:
+	if active_pantry() == null:
+		return false
+	for item in building.items:
+		var id := rules.supply_of(item.kind)
+		if not id.is_empty() and (building.has_servings(item) or pantry.units[id] > 0 or money >= float(rules.supply(id)["cost"])):
+			return false
+	return true
+
+
+## El regalo de quien se arruina: lo justo para un día. No se debe nada.
+func take_gift() -> void:
+	for data in rules.supplies:
+		if building.items.any(func(i: PlacedItem) -> bool: return i.kind == data["station"]):
+			pantry.units[data["id"]] += int(data.get("gift", 0))
+
+
+## True si los sueldos de un día se llevan más de lo que vale el regalo: con tanta gente no se sale de la ruina.
+func has_too_many_employees() -> bool:
+	var value := 0.0
+	for data in rules.supplies:
+		for item in building.items:
+			if item.kind == data["station"]:
+				var servings := float(building.level_data(item)["servings"])
+				value += float(data.get("gift", 0)) * servings * float(rules.product_of(item.kind)["price"])
+				break
+	return wages() > value
+
+
 func max_employees() -> int:
 	return int(rules.levels[level - 1]["workers"])
 

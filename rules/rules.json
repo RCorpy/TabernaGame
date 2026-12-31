@@ -65,8 +65,8 @@
 		]}
 	],
 	"supplies": [
-		{"id": "supply_1", "station": "station_1", "cost": 36},
-		{"id": "supply_2", "station": "station_2", "cost": 45},
+		{"id": "supply_1", "station": "station_1", "cost": 36, "gift": 1},
+		{"id": "supply_2", "station": "station_2", "cost": 45, "gift": 1},
 		{"id": "supply_3", "station": "station_3", "cost": 70}
 	],
 	"furniture": [
