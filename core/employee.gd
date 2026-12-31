@@ -2,14 +2,22 @@ class_name Employee
 extends RefCounted
 ## Alguien contratado, o que se ofrece. Esto es lo que se guarda; en la jornada lo mueve un Worker.
 
+## La habilidad de andar deprisa. No es de ningún trabajo: vale para todos.
+const SPEED := "speed"
+
 ## Número para elegir su nombre y su aspecto. El motor no sabe cuáles son.
 var variant: int = 0
-## Trabajo -> lo bien que se le da, desde 1. Solo cambia lo rápido que lo hace.
+## Trabajo, o SPEED -> lo bien que se le da, desde 1. Cambia lo rápido que lo hace y la calidad de lo que prepara.
 var skills: Dictionary[String, int] = {}
 ## Trabajo -> tareas hechas desde la última mejora en él.
 var experience: Dictionary[String, int] = {}
 ## El trabajo que tiene asignado. Es lo primero que atiende.
 var job: String
+
+
+## Los trabajos que sabe hacer: todas sus habilidades menos la velocidad.
+func jobs() -> Array:
+	return skills.keys().filter(func(id: String) -> bool: return id != SPEED)
 
 
 ## Lo que valen todas sus habilidades juntas: de ahí sale su sueldo.
@@ -21,7 +29,7 @@ func total_skill() -> int:
 
 
 ## El trabajo que mejor se le da, de todos o de esa lista.
-func best_job(options: Array = skills.keys()) -> String:
+func best_job(options: Array = jobs()) -> String:
 	var best := ""
 	for id: String in options:
 		if best.is_empty() or skills[id] > skills[best]:
@@ -29,9 +37,14 @@ func best_job(options: Array = skills.keys()) -> String:
 	return best
 
 
-## Lo rápido que hace un trabajo. 1 es como el jugador.
+## Lo rápido que hace un trabajo o, con SPEED, que anda.
 func pace(rules: GameRules, in_job: String) -> float:
 	return float(rules.staff["pace"]) + float(rules.staff["pace_per_skill"]) * skills.get(in_job, 1)
+
+
+## Lo que suma a la calidad de lo que prepara en un trabajo.
+func quality_bonus(rules: GameRules, in_job: String) -> float:
+	return float(rules.staff["quality_per_skill"]) * skills.get(in_job, 1)
 
 
 static func random(rules: GameRules, rng: RandomNumberGenerator, new_variant: int) -> Employee:
@@ -40,6 +53,8 @@ static func random(rules: GameRules, rng: RandomNumberGenerator, new_variant: in
 	for data in rules.jobs:
 		employee.skills[data["id"]] = rng.randi_range(1, int(rules.staff["start_skill_max"]))
 		employee.experience[data["id"]] = 0
+	employee.skills[SPEED] = rng.randi_range(1, int(rules.staff["start_skill_max"]))
+	employee.experience[SPEED] = 0
 	employee.job = employee.best_job()
 	return employee
 
@@ -59,8 +74,12 @@ static func from_data(rules: GameRules, data: Variant) -> Employee:
 		var id: String = item["id"]
 		employee.skills[id] = clampi(_int(data["skills"].get(id)), 1, int(rules.staff["skill_max"]))
 		employee.experience[id] = maxi(_int(done.get(id)) if done is Dictionary else 0, 0)
+	# De antes de que hubiera velocidad: anda como hacía su mejor trabajo.
+	var fast: Variant = data["skills"].get(SPEED)
+	employee.skills[SPEED] = clampi(_int(fast), 1, int(rules.staff["skill_max"])) if fast != null else employee.skills[employee.best_job()]
+	employee.experience[SPEED] = maxi(_int(done.get(SPEED)) if done is Dictionary else 0, 0)
 	employee.job = str(data.get("job"))
-	if not employee.skills.has(employee.job):
+	if not employee.jobs().has(employee.job):
 		employee.job = employee.best_job()
 	return employee
 

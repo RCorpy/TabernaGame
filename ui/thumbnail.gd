@@ -1,8 +1,9 @@
 class_name Thumbnail
 extends SubViewport
-## La foto de un objeto de la skin, para un botón. Se dibuja una sola vez.
+## La foto de un objeto de la skin, para un botón. Solo se dibuja al crearse.
 
 const SIZE := 160
+const WARM_UP := 3
 
 
 ## image() da la foto. El nodo tiene que seguir en la escena mientras se use.
@@ -28,6 +29,13 @@ func _init(model: Node3D) -> void:
 	camera.size = box.size.length() * 0.78
 	camera.position = box.get_center() + camera.basis.z * 20.0
 	add_child(camera)
+
+
+# Se repite unos fotogramas: en el primero, el esqueleto aún puede estar con los brazos en cruz.
+func _ready() -> void:
+	for i in WARM_UP:
+		await get_tree().process_frame
+		render_target_update_mode = SubViewport.UPDATE_ONCE
 
 
 func image() -> Texture2D:

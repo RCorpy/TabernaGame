@@ -1,6 +1,6 @@
 class_name BuildMode
 extends PanelContainer
-## Reformar el local entre jornadas: mover y girar muebles, comprar mesas y zonas, y mejorar puestos.
+## Reformar el local entre jornadas: mover, girar y vender muebles, comprar mesas y zonas, y mejorar puestos.
 
 signal finished
 ## Se ha gastado dinero.
@@ -19,12 +19,18 @@ const ICON_TURN := preload("res://ui/icons/turn.svg")
 const ICON_DONE := preload("res://ui/icons/done.svg")
 const ICON_BACK := preload("res://ui/icons/back.svg")
 const ICON_UPGRADE := preload("res://ui/icons/upgrade.svg")
+const ICON_SELL := preload("res://ui/icons/sell.svg")
+const ICON_CANCEL := preload("res://ui/icons/dismiss.svg")
 const ICON_EXPAND := preload("res://ui/icons/expand.svg")
 
 var _skin: GameSkin
 var _world: WorldView
 var _state: GameState
 var _selected: PlacedItem
+## Lo que se acaba de comprar, mientras sigue elegido: se puede cancelar sin perder dinero.
+var _new_item: PlacedItem
+## True si se ha tocado vender una vez. A la segunda se vende.
+var _selling := false
 ## True mientras se elige qué zona comprar. Solo entonces hay carteles, para no tapar los muebles.
 var _expanding := false
 var _expand_button: Button
@@ -49,6 +55,7 @@ var _old_position := Vector2.ZERO
 
 @onready var _label: Label = %BuildLabel
 @onready var _turn_button: Button = %TurnButton
+@onready var _sell_button: Button = %SellButton
 @onready var _done_button: Button = %DoneButton
 @onready var _buy_button: Button = %BuyButton
 @onready var _shop: ScrollContainer = %Shop
@@ -62,6 +69,7 @@ func setup(skin: GameSkin, world: WorldView, state: GameState) -> void:
 	_state = state
 	_turn_button.icon = ICON_TURN
 	_turn_button.pressed.connect(_turn)
+	_sell_button.pressed.connect(_sell)
 	_done_button.pressed.connect(_go_back)
 	_buy_button.pressed.connect(_buy)
 	_make_shop()
@@ -101,6 +109,7 @@ func start_drag(at: Vector2) -> void:
 	_select(item)
 	if _state.building.is_fixed(item):
 		return
+	_selling = false
 	_moving = true
 	_old_position = item.position
 	_grab = item.position - _world.ground_at(at)
@@ -128,6 +137,7 @@ func end_drag() -> void:
 func _turn() -> void:
 	if _selected == null:
 		return
+	_selling = false
 	_selected.turn = (_selected.turn + 1) % 4
 	var problem := _problem()
 	if not problem.is_empty():
@@ -145,6 +155,9 @@ func _problem() -> String:
 
 
 func _select(item: PlacedItem) -> void:
+	if item != _new_item:
+		_new_item = null
+	_selling = false
 	_selected = item
 	_area = ""
 	_refresh("")
@@ -163,7 +176,10 @@ func _refresh(problem: String) -> void:
 	_done_button.icon = ICON_BACK if _expanding else ICON_DONE
 	_buy_button.visible = can_buy
 	_turn_button.visible = _selected != null and not _state.building.is_fixed(_selected)
-	var text := _skin.text("build_info", {"decoration": roundi(_state.building.decoration() * 100.0)})
+	_refresh_sell()
+	var text := _skin.text("build_info", {
+		"decoration": roundi(_state.building.decoration() * 100.0), "seats": _state.building.seat_count(),
+	})
 	if not _area.is_empty():
 		_world.highlight([_state.building.area_rect(_area).grow(-0.4)] as Array[Rect2])
 		text = _area_text()
@@ -222,8 +238,35 @@ func _refresh_price() -> void:
 	_buy_button.text = _skin.text("build_max") if cost == INF else _price(cost)
 
 
+func _refresh_sell() -> void:
+	_sell_button.visible = _selected != null and _state.building.can_sell(_selected)
+	if not _sell_button.visible:
+		return
+	var is_new := _selected == _new_item
+	_sell_button.icon = ICON_CANCEL if is_new else ICON_SELL
+	_sell_button.text = _skin.text("sell_price", {"amount": roundi(_state.sell_price(_selected, is_new))})
+	_sell_button.modulate = _skin.color("danger") if _selling else Color.WHITE
+
+
+## Lo recién comprado se cancela al momento. Lo demás se vende por menos, y pide un segundo toque.
+func _sell() -> void:
+	var is_new := _selected == _new_item
+	if not is_new and not _selling:
+		_selling = true
+		_refresh(_skin.text("build_sell_sure", {"name": _skin.name_of(_selected.kind)}))
+		return
+	var item := _selected
+	if _state.sell(item, is_new):
+		_world.remove_item(item)
+	_select(null)
+	bought.emit()
+
+
 func _buy() -> void:
 	if _is_upgrade():
+		# Lo mejorado ya es definitivo.
+		_new_item = null
+		_selling = false
 		_state.buy_upgrade(_selected)
 		_refresh("")
 	elif _state.buy_area(_area):
@@ -245,6 +288,7 @@ func _buy_item(kind: String) -> void:
 		_refresh(_skin.text("build_full"))
 		return
 	_world.add_item(item)
+	_new_item = item
 	if _state.rules.kind(kind).has("area"):
 		_show_station(item)
 	else:

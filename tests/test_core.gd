@@ -9,7 +9,7 @@ func _initialize() -> void:
 		_test_rules, _test_skins_are_complete, _test_same_rules_other_skin, _test_skin_per_export, _test_save,
 		_test_room, _test_building, _test_shopping, _test_kitchen, _test_queue, _test_opinion, _test_crowd, _test_stock, _test_decoration,
 		_test_levels, _test_employees, _test_orders, _test_world_without_models,
-		_test_counter, _test_cleaning, _test_help, _test_chosen_customer, _test_last_day, _test_two_stations, _test_close_early, _test_unlocks, _test_offers, _test_missing_product, _test_request, _test_publicity, _test_jobs, _test_day,
+		_test_counter, _test_cleaning, _test_help, _test_chosen_customer, _test_last_day, _test_two_stations, _test_close_early, _test_unlocks, _test_offers, _test_sell, _test_speed_skill, _test_waiting_spot, _test_no_seat, _test_skill_quality, _test_slots, _test_missing_product, _test_request, _test_publicity, _test_jobs, _test_day,
 	]
 	# Con «-- 0 4» hace solo la primera de cuatro partes, para lanzar las cuatro a la vez.
 	var args := OS.get_cmdline_user_args()
@@ -252,7 +252,7 @@ func _test_shopping() -> void:
 	_check(state.buy_upgrade(keg) and keg.level == 2 and state.money < before, "mejorar un puesto cuesta")
 	_check(state.building.upgrade_cost(state.building.items[0]) == INF, "lo que no tiene niveles no se mejora")
 	state.reputation = 0.55
-	state.level = 2
+	state.level = 4
 	state.streak = 1
 	# Guardar y cargar, pasando por texto como en el archivo.
 	var saved: Dictionary = JSON.parse_string(JSON.stringify(state.to_data()))
@@ -367,16 +367,20 @@ func _test_decoration() -> void:
 func _test_levels() -> void:
 	var state := GameState.new(GameRules.from_file())
 	# Los primeros, en cuanto se llega a la fama que piden.
-	while state.next_reputation() > 0:
+	while state.level_days() == 1:
 		var level := state.level
 		var goal := state.next_reputation() / 100.0
 		_check(not state.end_day(0, goal - 0.01, 1.0), "sin fama suficiente no se sube del %d" % level)
 		_check(state.end_day(0, goal, 0.0) and state.level == level + 1, "con la fama del nivel %d se sube ese mismo día" % level)
-	_check(state.level == 4, "los tres primeros niveles se suben por fama")
-	var good := state.next_grade() / 100.0
-	_check(not state.end_day(0, 0.3, good) and not state.end_day(0, 0.3, good), "dos días buenos no bastan")
-	_check(not state.end_day(0, 0.3, good - 0.01) and state.streak == 0, "un día malo pone la cuenta a cero")
-	_check(not state.end_day(0, 0.3, good) and not state.end_day(0, 0.3, good) and state.end_day(0, 0.3, good), "tres seguidos suben de nivel")
+	_check(state.level == 4, "los tres primeros niveles se suben el mismo día")
+	# Cuenta la fama con la que se acaba, aunque la nota del día haya sido mala.
+	var good := state.next_reputation() / 100.0
+	_check(not state.end_day(0, good, 0.0) and not state.end_day(0, good, 0.0), "dos días no bastan")
+	_check(not state.end_day(0, good - 0.01, 1.0) and state.streak == 0, "acabar con menos fama pone la cuenta a cero")
+	_check(not state.end_day(0, good, 0.0) and not state.end_day(0, good, 0.0), "se vuelve a contar")
+	state.end_day(0, good, GameState.NO_GRADE)
+	_check(state.level == 4 and state.streak == 2, "un día vacío ni suma ni corta")
+	_check(state.end_day(0, good, 0.0), "tres seguidos suben de nivel")
 	state.end_day(0, 0.0, 0.0)
 	_check(state.level == 5, "el nivel no baja")
 	for i in 50:
@@ -653,7 +657,7 @@ func _test_missing_product() -> void:
 		for i in 20000:
 			day.step(0.02)
 			for customer in day.customers:
-				if customer.wants_missing:
+				if customer.missing == "product_2":
 					seen = true
 					_check(customer.spot == null and customer.counter == null, "no ocupa sitio")
 			if day.is_finished:
@@ -666,6 +670,128 @@ func _test_missing_product() -> void:
 		full.step(0.02)
 	_check(full.missing.is_empty(), "con cocina nadie se va por eso")
 	full.clear()
+
+
+## Quien no encuentra mesa se va enfadado: con más mesas hay más fama y mejor nota.
+func _test_no_seat() -> void:
+	var results: Array[Day] = []
+	for tables: int in [0, 4]:
+		var building := _with_kitchen()
+		building.add_area("area_3")
+		building.add_area("area_4")
+		for i in tables:
+			_check(building.place_new("furniture_1", Vector2(14, 6)) != null, "caben más mesas")
+		_check(building.seat_count() == 4 + tables * 2, "cuenta los asientos")
+		var rng := RandomNumberGenerator.new()
+		rng.seed = 3
+		var day := Day.new(building, rng, 0.8, 5, [_employee("job_2", 10), _employee("job_3", 10), _employee("job_1", 10)] as Array[Employee])
+		for i in 40000:
+			day.step(0.02)
+			if day.is_finished:
+				break
+		_check(day.is_finished and day.without_seat <= day.turned_away, "los que se van sin mesa salen en «Sin sitio»")
+		results.append(day)
+		day.clear()
+	_check(results[0].without_seat > results[1].without_seat, "con más mesas se van menos: %d y %d" % [results[0].without_seat, results[1].without_seat])
+	_check(results[0].reputation < results[1].reputation and results[0].grade() < results[1].grade(), "y hay más fama y mejor nota")
+
+
+## Más habilidad da más calidad, sin pasar del máximo. El jugador no suma.
+func _test_skill_quality() -> void:
+	var qualities: Array[float] = []
+	for skill: int in [1, 10]:
+		var day := _day_with([_employee("job_3", skill)], 1)
+		var station := day.building.station_of("product_2")
+		var cook := day.workers[0]
+		cook.start_job(day.rules)
+		cook.task = station
+		day.stocks[station].left = 1
+		day.prepare(cook, "product_2", 100.0)
+		qualities.append(cook.quality)
+		day.clear()
+	var base: float = GameRules.from_file().kind("station_2")["levels"][0]["quality"]
+	_check(base < qualities[0] and qualities[0] < qualities[1] and qualities[1] <= 1.0, "la habilidad sube la calidad %s" % [qualities])
+
+
+## Cada hueco es otra partida, y elegir uno no toca los demás.
+func _test_slots() -> void:
+	var base := "user://test_slots/game.json"
+	for file: String in ["game.json", "game_2.json", "game_3.json", "game_slot.json"]:
+		SaveFile.delete("user://test_slots/" + file)
+	var slots := SaveSlots.new(base)
+	_check(slots.current == 1 and slots.path() == base, "se empieza en el primero, con el archivo de siempre")
+	SaveFile.write(slots.path(), {"day": 30})
+	slots.choose(2)
+	_check(slots.read(2).is_empty(), "el otro está vacío")
+	SaveFile.write(slots.path(), {"day": 1})
+	var again := SaveSlots.new(base)
+	_check(again.current == 2 and again.read(1)["day"] == 30 and again.read(2)["day"] == 1, "se recuerda cuál es y no se mezclan")
+	SaveFile.delete(again.path())
+	_check(again.read(2).is_empty() and again.read(1)["day"] == 30, "borrar uno no toca los demás")
+	for file: String in ["game.json", "game_slot.json"]:
+		SaveFile.delete("user://test_slots/" + file)
+
+
+## Vender devuelve una parte, y cancelar lo recién comprado, todo. Siempre queda una mesa.
+func _test_sell() -> void:
+	var state := GameState.new(GameRules.from_file())
+	state.money = 1000.0
+	state.level = 4
+	var decor := state.buy_item("decor_1", Vector2(9, 9))
+	_check(state.sell(decor, true) and state.money == 1000.0 and not state.building.items.has(decor), "cancelar devuelve todo")
+	decor = state.buy_item("decor_1", Vector2(9, 9))
+	_check(state.sell(decor) and state.money == 1000.0 - 40.0 * (1.0 - state.rules.resale), "vender devuelve una parte")
+	_check(not state.sell(state.building.station_of("product_1")), "el barril no se vende")
+	var tables := state.building.items.filter(func(i: PlacedItem) -> bool: return i.kind == "furniture_1")
+	_check(state.sell(tables[0]) and not state.sell(tables[1]), "se queda la última mesa")
+	state.buy_area("area_5")
+	var first := state.building.station_of("product_2")
+	_check(not state.sell(first), "el único caldero no se vende")
+	var second := state.buy_item("station_2", Vector2(3, 5))
+	state.buy_upgrade(second)
+	_check(state.sell_price(second) == roundf((150.0 + 80.0) * state.rules.resale) and state.sell(first), "con dos, sí, y las mejoras cuentan")
+	var loaded := GameState.new(state.rules)
+	loaded.restore(JSON.parse_string(JSON.stringify(state.to_data())))
+	_check(JSON.stringify(loaded.to_data()) == JSON.stringify(state.to_data()), "sin una de las mesas del principio, se carga igual")
+
+
+## La velocidad hace andar más deprisa, sin tocar el trabajo, y no se confunde con uno.
+func _test_speed_skill() -> void:
+	var rules := GameRules.from_file()
+	var walkers: Array[Worker] = []
+	for speed: int in [1, 10]:
+		var employee := Employee.from_data(rules, {"skills": {"job_1": 3, "speed": speed}, "job": "speed"})
+		_check(employee.job == "job_1" and not employee.jobs().has("speed") and employee.best_job() == "job_1", "la velocidad no es un trabajo")
+		var worker := Worker.new(rules.staff, Vector2.ZERO)
+		worker.employee = employee
+		worker.start_job(rules)
+		worker.finish_task()
+		_check(employee.experience["speed"] == 1 and employee.experience["job_1"] == 1, "se practica con cualquier tarea")
+		walkers.append(worker)
+	_check(walkers[1].speed > walkers[0].speed * 1.5 and walkers[0].pace == walkers[1].pace, "solo cambia lo que tarda en andar")
+	_check(Employee.from_data(rules, {"skills": {"job_1": 2, "job_3": 4}}).skills["speed"] == 4, "quien ya estaba no se vuelve lento")
+
+
+## Tocar una mesa sirve a quien quiera lo que se lleva o, si no, al que más prisa tenga.
+func _test_waiting_spot() -> void:
+	var day := _day_with([], 1)
+	var table := day.building.items.filter(func(i: PlacedItem) -> bool: return i.kind == "furniture_1")[0] as PlacedItem
+	_check(day.waiting_spot(table) == null, "una mesa vacía no manda a nadie")
+	var seats := day.building.seats(table)
+	for i in 2:
+		var customer := Customer.new()
+		customer.state = Customer.State.WAITING
+		customer.product = ["product_1", "product_2"][i]
+		customer.time_left = [5.0, 20.0][i]
+		for spot in day.spots:
+			if spot.position == seats[i]["position"]:
+				customer.spot = spot
+				spot.customer = customer
+		day.customers.append(customer)
+	_check(day.waiting_spot(table) == day.customers[0].spot, "con las manos vacías, al que más prisa tiene")
+	day.player.carrying.assign(["product_2"])
+	_check(day.waiting_spot(table) == day.customers[1].spot, "llevando algo, a quien lo quiere")
+	day.clear()
 
 
 ## La hoja del último día se guarda, para volver a verla en el tablón.

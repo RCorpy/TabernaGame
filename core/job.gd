@@ -23,7 +23,7 @@ static func _choose(day: Day, worker: Worker) -> void:
 	var own := worker.employee.job
 	if _find_task(day, worker, own) or _refill(day, worker, own):
 		return
-	var others: Array = worker.employee.skills.keys()
+	var others: Array = worker.employee.jobs()
 	others.erase(own)
 	others.sort_custom(func(a: String, b: String) -> bool: return worker.employee.skills[a] > worker.employee.skills[b])
 	for job: String in others:

@@ -37,6 +37,8 @@ Qué está decidido y qué no: `docs/DISENO.md`. No programar mecánicas que sig
 - En `models`, de `skin.json`, cada cosa es una lista de piezas. Los personajes de una skin comparten esqueleto y animaciones.
 - Los modelos salen de los zip de KayKit. Copiar solo los que se usan, con su `.bin` y su textura, y apuntarlos en `skins/tavern/CREDITS.md`.
 - `core/game_state.gd` es la partida: dinero, día y edificio. Compra y se guarda. Al cargar se valida todo.
+- `Employee.SPEED` es una habilidad, pero no un trabajo: para recorrer trabajos, `employee.jobs()`, no `skills.keys()`.
+- `core/save_slots.gd` son los tres huecos de partida. El 1 es el archivo de siempre.
 - `core/opinion.gd` calcula la satisfacción, la reputación y la propina. Los pesos van en `opinion`, en `rules.json`.
 - Un mueble con `cost` sale en la tienda, y con `decor` suma ambiente. Basta con añadirlo a `furniture` y a las skins.
 - `core/employee.gd` es un contratado (se guarda) y `core/worker.gd`, quien se mueve en la jornada. Cada trabajo, en `core/job.gd`; sus números, en `jobs` y `staff`.

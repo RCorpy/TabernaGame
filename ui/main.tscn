@@ -156,6 +156,14 @@ theme_override_constants/icon_max_width = 60
 theme_override_font_sizes/font_size = 34
 icon_alignment = 1
 
+[node name="SellButton" type="Button" parent="Margin/BuildMode/Line"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(190, 110)
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_constants/icon_max_width = 54
+theme_override_font_sizes/font_size = 34
+
 [node name="BuyButton" type="Button" parent="Margin/BuildMode/Line"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(230, 110)
@@ -195,6 +203,13 @@ layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 16
 alignment = 2
+
+[node name="BoardSlots" type="Button" parent="Margin/BoardPanel/Top"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(210, 88)
+theme_type_variation = &"SignButton"
+layout_mode = 2
+theme_override_font_sizes/font_size = 26
 
 [node name="BoardOpen" type="Button" parent="Margin/BoardPanel/Top"]
 unique_name_in_owner = true

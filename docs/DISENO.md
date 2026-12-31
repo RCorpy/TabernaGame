@@ -63,13 +63,14 @@ Propuestas, sin decidir:
 
 - Cada cliente se va con una satisfacción: la media de sus notas, según los pesos de `opinion`, en `rules.json`.
   - **Rapidez** (4): perfecta hasta 5 segundos y baja hasta 0 cuando está a punto de irse.
-  - **Calidad** (3): el nivel del barril o de la cocina. Mejorarlos también los hace más rápidos.
+  - **Calidad** (3): el nivel del barril o del caldero (40, 60 y 80 %) más 2,5 por cada punto de habilidad de quien
+    prepara. El jugador no suma, así que el máximo solo se alcanza con buenos empleados.
   - **Ambiente** (3): decoración y suelo juntos. Sin decorar es un 40 %; cada adorno lo sube y las manchas quitan
     hasta el 70 % de lo que haya. Se puede repetir adorno: suma igual. Los caros decoran más.
 - Los adornos se compran y se colocan al reformar. Ocupan suelo, así que compiten con las mesas.
 - Los clientes dejan manchas por donde pasan, como mucho seis. Cada día empieza limpio. El jugador no limpia: hace
   falta un empleado. Las mesas se recogen solas.
-- **Nota del día:** la media de todos los clientes. Los que se van sin nada cuentan como 0.
+- **Nota del día:** la media de todos los clientes. Los que se van sin nada, o por no haber mesa, cuentan como 0.
 - **Reputación** («fama», de 0 a 100): cada cliente la acerca un poco a su satisfacción. Quien se va sin nada cuenta como 0.
   Decide cada cuánto llega gente. Las mesas no atraen clientes, pero dan sitio.
 - **Propina:** solo desde un 60 % de satisfacción, y crece hasta el 60 % del precio.
@@ -77,9 +78,10 @@ Propuestas, sin decidir:
 
 ## Niveles del local
 
-- No bajan nunca. Los primeros son para aprender y se suben rápido, al llegar a cierta fama: 36, 45 y 65.
-- Para el nivel 5 hacen falta 3 días seguidos con nota 85. Un día por debajo pone la cuenta a cero.
-- La lista está en `levels`, en `rules.json`, y se alarga añadiendo líneas. `next_reputation` pide fama y `next_grade`, nota.
+- No bajan nunca. Los primeros son para aprender y se suben rápido, al llegar a cierta fama: 36, 42 y 60.
+- Para el nivel 5 hay que acabar 3 días seguidos con 70 de fama. Cuenta la fama al cerrar, no la nota del día. Un día por debajo pone la cuenta a cero; uno sin clientes, ni suma ni corta.
+  Si la nota no llega, la hoja del día dice qué es lo que más falla.
+- La lista está en `levels`, en `rules.json`, y se alarga añadiendo líneas. `next_reputation` pide fama y `days`, cuántos días seguidos.
 - Cada nivel trae más clientes (8, 11, 16, 30 y 50 con fama media), más seguidos, y más manchas.
 - El nivel también dice cuántos empleados caben: 0, 0, 2, 3 y 4.
 - **Cada nivel enseña una cosa nueva,** y un papiro la explica al llegar (`unlock`, en `levels`):
@@ -101,7 +103,11 @@ Propuestas, sin decidir:
 - La barra baja según van llegando.
 - **Cerrar antes:** el primer toque cierra la puerta y se atiende a los de dentro. El segundo acaba ya: quien tiene lo suyo
   paga y quien esperaba cuenta como perdido.
-- Si no queda ningún asiento, el siguiente espera un poco, se asoma y se va: «Sin sitio». Por eso hacen falta más mesas.
+- **Mesas:** si no queda ningún asiento, el siguiente espera un poco, se asoma y se va enfadado, con una mesa sobre la cabeza.
+  Baja la fama y la nota, y la hoja del día lo dice. Lo que espera depende del nivel (`seat_wait`): de 10 segundos en el 1 a
+  uno o menos desde el 4. Así al empezar bastan dos mesas y después no. En el nivel 4, simulado: con 8 asientos se ganan
+  unos 280 al día y con 4, unos 215. En comer o beber tardan 8 segundos (`consume_seconds`). Reformas y el pregonero dicen cuántos asientos hay.
+- Quien no cabe en la cola de la barra también sale en «Sin sitio», pero no baja la fama.
 
 ## Empleados
 
@@ -111,9 +117,10 @@ Propuestas, sin decidir:
 - **Ayudar:** cada uno atiende primero lo suyo y deja lleno su puesto. Si está parado, hace lo que haga falta de los demás
   trabajos, empezando por el que mejor se le dé. Va al ritmo de su habilidad en eso, y gana experiencia en eso.
   Termina lo que ha empezado antes de volver a lo suyo.
-- **Habilidades:** una por trabajo, de 1 a 10. Solo cambian lo rápido que se hace. Con 5 va como el jugador.
+- **Habilidades:** una por trabajo y otra de velocidad (el rayo), de 1 a 10. La velocidad es lo deprisa que anda, en
+  cualquier trabajo, y se practica con todos. Con más, se trabaja más rápido y lo que se prepara tiene más calidad. Con 5 va como el jugador.
 - **Experiencia:** 1 por tarea, en el trabajo que se hace. Con la suficiente, se paga para subir esa habilidad.
-- **Sueldo:** 2 de oro al día por cada punto de habilidad, sumándolas todas. Si no llega el oro, no se queda a deber.
+- **Sueldo:** 2,5 de oro al día por cada punto de habilidad, sumándolas todas. Si no llega el oro, no se queda a deber.
 - Los números están en `jobs` y `staff`, en `rules.json`. Lo que hace cada trabajo, en `core/job.gd`.
 
 ## Hoja del día y tablón
@@ -128,6 +135,8 @@ Propuestas, sin decidir:
     y se paga una vez al día. Llegan más seguidos: con empleados compensa; sin ellos, no se da abasto y baja la fama.
   - **Empleados:** repartir trabajos, mejorar y despedir.
   - El volumen y el idioma irán en otro papel, por decidir.
+  - **Partidas:** un cartel junto a «Abrir taberna». Hay tres huecos, para empezar otra sin perder la de ahora.
+    Empezar de cero borra la que se juega, y pide un segundo toque.
   - **Encargos:** desde el nivel 5, a veces. Ver «Encargos».
 - Los números del pregonero están en `publicity`, en `rules.json`.
 
@@ -164,7 +173,7 @@ completa todos: quizá haya que pedir más.
 
 ## Raciones
 
-- Los puestos se llenan y se gastan. Una barra encima enseña lo que queda; en rojo, si es poco.
+- Los puestos se llenan y se gastan. Una barra encima enseña lo que queda; en rojo, si es poco. Siempre continua, sin divisiones.
 - **Caldero:** 12 segundos para guisar 5 raciones (7 y 9 al mejorarlo). Después solo hay que llenar el plato. Empieza el día vacío.
 - **Barril:** 12 cervezas (16 y 20 al mejorarlo). Cambiarlo son 4 segundos, sin coste. Empieza el día lleno.
 - Si se deja a medias, se sigue luego por donde iba, y puede seguir otro. Mientras tanto se ve vacío.
@@ -173,6 +182,10 @@ completa todos: quizá haya que pedir más.
 - El cambio de barril es provisional. La idea es comprar cada día los del siguiente y tener una despensa.
 
 ## Construcción con imágenes
+
+- **Cancelar:** lo recién comprado se puede devolver por todo lo pagado mientras siga elegido y no se mejore.
+- **Vender:** después se recupera la mitad (`resale`), mejoras incluidas. Pide un segundo toque. No se puede vender la última
+  mesa, el último caldero, el barril ni lo fijo.
 
 En Reformas, lo primero son las mejoras del barril y de los calderos, con una flecha. Dan más raciones, calidad y rapidez.
 Cada cosa en venta enseña su modelo y su precio, sin nombre. Las fotos salen solas de los modelos de la skin
@@ -208,10 +221,11 @@ Simulado con un jugador que tarda segundo y medio en decidir cada cosa. Los minu
 |---|---|
 | Nivel 2, y cocina comprada | Día 1, minuto 1 |
 | Nivel 3 | Día 4, minuto 5 |
-| Nivel 4, con empleados | Día 8, minuto 13 |
+| Nivel 4 | Día 11 o 12, minuto 21 |
+| Nivel 5 | Día 23, minuto 49, en una de las dos partidas. En la otra no llegó en 24 días |
 
-- La jornada va de 1 minuto en el nivel 1 a unos 3 minutos en el 4. Al nivel 5 solo se llegó una vez en 14 días.
-- Oro por jornada: 35 al empezar y, en el nivel 4, unos 290 con empleados (y 48 de sueldos) o 210 sin ellos.
+- La jornada va de 1 minuto en el nivel 1 a unos 2 y medio en el 4.
+- Oro por jornada: 35 al empezar y, en el nivel 4, unos 280 con empleados y ocho asientos, menos unos 110 de sueldos.
 
 ## Hecho
 

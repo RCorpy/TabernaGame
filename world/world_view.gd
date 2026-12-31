@@ -6,6 +6,7 @@ const TABLE_HEIGHT := ModelBuilder.TABLE_HEIGHT
 ## Lo que se aleja del cliente su plato, hacia la mesa.
 const PLATE_DISTANCE := 0.85
 const ORDER_SCALE := 1.7
+const ORDER_WIDTH := 0.9
 const ORDER_HEIGHT := 3.1
 ## Un puesto es mucho más grande que un plato: así cabe en el círculo.
 const REFILL_SCALE := 0.32
@@ -107,6 +108,11 @@ func add_item(item: PlacedItem) -> void:
 
 
 ## Pone un mueble donde diga la reforma.
+func remove_item(item: PlacedItem) -> void:
+	_items[item].queue_free()
+	_items.erase(item)
+
+
 func update_item(item: PlacedItem) -> void:
 	_items[item].position = ModelBuilder.to_3d(item.position)
 	_items[item].rotation.y = -item.turn * PI / 2.0
@@ -212,6 +218,10 @@ func _pick_options() -> Array[Dictionary]:
 	for item in _building.items:
 		if _building.is_workplace(item):
 			options.append({"item": item, "at": ModelBuilder.to_3d(item.position, 0.8), "radius": PICK_STATION})
+	for item in _building.items:
+		var waiting := _day.waiting_spot(item)
+		if waiting != null:
+			options.append({"spot": waiting, "at": ModelBuilder.to_3d(item.position, 0.8), "radius": PICK_TABLE})
 	if _day.crate != null:
 		options.append({"item": _day.crate, "at": ModelBuilder.to_3d(_day.crate.position, 1.2), "radius": PICK_CRATE})
 	for customer in _day.customers:
@@ -298,7 +308,7 @@ func _update_customer(customer: Customer, delta: float) -> void:
 	view.turn_to(customer.look, delta)
 	view.play("sit" if customer.is_seated() else "customer_walk" if customer.is_walking() else "idle")
 	if waiting and not _orders.has(customer):
-		_orders[customer] = _show_above(customer.product, customer.position)
+		_orders[customer] = _show_above(customer.missing if is_missing_order(customer) else customer.product, customer.position)
 	elif waiting and customer.is_walking():
 		_orders[customer].position = ModelBuilder.to_3d(customer.position, ORDER_HEIGHT - 0.4)
 	elif not waiting and _orders.has(customer):
@@ -307,14 +317,15 @@ func _update_customer(customer: Customer, delta: float) -> void:
 
 
 func is_missing_order(customer: Customer) -> bool:
-	return customer.wants_missing and customer.state == Customer.State.LEAVING
+	return not customer.missing.is_empty() and customer.state == Customer.State.LEAVING
 
 
-## Un producto flotando dentro de su aro.
+## Un producto, o un mueble en pequeño, flotando dentro de su aro.
 func _show_above(product: String, at: Vector2) -> Node3D:
 	var node := ModelBuilder.build(_skin, product)
 	node.position = ModelBuilder.to_3d(at, ORDER_HEIGHT - 0.4)
-	node.scale = Vector3.ONE * ORDER_SCALE
+	var size: Array = _building.rules.kind(product).get("size", [])
+	node.scale = Vector3.ONE * (ORDER_SCALE if size.is_empty() else ORDER_WIDTH / float(size[0]))
 	add_child(node)
 	return node
 

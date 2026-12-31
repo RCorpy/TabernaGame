@@ -68,6 +68,8 @@ var served: int = 0
 var lost: int = 0
 ## Los que no se quedaron: había mucha cola o ningún asiento.
 var turned_away: int = 0
+## De esos, los que no tenían asiento. Se van enfadados: hacen falta más mesas.
+var without_seat: int = 0
 ## Los que pidieron algo que aún no se hace, por producto. También están en "lost".
 var missing: Dictionary[String, int] = {}
 
@@ -147,6 +149,21 @@ func send_to_spot(spot: Spot) -> bool:
 	return true
 
 
+## A quién servir al tocar una mesa: a quien quiera lo que lleva el jugador o, si no, al que menos
+## paciencia le quede. null si nadie espera en ella.
+func waiting_spot(item: PlacedItem) -> Spot:
+	var places := building.seats(item).map(func(seat: Dictionary) -> Vector2: return seat["position"])
+	var best: Customer = null
+	for customer in customers:
+		if customer.state != Customer.State.WAITING or customer.counter != null or not places.has(customer.spot.position):
+			continue
+		var fits_better := best != null and player.carrying.has(customer.product) and not player.carrying.has(best.product)
+		var fits_same := best != null and player.carrying.has(customer.product) == player.carrying.has(best.product)
+		if best == null or fits_better or (fits_same and customer.time_left < best.time_left):
+			best = customer
+	return null if best == null else best.spot
+
+
 func _send(path: PackedVector2Array, task: PlacedItem) -> bool:
 	if path.is_empty():
 		return false
@@ -214,7 +231,7 @@ func _step_clock(delta: float) -> void:
 		return
 	# Sin asientos libres se espera un poco. Si no queda ninguno, vendrá y se irá.
 	var free := spots.filter(func(s: Spot) -> bool: return s.is_free())
-	if free.is_empty() and _next_arrival > -float(rules.day["seat_wait"]):
+	if free.is_empty() and _next_arrival > -float(_level_data["seat_wait"]):
 		return
 	_add_customer(null if free.is_empty() else free[_rng.randi() % free.size()])
 	arrived += 1
@@ -236,9 +253,12 @@ func remaining() -> float:
 func _add_customer(spot: Spot) -> void:
 	var customer := Customer.new()
 	customer.product = _random_product()
-	customer.wants_missing = building.station_of(customer.product) == null
 	# Quien se va a dar la vuelta no le quita el asiento a nadie.
-	if spot != null and not customer.wants_missing:
+	if building.station_of(customer.product) == null:
+		customer.missing = customer.product
+	elif spot == null:
+		customer.missing = rules.seat_kind()
+	else:
 		customer.spot = spot
 		spot.customer = customer
 	customer.time_left = rules.customer["patience"]
@@ -250,11 +270,13 @@ func _add_customer(spot: Spot) -> void:
 
 ## Ya está en la puerta: va a su mesa, a la cola, o se marcha si ya hay demasiada gente.
 func _enter(customer: Customer) -> void:
-	if customer.wants_missing:
+	if customer.missing == customer.product:
 		missing[customer.product] = missing.get(customer.product, 0) + 1
 		_lose(customer)
 	elif customer.spot == null:
 		turned_away += 1
+		without_seat += 1
+		_complain(customer)
 		_leave(customer)
 	elif rules.product(customer.product).get("delivery") != "counter":
 		customer.state = Customer.State.ENTERING
@@ -457,7 +479,8 @@ func prepare(person: Worker, product: String, delta: float) -> bool:
 		return false
 	person.progress = 0.0
 	person.carrying.append(product)
-	person.quality = building.level_data(station)["quality"]
+	# La pone el puesto, y la habilidad de quien lo prepara la sube.
+	person.quality = minf(float(building.level_data(station)["quality"]) + person.quality_bonus, 1.0)
 	if stock != null:
 		stock.left -= 1
 	return true
@@ -518,11 +541,15 @@ func _wait(customer: Customer, delta: float) -> void:
 
 ## Se va enfadado, y lo cuenta por ahí.
 func _lose(customer: Customer) -> void:
-	customer.upset = true
 	lost += 1
-	reputation = Opinion.new_reputation(rules, reputation, 0.0)
+	_complain(customer)
 	customer_lost.emit(customer)
 	_leave(customer)
+
+
+func _complain(customer: Customer) -> void:
+	customer.upset = true
+	reputation = Opinion.new_reputation(rules, reputation, 0.0)
 
 
 ## Paga, deja propina si está contento y cuenta por ahí cómo le ha ido.
@@ -540,9 +567,9 @@ func _pay(customer: Customer) -> void:
 	money_earned.emit(price, tip, satisfaction, customer.position)
 
 
-## La nota del día, de 0 a 1. Los que se van sin nada cuentan como un 0.
+## La nota del día, de 0 a 1. Los que se van sin nada, o por no haber mesa, cuentan como un 0.
 func grade() -> float:
-	return satisfaction_total / maxi(served + lost, 1)
+	return satisfaction_total / maxi(served + lost + without_seat, 1)
 
 
 ## La nota media de los clientes atendidos en algo, de 0 a 1.

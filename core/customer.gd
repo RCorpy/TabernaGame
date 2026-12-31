@@ -19,8 +19,9 @@ var time_left: float = 0.0
 var scores: Dictionary[String, float] = {}
 ## Se ha ido sin que le atiendan.
 var upset := false
-## Pide algo que aquí todavía no se hace: al llegar a la puerta se da la vuelta.
-var wants_missing := false
+## Lo que ha echado en falta y le ha hecho darse la vuelta en la puerta: un producto que aquí
+## todavía no se hace o, sin asiento, una mesa. "" si nada.
+var missing := ""
 ## Número para elegir su aspecto. El motor no sabe cuál es.
 var variant: int = 0
 

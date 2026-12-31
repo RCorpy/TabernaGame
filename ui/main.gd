@@ -8,6 +8,7 @@ var _state: GameState
 var _skin: GameSkin
 var _day: Day
 var _photos := Photos.new()
+var _slots: SaveSlots
 ## Lo que hay que explicar porque acaba de desbloquearse, o "".
 var _unlock := ""
 
@@ -31,6 +32,7 @@ var _unlock := ""
 func _ready() -> void:
 	_rules = GameRules.from_file()
 	_skin = GameSkin.current(OS.get_locale_language())
+	_slots = SaveSlots.new(_save_path())
 	_state = _load_state()
 	_apply_colors()
 	add_child(_photos)
@@ -87,6 +89,15 @@ func _ready() -> void:
 	_board.request_chosen.connect(func() -> void:
 		_board.hide()
 		_notice.open_request())
+	_board.slots_chosen.connect(func() -> void:
+		_board.hide()
+		_notice.open_slots(_slots))
+	_notice.slot_chosen.connect(func(slot: int) -> void:
+		_slots.choose(slot)
+		get_tree().reload_current_scene())
+	_notice.restart_chosen.connect(func() -> void:
+		SaveFile.delete(_slots.path())
+		get_tree().reload_current_scene())
 	_notice.setup(_skin, _state, _photos)
 	_notice.changed.connect(_save)
 	_notice.changed.connect(_update_labels)
@@ -153,15 +164,15 @@ func _process(delta: float) -> void:
 
 func _load_state() -> GameState:
 	var state := GameState.new(_rules)
-	state.restore(SaveFile.read(_save_path()))
+	state.restore(SaveFile.read(_slots.path()))
 	return state
 
 
 func _save() -> void:
-	SaveFile.write(_save_path(), _state.to_data())
+	SaveFile.write(_slots.path(), _state.to_data())
 
 
-## Cada skin tiene su partida.
+## Cada skin tiene sus partidas. Esta es la primera; las otras salen de su nombre.
 func _save_path() -> String:
 	return "user://saves/%s.json" % _skin.path.get_file()
 
@@ -220,9 +231,15 @@ func _close_day() -> void:
 	_save()
 	_update_labels()
 	var title := _skin.text("level_up" if is_level_up else "summary_title", {"day": roundi(_state.last_day["day"]), "level": _state.level})
-	_show_page(title, _missing_text() + _request_text() + _level_text(is_level_up))
+	_show_page(title, _problem_text() + _request_text() + _level_text(is_level_up))
 	# Para quitar de la vista lo que solo está durante la jornada.
 	_world.update(0.0)
+
+
+## Lo que ha ido mal: gente que no ha encontrado lo que quería y, si no, lo que más baja la nota.
+func _problem_text() -> String:
+	var text := _missing_text()
+	return text if not text.is_empty() else _hint_text()
 
 
 ## Los que se han ido porque aquí aún no se hace lo que querían.
@@ -230,6 +247,8 @@ func _missing_text() -> String:
 	var text := ""
 	for product in _day.missing:
 		text += _skin.text("day_missing", {"count": _day.missing[product], "product": _skin.name_of(product)}) + "\n"
+	if _day.without_seat > 0:
+		text += _skin.text("day_no_seat", {"count": _day.without_seat}) + "\n"
 	return text
 
 
@@ -250,14 +269,29 @@ func _level_text(is_level_up: bool) -> String:
 		return _skin.text("level_up_info")
 	if _state.is_top_level():
 		return _skin.text("level_top")
-	if _state.next_reputation() > 0:
+	if _state.level_days() == 1:
 		return _skin.text("level_reputation", {"next": _state.level + 1, "reputation": _state.next_reputation()})
 	return _skin.text("level_progress", {
 		"next": _state.level + 1,
 		"streak": _state.streak,
-		"days": _rules.level_days,
-		"grade": _state.next_grade(),
+		"days": _state.level_days(),
+		"reputation": _state.next_reputation(),
 	})
+
+
+## Si la nota no llega para el nivel siguiente, qué es lo que más la baja.
+func _hint_text() -> String:
+	var page := _state.last_day
+	if _state.level_days() == 1 or page["served"] == 0 or roundi(page["grade"] * 100.0) >= _state.next_reputation():
+		return ""
+	var worst := ""
+	var most := 0.0
+	for id: String in _rules.opinion["weights"]:
+		var cost := float(_rules.opinion["weights"][id]) * (1.0 - float(page[id]))
+		if cost > most:
+			most = cost
+			worst = id
+	return "" if worst.is_empty() else _skin.text("hint_" + worst) + "\n"
 
 
 func _update_labels() -> void:

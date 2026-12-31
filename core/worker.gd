@@ -22,6 +22,8 @@ var for_crate := false
 ## El trabajo que hace ahora. No siempre es el suyo: parado, ayuda en otros.
 var job := ""
 var pace: float = 1.0
+## Lo que suma su habilidad a la calidad. El jugador no suma.
+var quality_bonus: float = 0.0
 var home: Vector2
 ## True si está preparando o limpiando algo, y cuánto lleva hecho, de 0 a 1.
 var working := false
@@ -50,16 +52,18 @@ func start_job(rules: GameRules) -> void:
 	use_job(rules, employee.job)
 
 
-## Cambia de trabajo sin cambiar el que tiene asignado. Va al ritmo de su habilidad en él.
+## Cambia de trabajo sin cambiar el que tiene asignado. Va al ritmo de su habilidad en él, y anda según su velocidad.
 func use_job(rules: GameRules, new_job: String) -> void:
 	job = new_job
 	pace = employee.pace(rules, job)
-	speed = float(rules.staff["speed"]) * pace
+	quality_bonus = employee.quality_bonus(rules, job)
+	speed = float(rules.staff["speed"]) * employee.pace(rules, Employee.SPEED)
 
 
-## Tarea terminada: gana experiencia en el trabajo que ha hecho y queda libre para otra.
+## Tarea terminada: gana experiencia en el trabajo que ha hecho y en velocidad, y queda libre para otra.
 func finish_task() -> void:
-	employee.experience[job] = employee.experience.get(job, 0) + 1
+	for id: String in [job, Employee.SPEED]:
+		employee.experience[id] = employee.experience.get(id, 0) + 1
 	drop_task()
 
 

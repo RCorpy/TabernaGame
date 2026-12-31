@@ -11,7 +11,10 @@ const CARD_WIDTH := 236.0
 const RESUME_WIDTH := 380.0
 const PHOTO := 92.0
 const JOB_SIDE := 56.0
+## En el currículum no se tocan: pueden ser más pequeños.
+const RESUME_SIDE := 42.0
 const ICON_UPGRADE := preload("res://ui/icons/upgrade.svg")
+const ICON_SPEED := preload("res://ui/icons/speed.svg")
 const ICON_HIRE := preload("res://ui/icons/hire.svg")
 const ICON_DISMISS := preload("res://ui/icons/dismiss.svg")
 
@@ -79,6 +82,7 @@ func _add_card(employee: Employee) -> void:
 	_add_label(card, _skin.worker_name(employee.variant), 28)
 	for data in _state.rules.jobs:
 		_add_skill(card, employee, data["id"])
+	_add_skill(card, employee, Employee.SPEED)
 	_add_label(card, _skin.text("staff_wage", {"amount": roundi(_state.wage(employee))}), 22)
 	if _candidate != null:
 		_add_hire_button(card, employee)
@@ -91,18 +95,28 @@ func _add_skill(card: Control, employee: Employee, job: String) -> void:
 	var line := HBoxContainer.new()
 	line.add_theme_constant_override("separation", 10)
 	card.add_child(line)
-	var button := JobButton.new(_photos.job(job), _candidate == null and employee.job == job, JOB_SIDE)
-	line.add_child(button)
+	var side := JOB_SIDE if _candidate == null else RESUME_SIDE
+	var button: JobButton = null
+	if job == Employee.SPEED:
+		# No es un trabajo: se enseña, pero no se elige.
+		var icon := Photos.frame(ICON_SPEED, Vector2(side, side))
+		icon.modulate = _skin.color("accent").darkened(0.25)
+		line.add_child(icon)
+	else:
+		button = JobButton.new(_photos.job(job), _candidate == null and employee.job == job, side)
+		line.add_child(button)
 	var number := _add_label(line, str(employee.skills[job]), 30)
 	number.custom_minimum_size.x = 38
 	if _candidate != null:
-		button.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		if button != null:
+			button.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_add_bar(line, employee.skills[job], int(_state.rules.staff["skill_max"]))
 		return
-	button.disabled = not _state.building.can_do(job)
-	button.pressed.connect(func() -> void:
-		employee.job = job
-		_after_change())
+	if button != null:
+		button.disabled = not _state.building.can_do(job)
+		button.pressed.connect(func() -> void:
+			employee.job = job
+			_after_change())
 	if not _state.is_ready_to_train(employee, job):
 		_add_bar(line, employee.experience.get(job, 0), _state.experience_needed(employee, job))
 		return

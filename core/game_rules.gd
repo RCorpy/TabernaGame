@@ -24,8 +24,7 @@ var requests_chance: float = 0.0
 var requests_fail: float = 0.0
 ## Lo común a todos los empleados: lo que cuestan y cuánto influyen sus habilidades.
 var staff: Dictionary = {}
-## "crowd": por cuánto se multiplican los clientes sin fama y con toda. "seat_wait": lo que se tarda en
-## dar por perdido a uno si no queda sitio.
+## "crowd": por cuánto se multiplican los clientes sin fama y con toda.
 var day: Dictionary = {}
 var customer: Dictionary = {}
 ## Cuánto pesa cada cosa en lo que opina un cliente, y qué consigue eso.
@@ -36,11 +35,13 @@ var publicity: Dictionary = {}
 var ambience: Dictionary = {}
 ## Los niveles del local. "customers" son los clientes de una jornada con fama media, "arrival" los segundos
 ## entre uno y otro, "stains" multiplica las manchas y "workers" es a cuántos empleados se puede tener.
-## Para subir, "next_reputation" es la fama que hay que alcanzar, y "next_grade", la nota que hay que
-## sacar "level_days" días seguidos. El último nivel no tiene ninguna.
+## Para subir, "next_reputation" es la fama con la que hay que acabar "days" días seguidos (uno, si no lo dice).
+## El último nivel no la tiene.
+## "seat_wait" son los segundos que espera el siguiente cliente si no quedan asientos, antes de irse.
 ## "unlock" es lo nuevo que se explica al llegar: una zona, "staff", "publicity" o "request".
 var levels: Array = []
-var level_days: int = 1
+## La parte de lo pagado que se recupera al vender.
+var resale: float = 0.5
 ## Cada cuántos segundos andando deja un cliente una mancha, y con cuántas está todo sucio.
 var stains: Dictionary = {}
 var player: Dictionary = {}
@@ -64,7 +65,7 @@ static func from_data(data: Dictionary) -> GameRules:
 	rules.levels = data.get("levels", [{"customers": 10, "arrival": 5.0, "stains": 1.0, "workers": 0}])
 	rules.requests_chance = float(data.get("requests_chance", 0.0))
 	rules.requests_fail = float(data.get("requests_fail", 0.0))
-	rules.level_days = int(data.get("level_days", 1))
+	rules.resale = float(data.get("resale", 0.5))
 	var used: Dictionary[String, bool] = {}
 	for list in LISTS:
 		var items: Array[Dictionary] = []
@@ -100,6 +101,14 @@ func request(id: String) -> Dictionary:
 		if item["id"] == id:
 			return item
 	return {}
+
+
+## El primer mueble con asientos: lo que echa de menos quien no tiene sitio.
+func seat_kind() -> String:
+	for item in furniture:
+		if item.has("spots"):
+			return item["id"]
+	return ""
 
 
 ## Lo que se puede comprar para el local: puestos y muebles.

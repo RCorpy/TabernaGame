@@ -10,7 +10,6 @@ const QUEUE_SCALE := 0.45
 const WORKER_SCALE := 0.6
 ## La barra de raciones de un puesto. Con más de estas raciones no se pintan las divisiones.
 const STOCK_SIZE := Vector2(64, 12)
-const MOST_MARKS := 6
 const STOCK_LOW := 0.25
 const COUNT_SIZE := 26
 
@@ -84,8 +83,3 @@ func _stock(center: Vector2, stock: Stock) -> void:
 	if stock.is_empty():
 		draw_rect(box.grow(3.0), color, false, 3.0)
 	draw_rect(Rect2(box.position, Vector2(box.size.x * amount, box.size.y)), color)
-	if stock.most > MOST_MARKS:
-		return
-	for i in range(1, stock.most):
-		var x := box.position.x + box.size.x * i / stock.most
-		draw_line(Vector2(x, box.position.y), Vector2(x, box.end.y), Color(0, 0, 0, 0.55), 2.0)

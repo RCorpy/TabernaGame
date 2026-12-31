@@ -78,6 +78,20 @@ func refund(saved_areas: Variant, saved_items: Variant) -> float:
 	return total
 
 
+## Lo que ha costado un mueble, con sus mejoras.
+func paid(item: PlacedItem) -> float:
+	return float(rules.kind(item.kind).get("cost", 0.0)) + _upgrades_cost(item.kind, float(item.level))
+
+
+## Se vende lo que está en la tienda, pero tiene que quedar una mesa y uno de cada puesto.
+func can_sell(item: PlacedItem) -> bool:
+	if not rules.kind(item.kind).has("cost"):
+		return false
+	if is_workplace(item):
+		return items.any(func(i: PlacedItem) -> bool: return i != item and i.kind == item.kind)
+	return seats(item).is_empty() or seat_count() > seats(item).size()
+
+
 ## Lo que costó llevar un puesto hasta ese nivel.
 func _upgrades_cost(kind: String, level: Variant) -> float:
 	var total := 0.0
@@ -211,6 +225,13 @@ func body(item: PlacedItem) -> Rect2:
 	return Rect2(item.position - size / 2.0, size)
 
 
+func seat_count() -> int:
+	var total := 0
+	for item in items:
+		total += seats(item).size()
+	return total
+
+
 ## Los asientos de un mueble, ya girados: {"position", "look"}.
 func seats(item: PlacedItem) -> Array[Dictionary]:
 	return _spots(item, "spots")
@@ -266,7 +287,9 @@ func restore(saved_areas: Variant, saved_items: Variant) -> bool:
 			return false
 		if not areas.has(id):
 			areas.append(id)
-	var needed := items.map(func(i: PlacedItem) -> String: return i.kind)
+	# Lo que se vende puede faltar.
+	var needed := items.filter(func(i: PlacedItem) -> bool:
+		return not rules.kind(i.kind).has("cost")).map(func(i: PlacedItem) -> String: return i.kind)
 	items.clear()
 	for data: Variant in saved_items:
 		if not data is Dictionary or rules.kind(str(data.get("kind"))).is_empty():
@@ -285,7 +308,7 @@ func restore(saved_areas: Variant, saved_items: Variant) -> bool:
 	_place_area_items()
 	_place_fixed()
 	_clear_queue()
-	return needed.is_empty() and items.all(fits) and is_usable()
+	return needed.is_empty() and seat_count() > 0 and items.all(fits) and is_usable()
 
 
 ## Lo que trae una zona tiene que estar, y dentro de ella.
