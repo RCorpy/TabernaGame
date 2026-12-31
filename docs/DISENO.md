@@ -43,8 +43,10 @@ Propuestas, sin decidir:
 
 - Se compran zonas enteras (`areas`, en `rules.json`), nunca casillas sueltas, y solo si tocan lo que ya se tiene.
 - **Precio:** cada zona cuesta más que la anterior, sea cual sea: 120, 220 y 360 (`land_costs`). La cocina tiene su propio precio.
-- La parcela mide 5×5 casillas de 4 metros. Se empieza con la sala de 3×3 y, a su izquierda, la zona de empleados.
-  Se pueden comprar otras cuatro: derecha, fondo y dos esquinas.
+- La parcela mide 6×6 casillas de 4 metros. Se empieza con la sala de 3×3 y, a su izquierda, la zona de empleados y la despensa.
+  Al fondo y a la izquierda crece la cocina; a la derecha y al fondo, la sala. Las casillas añadidas a la izquierda y arriba
+  tienen números negativos, para no mover las partidas guardadas (`plot_from`).
+  Se pueden comprar otras cuatro: derecha, fondo y dos esquinas. Una es la cocina, que luego tiene dos ampliaciones.
 - Las paredes salen solas en los bordes. Son bajas las del lado de la cámara y las que taparían otra sala.
 - La calle va por delante. La puerta da a ella y no se mueve.
 - Al reformar no se admite nada que se solape, se salga o deje algún sitio sin acceso desde la puerta. Lo que no cabe se
@@ -118,7 +120,7 @@ Propuestas, sin decidir:
 ## Empleados
 
 - Cada día se ofrecen tres, cada uno con su nombre y sus habilidades. Se contratan y se despiden entre jornadas.
-- **Trabajos:** limpieza, barra (prepara y sirve la cerveza) y cocina (prepara y lleva la comida). Cualquiera puede hacer
+- **Trabajos:** limpiar, bebidas (todas) y comidas (todas). Un plato o una bebida nuevos entran en el suyo. Cualquiera puede hacer
   cualquiera. Se cambia cuando se quiera, también en mitad de la jornada: deja lo que tenía entre manos.
 - **Llegada:** entran por la puerta al abrir, uno tras otro. Parados, no se ponen uno encima de otro.
 - **Con el jugador:** le dejan el cliente al que va. Si se queda parado con algo en la mano, a los 3 segundos no cuentan con él.
@@ -176,16 +178,19 @@ al cerrar con tres empleados y hacia el minuto 1 con cuatro. Al usuario le parec
 - Es una habitación de empleados de 8 x 8 m, arriba del todo. Cuesta 30, para poder comprarla tras el primer día, trae el caldero y pide nivel 2.
   Con menos nivel se ve su cartel, pero no se puede comprar.
 - Solo se abre a la barra: la comida da la vuelta hasta la mesa. Por eso vale 12 y la cerveza, 5.
-- El caldero se mueve dentro de la cocina, y no sale de ella. Desde el nivel 4 se pueden comprar más, a 150, hasta tres.
+- **Ampliaciones:** 4 x 8 m a la izquierda, desde el nivel 5, por 250; y 8 x 4 m arriba, desde el nivel 6, por 500. Están en
+  Terreno. Dejan sitio para lo que venga: más platos, y adornos que suban la calidad.
+- El caldero se mueve dentro de la cocina y sus ampliaciones, y no sale de ella. Desde el nivel 4 se pueden comprar más, a 150, hasta cinco.
   Cada uno se gasta y se mejora por su cuenta, y dos cocineros se los reparten.
 - Sin cocina, el trabajo de cocinar sale apagado.
 
 ## Hidromiel
 
 - La segunda bebida, desde el nivel 6. Vale 10, y su barril cuesta 300. Quien lleva la barra sirve las dos.
-- En la barra no cabía: el barril de cerveza, los dos huecos de pedir y la cola la ocupan entera. Su barril va en el suelo,
+- Su barril no cabe encima de la barra: la ocupan el de cerveza y los huecos de pedir. Va en el suelo,
   detrás de la barra y a 5 metros del otro, para no tocar uno por otro. Se puede mover dentro de esa zona.
-- Se sirve en la mesa, como la comida, y así no alarga la cola.
+- Se pide en la barra, como la cerveza. **Bebidas en la barra y comidas en la mesa**, siempre: lo que venga, igual.
+- En la barra comparte los dos huecos y la cola con la cerveza. Simulado con 60 o 70 clientes, se van uno o dos por cola llena.
 
 ## Raciones
 
@@ -236,10 +241,13 @@ Propuesta, por confirmar:
 
 ## Ideas aceptadas, sin definir (no programar aún)
 
+- **Adornos de cocina:** que suban la calidad de la comida y la bebida. Dicho por el usuario.
 - **Muchos empleados:** repartir trabajos con la columna de caras no servirá con más de cuatro. Dejarlos fijos durante la
   jornada o buscar otra forma. El vestuario, de «Hacia dónde crece», es una opción.
 - **Más niveles:** seis son pocos para un juego completo. Harán falta también más mejoras y adornos.
 - **Despensa** (al final, cuando esté lo demás; es lo más complicado). Dicho por el usuario:
+  - Su sitio ya existe: una habitación junto a la barra, abierta desde el nivel 1. Por ahora solo se ve, no hace nada.
+  - La esquina de delante, junto a la barra, queda libre para ampliarla: 4 x 4 m, pegada a la despensa.
   - Barriles e ingredientes que se compran para el día siguiente.
   - Debe llegar pronto: en vez del pregonero, o ya con la cocina, por los ingredientes del estofado.
   - Desde entonces los puestos guardan sus raciones de un día a otro: el barril no amanece lleno.

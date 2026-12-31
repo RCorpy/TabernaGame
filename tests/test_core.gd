@@ -9,7 +9,7 @@ func _initialize() -> void:
 		_test_rules, _test_skins_are_complete, _test_same_rules_other_skin, _test_skin_per_export, _test_save,
 		_test_room, _test_building, _test_shopping, _test_kitchen, _test_queue, _test_opinion, _test_crowd, _test_stock, _test_decoration,
 		_test_levels, _test_employees, _test_orders, _test_world_without_models,
-		_test_counter, _test_cleaning, _test_help, _test_chosen_customer, _test_last_day, _test_two_stations, _test_close_early, _test_unlocks, _test_offers, _test_second_drink, _test_staff_idle, _test_sell, _test_speed_skill, _test_waiting_spot, _test_no_seat, _test_skill_quality, _test_slots, _test_missing_product, _test_request, _test_publicity, _test_jobs, _test_day,
+		_test_counter, _test_cleaning, _test_help, _test_chosen_customer, _test_last_day, _test_two_stations, _test_close_early, _test_unlocks, _test_offers, _test_second_drink, _test_deliveries, _test_bigger_kitchen, _test_staff_idle, _test_sell, _test_speed_skill, _test_waiting_spot, _test_no_seat, _test_skill_quality, _test_slots, _test_missing_product, _test_request, _test_publicity, _test_jobs, _test_day,
 	]
 	# Con «-- 0 4» hace solo la primera de cuatro partes, para lanzar las cuatro a la vez.
 	var args := OS.get_cmdline_user_args()
@@ -167,7 +167,7 @@ func _test_kitchen() -> void:
 	old["items"].insert(3, {"kind": "station_2", "position": [1.0, 11.0], "turn": 0.0, "level": 2.0})
 	loaded = GameState.new(state.rules)
 	loaded.restore(old)
-	_check(not loaded.building.can_do("job_3") and loaded.money == 180.0 and loaded.building.items.size() == 5, "la olla antigua se retira y se devuelve su mejora")
+	_check(not loaded.building.can_do("job_3") and loaded.money == 180.0 and loaded.building.items.size() == 6, "la olla antigua se retira y se devuelve su mejora")
 	old["areas"].append("area_5")
 	loaded = GameState.new(state.rules)
 	loaded.restore(old)
@@ -270,7 +270,7 @@ func _test_shopping() -> void:
 	saved["items"][3]["position"] = [99, 99]
 	loaded = GameState.new(state.rules)
 	loaded.restore(saved)
-	_check(is_equal_approx(loaded.money, 1000.0) and ",".join(loaded.building.areas) == "area_1,area_2", "un local imposible vuelve al del principio y devuelve lo gastado")
+	_check(is_equal_approx(loaded.money, 1000.0) and ",".join(loaded.building.areas) == "area_1,area_2,area_7", "un local imposible vuelve al del principio y devuelve lo gastado")
 	loaded.restore({"money": "x", "day": null, "areas": 3})
 	_check(loaded.money == 1000.0 and loaded.day_number == 1, "datos rotos no rompen nada")
 	state.money = 0.0
@@ -785,6 +785,44 @@ func _test_speed_skill() -> void:
 		walkers.append(worker)
 	_check(walkers[1].speed > walkers[0].speed * 1.5 and walkers[0].pace == walkers[1].pace, "solo cambia lo que tarda en andar")
 	_check(Employee.from_data(rules, {"skills": {"job_1": 2, "job_3": 4}}).skills["speed"] == 4, "quien ya estaba no se vuelve lento")
+
+
+## La despensa viene de serie, también en partidas de antes, y la cocina se amplía sin mover nada.
+func _test_bigger_kitchen() -> void:
+	var state := GameState.new(GameRules.from_file())
+	state.money = 5000.0
+	state.level = 6
+	_check(state.building.items.any(func(i: PlacedItem) -> bool: return i.kind == "storage_1") and state.building.is_usable(), "la despensa está desde el principio")
+	_check(not state.building.available_areas().has("area_8"), "sin cocina no se amplía")
+	state.buy_area("area_5")
+	var old: Dictionary = JSON.parse_string(JSON.stringify(state.to_data()))
+	old["areas"].erase("area_7")
+	old["items"] = old["items"].filter(func(i: Dictionary) -> bool: return i["kind"] != "storage_1")
+	var loaded := GameState.new(state.rules)
+	loaded.restore(old)
+	_check(JSON.stringify(loaded.building.areas.size()) == JSON.stringify(state.building.areas.size()) and loaded.building.can_do("job_3") and loaded.money == state.money, "una partida sin despensa la gana y conserva lo demás")
+	_check(loaded.building.items.filter(func(i: PlacedItem) -> bool: return i.kind == "storage_1").size() == 1, "una sola despensa")
+	_check(state.buy_area("area_8") and state.buy_area("area_9"), "la cocina se amplía por dos lados")
+	var most := int(state.rules.kind("station_2")["most"])
+	while state.building.stations_of("product_2").size() < most:
+		if state.buy_item("station_2", Vector2(-2, 1)) == null:
+			break
+	var pots := state.building.stations_of("product_2")
+	_check(pots.size() == most and pots.any(func(i: PlacedItem) -> bool: return i.position.x < 0.0), "los calderos caben en lo ampliado")
+	_check(state.building.is_usable(), "se llega a todos")
+	loaded = GameState.new(state.rules)
+	loaded.restore(JSON.parse_string(JSON.stringify(state.to_data())))
+	_check(JSON.stringify(loaded.to_data()) == JSON.stringify(state.to_data()), "la cocina ampliada se guarda")
+
+
+## Las bebidas se piden en la barra y las comidas, en la mesa. Cada cosa tiene un trabajo que la sirve.
+func _test_deliveries() -> void:
+	var rules := GameRules.from_file()
+	for product in rules.products:
+		var jobs := rules.jobs.filter(func(j: Dictionary) -> bool: return rules.products_of(j["id"]).has(product["id"]))
+		_check(jobs.size() == 1, "%s: lo sirve un solo trabajo" % product["id"])
+		for other: String in rules.products_of(jobs[0]["id"]):
+			_check(rules.product(other)["delivery"] == product["delivery"], "un trabajo entrega todo en el mismo sitio")
 
 
 ## La segunda bebida: su puesto se compra, lejos del primero, y quien lleva la barra sirve las dos.

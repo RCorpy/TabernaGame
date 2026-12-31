@@ -84,7 +84,7 @@
 		"staff": "Empleados",
 		"staff_count": "{count} de {max}",
 		"staff_title": "Empleados: {count} de {max} · Oro {gold}",
-		"staff_info": "Toca un trabajo para asignárselo. Practicando mejora en él y en velocidad (la bota).",
+		"staff_info": "Toca una tarea: limpiar, bebidas o comidas. Practicando mejora en ella y en velocidad (la bota).",
 		"staff_empty": "Aún no has contratado a nadie.",
 		"staff_full": "Al subir de nivel la taberna podrás contratar a más.",
 		"staff_wage": "Sueldo {amount}",
@@ -116,7 +116,8 @@
 		"build_land": "Elige una zona. Cada una cuesta más que la anterior.",
 		"build_upgrades": "Más raciones, más calidad y más rapidez.",
 		"unlock_station_3_title": "Hidromiel",
-		"unlock_station_3": "La gente pide otra bebida, y se va si no hay.\nCompra su barril: está en Reformas, en Cocina y barra.\nVa detrás de la barra, y se sirve en la mesa."
+		"unlock_station_3": "La gente pide otra bebida, y se va si no hay.\nCompra su barril: está en Reformas, en Cocina y barra.\nVa detrás de la barra, y se pide en ella, como la cerveza.",
+		"build_bigger": "La cocina crece: caben más calderos. Hay sitio para cinco."
 	},
 	"names": {
 		"product_1": "Jarra de cerveza",
@@ -127,14 +128,15 @@
 		"station_3": "Barril de hidromiel",
 		"furniture_1": "Mesa",
 		"counter_1": "Barra",
+		"storage_1": "Despensa",
 		"decor_1": "Mesita con velas",
 		"decor_2": "Barriles apilados",
 		"decor_3": "Cofre del tesoro",
 		"decor_4": "Barril decorado",
 		"decor_5": "Columna con escudo",
-		"job_1": "Limpieza",
-		"job_2": "Barra",
-		"job_3": "Cocina",
+		"job_1": "Limpiar",
+		"job_2": "Bebidas",
+		"job_3": "Comidas",
 		"crate": "Caja de encargos",
 		"request_1": "Boda",
 		"request_2": "Banquete del gremio",
@@ -527,6 +529,76 @@
 				],
 				"scale": 0.65,
 				"tilt": -90
+			}
+		],
+		"storage_1": [
+			{
+				"file": "barrel_large.gltf",
+				"position": [
+					-0.3,
+					0,
+					-2.4
+				],
+				"scale": 0.6
+			},
+			{
+				"file": "barrel_large.gltf",
+				"position": [
+					-0.3,
+					0,
+					-1.1
+				],
+				"scale": 0.6
+			},
+			{
+				"file": "crate_carrots.gltf",
+				"position": [
+					-0.3,
+					0,
+					0.3
+				],
+				"scale": 0.9,
+				"turn": 90
+			},
+			{
+				"file": "crate_potatoes.gltf",
+				"position": [
+					-0.3,
+					0,
+					1.5
+				],
+				"scale": 0.9,
+				"turn": 90
+			},
+			{
+				"file": "crate_onions.gltf",
+				"position": [
+					-0.3,
+					0,
+					2.6
+				],
+				"scale": 0.9,
+				"turn": 90
+			}
+		],
+		"job_2": [
+			{
+				"file": "mug_full.gltf",
+				"position": [
+					-0.22,
+					0.24,
+					0.22
+				],
+				"scale": 1.2
+			},
+			{
+				"file": "bottle_A_labeled_brown.gltf",
+				"position": [
+					0.25,
+					0,
+					-0.25
+				],
+				"scale": 1.2
 			}
 		]
 	},

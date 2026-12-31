@@ -64,6 +64,10 @@ func _person_button(worker: Worker) -> Button:
 
 func _job_button(worker: Worker, id: String) -> Button:
 	var button := JobButton.new(_photos.job(id), worker.employee.job == id, SIDE)
+	button.text = _skin.name_of(id)
+	button.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
+	button.add_theme_font_size_override("font_size", 18)
+	button.custom_minimum_size.y = PERSON_HEIGHT
 	button.disabled = not _day.building.can_do(id)
 	button.pressed.connect(func() -> void:
 		_day.set_job(worker, id)

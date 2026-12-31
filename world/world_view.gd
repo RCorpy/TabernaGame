@@ -164,6 +164,10 @@ func set_view(new_view: Vector3) -> void:
 
 
 ## El centro de todo el local.
+func plot_center() -> Vector2:
+	return _room.plot_area().get_center()
+
+
 func room_center() -> Vector2:
 	return _room.center()
 
@@ -195,7 +199,7 @@ func mark_bad(item: PlacedItem, is_bad: bool) -> void:
 
 
 func look_at_ground(point: Vector2) -> void:
-	_looking_at = point.clamp(Vector2.ZERO, Vector2(_room.plot) * _room.cell_size)
+	_looking_at = point.clamp(_room.plot_area().position, _room.plot_area().end)
 	camera.position = _camera_position(_looking_at)
 
 
@@ -448,9 +452,9 @@ func _is_decor_visible(part: Dictionary) -> bool:
 
 ## El suelo de fuera: la parcela, con las zonas sin comprar marcadas, y la calle.
 func _add_ground(room: Room) -> void:
-	var size := Vector2(room.plot) * room.cell_size
-	_add_plane(size / 2.0, Vector2(140, 140), -0.3, _skin.color("ground"))
-	_add_plane(Vector2(size.x / 2.0, room.street(0.0).y), Vector2(140, Room.STREET * 1.6), -0.25, _skin.color("street"))
+	var center := room.plot_area().get_center()
+	_add_plane(center, Vector2(140, 140), -0.3, _skin.color("ground"))
+	_add_plane(Vector2(center.x, room.street(0.0).y), Vector2(140, Room.STREET * 1.6), -0.25, _skin.color("street"))
 	for area: Dictionary in _building.rules.room["areas"]:
 		if not _building.areas.has(area["id"]):
 			var area_size := GameRules.point(area["size"]) * room.cell_size

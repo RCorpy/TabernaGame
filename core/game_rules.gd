@@ -47,7 +47,9 @@ var resale: float = 0.5
 var stains: Dictionary = {}
 var player: Dictionary = {}
 ## La parcela y sus zonas. En una zona, "level" es el nivel del local que pide, "items" lo que trae puesto
-## y "walled" la separa con paredes de lo que no sea de empleados.
+## "part_of", la habitación a la que se suma, y "walled" la separa con paredes de lo que no sea de empleados.
+## "plot_from" es la casilla de más arriba y a la izquierda, y "plot", cuántas hay. Las de números negativos son terreno
+## añadido después, sin mover lo que ya había.
 ## "board" es dónde está el tablón de anuncios, y "crate", la caja de los encargos.
 var room: Dictionary = {}
 ## Lo que está mal en el archivo. Las pruebas exigen que esté vacío.

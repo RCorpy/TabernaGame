@@ -15,7 +15,7 @@ const UPGRADES := "upgrades"
 const TAG_MARGIN := Vector2(20, 20)
 const BAR_HEIGHT := 246.0
 ## Metros de alto que se ven al elegir una zona: la parcela entera.
-const AREA_VIEW := 24.0
+const AREA_VIEW := 28.0
 ## Ancho de la foto en el cartel de una zona que trae algo.
 const TAG_PHOTO := 72
 const SECTION_WIDTH := 200.0
@@ -47,7 +47,7 @@ var _area := ""
 ## Zona -> su cartel con el precio.
 var _tags: Dictionary[String, Button] = {}
 ## Zona -> la foto de lo que trae puesto.
-var _area_photos: Dictionary[String, Thumbnail] = {}
+var _area_photos: Dictionary[String, Texture2D] = {}
 ## Mueble en venta -> su botón.
 var _shop_buttons: Dictionary[String, Button] = {}
 ## Los puestos que se pueden mejorar: sus botones y sus fotos.
@@ -269,6 +269,8 @@ func _refresh_shop() -> void:
 
 ## Una zona vacía, o una habitación con su puesto y lo que se podrá servir.
 func _area_text() -> String:
+	if _state.building.area(_area).has("part_of"):
+		return _skin.text("build_bigger")
 	var items: Array = _state.building.area(_area).get("items", [])
 	if items.is_empty():
 		return _skin.text("build_area")
@@ -366,8 +368,11 @@ func _make_shop() -> void:
 		_shop_buttons[kind] = button
 	for data: Dictionary in _state.rules.room["areas"]:
 		for item: Dictionary in data.get("items", []):
-			_area_photos[data["id"]] = Thumbnail.new(ModelBuilder.build_item(_skin, _state.rules.kind(item["kind"])))
-			add_child(_area_photos[data["id"]])
+			_area_photos[data["id"]] = _photo(item["kind"])
+	# Ampliar una habitación se enseña con lo que hay en ella.
+	for data: Dictionary in _state.rules.room["areas"]:
+		if data.has("part_of"):
+			_area_photos[data["id"]] = _area_photos[data["part_of"]]
 
 
 ## Un botón por sección, con la foto de lo primero que hay en ella.
@@ -447,7 +452,7 @@ func _shop_button(picture: Texture2D, text: String) -> Button:
 ## Enseña la parcela entera, con el precio de cada zona.
 func _start_expanding() -> void:
 	_expanding = true
-	var center := GameRules.point(_state.rules.room["plot"]) * float(_state.rules.room["cell"]) / 2.0
+	var center := _world.plot_center()
 	_world.set_view(Vector3(center.x, center.y, AREA_VIEW))
 	_world.drag(Vector2(0, BAR_HEIGHT / 2.0), Vector2.ZERO)
 	_make_tags()
@@ -470,7 +475,7 @@ func _make_tags() -> void:
 		if not _state.is_unlocked(id):
 			tag.modulate = LOCKED
 		if _area_photos.has(id):
-			tag.icon = _area_photos[id].image()
+			tag.icon = _area_photos[id]
 			tag.add_theme_constant_override("icon_max_width", TAG_PHOTO)
 		tag.add_theme_font_size_override("font_size", 30)
 		tag.theme_type_variation = "PhotoButton" if _area_photos.has(id) else "SmallButton"

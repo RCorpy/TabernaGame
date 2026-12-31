@@ -21,6 +21,7 @@ func _init(new_rules: GameRules) -> void:
 	areas.assign(rules.room["start_areas"])
 	for data: Dictionary in rules.room["items"]:
 		_place_from_rules(data)
+	_place_area_items()
 
 
 ## Suma una zona, con lo que traiga puesto.
@@ -155,12 +156,12 @@ func area_rect(id: String) -> Rect2:
 	return Rect2(GameRules.point(area(id).get("position")) * cell, GameRules.point(area(id).get("size")) * cell)
 
 
-## Las zonas que se pueden comprar: enteras y pegadas a lo que ya se tiene.
+## Las zonas que se pueden comprar: enteras y pegadas a lo que ya se tiene. Ampliar una habitación pide tenerla.
 func available_areas() -> Array[String]:
 	var owned := cells()
 	var result: Array[String] = []
 	for data: Dictionary in rules.room["areas"]:
-		if areas.has(data["id"]):
+		if areas.has(data["id"]) or not areas.has(data.get("part_of", areas[0])):
 			continue
 		for cell in area_cells(data):
 			if Room.SIDES.any(func(side: Vector2i) -> bool: return owned.has(cell + side)):
@@ -324,6 +325,10 @@ func restore(saved_areas: Variant, saved_items: Variant) -> bool:
 		items.append(item)
 		needed.erase(data["kind"])
 	_place_area_items()
+	# Lo que trae una zona se repone si falta: una partida de antes puede no tenerlo.
+	for id in areas:
+		for data: Dictionary in area(id).get("items", []):
+			needed.erase(data["kind"])
 	_place_fixed()
 	_clear_queue()
 	return needed.is_empty() and seat_count() > 0 and items.all(fits) and is_usable()
@@ -344,6 +349,8 @@ func _place_area_items() -> void:
 ## Lo fijo va siempre donde digan las reglas de ahora, no donde estaba al guardar.
 func _place_fixed() -> void:
 	var places: Array = rules.room["items"].duplicate()
+	for id in areas:
+		places.append_array(area(id).get("items", []))
 	for item in items.filter(is_fixed):
 		for data: Dictionary in places:
 			if data["kind"] == item.kind:
@@ -367,14 +374,14 @@ func _clear_queue() -> void:
 
 
 ## True si está en su zona y no pisa a otro mueble. Lo de empleados, solo en zonas de empleados,
-## y lo que tenga "area", solo en esa.
+## y lo que tenga "area", solo en esa y en sus ampliaciones.
 func fits(item: PlacedItem) -> bool:
 	if is_fixed(item):
 		return true
 	var owned: Array[Vector2i] = []
 	var data := rules.kind(item.kind)
 	for id in areas:
-		if area(id).get("staff", false) == data.get("staff", false) and data.get("area", id) == id:
+		if area(id).get("staff", false) == data.get("staff", false) and data.get("area", id) in [id, area(id).get("part_of", id)]:
 			owned.append_array(area_cells(area(id)))
 	var cell: float = rules.room["cell"]
 	for block in blocks(item):

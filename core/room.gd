@@ -13,9 +13,9 @@ const SIDES: Array[Vector2i] = [Vector2i.LEFT, Vector2i.UP, Vector2i.RIGHT, Vect
 ## Distancia de la parcela al centro de la calle.
 const STREET := 2.0
 
-## Lado de una casilla y cuántas tiene la parcela.
+## Lado de una casilla y las que ocupa la parcela.
 var cell_size: float
-var plot: Vector2i
+var plot: Rect2i
 var cells: Array[Vector2i] = []
 ## Casilla de la puerta. Se entra por su lado de abajo.
 var door_cell: Vector2i
@@ -31,7 +31,7 @@ var _grid := AStarGrid2D.new()
 func _init(building: Building) -> void:
 	var rules := building.rules
 	cell_size = rules.room["cell"]
-	plot = Vector2i(GameRules.point(rules.room["plot"]))
+	plot = Rect2i(Vector2i(GameRules.point(rules.room.get("plot_from"))), Vector2i(GameRules.point(rules.room["plot"])))
 	door_cell = Vector2i(GameRules.point(rules.room["door"]))
 	cells = building.cells()
 	_staff = building.staff_cells()
@@ -42,12 +42,13 @@ func _init(building: Building) -> void:
 		obstacles.append_array(building.blocks(item))
 	for wall in walls():
 		obstacles.append(wall_area(wall))
-	_grid.region = Rect2i(Vector2i.ZERO, Vector2i((Vector2(plot) * cell_size / GRID).round()) + Vector2i.ONE)
+	var steps := roundi(cell_size / GRID)
+	_grid.region = Rect2i(plot.position * steps, plot.size * steps + Vector2i.ONE)
 	_grid.cell_size = Vector2(GRID, GRID)
 	_grid.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
 	_grid.update()
-	for x in _grid.region.size.x:
-		for y in _grid.region.size.y:
+	for x in range(_grid.region.position.x, _grid.region.end.x):
+		for y in range(_grid.region.position.y, _grid.region.end.y):
 			_grid.set_point_solid(Vector2i(x, y), not is_free(Vector2(x, y) * GRID))
 
 
@@ -85,6 +86,11 @@ func cell_center(cell: Vector2i) -> Vector2:
 	return (Vector2(cell) + Vector2(0.5, 0.5)) * cell_size
 
 
+## Lo que ocupa la parcela, en metros.
+func plot_area() -> Rect2:
+	return Rect2(Vector2(plot.position) * cell_size, Vector2(plot.size) * cell_size)
+
+
 ## El centro de todo el local.
 func center() -> Vector2:
 	var area := Rect2(cell_center(cells[0]), Vector2.ZERO)
@@ -100,7 +106,7 @@ func entrance() -> Vector2:
 
 ## Un punto de la calle, a esa distancia de la puerta hacia un lado u otro.
 func street(offset: float) -> Vector2:
-	return Vector2(cell_center(door_cell).x + offset, plot.y * cell_size + STREET)
+	return Vector2(cell_center(door_cell).x + offset, plot.end.y * cell_size + STREET)
 
 
 func is_inside(point: Vector2) -> bool:
@@ -209,4 +215,4 @@ static func distance(point: Vector2, area: Rect2) -> float:
 
 
 func _grid_point(point: Vector2) -> Vector2i:
-	return Vector2i((point / GRID).round()).clamp(Vector2i.ZERO, _grid.region.size - Vector2i.ONE)
+	return Vector2i((point / GRID).round()).clamp(_grid.region.position, _grid.region.end - Vector2i.ONE)

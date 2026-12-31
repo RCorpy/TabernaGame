@@ -108,6 +108,7 @@ const DEFAULT_TEXTS: Dictionary[String, String] = {
 	"build_blocked": "X",
 	"build_queue": "X",
 	"build_area": "+",
+	"build_bigger": "+",
 	"build_stations": "",
 	"build_furniture": "",
 	"build_land": "",

@@ -53,6 +53,8 @@ Qué está decidido y qué no: `docs/DISENO.md`. No programar mecánicas que sig
 - En un producto, `level` es desde cuándo lo piden los clientes: el mismo nivel en que se puede conseguir su puesto. Si no lo hay, se van.
 - Los encargos van en `requests`, en `rules.json`. `Day.request` es el de hoy y `Day.crate`, su caja: no es un mueble del local ni ocupa sitio.
 - En una zona de `rules.json`, `level` es el nivel que pide, `items` lo que trae y `walled` la separa de la sala. En un puesto, `area` es la única zona donde cabe.
+- `part_of` en una zona: es la ampliación de otra y pide tenerla. Las casillas negativas son terreno añadido a la izquierda y arriba (`plot_from`): así no se mueven las partidas guardadas.
+- Bebidas en la barra (`counter`) y comidas en la mesa (`table`). Cada trabajo sirve todos los productos de su lista `products`: uno nuevo se añade ahí. Su dibujo, en `models` de la skin (`job_2`).
 - En `rules.json`, `staff` marca la zona de empleados y lo que solo va en ella; `fixed`, lo que no se mueve.
 - Posiciones del motor: [x, y] desde arriba. La cámara está girada 45° e inclinada 35°: la x va hacia abajo a la derecha y la y, hacia abajo a la izquierda.
 - La skin activa está en `game/skin`, en `project.godot`. Para exportar otro juego: `skin.spa="spa"` en esa sección y la
