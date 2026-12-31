@@ -7,6 +7,8 @@ extends RefCounted
 const GRID := 0.5
 ## Lo que ocupa una persona, del centro al borde.
 const BODY := 0.4
+## Lo que se separan dos personas paradas, para que no se vea una dentro de otra.
+const APART := 0.9
 const SIDES: Array[Vector2i] = [Vector2i.LEFT, Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN]
 ## Distancia de la parcela al centro de la calle.
 const STREET := 2.0
@@ -125,10 +127,18 @@ func path(from: Vector2, to: Vector2) -> PackedVector2Array:
 
 
 ## El camino más corto hasta un punto desde el que se alcanza ese hueco. Vacío si no se puede.
-func path_to_reach(from: Vector2, area: Rect2, reach: float) -> PackedVector2Array:
+## "taken" son sitios con alguien: se evitan, si queda otro.
+func path_to_reach(from: Vector2, area: Rect2, reach: float, taken: Array[Vector2] = []) -> PackedVector2Array:
+	var points := Array(_points_near(area, reach))
+	var free := points.filter(func(p: Vector2) -> bool:
+		return taken.all(func(t: Vector2) -> bool: return t.distance_to(p) >= APART))
+	return _shortest(from, points if free.is_empty() else free)
+
+
+func _shortest(from: Vector2, points: Array) -> PackedVector2Array:
 	var best: PackedVector2Array = []
 	var best_length := INF
-	for point in _points_near(area, reach):
+	for point: Vector2 in points:
 		var option := path(from, point)
 		var length := _length(from, option)
 		if not option.is_empty() and length < best_length:

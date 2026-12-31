@@ -85,7 +85,7 @@
 		"staff": "Empleados",
 		"staff_count": "{count} de {max}",
 		"staff_title": "Empleados: {count} de {max} · Oro {gold}",
-		"staff_info": "Toca un trabajo para asignárselo. Practicando mejora en él y en velocidad (el rayo).",
+		"staff_info": "Toca un trabajo para asignárselo. Practicando mejora en él y en velocidad (la bota).",
 		"staff_empty": "Aún no has contratado a nadie.",
 		"staff_full": "Al subir de nivel la taberna podrás contratar a más.",
 		"staff_wage": "Sueldo {amount}",
@@ -105,7 +105,9 @@
 		"slot_restart": "Empezar de cero la partida {slot}",
 		"slot_restart_sure": "¿Borrarla? Toca otra vez",
 		"sell_price": "+{amount}",
-		"build_sell_sure": "{name}: ¿vender? Toca otra vez."
+		"build_sell_sure": "{name}: ¿vender? Toca otra vez.",
+		"build_undo": "Muévelo, o toca el suelo para dejarlo como estaba.",
+		"sell_sure": "¿+{amount}?"
 	},
 	"names": {
 		"product_1": "Jarra de cerveza",
@@ -113,7 +115,6 @@
 		"station_1": "Barril",
 		"station_2": "Caldero",
 		"furniture_1": "Mesa",
-		"bin": "Papelera",
 		"counter_1": "Barra",
 		"decor_1": "Mesita con velas",
 		"decor_2": "Barriles apilados",
@@ -164,18 +165,6 @@
 					0
 				],
 				"scale": 0.45
-			}
-		],
-		"bin": [
-			{
-				"file": "box_large.gltf",
-				"position": [
-					0,
-					0,
-					0
-				],
-				"turn": 0,
-				"scale": 0.75
 			}
 		],
 		"station_1": [

@@ -23,8 +23,13 @@ const SIT_REACH := 1.3
 const COUNTER_REACH := 4.7
 ## Si se toca un sitio ocupado, a qué distancia vale quedarse.
 const POINT_REACH := 1.6
-## Segundos junto a la papelera para tirar un producto.
-const BIN_SECONDS := 0.5
+## Lo que cuentan los empleados con un jugador que lleva algo y no hace nada, en segundos.
+const PLAYER_WAIT := 3.0
+## Lejos del centro de su zona que pueden esperar los empleados.
+const HOME_REACH := 2.5
+## A qué distancia de la puerta aparecen los empleados al empezar, y lo que se separan entre ellos.
+const STAFF_WALK := 3.0
+const STAFF_APART := 1.2
 ## Metros de más que se andan por no ir a un puesto vacío o en el que ya hay alguien.
 const EMPTY_COST := 100.0
 const BUSY_COST := 40.0
@@ -74,6 +79,8 @@ var without_seat: int = 0
 var missing: Dictionary[String, int] = {}
 
 var _rng: RandomNumberGenerator
+## Segundos que lleva parado el jugador.
+var _player_wait: float = 0.0
 ## No cambia durante la jornada.
 var _decoration: float
 ## Lo que cambia con el nivel del local.
@@ -129,7 +136,7 @@ func send_to_point(point: Vector2) -> bool:
 	return _send(path, null)
 
 
-## El jugador va a un puesto a preparar o a la papelera a tirar.
+## El jugador va a un puesto a preparar, o a la caja del encargo.
 func send_to_item(item: PlacedItem) -> bool:
 	if player.task == item:
 		return true
@@ -201,18 +208,47 @@ func clear() -> void:
 	customers.clear()
 
 
-## Los empleados esperan en la zona de empleados, o en la puerta si no la hay.
+## Los empleados entran de la calle, uno tras otro. Cada uno espera en su sitio de la zona de empleados,
+## o en la puerta si no la hay.
 func _new_worker(employee: Employee) -> Worker:
-	var start := room.entrance()
+	var home := room.entrance()
 	for id in building.areas:
 		if building.area(id).get("staff", false):
-			var path := room.path_to_reach(start, Rect2(building.area_rect(id).get_center(), Vector2.ZERO), POINT_REACH)
-			start = start if path.is_empty() else path[-1]
+			var homes: Array[Vector2] = []
+			for other in workers:
+				homes.append(other.home)
+			var path := room.path_to_reach(home, Rect2(building.area_rect(id).get_center(), Vector2.ZERO), HOME_REACH, homes)
+			home = home if path.is_empty() else path[-1]
 			break
-	var worker := Worker.new(rules.staff, start)
+	var worker := Worker.new(rules.staff, home)
 	worker.employee = employee
 	worker.start_job(rules)
+	worker.position = room.street(STAFF_WALK + STAFF_APART * workers.size())
+	worker.go(PackedVector2Array([room.street(0.0), room.entrance()]))
+	worker.entering = true
 	return worker
+
+
+## Dónde están, o van a estar, los demás que trabajan.
+func taken_by_others(person: Worker) -> Array[Vector2]:
+	var result: Array[Vector2] = []
+	for other: Worker in workers + [player]:
+		if other != person:
+			result.append(other.destination())
+	return result
+
+
+## True si el jugador ya le lleva lo suyo a ese cliente.
+func is_players(customer: Customer) -> bool:
+	return player.customer == customer and player.carrying.has(customer.product)
+
+
+## True si el jugador está con ese producto, para quien toque: lo prepara, o lo acaba de coger.
+## Si se queda parado con él en la mano, los empleados dejan de contar con él.
+func is_player_busy_with(product: String) -> bool:
+	if player.task != null and player.task.kind == rules.product(product)["station"]:
+		return true
+	return player.customer == null and player.carrying.has(product) and _player_wait < PLAYER_WAIT
 
 
 ## Cambia de trabajo a un empleado, también en mitad de la jornada.
@@ -220,7 +256,8 @@ func set_job(worker: Worker, job: String) -> void:
 	if worker.employee.job == job:
 		return
 	worker.employee.job = job
-	worker.start_job(rules)
+	if not worker.entering:
+		worker.start_job(rules)
 
 
 func _step_clock(delta: float) -> void:
@@ -351,17 +388,17 @@ func _step_player(delta: float) -> void:
 			player.task = null
 		return
 	_serve(player)
-	var at_task := arrived and player.task != null
-	var at_bin := at_task and player.task.kind == Building.BIN
-	# Con las manos llenas no se prepara nada, pero sí se llena un puesto vacío.
-	var is_refilling := at_task and needs_refill(player.task)
-	player.working = is_refilling or (at_task and not at_bin and not player.is_full())
-	if player.working:
-		_look_at_task()
-		_work(delta)
-	elif at_bin:
-		_look_at_task()
-		_throw_away(delta)
+	_player_wait = _player_wait + delta if arrived and player.task == null else 0.0
+	player.working = false
+	if not arrived or player.task == null:
+		return
+	# Un toque es una sola cosa. Con lo mismo en las manos no se prepara otra, pero sí se llena un puesto vacío.
+	if not needs_refill(player.task) and player.carrying.has(_product_of(player.task)):
+		player.task = null
+		return
+	player.working = true
+	_look_at_task()
+	_work(delta)
 
 
 func _look_at_task() -> void:
@@ -438,8 +475,12 @@ func _stain_seconds() -> float:
 func product_in_progress() -> String:
 	if not player.working or player.task == null:
 		return ""
+	return _product_of(player.task)
+
+
+func _product_of(station: PlacedItem) -> String:
 	for product in rules.products:
-		if product["station"] == player.task.kind:
+		if product["station"] == station.kind:
 			return product["id"]
 	return ""
 
@@ -478,6 +519,9 @@ func prepare(person: Worker, product: String, delta: float) -> bool:
 	if person.progress < 1.0:
 		return false
 	person.progress = 0.0
+	# Coger algo con las manos llenas es dejar lo que se llevaba.
+	while person.carrying.size() >= maxi(person.capacity, 1):
+		person.carrying.pop_front()
 	person.carrying.append(product)
 	# La pone el puesto, y la habilidad de quien lo prepara la sube.
 	person.quality = minf(float(building.level_data(station)["quality"]) + person.quality_bonus, 1.0)
@@ -486,20 +530,16 @@ func prepare(person: Worker, product: String, delta: float) -> bool:
 	return true
 
 
+## Un toque prepara una sola cosa. Si había que llenar el puesto y ya se llevaba algo, solo lo llena.
 func _work(delta: float) -> void:
 	var product := product_in_progress()
-	if not product.is_empty() and prepare(player, product, delta):
-		player.working = not player.is_full()
-		product_made.emit(product)
-
-
-func _throw_away(delta: float) -> void:
-	player.progress += delta / BIN_SECONDS
-	if player.progress >= 1.0:
-		player.progress = 0.0
-		player.carrying.pop_back()
-	if player.carrying.is_empty():
+	var was_empty := needs_refill(player.task)
+	var is_made := prepare(player, product, delta)
+	if is_made or (was_empty and not needs_refill(player.task) and not player.carrying.is_empty()):
+		player.working = false
 		player.task = null
+	if is_made:
+		product_made.emit(product)
 
 
 func _step_customer(customer: Customer, delta: float) -> void:

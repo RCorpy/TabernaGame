@@ -282,7 +282,7 @@ func _level_text(is_level_up: bool) -> String:
 ## Si la nota no llega para el nivel siguiente, qué es lo que más la baja.
 func _hint_text() -> String:
 	var page := _state.last_day
-	if _state.level_days() == 1 or page["served"] == 0 or roundi(page["grade"] * 100.0) >= _state.next_reputation():
+	if page["served"] == 0 or roundi(page["grade"] * 100.0) >= _state.next_reputation():
 		return ""
 	var worst := ""
 	var most := 0.0

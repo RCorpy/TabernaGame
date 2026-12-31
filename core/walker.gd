@@ -16,6 +16,11 @@ func is_walking() -> bool:
 	return not _path.is_empty()
 
 
+## Donde acabará: el final de su camino, o donde está.
+func destination() -> Vector2:
+	return position if _path.is_empty() else _path[-1]
+
+
 ## Avanza por su camino. True al llegar.
 func walk(distance: float) -> bool:
 	while not _path.is_empty():

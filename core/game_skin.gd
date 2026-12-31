@@ -80,6 +80,8 @@ const DEFAULT_TEXTS: Dictionary[String, String] = {
 	"level_progress": "{next}: {streak}/{days} ({reputation})",
 	"sell_price": "+{amount}",
 	"build_sell_sure": "{name}?",
+	"build_undo": "<",
+	"sell_sure": "+{amount}?",
 	"level_up": "{level}!",
 	"level_up_info": "",
 	"level_top": "",

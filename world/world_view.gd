@@ -85,7 +85,7 @@ func show_day(day: Day) -> void:
 	_remove_crate()
 	if day.crate != null:
 		_crate = ModelBuilder.build(_skin, day.crate.kind, Vector3.ONE * 0.8)
-		_crate.position = ModelBuilder.to_3d(day.crate.position, TABLE_HEIGHT)
+		_crate.position = ModelBuilder.to_3d(day.crate.position)
 		add_child(_crate)
 	_player.position = ModelBuilder.to_3d(day.player.position)
 	for worker in day.workers:
@@ -182,6 +182,18 @@ func drag(from: Vector2, to: Vector2) -> void:
 	look_at_ground(_looking_at + ground_at(from) - ground_at(to))
 
 
+## Tiñe de rojo un mueble que no cabe donde está.
+func mark_bad(item: PlacedItem, is_bad: bool) -> void:
+	var tint: StandardMaterial3D = null
+	if is_bad:
+		tint = StandardMaterial3D.new()
+		tint.albedo_color = Color(_skin.color("danger"), 0.6)
+		tint.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		tint.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	for mesh: MeshInstance3D in _items[item].find_children("*", "MeshInstance3D", true, false):
+		mesh.material_overlay = tint
+
+
 func look_at_ground(point: Vector2) -> void:
 	_looking_at = point.clamp(Vector2.ZERO, Vector2(_room.plot) * _room.cell_size)
 	camera.position = _camera_position(_looking_at)
@@ -223,7 +235,7 @@ func _pick_options() -> Array[Dictionary]:
 		if waiting != null:
 			options.append({"spot": waiting, "at": ModelBuilder.to_3d(item.position, 0.8), "radius": PICK_TABLE})
 	if _day.crate != null:
-		options.append({"item": _day.crate, "at": ModelBuilder.to_3d(_day.crate.position, 1.2), "radius": PICK_CRATE})
+		options.append({"item": _day.crate, "at": ModelBuilder.to_3d(_day.crate.position, 0.5), "radius": PICK_CRATE})
 	for customer in _day.customers:
 		if customer.state == Customer.State.WAITING:
 			var spot := customer.waiting_at()

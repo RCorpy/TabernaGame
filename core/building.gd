@@ -3,7 +3,6 @@ extends RefCounted
 ## Lo que el jugador ha construido: qué zonas de la parcela tiene y dónde está cada mueble.
 ## Se cambia entre jornadas. Room calcula con esto por dónde se puede andar.
 
-const BIN := "bin"
 ## Los muebles se colocan de medio en medio metro.
 const SNAP := 0.5
 ## Lado del hueco que ocupa un asiento.
@@ -204,9 +203,9 @@ func is_fixed(item: PlacedItem) -> bool:
 	return rules.kind(item.kind).get("fixed", false)
 
 
-## True si es un sitio donde se manda a alguien a trabajar: un puesto o la papelera.
+## True si es un puesto: un sitio donde se manda a alguien a trabajar.
 func is_workplace(item: PlacedItem) -> bool:
-	return item.kind == BIN or rules.stations.any(func(s: Dictionary) -> bool: return s["id"] == item.kind)
+	return rules.stations.any(func(s: Dictionary) -> bool: return s["id"] == item.kind)
 
 
 ## Desde dónde se usa un puesto. Algunos, como los de un mostrador, solo por un lado ("access").
@@ -292,8 +291,11 @@ func restore(saved_areas: Variant, saved_items: Variant) -> bool:
 		return not rules.kind(i.kind).has("cost")).map(func(i: PlacedItem) -> String: return i.kind)
 	items.clear()
 	for data: Variant in saved_items:
-		if not data is Dictionary or rules.kind(str(data.get("kind"))).is_empty():
+		if not data is Dictionary:
 			return false
+		if rules.kind(str(data.get("kind"))).is_empty():
+			# De cuando había un mueble que ya no existe.
+			continue
 		if not areas.has(rules.kind(data["kind"]).get("area", areas[0])):
 			# De antes de que este puesto tuviera su propia zona.
 			removed_value += _upgrades_cost(data["kind"], data.get("level"))

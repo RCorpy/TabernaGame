@@ -141,6 +141,7 @@ custom_minimum_size = Vector2(0, 128)
 layout_mode = 2
 vertical_scroll_mode = 0
 horizontal_scroll_mode = 3
+scroll_deadzone = 12
 
 [node name="ShopItems" type="HBoxContainer" parent="Margin/BuildMode/Line/Info/Shop"]
 unique_name_in_owner = true
@@ -158,6 +159,7 @@ icon_alignment = 1
 
 [node name="SellButton" type="Button" parent="Margin/BuildMode/Line"]
 unique_name_in_owner = true
+theme_type_variation = &"DangerButton"
 custom_minimum_size = Vector2(190, 110)
 layout_mode = 2
 size_flags_vertical = 4

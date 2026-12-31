@@ -2,7 +2,7 @@ class_name PlacedItem
 extends RefCounted
 ## Un mueble o puesto colocado en el local.
 
-## id de lo que es: "station_1", "furniture_1", "bin"...
+## id de lo que es: "station_1", "furniture_1"...
 var kind: String
 ## Su centro.
 var position: Vector2

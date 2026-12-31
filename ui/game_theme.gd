@@ -10,6 +10,7 @@ const SLANT := 0.18
 static func screen(skin: GameSkin) -> Theme:
 	var theme := Theme.new()
 	theme.set_type_variation("SmallButton", "Button")
+	theme.set_type_variation("DangerButton", "Button")
 	theme.set_type_variation("PhotoButton", "Button")
 	theme.set_type_variation("ChosenButton", "PhotoButton")
 	theme.set_type_variation("SignButton", "Button")
@@ -21,6 +22,7 @@ static func screen(skin: GameSkin) -> Theme:
 		var alpha := 0.35 if state == "disabled" else 1.0
 		var accent := Color(skin.color("accent").darkened(dark), alpha)
 		theme.set_stylebox(state, "Button", box(accent, 16))
+		theme.set_stylebox(state, "DangerButton", box(Color(skin.color("danger").darkened(dark), alpha), 16))
 		theme.set_stylebox(state, "SmallButton", box(accent, 10))
 		theme.set_stylebox(state, "PhotoButton", box(Color(skin.color("text").darkened(dark), alpha), 8))
 		theme.set_stylebox(state, "ChosenButton", box(skin.color("accent"), 8))

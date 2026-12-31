@@ -9,7 +9,7 @@ var capacity: int
 var carrying: Array[String] = []
 ## La calidad de lo último que ha preparado, de 0 a 1.
 var quality: float = 0.0
-## El puesto donde ha ido a preparar, o la papelera si va a tirar lo que lleva. null si nada.
+## El puesto donde ha ido a preparar, o la caja del encargo. null si nada.
 var task: PlacedItem
 ## La mancha que va a limpiar, o null.
 var stain: Stain
@@ -25,6 +25,8 @@ var pace: float = 1.0
 ## Lo que suma su habilidad a la calidad. El jugador no suma.
 var quality_bonus: float = 0.0
 var home: Vector2
+## True mientras viene por la calle, al empezar el día.
+var entering := false
 ## True si está preparando o limpiando algo, y cuánto lleva hecho, de 0 a 1.
 var working := false
 var progress: float = 0.0

@@ -67,7 +67,7 @@
 		"staff": "Staff",
 		"staff_count": "{count} of {max}",
 		"staff_title": "Staff: {count} of {max} · Gold {gold}",
-		"staff_info": "Tap a job to assign it. Practice improves it, and speed too (the bolt).",
+		"staff_info": "Tap a job to assign it. Practice improves it, and speed too (the boot).",
 		"staff_empty": "You haven't hired anyone yet.",
 		"staff_full": "When the tavern levels up you can hire more.",
 		"staff_wage": "Wage {amount}",
@@ -87,7 +87,9 @@
 		"slot_restart": "Start game {slot} over",
 		"slot_restart_sure": "Delete it? Tap again",
 		"sell_price": "+{amount}",
-		"build_sell_sure": "{name}: sell it? Tap again."
+		"build_sell_sure": "{name}: sell it? Tap again.",
+		"build_undo": "Move it, or tap the floor to put it back.",
+		"sell_sure": "+{amount}?"
 	},
 	"names": {
 		"product_1": "Mug of beer",
@@ -95,7 +97,6 @@
 		"station_1": "Barrel",
 		"station_2": "Cauldron",
 		"furniture_1": "Table",
-		"bin": "Bin",
 		"counter_1": "Bar",
 		"decor_1": "Candle table",
 		"decor_2": "Stacked barrels",

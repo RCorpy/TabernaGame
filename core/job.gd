@@ -7,6 +7,9 @@ const STAIN_REACH := 0.9
 
 
 static func step(day: Day, worker: Worker, delta: float) -> void:
+	if worker.entering:
+		worker.entering = not worker.walk(worker.speed * delta)
+		return
 	if worker.is_idle():
 		_choose(day, worker)
 	var arrived := worker.walk(worker.speed * delta)
@@ -78,12 +81,11 @@ static func _clean(day: Day, worker: Worker, arrived: bool, delta: float) -> voi
 ## El cliente al que menos paciencia le quede, si no va ya otro empleado ni el jugador.
 static func _choose_customer(day: Day, worker: Worker, job: String, product: String) -> bool:
 	var waiting: Array[Customer] = day.customers.filter(func(c: Customer) -> bool:
-		return c.state == Customer.State.WAITING and c.product == product \
+		return c.state == Customer.State.WAITING and c.product == product and not day.is_players(c) \
 				and not day.workers.any(func(w: Worker) -> bool: return w.customer == c))
 	waiting.sort_custom(func(a: Customer, b: Customer) -> bool: return a.time_left < b.time_left)
 	var station := day.station_for(worker, product)
-	var player_task := day.player.task
-	if day.player.carrying.has(product) or (player_task != null and player_task.kind == station.kind):
+	if day.is_player_busy_with(product):
 		waiting.pop_front()
 	if waiting.is_empty():
 		return false
@@ -105,7 +107,7 @@ static func _go_to_customer(day: Day, worker: Worker) -> void:
 
 static func _go_to_station(day: Day, worker: Worker, station: PlacedItem) -> void:
 	worker.task = station
-	worker.go(day.room.path_to_reach(worker.position, day.building.work_area(station), Day.STATION_REACH))
+	worker.go(day.room.path_to_reach(worker.position, day.building.work_area(station), Day.STATION_REACH, day.taken_by_others(worker)))
 
 
 ## Prepara una unidad del encargo, si no hay ya bastantes empleados con ello.
@@ -175,7 +177,7 @@ static func _serve(day: Day, worker: Worker, arrived: bool, delta: float) -> voi
 			_go_to_customer(day, worker)
 
 
-## Quien sirve espera junto a su puesto, y el resto, en la zona de empleados.
+## Quien sirve espera junto a su puesto, si no hay ya otro esperando. El resto, en la zona de empleados.
 static func _go_home(day: Day, worker: Worker) -> void:
 	if worker.is_walking():
 		return
@@ -183,8 +185,10 @@ static func _go_home(day: Day, worker: Worker) -> void:
 	if day.building.can_do(worker.employee.job):
 		var product: String = day.rules.job(worker.employee.job).get("product", "")
 		station = day.building.station_of(product) if not product.is_empty() else null
-	if station == null:
+	var area := Rect2() if station == null else day.building.work_area(station)
+	if station == null or day.workers.any(func(w: Worker) -> bool:
+			return w != worker and w.is_idle() and Room.distance(w.destination(), area) < Day.STATION_REACH):
 		if worker.position != worker.home:
 			worker.go(day.room.path(worker.position, worker.home))
-	elif Room.distance(worker.position, day.building.work_area(station)) >= Day.STATION_REACH:
-		worker.go(day.room.path_to_reach(worker.position, day.building.work_area(station), Day.STATION_REACH))
+	elif Room.distance(worker.position, area) >= Day.STATION_REACH:
+		worker.go(day.room.path_to_reach(worker.position, area, Day.STATION_REACH, day.taken_by_others(worker)))

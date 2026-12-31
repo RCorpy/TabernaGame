@@ -11,13 +11,14 @@ Investigación del 30-12-2026. Lo que no está en «Decidido» son propuestas.
 - Juego activo, por jornadas: sin jugar no pasa nada. Sin esperas de tiempo real.
 - Entre jornadas: construir, comprar existencias y subir de nivel a los trabajadores que tengan experiencia.
 - Cámara isométrica: girada 45° e inclinada 35°. Se mueve deslizando el dedo y se acerca pellizcando.
-- Control: un toque manda al encargado allí. Tocar un puesto prepara; tocar a un cliente, le sirve.
+- Control: un toque manda al encargado allí. Tocar un puesto prepara; tocar a un cliente o su mesa, le sirve.
   Sin cola de órdenes: un toque nuevo sustituye al anterior.
   Se lleva una sola cosa, y mientras se prepara se ve dentro del círculo. El cliente paga solo, al terminar.
   Al ir a por un cliente solo le sirve a él. Sin nadie elegido, al pararse sirve a quien tenga al lado.
-  Preparar y tirar, solo si se toca.
+  Un toque en un puesto prepara una sola cosa. Coger otra distinta sustituye a la que se llevaba: no hay papelera.
+  Si el puesto está vacío y ya se lleva algo, solo se llena, sin perder lo de las manos.
 - Empiezas con un local modesto en una parcela y la vas llenando. Con sitio para empleados: que no parezca lleno.
-- **El jugador es el arquitecto:** entre jornadas coloca y gira mesas, puestos y papelera. La distribución importa,
+- **El jugador es el arquitecto:** entre jornadas coloca y gira mesas y puestos. La distribución importa,
   porque decide cuánto se anda. Los asientos van con su mesa y nadie los pisa.
 - 3D low poly con personaje. Es el encargado: hace el trabajo de los empleados para acelerar la taberna.
 - Mecánicas aceptadas: servir clientes, mejoras, empleados, ampliar, limpieza, paciencia y horas punta.
@@ -45,12 +46,13 @@ Propuestas, sin decidir:
   Se pueden comprar otras cuatro: derecha, fondo y dos esquinas.
 - Las paredes salen solas en los bordes. Son bajas las del lado de la cámara y las que taparían otra sala.
 - La calle va por delante. La puerta da a ella y no se mueve.
-- Al reformar no se admite nada que se solape, se salga o deje algún sitio sin acceso desde la puerta.
+- Al reformar no se admite nada que se solape, se salga o deje algún sitio sin acceso desde la puerta. Lo que no cabe se
+  queda en rojo donde se suelte, para moverlo o girarlo. Al tocar otra cosa vuelve a su último sitio bueno.
 
 ## Zona de empleados y barra
 
-- La zona de la izquierda viene incluida y es solo para trabajar: barril y papelera no salen de ella,
-  y las mesas no entran. La barra y el barril son fijos; la papelera se puede mover.
+- La zona de la izquierda viene incluida y es solo para trabajar: el barril no sale de ella y las mesas no entran.
+  La barra y el barril son fijos.
 - La cerveza se pide de pie en la barra, el cliente la coge y se la lleva a su asiento. La comida se sirve en la mesa.
 - Se sirve por encima de la barra, sin dar la vuelta. El barril se usa desde dentro.
 - Se pide a un lado del barril, de dos en dos. Si está ocupado, se hace cola (tres sitios) y la espera cuenta.
@@ -78,10 +80,11 @@ Propuestas, sin decidir:
 
 ## Niveles del local
 
-- No bajan nunca. Los primeros son para aprender y se suben rápido, al llegar a cierta fama: 36, 42 y 60.
-- Para el nivel 5 hay que acabar 3 días seguidos con 70 de fama. Cuenta la fama al cerrar, no la nota del día. Un día por debajo pone la cuenta a cero; uno sin clientes, ni suma ni corta.
+- No bajan nunca. Los primeros son para aprender y se suben rápido, al llegar a cierta fama: 36, 42, 60 y 70.
+- Basta con acabar un día con esa fama. En niveles más altos se podrá pedir mantenerla varios días seguidos, con `days`:
+  está programado, pero ningún nivel lo usa.
   Si la nota no llega, la hoja del día dice qué es lo que más falla.
-- La lista está en `levels`, en `rules.json`, y se alarga añadiendo líneas. `next_reputation` pide fama y `days`, cuántos días seguidos.
+- La lista está en `levels`, en `rules.json`, y se alarga añadiendo líneas. `next_reputation` pide fama y `days`, si lo hay, cuántos días seguidos.
 - Cada nivel trae más clientes (8, 11, 16, 30 y 50 con fama media), más seguidos, y más manchas.
 - El nivel también dice cuántos empleados caben: 0, 0, 2, 3 y 4.
 - **Cada nivel enseña una cosa nueva,** y un papiro la explica al llegar (`unlock`, en `levels`):
@@ -114,10 +117,12 @@ Propuestas, sin decidir:
 - Cada día se ofrecen tres, cada uno con su nombre y sus habilidades. Se contratan y se despiden entre jornadas.
 - **Trabajos:** limpieza, barra (prepara y sirve la cerveza) y cocina (prepara y lleva la comida). Cualquiera puede hacer
   cualquiera. Se cambia cuando se quiera, también en mitad de la jornada: deja lo que tenía entre manos.
+- **Llegada:** entran por la puerta al abrir, uno tras otro. Parados, no se ponen uno encima de otro.
+- **Con el jugador:** le dejan el cliente al que va. Si se queda parado con algo en la mano, a los 3 segundos no cuentan con él.
 - **Ayudar:** cada uno atiende primero lo suyo y deja lleno su puesto. Si está parado, hace lo que haga falta de los demás
   trabajos, empezando por el que mejor se le dé. Va al ritmo de su habilidad en eso, y gana experiencia en eso.
   Termina lo que ha empezado antes de volver a lo suyo.
-- **Habilidades:** una por trabajo y otra de velocidad (el rayo), de 1 a 10. La velocidad es lo deprisa que anda, en
+- **Habilidades:** una por trabajo y otra de velocidad (la bota), de 1 a 10. La velocidad es lo deprisa que anda, en
   cualquier trabajo, y se practica con todos. Con más, se trabaja más rápido y lo que se prepara tiene más calidad. Con 5 va como el jugador.
 - **Experiencia:** 1 por tarea, en el trabajo que se hace. Con la suficiente, se paga para subir esa habilidad.
 - **Sueldo:** 2,5 de oro al día por cada punto de habilidad, sumándolas todas. Si no llega el oro, no se queda a deber.
@@ -145,7 +150,7 @@ Propuestas, sin decidir:
 - Desde el nivel 5 sale uno la mitad de las noches, y seguro al llegar a ese nivel. Solo piden lo que ya se puede preparar,
   por si acaso: al nivel 5 no se debería llegar sin cocina.
 - Valen para la jornada que se va a abrir. Se aceptan o se ignoran; ignorarlos no cuesta nada, y aceptados no se pueden quitar.
-- Hay una caja en la barra, con un marcador («7/20»). Se toca llevando lo que piden y se deja una unidad.
+- Hay una caja en la calle, junto a la puerta, con un marcador («7/20»). Está lejos del barril: llenarla cuesta paseos. Se toca llevando lo que piden y se deja una unidad.
 - Los empleados parados también la llenan, después de atender, limpiar y rellenar.
 - Al completarla se cobra y sube la fama. Si al cerrar falta algo, no se cobra nada y se pierden 8 de fama.
 
@@ -155,8 +160,8 @@ Propuestas, sin decidir:
 | Banquete del gremio | 10 estofados | 200 | +6 |
 | Cumpleaños | 10 cervezas | 75 | +3 |
 
-Los números, en `requests`, `requests_chance` y `requests_fail`, en `rules.json`. En la simulación, el jugador automático los
-completa todos: quizá haya que pedir más.
+Los números, en `requests`, `requests_chance` y `requests_fail`, en `rules.json`. En la simulación se completan todos: la boda, casi
+al cerrar con tres empleados y hacia el minuto 1 con cuatro. Quizá haya que pedir más.
 
 ## Cocina
 
@@ -184,7 +189,7 @@ completa todos: quizá haya que pedir más.
 ## Construcción con imágenes
 
 - **Cancelar:** lo recién comprado se puede devolver por todo lo pagado mientras siga elegido y no se mejore.
-- **Vender:** después se recupera la mitad (`resale`), mejoras incluidas. Pide un segundo toque. No se puede vender la última
+- **Vender:** después se recupera la mitad (`resale`), mejoras incluidas. El botón es rojo, con la señal de prohibido, y pide un segundo toque. No se puede vender la última
   mesa, el último caldero, el barril ni lo fijo.
 
 En Reformas, lo primero son las mejoras del barril y de los calderos, con una flecha. Dan más raciones, calidad y rapidez.
@@ -210,6 +215,8 @@ Propuesta, por confirmar:
 
 ## Ideas aceptadas, sin definir (no programar aún)
 
+- **Muchos empleados:** repartir trabajos con la columna de caras no servirá con más de cuatro. Dejarlos fijos durante la
+  jornada o buscar otra forma. El vestuario, de «Hacia dónde crece», es una opción.
 - **Más niveles:** cinco son pocos para un juego completo. Harán falta también más mejoras y adornos.
 - **Despensa:** barriles e ingredientes que se compran para el día siguiente.
 
@@ -221,8 +228,8 @@ Simulado con un jugador que tarda segundo y medio en decidir cada cosa. Los minu
 |---|---|
 | Nivel 2, y cocina comprada | Día 1, minuto 1 |
 | Nivel 3 | Día 4, minuto 5 |
-| Nivel 4 | Día 11 o 12, minuto 21 |
-| Nivel 5 | Día 23, minuto 49, en una de las dos partidas. En la otra no llegó en 24 días |
+| Nivel 4 | Día 8 a 12, minuto 13 a 21 |
+| Nivel 5 | Día 23, minuto 48, en una de las dos partidas. En la otra se quedó en 69 de fama el día 24. El usuario tardó 14 días con la regla anterior |
 
 - La jornada va de 1 minuto en el nivel 1 a unos 2 y medio en el 4.
 - Oro por jornada: 35 al empezar y, en el nivel 4, unos 280 con empleados y ocho asientos, menos unos 110 de sueldos.

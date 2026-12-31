@@ -50,8 +50,10 @@ var _old_view := Vector3.ZERO
 var _moving := false
 ## De dónde se ha cogido el mueble, para que no salte al centro del dedo.
 var _grab := Vector2.ZERO
-## Dónde estaba, por si no cabe en el sitio nuevo.
-var _old_position := Vector2.ZERO
+## Si no cabe donde está, se queda ahí en rojo. Al soltarlo vuelve a su último sitio bueno.
+var _is_bad := false
+var _good_position := Vector2.ZERO
+var _good_turn: int = 0
 
 @onready var _label: Label = %BuildLabel
 @onready var _turn_button: Button = %TurnButton
@@ -99,19 +101,21 @@ func tap(at: Vector2) -> void:
 	if _expanding:
 		_select(null)
 		return
-	_select(_world.pick_item(at))
+	var item := _world.pick_item(at)
+	if not _is_bad or item != _selected:
+		_select(item)
 
 
 func start_drag(at: Vector2) -> void:
 	var item: PlacedItem = null if _expanding else _world.pick_item(at)
 	if item == null:
 		return
-	_select(item)
+	if item != _selected:
+		_select(item)
 	if _state.building.is_fixed(item):
 		return
 	_selling = false
 	_moving = true
-	_old_position = item.position
 	_grab = item.position - _world.ground_at(at)
 
 
@@ -121,17 +125,15 @@ func drag(from: Vector2, to: Vector2) -> void:
 		return
 	_selected.position = (_world.ground_at(to) + _grab).snapped(Vector2.ONE * Building.SNAP)
 	_world.update_item(_selected)
-	_world.highlight(_state.building.blocks(_selected), _state.building.fits(_selected))
+	# Aquí no se mira si se llega a todo: es lento para hacerlo en cada paso.
+	_show_place(not _state.building.fits(_selected) or not _state.building.leaves_queue_free(_selected))
 
 
 func end_drag() -> void:
 	if not _moving:
 		return
 	_moving = false
-	var problem := _problem()
-	if not problem.is_empty():
-		_selected.position = _old_position
-	_refresh(problem)
+	_check_place()
 
 
 func _turn() -> void:
@@ -139,10 +141,35 @@ func _turn() -> void:
 		return
 	_selling = false
 	_selected.turn = (_selected.turn + 1) % 4
+	_check_place()
+
+
+## Si cabe, ese es su sitio nuevo. Si no, se queda en rojo hasta que se mueva o se suelte.
+func _check_place() -> void:
 	var problem := _problem()
-	if not problem.is_empty():
-		_selected.turn = (_selected.turn + 3) % 4
-	_refresh(problem)
+	_is_bad = not problem.is_empty()
+	if not _is_bad:
+		_good_position = _selected.position
+		_good_turn = _selected.turn
+	_refresh(problem + " " + _skin.text("build_undo") if _is_bad else "")
+
+
+## Devuelve lo que no cabía a su último sitio bueno.
+func _settle() -> void:
+	if not _is_bad:
+		return
+	_is_bad = false
+	_selected.position = _good_position
+	_selected.turn = _good_turn
+	_world.update_item(_selected)
+	_world.mark_bad(_selected, false)
+
+
+func _show_place(is_bad: bool) -> void:
+	# Lo fijo está encima del mostrador: en el suelo no se vería la marca.
+	var height := WorldView.TABLE_HEIGHT + 0.05 if _state.building.is_fixed(_selected) else 0.08
+	_world.highlight(_state.building.blocks(_selected), not is_bad, height)
+	_world.mark_bad(_selected, is_bad)
 
 
 ## El texto de lo que impide dejarlo así, o vacío si está bien.
@@ -155,6 +182,10 @@ func _problem() -> String:
 
 
 func _select(item: PlacedItem) -> void:
+	_settle()
+	if item != null:
+		_good_position = item.position
+		_good_turn = item.turn
 	if item != _new_item:
 		_new_item = null
 	_selling = false
@@ -174,6 +205,7 @@ func _refresh(problem: String) -> void:
 	var can_buy := _is_upgrade() or not _area.is_empty()
 	_shop.visible = _selected == null and not _expanding
 	_done_button.icon = ICON_BACK if _expanding else ICON_DONE
+	_done_button.disabled = _is_bad
 	_buy_button.visible = can_buy
 	_turn_button.visible = _selected != null and not _state.building.is_fixed(_selected)
 	_refresh_sell()
@@ -185,9 +217,7 @@ func _refresh(problem: String) -> void:
 		text = _area_text()
 	elif _selected != null:
 		_world.update_item(_selected)
-		# Lo fijo está encima del mostrador: en el suelo no se vería la marca.
-		var height := WorldView.TABLE_HEIGHT + 0.05 if _state.building.is_fixed(_selected) else 0.08
-		_world.highlight(_state.building.blocks(_selected), true, height)
+		_show_place(_is_bad)
 		text = _skin.name_of(_selected.kind)
 		if _is_upgrade():
 			var data := _state.building.level_data(_selected)
@@ -234,7 +264,7 @@ func _refresh_price() -> void:
 		return
 	var cost := _state.building.upgrade_cost(_selected)
 	_buy_button.icon = ICON_UPGRADE
-	_buy_button.disabled = _state.money < cost
+	_buy_button.disabled = _is_bad or _state.money < cost
 	_buy_button.text = _skin.text("build_max") if cost == INF else _price(cost)
 
 
@@ -244,8 +274,7 @@ func _refresh_sell() -> void:
 		return
 	var is_new := _selected == _new_item
 	_sell_button.icon = ICON_CANCEL if is_new else ICON_SELL
-	_sell_button.text = _skin.text("sell_price", {"amount": roundi(_state.sell_price(_selected, is_new))})
-	_sell_button.modulate = _skin.color("danger") if _selling else Color.WHITE
+	_sell_button.text = _skin.text("sell_sure" if _selling else "sell_price", {"amount": roundi(_state.sell_price(_selected, is_new))})
 
 
 ## Lo recién comprado se cancela al momento. Lo demás se vende por menos, y pide un segundo toque.
@@ -256,6 +285,7 @@ func _sell() -> void:
 		_refresh(_skin.text("build_sell_sure", {"name": _skin.name_of(_selected.kind)}))
 		return
 	var item := _selected
+	_is_bad = false
 	if _state.sell(item, is_new):
 		_world.remove_item(item)
 	_select(null)

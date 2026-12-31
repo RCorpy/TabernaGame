@@ -20,32 +20,22 @@ func think() -> void:
 	var waiting: Array[Customer] = day.customers.filter(func(c: Customer) -> bool:
 		return c.state == Customer.State.WAITING and not covered.has(c.product))
 	waiting.sort_custom(func(a: Customer, b: Customer) -> bool: return a.time_left < b.time_left)
-	var missing: Array[String] = []
-	for customer in waiting:
-		missing.append(customer.product)
-	for product in player.carrying:
-		missing.erase(product)
-	var at_station := player.task != null
-	if not player.is_full() and not missing.is_empty() and (player.carrying.is_empty() or at_station):
-		day.send_to_item(_item(day.rules.product(missing[0])["station"]))
+	if player.task != null:
 		return
 	for customer in waiting:
 		if player.carrying.has(customer.product):
 			day.send_to_spot(customer.waiting_at())
 			return
+	if not waiting.is_empty():
+		day.send_to_item(_item(day.rules.product(waiting[0].product)["station"]))
+		return
 	# Sin nadie que espere, el encargo.
-	if waiting.is_empty() and day.request_left > 0:
+	if day.request_left > 0:
 		var product: String = day.request["product"]
 		if player.carrying.has(product):
 			day.send_to_item(day.crate)
 			return
-		if player.carrying.is_empty():
-			day.send_to_item(_item(day.rules.product(product)["station"]))
-			return
-	if player.is_full() and not waiting.is_empty():
-		day.send_to_item(_item(Building.BIN))
-	elif at_station and missing.is_empty():
-		day.send_to_point(day.room.entrance())
+		day.send_to_item(_item(day.rules.product(product)["station"]))
 
 
 func _item(kind: String) -> PlacedItem:
