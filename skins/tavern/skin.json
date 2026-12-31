@@ -49,7 +49,7 @@
 		"unlock_publicity_title": "El pregonero",
 		"unlock_publicity": "Págale y mañana vendrá más gente.\nLlegarán más seguidos: asegúrate de dar abasto.\nY en Reformas ya puedes comprar otro caldero.",
 		"unlock_request_title": "Encargos",
-		"unlock_request": "Bodas, banquetes... Saldrán a veces en el tablón.\nSi aceptas, llena la caja de la barra antes de cerrar.\nLos empleados parados te ayudan.",
+		"unlock_request": "Bodas, banquetes... Saldrán a veces en el tablón.\nSi aceptas, llena la caja de la puerta antes de cerrar.\nLos empleados parados te ayudan.",
 		"request_goods": "Piden: {count} × {product}",
 		"request_reward": "Pagan {money} y ganas {fame} de fama.",
 		"request_risk": "Lo recogen al cerrar. Si falta algo, pierdes {fame} de fama.",
@@ -70,12 +70,11 @@
 		"gain": "+{price}",
 		"gain_tip": "+{price}\n+{tip} propina",
 		"build_queue": "Ahí espera la gente para pedir.",
-		"build_choose_area": "Elige la zona que quieres comprar.",
 		"hud_money": "Oro {amount}",
 		"price": "{amount}",
 		"level_progress": "Para el nivel {next}: {streak} de {days} días seguidos acabando con {reputation} de fama",
 		"level_up": "¡Nivel {level}!",
-		"level_up_info": "Vendrá más gente, y ensuciará más.",
+		"level_up_info": "Vendrá más gente, ensuciará más y esperará un sitio más decorado.",
 		"level_top": "Es el nivel más alto, por ahora.",
 		"resume": "Currículum",
 		"publicity": "Pregonero",
@@ -107,13 +106,25 @@
 		"sell_price": "+{amount}",
 		"build_sell_sure": "{name}: ¿vender? Toca otra vez.",
 		"build_undo": "Muévelo, o toca el suelo para dejarlo como estaba.",
-		"sell_sure": "¿+{amount}?"
+		"sell_sure": "¿+{amount}?",
+		"section_stations": "Cocina y barra",
+		"section_furniture": "Salón",
+		"section_land": "Terreno",
+		"section_upgrades": "Mejorar",
+		"build_stations": "Más variedad, y más gente servida a la vez.",
+		"build_furniture": "Asientos: {seats} · Decoración: {decoration} % de lo que se espera en el nivel {level}.",
+		"build_land": "Elige una zona. Cada una cuesta más que la anterior.",
+		"build_upgrades": "Más raciones, más calidad y más rapidez.",
+		"unlock_station_3_title": "Hidromiel",
+		"unlock_station_3": "La gente pide otra bebida, y se va si no hay.\nCompra su barril: está en Reformas, en Cocina y barra.\nVa detrás de la barra, y se sirve en la mesa."
 	},
 	"names": {
 		"product_1": "Jarra de cerveza",
 		"product_2": "Estofado",
+		"product_3": "Botella de hidromiel",
 		"station_1": "Barril",
 		"station_2": "Caldero",
+		"station_3": "Barril de hidromiel",
 		"furniture_1": "Mesa",
 		"counter_1": "Barra",
 		"decor_1": "Mesita con velas",
@@ -127,7 +138,8 @@
 		"crate": "Caja de encargos",
 		"request_1": "Boda",
 		"request_2": "Banquete del gremio",
-		"request_3": "Cumpleaños"
+		"request_3": "Cumpleaños",
+		"request_4": "Fiesta de la cosecha"
 	},
 	"models": {
 		"floor": [
@@ -472,6 +484,49 @@
 					0
 				],
 				"scale": 0.6
+			}
+		],
+		"product_3": [
+			{
+				"file": "bottle_A_labeled_brown.gltf",
+				"position": [
+					0,
+					0,
+					0
+				],
+				"scale": 1.2
+			}
+		],
+		"station_3": [
+			{
+				"file": "barrel_large.gltf",
+				"position": [
+					0,
+					0,
+					0
+				],
+				"scale": 0.65
+			},
+			{
+				"file": "bottle_A_labeled_brown.gltf",
+				"position": [
+					0,
+					1.3,
+					0
+				],
+				"scale": 1.2
+			}
+		],
+		"station_3_empty": [
+			{
+				"file": "barrel_large.gltf",
+				"position": [
+					-0.6,
+					0.5,
+					0
+				],
+				"scale": 0.65,
+				"tilt": -90
 			}
 		]
 	},

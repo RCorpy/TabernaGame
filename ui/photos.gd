@@ -28,8 +28,8 @@ func character(file: String) -> Texture2D:
 ## Un trabajo se enseña con lo que sirve o, si es limpiar, con una mancha.
 func job(id: String) -> Texture2D:
 	if not _made.has(id):
-		var product: String = _rules.job(id).get("product", "")
-		_add(id, ModelBuilder.build_stain(_skin, 3) if product.is_empty() else ModelBuilder.build(_skin, product))
+		var products := _rules.products_of(id)
+		_add(id, ModelBuilder.build_stain(_skin, 3) if products.is_empty() else ModelBuilder.build(_skin, products[0]))
 	return _made[id].image()
 
 

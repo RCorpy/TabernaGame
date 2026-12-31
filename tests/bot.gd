@@ -15,8 +15,9 @@ func think() -> void:
 	if player.is_walking():
 		return
 	# Lo que ya hace un empleado se lo deja a él.
-	var covered := day.workers.map(func(w: Worker) -> String:
-		return day.rules.job(w.employee.job).get("product", ""))
+	var covered := []
+	for worker in day.workers:
+		covered.append_array(day.rules.products_of(worker.employee.job))
 	var waiting: Array[Customer] = day.customers.filter(func(c: Customer) -> bool:
 		return c.state == Customer.State.WAITING and not covered.has(c.product))
 	waiting.sort_custom(func(a: Customer, b: Customer) -> bool: return a.time_left < b.time_left)

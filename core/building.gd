@@ -51,19 +51,33 @@ func can_have_more(kind: String) -> bool:
 	return (not data.has("area") or areas.has(data["area"])) and owned < int(data.get("most", 1000))
 
 
-## True si ese trabajo se puede hacer: servir algo pide tener su puesto.
+## True si ese trabajo se puede hacer: servir pide tener algún puesto suyo.
 func can_do(job: String) -> bool:
-	var product: String = rules.job(job).get("product", "")
-	return product.is_empty() or station_of(product) != null
+	var products := rules.products_of(job)
+	return products.is_empty() or products.any(func(p: String) -> bool: return station_of(p) != null)
+
+
+## Lo que cuesta una zona. Las que no traen su precio cuestan más cuantas más se tengan. INF si no existe.
+func area_cost(id: String) -> float:
+	var owned := areas.filter(func(a: String) -> bool:
+		return not rules.room["start_areas"].has(a) and not area(a).has("cost")).size()
+	return INF if area(id).is_empty() else _area_cost_after(id, owned)
+
+
+func _area_cost_after(id: String, owned: int) -> float:
+	var list: Array = rules.room["land_costs"]
+	return float(area(id).get("cost", list[mini(owned, list.size() - 1)]))
 
 
 ## Lo gastado en una partida guardada cuyo local ya no vale, para devolverlo.
 func refund(saved_areas: Variant, saved_items: Variant) -> float:
 	var total := 0.0
+	var lands: int = 0
 	var kinds := items.map(func(i: PlacedItem) -> String: return i.kind)
 	for id: Variant in saved_areas if saved_areas is Array else []:
-		if not areas.has(str(id)):
-			total += area(str(id)).get("cost", 0.0)
+		if not areas.has(str(id)) and not area(str(id)).is_empty():
+			total += _area_cost_after(str(id), lands)
+			lands += 0 if area(str(id)).has("cost") else 1
 			# Lo que traía la zona no se pagó aparte.
 			for data: Dictionary in area(str(id)).get("items", []):
 				kinds.append(data["kind"])
@@ -82,10 +96,12 @@ func paid(item: PlacedItem) -> float:
 	return float(rules.kind(item.kind).get("cost", 0.0)) + _upgrades_cost(item.kind, float(item.level))
 
 
-## Se vende lo que está en la tienda, pero tiene que quedar una mesa y uno de cada puesto.
-func can_sell(item: PlacedItem) -> bool:
+## Se vende lo que está en la tienda. Si no se acaba de comprar, tiene que quedar una mesa y uno de cada puesto.
+func can_sell(item: PlacedItem, is_new := false) -> bool:
 	if not rules.kind(item.kind).has("cost"):
 		return false
+	if is_new:
+		return true
 	if is_workplace(item):
 		return items.any(func(i: PlacedItem) -> bool: return i != item and i.kind == item.kind)
 	return seats(item).is_empty() or seat_count() > seats(item).size()
@@ -190,12 +206,12 @@ func upgrade_cost(item: PlacedItem) -> float:
 	return list[item.level]["cost"] if item.level < list.size() else INF
 
 
-## Lo decorado que está, de 0 a 1. Se puede repetir el mismo adorno: cada uno suma lo suyo.
-func decoration() -> float:
+## Lo decorado que está para lo que se espera en ese nivel, de 0 a 1. Se puede repetir el mismo adorno: cada uno suma lo suyo.
+func decoration(level: int) -> float:
 	var total := 0.0
 	for item in items:
 		total += float(rules.kind(item.kind).get("decor", 0.0))
-	return clampf(total / float(rules.ambience["full_decor"]), 0.0, 1.0)
+	return clampf(total / float(rules.levels[level - 1].get("decor", 1.0)), 0.0, 1.0)
 
 
 ## True si no se puede mover.
@@ -205,7 +221,7 @@ func is_fixed(item: PlacedItem) -> bool:
 
 ## True si es un puesto: un sitio donde se manda a alguien a trabajar.
 func is_workplace(item: PlacedItem) -> bool:
-	return rules.stations.any(func(s: Dictionary) -> bool: return s["id"] == item.kind)
+	return rules.is_station(item.kind)
 
 
 ## Desde dónde se usa un puesto. Algunos, como los de un mostrador, solo por un lado ("access").

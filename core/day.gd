@@ -119,7 +119,7 @@ func _init(new_building: Building, rng: RandomNumberGenerator, start_reputation:
 	_arrival_seconds = rules.day["first_arrival"]
 	_next_arrival = _arrival_seconds
 	_next_stain = _stain_seconds()
-	_decoration = building.decoration()
+	_decoration = building.decoration(level)
 	request = new_request
 	if not request.is_empty():
 		request_left = int(request["count"])
@@ -393,7 +393,7 @@ func _step_player(delta: float) -> void:
 	if not arrived or player.task == null:
 		return
 	# Un toque es una sola cosa. Con lo mismo en las manos no se prepara otra, pero sí se llena un puesto vacío.
-	if not needs_refill(player.task) and player.carrying.has(_product_of(player.task)):
+	if not needs_refill(player.task) and player.carrying.has(product_of(player.task)):
 		player.task = null
 		return
 	player.working = true
@@ -475,10 +475,11 @@ func _stain_seconds() -> float:
 func product_in_progress() -> String:
 	if not player.working or player.task == null:
 		return ""
-	return _product_of(player.task)
+	return product_of(player.task)
 
 
-func _product_of(station: PlacedItem) -> String:
+## Lo que se prepara en un puesto, o "".
+func product_of(station: PlacedItem) -> String:
 	for product in rules.products:
 		if product["station"] == station.kind:
 			return product["id"]

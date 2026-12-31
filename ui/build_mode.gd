@@ -6,6 +6,11 @@ signal finished
 ## Se ha gastado dinero.
 signal bought
 
+## Las secciones, en orden. Cada una tiene su nombre en la skin: "section_<id>".
+const STATIONS := "stations"
+const FURNITURE := "furniture"
+const LAND := "land"
+const UPGRADES := "upgrades"
 ## Margen de los carteles de precio con los marcadores de arriba y la barra de abajo.
 const TAG_MARGIN := Vector2(20, 20)
 const BAR_HEIGHT := 246.0
@@ -13,6 +18,7 @@ const BAR_HEIGHT := 246.0
 const AREA_VIEW := 24.0
 ## Ancho de la foto en el cartel de una zona que trae algo.
 const TAG_PHOTO := 72
+const SECTION_WIDTH := 200.0
 ## Lo que se oscurece el cartel de una zona que pide más nivel.
 const LOCKED := Color(0.72, 0.72, 0.72)
 const ICON_TURN := preload("res://ui/icons/turn.svg")
@@ -33,7 +39,9 @@ var _new_item: PlacedItem
 var _selling := false
 ## True mientras se elige qué zona comprar. Solo entonces hay carteles, para no tapar los muebles.
 var _expanding := false
-var _expand_button: Button
+## La sección abierta, o "" si se está eligiendo.
+var _section := ""
+var _section_buttons: Dictionary[String, Button] = {}
 ## Zona elegida para comprar, o "".
 var _area := ""
 ## Zona -> su cartel con el precio.
@@ -44,7 +52,7 @@ var _area_photos: Dictionary[String, Thumbnail] = {}
 var _shop_buttons: Dictionary[String, Button] = {}
 ## Los puestos que se pueden mejorar: sus botones y sus fotos.
 var _upgrade_buttons: Array[Button] = []
-var _station_photos: Dictionary[String, Thumbnail] = {}
+var _photos: Dictionary[String, Thumbnail] = {}
 ## La vista de antes de reformar.
 var _old_view := Vector3.ZERO
 var _moving := false
@@ -79,6 +87,7 @@ func setup(skin: GameSkin, world: WorldView, state: GameState) -> void:
 
 func open() -> void:
 	_expanding = false
+	_section = ""
 	_select(null)
 	# Sube el local para que la barra no lo tape.
 	_old_view = _world.view()
@@ -200,17 +209,26 @@ func _select_area(id: String) -> void:
 	_refresh("")
 
 
-## Sin nada elegido se ve la tienda. Con algo elegido, lo que se puede hacer con ello.
+func _open_section(id: String) -> void:
+	_section = id
+	_shop.scroll_horizontal = 0
+	if id == LAND:
+		_start_expanding()
+	else:
+		_select(null)
+
+
+## Sin nada elegido se ven las secciones, o lo que hay en la que esté abierta. Con algo elegido, lo que se puede hacer con ello.
 func _refresh(problem: String) -> void:
 	var can_buy := _is_upgrade() or not _area.is_empty()
 	_shop.visible = _selected == null and not _expanding
-	_done_button.icon = ICON_BACK if _expanding else ICON_DONE
+	_done_button.icon = ICON_DONE if _section.is_empty() or _selected != null else ICON_BACK
 	_done_button.disabled = _is_bad
 	_buy_button.visible = can_buy
 	_turn_button.visible = _selected != null and not _state.building.is_fixed(_selected)
 	_refresh_sell()
-	var text := _skin.text("build_info", {
-		"decoration": roundi(_state.building.decoration() * 100.0), "seats": _state.building.seat_count(),
+	var text := _skin.text("build_info" if _section.is_empty() else "build_" + _section, {
+		"decoration": roundi(_state.building.decoration(_state.level) * 100.0), "seats": _state.building.seat_count(), "level": _state.level,
 	})
 	if not _area.is_empty():
 		_world.highlight([_state.building.area_rect(_area).grow(-0.4)] as Array[Rect2])
@@ -225,16 +243,28 @@ func _refresh(problem: String) -> void:
 				"quality": roundi(float(data["quality"]) * 100.0)})
 	else:
 		_world.highlight([])
-		if _expanding:
-			text = _skin.text("build_choose_area")
 	_label.text = text if problem.is_empty() else problem
-	for kind in _shop_buttons:
-		_shop_buttons[kind].visible = _state.is_for_sale(kind)
-		_shop_buttons[kind].disabled = _state.money < float(_state.rules.kind(kind)["cost"])
-	_make_upgrades()
-	_expand_button.disabled = _state.building.available_areas().is_empty()
+	_refresh_shop()
 	if can_buy:
 		_refresh_price()
+
+
+## Enseña las secciones o lo que hay en la abierta. Una sección sin nada que ofrecer sale apagada.
+func _refresh_shop() -> void:
+	_make_upgrades()
+	var is_full := {STATIONS: false, FURNITURE: false, LAND: not _state.building.available_areas().is_empty(), UPGRADES: not _upgrade_buttons.is_empty()}
+	for kind in _shop_buttons:
+		var button := _shop_buttons[kind]
+		var section := STATIONS if _state.rules.is_station(kind) else FURNITURE
+		var can_have := _state.building.can_have_more(kind)
+		is_full[section] = is_full[section] or can_have
+		button.visible = _section == section and can_have
+		var cost := float(_state.rules.kind(kind)["cost"])
+		button.disabled = not _state.is_for_sale(kind) or _state.money < cost
+		button.text = _price(cost) if _state.is_for_sale(kind) else _skin.text("build_needs_level", {"level": _state.level_of(kind)})
+	for id in _section_buttons:
+		_section_buttons[id].visible = _section.is_empty()
+		_section_buttons[id].disabled = not is_full[id]
 
 
 ## Una zona vacía, o una habitación con su puesto y lo que se podrá servir.
@@ -259,7 +289,7 @@ func _is_upgrade() -> bool:
 func _refresh_price() -> void:
 	if not _is_upgrade():
 		_buy_button.icon = ICON_EXPAND
-		_buy_button.disabled = not _state.is_unlocked(_area) or _state.money < float(_state.building.area(_area)["cost"])
+		_buy_button.disabled = not _state.is_unlocked(_area) or _state.money < _state.building.area_cost(_area)
 		_buy_button.text = _area_price(_area)
 		return
 	var cost := _state.building.upgrade_cost(_selected)
@@ -269,7 +299,7 @@ func _refresh_price() -> void:
 
 
 func _refresh_sell() -> void:
-	_sell_button.visible = _selected != null and _state.building.can_sell(_selected)
+	_sell_button.visible = _selected != null and _state.building.can_sell(_selected, _selected == _new_item)
 	if not _sell_button.visible:
 		return
 	var is_new := _selected == _new_item
@@ -328,15 +358,10 @@ func _buy_item(kind: String) -> void:
 
 ## Cada cosa en venta: su foto y su precio.
 func _make_shop() -> void:
-	_expand_button = _shop_button(ICON_EXPAND, "")
-	for state: String in ["normal", "hover", "pressed", "focus"]:
-		_expand_button.add_theme_color_override("icon_%s_color" % state, _skin.color("background"))
-	_expand_button.pressed.connect(_start_expanding)
+	_make_sections()
 	for data in _state.rules.for_sale():
 		var kind: String = data["id"]
-		var photo := Thumbnail.new(ModelBuilder.build_item(_skin, data))
-		add_child(photo)
-		var button := _shop_button(photo.image(), _price(data["cost"]))
+		var button := _shop_button(_photo(kind), _price(data["cost"]))
 		button.pressed.connect(_buy_item.bind(kind))
 		_shop_buttons[kind] = button
 	for data: Dictionary in _state.rules.room["areas"]:
@@ -345,7 +370,42 @@ func _make_shop() -> void:
 			add_child(_area_photos[data["id"]])
 
 
-## Las mejoras de los puestos, con una flecha, delante de lo que se compra.
+## Un botón por sección, con la foto de lo primero que hay en ella.
+func _make_sections() -> void:
+	var station := ""
+	var piece := ""
+	for data in _state.rules.for_sale():
+		if _state.rules.is_station(data["id"]):
+			station = data["id"] if station.is_empty() else station
+		else:
+			piece = data["id"] if piece.is_empty() else piece
+	var pictures := {STATIONS: _photo(station), FURNITURE: _photo(piece), LAND: ICON_EXPAND, UPGRADES: _photo(_state.rules.stations[0]["id"])}
+	for id: String in pictures:
+		var button := _shop_button(pictures[id], _skin.text("section_" + id))
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		button.custom_minimum_size.x = SECTION_WIDTH
+		button.pressed.connect(_open_section.bind(id))
+		_section_buttons[id] = button
+	for state: String in ["normal", "hover", "pressed", "focus"]:
+		_section_buttons[LAND].add_theme_color_override("icon_%s_color" % state, _skin.color("background"))
+	_add_arrow(_section_buttons[UPGRADES])
+
+
+## La foto de algo que se coloca. Se hace una sola vez.
+func _photo(kind: String) -> Texture2D:
+	if not _photos.has(kind):
+		_photos[kind] = Thumbnail.new(ModelBuilder.build_item(_skin, _state.rules.kind(kind)))
+		add_child(_photos[kind])
+	return _photos[kind].image()
+
+
+func _add_arrow(button: Button) -> void:
+	var arrow := Photos.frame(ICON_UPGRADE, Vector2(40, 40))
+	arrow.modulate = _skin.color("accent").darkened(0.25)
+	button.add_child(arrow)
+
+
+## Las mejoras de los puestos, con una flecha.
 func _make_upgrades() -> void:
 	for button in _upgrade_buttons:
 		button.queue_free()
@@ -354,16 +414,11 @@ func _make_upgrades() -> void:
 		var cost := _state.building.upgrade_cost(item)
 		if cost == INF:
 			continue
-		if not _station_photos.has(item.kind):
-			_station_photos[item.kind] = Thumbnail.new(ModelBuilder.build_item(_skin, _state.rules.kind(item.kind)))
-			add_child(_station_photos[item.kind])
-		var button := _shop_button(_station_photos[item.kind].image(), _price(cost))
+		var button := _shop_button(_photo(item.kind), _price(cost))
+		button.visible = _section == UPGRADES
 		button.pressed.connect(_show_station.bind(item))
-		var arrow := Photos.frame(ICON_UPGRADE, Vector2(40, 40))
-		arrow.modulate = _skin.color("accent").darkened(0.25)
-		button.add_child(arrow)
+		_add_arrow(button)
 		_upgrade_buttons.append(button)
-		_shop_items.move_child(button, _upgrade_buttons.size())
 
 
 ## Lleva la cámara a un puesto y lo deja elegido, para ver qué se gana al mejorarlo.
@@ -401,6 +456,7 @@ func _start_expanding() -> void:
 
 func _stop_expanding() -> void:
 	_expanding = false
+	_section = ""
 	_clear_tags()
 	_world.set_view(_old_view)
 	_world.drag(Vector2(0, BAR_HEIGHT / 2.0), Vector2.ZERO)
@@ -428,7 +484,7 @@ func _area_price(id: String) -> String:
 	var data := _state.building.area(id)
 	if not _state.is_unlocked(id):
 		return _skin.text("build_needs_level", {"level": int(data["level"])})
-	return _price(data["cost"])
+	return _price(_state.building.area_cost(id))
 
 
 func _price(amount: float) -> String:
@@ -441,9 +497,14 @@ func _clear_tags() -> void:
 	_tags.clear()
 
 
+## De lo elegido a su sección, de la sección a la lista y de ahí, fuera.
 func _go_back() -> void:
 	if _expanding:
 		_stop_expanding()
+	elif _selected != null:
+		_select(null)
+	elif not _section.is_empty():
+		_open_section("")
 	else:
 		_finish()
 

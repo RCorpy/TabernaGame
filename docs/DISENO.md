@@ -42,6 +42,7 @@ Propuestas, sin decidir:
 ## La parcela
 
 - Se compran zonas enteras (`areas`, en `rules.json`), nunca casillas sueltas, y solo si tocan lo que ya se tiene.
+- **Precio:** cada zona cuesta más que la anterior, sea cual sea: 120, 220 y 360 (`land_costs`). La cocina tiene su propio precio.
 - La parcela mide 5×5 casillas de 4 metros. Se empieza con la sala de 3×3 y, a su izquierda, la zona de empleados.
   Se pueden comprar otras cuatro: derecha, fondo y dos esquinas.
 - Las paredes salen solas en los bordes. Son bajas las del lado de la cámara y las que taparían otra sala.
@@ -67,7 +68,8 @@ Propuestas, sin decidir:
   - **Rapidez** (4): perfecta hasta 5 segundos y baja hasta 0 cuando está a punto de irse.
   - **Calidad** (3): el nivel del barril o del caldero (40, 60 y 80 %) más 2,5 por cada punto de habilidad de quien
     prepara. El jugador no suma, así que el máximo solo se alcanza con buenos empleados.
-  - **Ambiente** (3): decoración y suelo juntos. Sin decorar es un 40 %; cada adorno lo sube y las manchas quitan
+  - **Ambiente** (3): decoración y suelo juntos. El 100 % de decoración es lo que se espera en cada nivel (`decor`, en
+    `levels`): 4, 5, 8, 11, 15 y 20 puntos. Al subir de nivel, lo mismo vale menos. Sin decorar es un 40 %; cada adorno lo sube y las manchas quitan
     hasta el 70 % de lo que haya. Se puede repetir adorno: suma igual. Los caros decoran más.
 - Los adornos se compran y se colocan al reformar. Ocupan suelo, así que compiten con las mesas.
 - Los clientes dejan manchas por donde pasan, como mucho seis. Cada día empieza limpio. El jugador no limpia: hace
@@ -80,13 +82,13 @@ Propuestas, sin decidir:
 
 ## Niveles del local
 
-- No bajan nunca. Los primeros son para aprender y se suben rápido, al llegar a cierta fama: 36, 42, 60 y 70.
+- No bajan nunca. Los primeros son para aprender y se suben rápido, al llegar a cierta fama: 36, 42, 60, 70 y 74.
 - Basta con acabar un día con esa fama. En niveles más altos se podrá pedir mantenerla varios días seguidos, con `days`:
   está programado, pero ningún nivel lo usa.
   Si la nota no llega, la hoja del día dice qué es lo que más falla.
 - La lista está en `levels`, en `rules.json`, y se alarga añadiendo líneas. `next_reputation` pide fama y `days`, si lo hay, cuántos días seguidos.
-- Cada nivel trae más clientes (8, 11, 16, 30 y 50 con fama media), más seguidos, y más manchas.
-- El nivel también dice cuántos empleados caben: 0, 0, 2, 3 y 4.
+- Cada nivel trae más clientes (8, 11, 16, 30, 50 y 62 con fama media), más seguidos, y más manchas.
+- El nivel también dice cuántos empleados caben: 0, 0, 2, 3, 4 y 4.
 - **Cada nivel enseña una cosa nueva,** y un papiro la explica al llegar (`unlock`, en `levels`):
 
 | Nivel | Novedad |
@@ -96,6 +98,7 @@ Propuestas, sin decidir:
 | 3 | Empleados |
 | 4 | Pregonero, y otro caldero en Reformas |
 | 5 | Encargos |
+| 6 | Hidromiel |
 
   Más arriba ya no hace falta algo nuevo en cada uno.
 
@@ -159,9 +162,10 @@ Propuestas, sin decidir:
 | Boda | 20 cervezas | 160 | +6 |
 | Banquete del gremio | 10 estofados | 200 | +6 |
 | Cumpleaños | 10 cervezas | 75 | +3 |
+| Fiesta de la cosecha | 12 hidromieles | 220 | +6 |
 
 Los números, en `requests`, `requests_chance` y `requests_fail`, en `rules.json`. En la simulación se completan todos: la boda, casi
-al cerrar con tres empleados y hacia el minuto 1 con cuatro. Quizá haya que pedir más.
+al cerrar con tres empleados y hacia el minuto 1 con cuatro. Al usuario le parece bien la dificultad.
 
 ## Cocina
 
@@ -176,15 +180,23 @@ al cerrar con tres empleados y hacia el minuto 1 con cuatro. Quizá haya que ped
   Cada uno se gasta y se mejora por su cuenta, y dos cocineros se los reparten.
 - Sin cocina, el trabajo de cocinar sale apagado.
 
+## Hidromiel
+
+- La segunda bebida, desde el nivel 6. Vale 10, y su barril cuesta 300. Quien lleva la barra sirve las dos.
+- En la barra no cabía: el barril de cerveza, los dos huecos de pedir y la cola la ocupan entera. Su barril va en el suelo,
+  detrás de la barra y a 5 metros del otro, para no tocar uno por otro. Se puede mover dentro de esa zona.
+- Se sirve en la mesa, como la comida, y así no alarga la cola.
+
 ## Raciones
 
 - Los puestos se llenan y se gastan. Una barra encima enseña lo que queda; en rojo, si es poco. Siempre continua, sin divisiones.
 - **Caldero:** 12 segundos para guisar 5 raciones (7 y 9 al mejorarlo). Después solo hay que llenar el plato. Empieza el día vacío.
+- **Hidromiel:** 10 botellas (14 y 18). Cambiar el barril son 5 segundos.
 - **Barril:** 12 cervezas (16 y 20 al mejorarlo). Cambiarlo son 4 segundos, sin coste. Empieza el día lleno.
 - Si se deja a medias, se sigue luego por donde iba, y puede seguir otro. Mientras tanto se ve vacío.
 - Al llenarlos, el círculo es blanco y enseña el caldero o el barril; al servir, es dorado y enseña el plato o la jarra.
 - El trabajo de cocina guisa y también lleva los platos. No hace falta separarlos: quien esté parado ayuda.
-- El cambio de barril es provisional. La idea es comprar cada día los del siguiente y tener una despensa.
+- El cambio de barril es provisional: ver «Despensa».
 
 ## Construcción con imágenes
 
@@ -192,7 +204,16 @@ al cerrar con tres empleados y hacia el minuto 1 con cuatro. Quizá haya que ped
 - **Vender:** después se recupera la mitad (`resale`), mejoras incluidas. El botón es rojo, con la señal de prohibido, y pide un segundo toque. No se puede vender la última
   mesa, el último caldero, el barril ni lo fijo.
 
-En Reformas, lo primero son las mejoras del barril y de los calderos, con una flecha. Dan más raciones, calidad y rapidez.
+Reformas empieza con cuatro secciones, y cada una abre su barra. La flecha vuelve a la lista. Tocar un mueble del local lo
+elige desde cualquier sitio, menos en Terreno. Una sección sin nada que ofrecer sale apagada.
+
+| Sección | Qué tiene |
+|---|---|
+| Cocina y barra | Más calderos y el barril de hidromiel. Antes de su nivel, se ven con el nivel que piden |
+| Salón | Mesas y adornos |
+| Terreno | Zonas, con su precio sobre la parcela. También la cocina, que es una habitación |
+| Mejorar | Barril y calderos, con una flecha. Dan más raciones, calidad y rapidez |
+
 Cada cosa en venta enseña su modelo y su precio, sin nombre. Las fotos salen solas de los modelos de la skin
 (`ui/thumbnail.gd`). Los iconos de `ui/icons` son propios y valen para cualquier skin.
 
@@ -217,8 +238,12 @@ Propuesta, por confirmar:
 
 - **Muchos empleados:** repartir trabajos con la columna de caras no servirá con más de cuatro. Dejarlos fijos durante la
   jornada o buscar otra forma. El vestuario, de «Hacia dónde crece», es una opción.
-- **Más niveles:** cinco son pocos para un juego completo. Harán falta también más mejoras y adornos.
-- **Despensa:** barriles e ingredientes que se compran para el día siguiente.
+- **Más niveles:** seis son pocos para un juego completo. Harán falta también más mejoras y adornos.
+- **Despensa** (al final, cuando esté lo demás; es lo más complicado). Dicho por el usuario:
+  - Barriles e ingredientes que se compran para el día siguiente.
+  - Debe llegar pronto: en vez del pregonero, o ya con la cocina, por los ingredientes del estofado.
+  - Desde entonces los puestos guardan sus raciones de un día a otro: el barril no amanece lleno.
+  - Habrá que ganar algo más por venta, para compensar el gasto.
 
 ## Ritmo
 
@@ -228,8 +253,9 @@ Simulado con un jugador que tarda segundo y medio en decidir cada cosa. Los minu
 |---|---|
 | Nivel 2, y cocina comprada | Día 1, minuto 1 |
 | Nivel 3 | Día 4, minuto 5 |
-| Nivel 4 | Día 8 a 12, minuto 13 a 21 |
-| Nivel 5 | Día 23, minuto 48, en una de las dos partidas. En la otra se quedó en 69 de fama el día 24. El usuario tardó 14 días con la regla anterior |
+| Nivel 4 | Día 7 a 9, minuto 11 a 15 |
+| Nivel 5 | Día 16, minuto 35, en una de las dos partidas. La otra no puso más mesas y no llegó en 24 días |
+| Nivel 6 | Con las partidas del usuario, en uno o dos días. Al llegar baja la fama a 50 y se recupera en unos diez |
 
 - La jornada va de 1 minuto en el nivel 1 a unos 2 y medio en el 4.
 - Oro por jornada: 35 al empezar y, en el nivel 4, unos 280 con empleados y ocho asientos, menos unos 110 de sueldos.

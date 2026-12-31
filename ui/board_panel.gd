@@ -76,7 +76,8 @@ func _add_renovations() -> void:
 	var lines := _add_paper(Vector2(0.53, 0.27), PAPER, 1.5, build_chosen.emit)
 	_add_label(lines, _skin.text("build"), 32)
 	var photos := _add_line(lines)
-	for item in _state.rules.for_sale().slice(0, 3):
+	var things := _state.rules.for_sale().filter(func(f: Dictionary) -> bool: return _state.level_of(f["id"]) <= _state.level)
+	for item: Dictionary in things.slice(0, 3):
 		photos.add_child(Photos.frame(_photos.model(item["id"]), SMALL_PHOTO))
 
 

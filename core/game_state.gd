@@ -226,14 +226,19 @@ func has_unlocked(id: String) -> bool:
 	return rules.levels.slice(0, level).any(func(data: Dictionary) -> bool: return data.get("unlock") == id)
 
 
+## El nivel que hace falta para comprar algo.
+func level_of(kind: String) -> int:
+	return int(rules.kind(kind).get("level", 1))
+
+
 ## True si hoy se puede comprar otro de esos, sin mirar el dinero.
 func is_for_sale(kind: String) -> bool:
-	return level >= int(rules.kind(kind).get("level", 1)) and building.can_have_more(kind)
+	return level >= level_of(kind) and building.can_have_more(kind)
 
 
 ## Compra una zona entera. False si no llega el dinero, no toca al local o pide más nivel.
 func buy_area(id: String) -> bool:
-	var cost: float = building.area(id).get("cost", INF)
+	var cost := building.area_cost(id)
 	if money < cost or not building.available_areas().has(id) or not is_unlocked(id):
 		return false
 	money -= cost
@@ -246,7 +251,8 @@ func buy_item(kind: String, near: Vector2) -> PlacedItem:
 	var cost: float = rules.kind(kind).get("cost", INF)
 	if money < cost or not is_for_sale(kind):
 		return null
-	var item := building.place_new(kind, near)
+	# Lo que tiene un sitio pensado va allí, si está libre.
+	var item := building.place_new(kind, GameRules.point(rules.kind(kind).get("place", [near.x, near.y])))
 	if item != null:
 		money -= cost
 	return item
@@ -259,7 +265,7 @@ func sell_price(item: PlacedItem, is_new := false) -> float:
 
 ## Quita un mueble y devuelve ese dinero. False si no se puede vender.
 func sell(item: PlacedItem, is_new := false) -> bool:
-	if not building.can_sell(item):
+	if not building.can_sell(item, is_new):
 		return false
 	money += sell_price(item, is_new)
 	building.items.erase(item)

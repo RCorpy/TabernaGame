@@ -11,7 +11,7 @@ const LISTS: Array[String] = ["products", "stations", "furniture", "jobs", "requ
 var start_money: float = 0.0
 var products: Array[Dictionary] = []
 ## Puestos. "batch" son los segundos que cuesta llenarlo (ver Stock) y "servings", en cada nivel, las raciones
-## que caben. Sin "batch" no se acaba nunca. Con "cost" se puede comprar otro, hasta "most", desde el nivel "level".
+## que caben. Sin "batch" no se acaba nunca. Con "cost" se puede comprar otro, hasta "most", desde el nivel "level". "place" es dónde se pone al comprarlo.
 var stations: Array[Dictionary] = []
 ## Muebles. "spots" son sus asientos, contados desde su centro.
 var furniture: Array[Dictionary] = []
@@ -31,14 +31,15 @@ var customer: Dictionary = {}
 var opinion: Dictionary = {}
 ## Publicidad para la jornada siguiente. "options" es cuánta gente más viene (0.5, la mitad más).
 var publicity: Dictionary = {}
-## Nota sin decorar, puntos de "decor" para el máximo y lo que resta la suciedad.
+## Nota sin decorar y lo que resta la suciedad.
 var ambience: Dictionary = {}
 ## Los niveles del local. "customers" son los clientes de una jornada con fama media, "arrival" los segundos
 ## entre uno y otro, "stains" multiplica las manchas y "workers" es a cuántos empleados se puede tener.
+## "decor" son los puntos de decoración que se esperan en ese nivel: con ellos se llega al 100 %.
 ## Para subir, "next_reputation" es la fama con la que hay que acabar "days" días seguidos (uno, si no lo dice).
 ## El último nivel no la tiene.
 ## "seat_wait" son los segundos que espera el siguiente cliente si no quedan asientos, antes de irse.
-## "unlock" es lo nuevo que se explica al llegar: una zona, "staff", "publicity" o "request".
+## "unlock" es lo nuevo que se explica al llegar: una zona, un puesto, "staff", "publicity" o "request".
 var levels: Array = []
 ## La parte de lo pagado que se recupera al vender.
 var resale: float = 0.5
@@ -78,7 +79,7 @@ static func from_data(data: Dictionary) -> GameRules:
 			items.append(item)
 		rules.set(list, items)
 	for job in rules.jobs:
-		if job.get("task") == "serve" and rules.product(str(job.get("product"))).is_empty():
+		if job.get("task") == "serve" and (rules.products_of(str(job["id"])).is_empty() or rules.products_of(str(job["id"])).any(func(p: Variant) -> bool: return rules.product(str(p)).is_empty())):
 			rules.errors.append("%s: su producto no existe" % job["id"])
 	for request in rules.requests:
 		if rules.product(str(request.get("product"))).is_empty():
@@ -87,6 +88,11 @@ static func from_data(data: Dictionary) -> GameRules:
 		if not rules.stations.any(func(s: Dictionary) -> bool: return s["id"] == product.get("station")):
 			rules.errors.append("%s: su puesto no existe" % product["id"])
 	return rules
+
+
+## Los productos que prepara y sirve un trabajo. Vacío si no sirve nada.
+func products_of(job_id: String) -> Array:
+	return job(job_id).get("products", [])
 
 
 func job(id: String) -> Dictionary:
@@ -114,6 +120,10 @@ func seat_kind() -> String:
 ## Lo que se puede comprar para el local: puestos y muebles.
 func for_sale() -> Array[Dictionary]:
 	return (stations + furniture).filter(func(f: Dictionary) -> bool: return f.has("cost"))
+
+
+func is_station(kind: String) -> bool:
+	return stations.any(func(s: Dictionary) -> bool: return s["id"] == kind)
 
 
 ## Todo lo que una skin tiene que nombrar.

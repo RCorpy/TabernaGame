@@ -9,7 +9,7 @@ func _initialize() -> void:
 		_test_rules, _test_skins_are_complete, _test_same_rules_other_skin, _test_skin_per_export, _test_save,
 		_test_room, _test_building, _test_shopping, _test_kitchen, _test_queue, _test_opinion, _test_crowd, _test_stock, _test_decoration,
 		_test_levels, _test_employees, _test_orders, _test_world_without_models,
-		_test_counter, _test_cleaning, _test_help, _test_chosen_customer, _test_last_day, _test_two_stations, _test_close_early, _test_unlocks, _test_offers, _test_staff_idle, _test_sell, _test_speed_skill, _test_waiting_spot, _test_no_seat, _test_skill_quality, _test_slots, _test_missing_product, _test_request, _test_publicity, _test_jobs, _test_day,
+		_test_counter, _test_cleaning, _test_help, _test_chosen_customer, _test_last_day, _test_two_stations, _test_close_early, _test_unlocks, _test_offers, _test_second_drink, _test_staff_idle, _test_sell, _test_speed_skill, _test_waiting_spot, _test_no_seat, _test_skill_quality, _test_slots, _test_missing_product, _test_request, _test_publicity, _test_jobs, _test_day,
 	]
 	# Con «-- 0 4» hace solo la primera de cuatro partes, para lanzar las cuatro a la vez.
 	var args := OS.get_cmdline_user_args()
@@ -244,8 +244,13 @@ func _test_shopping() -> void:
 	var state := GameState.new(GameRules.from_file())
 	state.money = 1000.0
 	_check(not state.buy_area("area_9"), "no se compra una zona que no existe")
-	_check(state.buy_area("area_3") and state.money == 1000.0 - state.building.area("area_3")["cost"], "comprar una zona cuesta")
-	_check(state.buy_area("area_6"), "ahora la esquina ya toca")
+	var lands: Array = state.rules.room["land_costs"]
+	var kitchen := state.building.area_cost("area_5")
+	_check(state.buy_area("area_3") and state.money == 1000.0 - lands[0], "comprar una zona cuesta")
+	_check(state.building.area_cost("area_6") == lands[1] and lands[1] > lands[0] and lands[2] > lands[1], "la siguiente es más cara")
+	_check(state.building.area_cost("area_5") == kitchen, "la cocina tiene su precio")
+	_check(state.buy_area("area_6") and state.money == 1000.0 - lands[0] - lands[1], "ahora la esquina ya toca")
+	_check(Building.new(state.rules).refund(["area_3", "area_5", "area_6"], []) == lands[0] + lands[1] + kitchen, "se devuelve lo que costaron")
 	_check(not state.buy_area("area_6"), "no se compra dos veces")
 	var item := state.buy_item("furniture_1", Vector2(10, 12))
 	_check(item != null and state.building.fits(item) and state.building.is_usable(), "la mesa nueva cae en un sitio válido")
@@ -348,19 +353,22 @@ func _test_opinion() -> void:
 func _test_decoration() -> void:
 	var state := GameState.new(GameRules.from_file())
 	state.money = 5000.0
-	_check(state.building.decoration() == 0.0, "se empieza sin decorar")
+	_check(state.building.decoration(5) == 0.0, "se empieza sin decorar")
 	var gains: Array[float] = []
 	for i in 2:
-		var before := state.building.decoration()
+		var before := state.building.decoration(5)
 		_check(state.buy_item("decor_1", Vector2(10, 14)) != null, "se compra un adorno")
-		gains.append(state.building.decoration() - before)
+		gains.append(state.building.decoration(5) - before)
 	_check(is_equal_approx(gains[0], gains[1]) and gains[1] > 0.0, "repetir un adorno suma lo mismo")
 	var decor := state.rules.for_sale().filter(func(f: Dictionary) -> bool: return f.has("decor"))
 	for i in range(1, decor.size()):
 		_check(decor[i]["cost"] > decor[i - 1]["cost"] and decor[i]["decor"] > decor[i - 1]["decor"], "lo más caro decora más")
 	for i in range(2, 6):
 		_check(state.buy_item("decor_%d" % i, Vector2(10, 14)) != null, "hay sitio para decor_%d" % i)
-	_check(state.building.decoration() == 1.0, "con un adorno de cada se llega al máximo")
+	_check(state.building.decoration(5) == 1.0, "con un adorno de cada se llega al máximo")
+	_check(state.building.decoration(3) == 1.0 and state.building.decoration(6) < 1.0, "lo que basta en un nivel se queda corto en otro")
+	for i in range(1, state.rules.levels.size()):
+		_check(state.rules.levels[i]["decor"] > state.rules.levels[i - 1]["decor"], "cada nivel espera más decoración")
 	var rules := state.rules
 	_check(Opinion.ambience(rules, 1.0, 0.0) == 1.0, "decorado y limpio es un 1")
 	_check(Opinion.ambience(rules, 1.0, 1.0) < Opinion.ambience(rules, 0.0, 0.0), "muy sucio, da igual lo decorado")
@@ -582,7 +590,7 @@ func _test_unlocks() -> void:
 		var id: String = data.get("unlock", "")
 		if not id.is_empty():
 			_check(not skin.text("unlock_" + id).is_empty() and skin.text("unlock_%s_title" % id) != "!", "la skin explica %s" % id)
-			_check(id in ["staff", "publicity", "request"] or not state.building.area(id).is_empty(), "%s existe" % id)
+			_check(id in ["staff", "publicity", "request"] or not state.building.area(id).is_empty() or state.rules.is_station(id), "%s existe" % id)
 	state.level = 3
 	_check(state.has_unlocked("staff") and state.has_unlocked("area_5") and not state.has_unlocked("publicity"), "se abre por orden")
 
@@ -636,7 +644,10 @@ func _test_request() -> void:
 	day.clear()
 	for request in rules.requests:
 		var team: Array[Employee] = [_employee("job_2", 5), _employee("job_3", 5)]
-		day = Day.new(_with_kitchen(), rng, 0.5, 1, team, 0.0, request)
+		var building := _with_kitchen()
+		if building.station_of(request["product"]) == null:
+			building.place_new(rules.product(request["product"])["station"], Vector2(1, 17))
+		day = Day.new(building, rng, 0.5, 1, team, 0.0, request)
 		for step in 9000:
 			day.step(0.02)
 			if day.is_finished:
@@ -651,7 +662,8 @@ func _test_missing_product() -> void:
 	for product in rules.products:
 		var station := rules.kind(product["station"])
 		if station.has("area"):
-			_check(int(product["level"]) >= int(Building.new(rules).area(station["area"])["level"]), "%s no se pide antes de poder tenerlo" % product["id"])
+			var needed := maxi(int(Building.new(rules).area(station["area"]).get("level", 0)), int(station.get("level", 1)) if station.has("place") else 0)
+			_check(int(product["level"]) >= needed, "%s no se pide antes de poder tenerlo" % product["id"])
 	for level: int in [1, 2]:
 		var rng := RandomNumberGenerator.new()
 		rng.seed = 4
@@ -773,6 +785,31 @@ func _test_speed_skill() -> void:
 		walkers.append(worker)
 	_check(walkers[1].speed > walkers[0].speed * 1.5 and walkers[0].pace == walkers[1].pace, "solo cambia lo que tarda en andar")
 	_check(Employee.from_data(rules, {"skills": {"job_1": 2, "job_3": 4}}).skills["speed"] == 4, "quien ya estaba no se vuelve lento")
+
+
+## La segunda bebida: su puesto se compra, lejos del primero, y quien lleva la barra sirve las dos.
+func _test_second_drink() -> void:
+	var state := GameState.new(GameRules.from_file())
+	state.money = 1000.0
+	state.building.add_area("area_5")
+	_check(state.buy_item("station_3", Vector2(10, 14)) == null, "pide su nivel")
+	state.level = 6
+	var station := state.buy_item("station_3", Vector2(10, 14))
+	_check(station != null and station.position == Vector2(1, 17), "va a su sitio")
+	_check(station.position.distance_to(state.building.station_of("product_1").position) > 4.0, "lejos del otro, para no tocar mal")
+	_check(state.sell(station, true) and state.money == 1000.0, "se puede cancelar aunque sea el único")
+	station = state.buy_item("station_3", Vector2(10, 14))
+	_check(not state.sell(station), "después no se vende el único")
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 4
+	var team: Array[Employee] = [_employee("job_2", 6), _employee("job_2", 6), _employee("job_3", 6)]
+	var day := Day.new(state.building, rng, 0.7, 6, team)
+	var served := {}
+	day.customer_served.connect(func(c: Customer) -> void: served[c.product] = served.get(c.product, 0) + 1)
+	while not day.is_finished:
+		day.step(0.02)
+	_check(served.size() == 3 and served["product_3"] > 3, "los empleados sirven de todo: %s" % served)
+	day.clear()
 
 
 ## Tocar una mesa sirve a quien quiera lo que se lleva o, si no, al que más prisa tenga.

@@ -143,7 +143,8 @@ func _show_unlock() -> void:
 		"publicity":
 			picture = _photos.character(_skin.crier_file())
 		_:
-			picture = _photos.thing(_state.building.area(id)["items"][0]["kind"])
+			# Un puesto, o la zona que trae uno.
+			picture = _photos.thing(id if _rules.is_station(id) else str(_state.building.area(id)["items"][0]["kind"]))
 	_page.show_text(_skin.text("unlock_%s_title" % id), _skin.text("unlock_" + id), _skin.text("to_board"), picture)
 
 

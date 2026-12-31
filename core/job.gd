@@ -44,7 +44,7 @@ static func _find_task(day: Day, worker: Worker, job: String) -> bool:
 		"clean":
 			return _choose_stain(day, worker, job)
 		"serve":
-			return _choose_customer(day, worker, job, data["product"])
+			return _choose_customer(day, worker, job)
 	return false
 
 
@@ -78,17 +78,17 @@ static func _clean(day: Day, worker: Worker, arrived: bool, delta: float) -> voi
 		worker.finish_task()
 
 
-## El cliente al que menos paciencia le quede, si no va ya otro empleado ni el jugador.
-static func _choose_customer(day: Day, worker: Worker, job: String, product: String) -> bool:
-	var waiting: Array[Customer] = day.customers.filter(func(c: Customer) -> bool:
-		return c.state == Customer.State.WAITING and c.product == product and not day.is_players(c) \
-				and not day.workers.any(func(w: Worker) -> bool: return w.customer == c))
-	waiting.sort_custom(func(a: Customer, b: Customer) -> bool: return a.time_left < b.time_left)
-	var station := day.station_for(worker, product)
-	if day.is_player_busy_with(product):
-		waiting.pop_front()
+## El cliente al que menos paciencia le quede, de los que piden algo de ese trabajo,
+## si no va ya otro empleado ni el jugador.
+static func _choose_customer(day: Day, worker: Worker, job: String) -> bool:
+	var waiting: Array[Customer] = []
+	for product: String in day.rules.products_of(job):
+		if day.building.station_of(product) != null:
+			waiting.append_array(_waiting_for(day, product))
 	if waiting.is_empty():
 		return false
+	waiting.sort_custom(_is_more_urgent)
+	var product := waiting[0].product
 	worker.use_job(day.rules, job)
 	worker.customer = waiting[0]
 	if worker.carrying.has(product):
@@ -96,8 +96,23 @@ static func _choose_customer(day: Day, worker: Worker, job: String, product: Str
 	else:
 		# Lo que llevara para otro ya no le sirve.
 		worker.carrying.clear()
-		_go_to_station(day, worker, station)
+		_go_to_station(day, worker, day.station_for(worker, product))
 	return true
+
+
+## Los que esperan un producto y no tienen quien se lo lleve, del más urgente al menos.
+static func _waiting_for(day: Day, product: String) -> Array[Customer]:
+	var result: Array[Customer] = day.customers.filter(func(c: Customer) -> bool:
+		return c.state == Customer.State.WAITING and c.product == product and not day.is_players(c) \
+				and not day.workers.any(func(w: Worker) -> bool: return w.customer == c))
+	result.sort_custom(_is_more_urgent)
+	if day.is_player_busy_with(product):
+		result.pop_front()
+	return result
+
+
+static func _is_more_urgent(a: Customer, b: Customer) -> bool:
+	return a.time_left < b.time_left
 
 
 static func _go_to_customer(day: Day, worker: Worker) -> void:
@@ -117,7 +132,7 @@ static func _choose_crate(day: Day, worker: Worker) -> bool:
 		return false
 	var product: String = day.request["product"]
 	for job in day.rules.jobs:
-		if job.get("product", "") == product:
+		if day.rules.products_of(job["id"]).has(product):
 			worker.use_job(day.rules, job["id"])
 	if worker.carrying.has(product):
 		_go_to_crate(day, worker)
@@ -135,10 +150,9 @@ static func _go_to_crate(day: Day, worker: Worker) -> void:
 
 ## Deja llenos los puestos de su trabajo, para cuando vengan. Mejor uno en el que no haya nadie.
 static func _refill(day: Day, worker: Worker, job: String) -> bool:
-	var product: String = day.rules.job(job).get("product", "")
-	if product.is_empty():
-		return false
-	var empty := day.building.stations_of(product).filter(day.needs_refill)
+	var empty: Array[PlacedItem] = []
+	for product: String in day.rules.products_of(job):
+		empty.append_array(day.building.stations_of(product).filter(day.needs_refill))
 	if empty.is_empty():
 		return false
 	var alone := empty.filter(func(s: PlacedItem) -> bool:
@@ -168,7 +182,7 @@ static func _serve(day: Day, worker: Worker, arrived: bool, delta: float) -> voi
 		return
 	worker.working = true
 	worker.look = worker.position.direction_to(worker.task.position)
-	if day.prepare(worker, day.rules.job(worker.job)["product"], delta):
+	if day.prepare(worker, day.product_of(worker.task), delta):
 		worker.working = false
 		worker.task = null
 		if worker.for_crate:
@@ -182,9 +196,8 @@ static func _go_home(day: Day, worker: Worker) -> void:
 	if worker.is_walking():
 		return
 	var station: PlacedItem = null
-	if day.building.can_do(worker.employee.job):
-		var product: String = day.rules.job(worker.employee.job).get("product", "")
-		station = day.building.station_of(product) if not product.is_empty() else null
+	for product: String in day.rules.products_of(worker.employee.job):
+		station = day.building.station_of(product) if station == null else station
 	var area := Rect2() if station == null else day.building.work_area(station)
 	if station == null or day.workers.any(func(w: Worker) -> bool:
 			return w != worker and w.is_idle() and Room.distance(w.destination(), area) < Day.STATION_REACH):

@@ -31,7 +31,7 @@
 		"unlock_publicity_title": "The town crier",
 		"unlock_publicity": "Pay him and more people will come tomorrow.\nThey will arrive faster: make sure you can keep up.\nAnd you can now buy another cauldron in Renovations.",
 		"unlock_request_title": "Special orders",
-		"unlock_request": "Weddings, feasts... They will sometimes be on the board.\nIf you accept, fill the crate on the bar before closing.\nIdle staff will help you.",
+		"unlock_request": "Weddings, feasts... They will sometimes be on the board.\nIf you accept, fill the crate by the door before closing.\nIdle staff will help you.",
 		"request_goods": "They want: {count} × {product}",
 		"request_reward": "They pay {money} and you gain {fame} fame.",
 		"request_risk": "Picked up at closing. If anything is missing, you lose {fame} fame.",
@@ -52,12 +52,11 @@
 		"gain": "+{price}",
 		"gain_tip": "+{price}\n+{tip} tip",
 		"build_queue": "People wait there to order.",
-		"build_choose_area": "Choose the area you want to buy.",
 		"hud_money": "Gold {amount}",
 		"price": "{amount}",
 		"level_progress": "For level {next}: {streak} of {days} days in a row ending with {reputation} fame",
 		"level_up": "Level {level}!",
-		"level_up_info": "More people will come, and make more mess.",
+		"level_up_info": "More people will come, make more mess and expect more decoration.",
 		"level_top": "This is the top level, for now.",
 		"resume": "Résumé",
 		"publicity": "Town crier",
@@ -89,13 +88,25 @@
 		"sell_price": "+{amount}",
 		"build_sell_sure": "{name}: sell it? Tap again.",
 		"build_undo": "Move it, or tap the floor to put it back.",
-		"sell_sure": "+{amount}?"
+		"sell_sure": "+{amount}?",
+		"section_stations": "Kitchen and bar",
+		"section_furniture": "Dining room",
+		"section_land": "Land",
+		"section_upgrades": "Upgrade",
+		"build_stations": "More variety, and more people served at once.",
+		"build_furniture": "Seats: {seats} · Decoration: {decoration} % of what level {level} expects.",
+		"build_land": "Choose an area. Each one costs more than the last.",
+		"build_upgrades": "More servings, more quality and more speed.",
+		"unlock_station_3_title": "Mead",
+		"unlock_station_3": "People ask for another drink, and leave if there is none.\nBuy its barrel: Renovations, Kitchen and bar.\nIt goes behind the bar, and is served at the table."
 	},
 	"names": {
 		"product_1": "Mug of beer",
 		"product_2": "Stew",
+		"product_3": "Bottle of mead",
 		"station_1": "Barrel",
 		"station_2": "Cauldron",
+		"station_3": "Mead barrel",
 		"furniture_1": "Table",
 		"counter_1": "Bar",
 		"decor_1": "Candle table",
@@ -109,6 +120,7 @@
 		"crate": "Order crate",
 		"request_1": "Wedding",
 		"request_2": "Guild feast",
-		"request_3": "Birthday"
+		"request_3": "Birthday",
+		"request_4": "Harvest feast"
 	}
 }
