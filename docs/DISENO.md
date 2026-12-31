@@ -218,7 +218,7 @@ Desde el nivel 9. Como mucho uno al día, y no todos los días (`guests_chance`,
 |---|---|---|
 | Crítico | Su nota mueve la fama como 5 clientes. Con 80 % o más, mañana viene un 20 % más de gente; con menos de 60 %, un 20 % menos | Servirle rápido y bien, con el suelo limpio |
 | Borracho | No pide: ensucia durante 25 segundos | Tocarlo para echarlo |
-| Matón | Pide 90. Si no se le paga en 25 segundos, mañana viene un 25 % menos de gente. No espanta a nadie | Tocarlo para pagarle |
+| Matón | Pide unos 90, más cuanta más gente venga. Si no se le paga en 25 segundos, mañana viene un 25 % menos de gente. No espanta a nadie | Tocarlo para pagarle |
 | Gorrón | Come y se va despacio sin pagar | Tocarlo antes de que salga: paga el doble |
 | Granjero | Si queda contento (70 %), deja una unidad de lo que menos haya en la despensa | Servirle bien. Es también quien trae el regalo de la cosecha |
 
@@ -227,6 +227,26 @@ Desde el nivel 9. Como mucho uno al día, y no todos los días (`guests_chance`,
 - El crítico, el gorrón y el granjero piden siempre comida: no dependen de la suerte de la cola. Los empleados también les sirven.
 - Los clientes de más o de menos no vienen más seguidos: solo cambia cuántos son.
 - Los números van en `guests`, en `rules.json`.
+
+## La mudanza
+
+- Los niveles 1 a 10 enseñan. Desde el 11 es la segunda parte, más difícil: solo trae empleados, bebidas y comidas.
+- Con 80 de fama en el nivel 10 llega una carta. Se queda en el tablón y no caduca: sin aceptarla no se pasa del 10.
+- Al aceptar se pierden la taberna, el oro, los empleados y la despensa. No da oro cada día. Se empieza con 800 de oro y 30 de fama.
+- Todo está desbloqueado y la gente pide de todo desde el primer día. Quien no encuentra lo suyo se va y baja la fama.
+- La parcela es de 9 × 7 casillas (la primera, 6 × 6). Por la calzada pasa gente con dinero: se cobra la mitad más (`prices`).
+  Sin eso, con tan poca gente, la despensa y los sueldos se llevaban casi todo.
+- El matón pide 1,2 de oro por cada cliente que se espera, para no arruinar a quien empieza.
+
+| Nivel | Clientes, con fama media | Empleados | Fama para subir |
+|---|---|---|---|
+| 11 | 11 | 2 | 38 |
+| 12 | 24 | 3 | 46 |
+| 13 | 36 | 4 | 56 |
+| 14 | 48 | 5 | es el último, por ahora |
+
+- Simulado con un jugador torpe: el 11 dura de 2 a 6 días; el 12, de 1 a 15; el 13, más de 12. Nadie se arruina. Por ajustar jugando.
+- Los locales van en `sites`, en `rules.json`. Se prueba sin jugar diez niveles con `tests/try_move.tscn`.
 
 ## Adornos de cocina
 
@@ -292,10 +312,10 @@ Propuesta, por confirmar:
 
 ## Ideas aceptadas, sin definir (no programar aún)
 
-- **Muchos niveles** (el usuario piensa en unos 20). Crecer siempre en el mismo local daría demasiados empleados. Ideas suyas: una
-  taberna mucho más grande, o comprar otra propiedad cuando esta se quede pequeña. Propuesta, por confirmar:
-  - Esta taberna llega hasta el nivel 10, con 8 empleados como mucho. Con más no se ve qué hace cada uno y el móvil sufre.
-  - En el 11 se compra otra propiedad, más grande. Nada se pierde: la primera sigue abierta sola y da oro cada día.
+- **Niveles 15 a 20** (decidido por el usuario, sin programar): 15, seis empleados y vino; 16, siete y otra comida; después, un
+  empleado más por nivel hasta el 20.
+- **Pedido Real** (idea del usuario): en el último nivel hay que mantener la fama 3 días y, el último, cumplir un encargo muy grande
+  y complicado que además paga poco.
 - **Sonido:** al final, cuando esté todo lo demás. No es jugabilidad. Con un papel para el volumen y el idioma.
 
 ## Despensa

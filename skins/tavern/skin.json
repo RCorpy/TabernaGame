@@ -156,7 +156,16 @@
 		"guest_5_good": "Muy contento: te deja algo para la despensa.",
 		"guest_5_bad": "Se marcha sin dejarte nada.",
 		"unlock_station_4_title": "Guiso de carne",
-		"unlock_station_4": "La gente quiere carne, y se va si no hay.\nCompra su caldero: está en Reformas, en Cocina y barra. Va en la cocina, junto al otro.\nLa carne se compra aparte, en la despensa."
+		"unlock_station_4": "La gente quiere carne, y se va si no hay.\nCompra su caldero: está en Reformas, en Cocina y barra. Va en la cocina, junto al otro.\nLa carne se compra aparte, en la despensa.",
+		"level_up_workers": "Ya caben {count} empleados.",
+		"move_title": "Una carta",
+		"move_letter": "«La nueva calzada real pasará por el cruce del río.\nAllí hay un solar enorme y ninguna taberna.\nSi vendes la tuya, te llega para el terreno y poco más.\n¿Te atreves?»",
+		"move_terms": "Dejarás esta taberna, a tus empleados y tu oro.\nEmpezarás allí de nuevo, con {money}. No se puede volver.\nSi no quieres, la carta seguirá en el tablón.",
+		"move_accept": "Vender la taberna y mudarme",
+		"move_sure": "¿Seguro? Toca otra vez para mudarte",
+		"move_waiting": "La carta sigue en el tablón: decide si te mudas.",
+		"move_done_title": "El cruce del río",
+		"move_done": "Un solar enorme y casi vacío. Vendrá poca gente, pero ya pide de todo y paga mejor.\nTienes {money}: repártelo bien.\nSin empleados no hay sueldos: siempre puedes servir tú."
 	},
 	"names": {
 		"product_1": "Jarra de cerveza",
@@ -1476,6 +1485,17 @@
 				"position": [
 					0,
 					0,
+					0
+				],
+				"scale": 1
+			}
+		],
+		"move": [
+			{
+				"file": "trunk_large_A.gltf",
+				"position": [
+					0,
+					0.5,
 					0
 				],
 				"scale": 1

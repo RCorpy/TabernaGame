@@ -9,7 +9,7 @@ func _initialize() -> void:
 		_test_rules, _test_skins_are_complete, _test_same_rules_other_skin, _test_skin_per_export, _test_save,
 		_test_room, _test_building, _test_shopping, _test_kitchen, _test_queue, _test_opinion, _test_crowd, _test_stock, _test_decoration,
 		_test_levels, _test_employees, _test_orders, _test_world_without_models,
-		_test_counter, _test_cleaning, _test_help, _test_chosen_customer, _test_last_day, _test_two_stations, _test_close_early, _test_unlocks, _test_offers, _test_second_drink, _test_deliveries, _test_improvers, _test_quality_price, _test_big_team, _test_guests, _test_meat, _test_forbidden, _test_pantry, _test_pantry_day, _test_gift, _test_bigger_kitchen, _test_staff_idle, _test_sell, _test_speed_skill, _test_waiting_spot, _test_no_seat, _test_skill_quality, _test_slots, _test_missing_product, _test_request, _test_publicity, _test_jobs, _test_day,
+		_test_counter, _test_cleaning, _test_help, _test_chosen_customer, _test_last_day, _test_two_stations, _test_close_early, _test_unlocks, _test_offers, _test_second_drink, _test_deliveries, _test_improvers, _test_quality_price, _test_big_team, _test_guests, _test_meat, _test_move, _test_forbidden, _test_pantry, _test_pantry_day, _test_gift, _test_bigger_kitchen, _test_staff_idle, _test_sell, _test_speed_skill, _test_waiting_spot, _test_no_seat, _test_skill_quality, _test_slots, _test_missing_product, _test_request, _test_publicity, _test_jobs, _test_day,
 	]
 	# Con «-- 0 4» hace solo la primera de cuatro partes, para lanzar las cuatro a la vez.
 	var args := OS.get_cmdline_user_args()
@@ -23,6 +23,10 @@ func _initialize() -> void:
 
 
 ## Un local con la cocina ya comprada.
+## El último nivel de la primera taberna: después hay que mudarse.
+const FIRST_SITE_LEVELS := 10
+
+
 func _with_kitchen() -> Building:
 	var building := Building.new(GameRules.from_file())
 	building.add_area("area_5")
@@ -244,7 +248,7 @@ func _test_shopping() -> void:
 	var state := GameState.new(GameRules.from_file())
 	state.money = 1000.0
 	_check(not state.buy_area("area_9"), "no se compra una zona que no existe")
-	var lands: Array = state.rules.room["land_costs"]
+	var lands: Array = state.building.site["land_costs"]
 	var kitchen := state.building.area_cost("area_5")
 	_check(state.buy_area("area_3") and state.money == 1000.0 - lands[0], "comprar una zona cuesta")
 	_check(state.building.area_cost("area_6") == lands[1] and lands[1] > lands[0] and lands[2] > lands[1], "la siguiente es más cara")
@@ -368,6 +372,8 @@ func _test_decoration() -> void:
 	_check(state.building.decoration(5) == 1.0, "con un adorno de cada se llega al máximo")
 	_check(state.building.decoration(3) == 1.0 and state.building.decoration(6) < 1.0, "lo que basta en un nivel se queda corto en otro")
 	for i in range(1, state.rules.levels.size()):
+		if state.rules.site_index(i) != state.rules.site_index(i + 1):
+			continue
 		_check(state.rules.levels[i]["decor"] > state.rules.levels[i - 1]["decor"], "cada nivel espera más decoración")
 	var rules := state.rules
 	_check(Opinion.ambience(rules, 1.0, 0.0) == 1.0, "decorado y limpio es un 1")
@@ -398,8 +404,14 @@ func _test_levels() -> void:
 	_check(state.level == 5, "el nivel no baja")
 	for i in 50:
 		state.end_day(0, 1.0, 1.0)
+	_check(state.level == FIRST_SITE_LEVELS and state.can_move, "sin mudarse no se pasa del 10")
+	state.move()
+	for i in 50:
+		state.end_day(0, 1.0, 1.0)
 	_check(state.level == state.rules.levels.size() and state.is_top_level(), "se llega al último nivel y no se pasa")
 	for i in range(1, state.rules.levels.size()):
+		if state.rules.site_index(i) != state.rules.site_index(i + 1):
+			continue
 		var before: Dictionary = state.rules.levels[i - 1]
 		var after: Dictionary = state.rules.levels[i]
 		_check(after["customers"] > before["customers"] and after["stains"] > before["stains"], "cada nivel trae más gente y más manchas")
@@ -514,7 +526,7 @@ func _test_chosen_customer() -> void:
 func _test_two_stations() -> void:
 	var state := GameState.new(GameRules.from_file())
 	state.money = 5000.0
-	state.level = state.rules.levels.size()
+	state.level = FIRST_SITE_LEVELS
 	# Esta taberna solo deja uno, pero el motor sirve para más.
 	state.rules.kind("station_2")["most"] = 5
 	_check(state.buy_item("station_2", Vector2(3, 5)) == null, "sin cocina no se compra otro caldero")
@@ -523,7 +535,7 @@ func _test_two_stations() -> void:
 	_check(second != null and state.building.is_usable(), "en la cocina cabe otro caldero")
 	state.level = 1
 	_check(not state.is_for_sale("station_2"), "otro caldero pide más nivel")
-	state.level = state.rules.levels.size()
+	state.level = FIRST_SITE_LEVELS
 	state.buy_upgrade(second)
 	var loaded := GameState.new(state.rules)
 	loaded.restore(JSON.parse_string(JSON.stringify(state.to_data())))
@@ -590,7 +602,7 @@ func _test_offers() -> void:
 	for i in 30:
 		state.end_day(0.0, 0.0, 0.0)
 		_check(state.offer.is_empty(), "sin el nivel no hay encargos")
-	state.level = state.rules.levels.size()
+	state.level = FIRST_SITE_LEVELS
 	var seen := 0
 	for i in 60:
 		state.end_day(0.0, 0.5, 0.0)
@@ -1130,6 +1142,44 @@ func _test_meat() -> void:
 	day.clear()
 
 
+## Mudarse es empezar en un local más grande, sin lo de antes, con el oro justo y todo desbloqueado.
+func _test_move() -> void:
+	var state := GameState.new(GameRules.from_file())
+	_check(not state.move() and state.level == 1, "sin la carta nadie se muda")
+	state.level = FIRST_SITE_LEVELS
+	state.money = 9000.0
+	state.buy_area("area_5")
+	state.hire(state.candidates[0])
+	state.pantry.fill(3)
+	state.is_accepted = true
+	_check(not state.end_day(0.0, state.next_reputation() / 100.0, 1.0) and state.can_move, "con la fama llega la carta, y el nivel no sube solo")
+	state.end_day(0.0, 0.1, 0.1)
+	_check(state.can_move and state.level == FIRST_SITE_LEVELS, "la carta no caduca")
+	var first_plot := Room.new(state.building).plot.get_area()
+	var stayed := GameState.new(state.rules)
+	stayed.restore(JSON.parse_string(JSON.stringify(state.to_data())))
+	_check(stayed.can_move and stayed.employees.size() == 1 and stayed.building.areas.has("area_5"), "la carta se guarda, y quien se queda no pierde nada")
+	_check(state.move() and state.level == 11 and not state.can_move, "al aceptar se pasa al 11")
+	_check(state.money == float(state.building.site["money"]) and state.employees.is_empty() and state.last_day.is_empty() and not state.is_accepted, "no se lleva nada")
+	_check(state.pantry.units.values().all(func(n: int) -> bool: return n == 0), "la despensa está vacía")
+	_check(state.active_pantry() != null and state.has_unlocked("guests") and state.max_employees() == 2, "todo sigue desbloqueado")
+	_check(state.building.is_usable() and Room.new(state.building).plot.get_area() > first_plot, "el local es otro y más grande")
+	_check(state.expected_customers() <= state.rules.levels[1]["customers"], "viene tan poca gente como en el nivel 2")
+	_check(not state.is_ruined(), "se puede abrir desde el primer día")
+	_check(state.building.base_price("product_1") > Building.new(state.rules).base_price("product_1"), "aquí se cobra más")
+	# Todo el terreno se puede comprar, y se sigue llegando a todo.
+	state.money = 90000.0
+	while not state.building.available_areas().is_empty():
+		_check(state.buy_area(state.building.available_areas()[0]), "se puede comprar")
+	_check(state.building.areas.size() == state.building.site["areas"].size() and state.building.is_usable(), "la parcela se compra entera")
+	_check(Room.new(state.building).cells.size() == Room.new(state.building).plot.get_area() - 2, "y no quedan huecos, salvo el rincón de detrás de la cocina")
+	for kind: String in ["station_3", "station_4", "improver_3", "decor_5"]:
+		_check(state.buy_item(kind, Vector2(5, 3)) != null, "%s cabe en el local nuevo" % kind)
+	var loaded := GameState.new(state.rules)
+	loaded.restore(JSON.parse_string(JSON.stringify(state.to_data())))
+	_check(loaded.building.items.size() == state.building.items.size() and loaded.money == state.money and loaded.building.site == state.building.site, "el local nuevo se guarda")
+
+
 ## Cada tarea pasa por tres estados, siempre hay una principal, y lo prohibido no se hace ni para ayudar.
 func _test_forbidden() -> void:
 	var all := ["job_1", "job_2", "job_3"]
@@ -1258,7 +1308,7 @@ func _test_publicity() -> void:
 	var state := GameState.new(rules)
 	state.money = 1000.0
 	_check(not state.buy_publicity(rules.publicity["options"][0]), "la publicidad pide más nivel")
-	state.level = rules.levels.size()
+	state.level = FIRST_SITE_LEVELS
 	var most: float = rules.publicity["options"].max()
 	var usual := state.expected_customers()
 	state.money = 0.0

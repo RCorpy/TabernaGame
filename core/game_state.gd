@@ -18,6 +18,8 @@ var day_number: int = 1
 var level: int = 1
 ## Días seguidos acabando con la fama que pide el nivel siguiente.
 var streak: int = 0
+## True si ya ha llegado la oferta de mudarse. No caduca: el nivel no sube hasta aceptarla.
+var can_move := false
 ## La gente de más que traerá la publicidad en la próxima jornada. 0.5 es la mitad más.
 var publicity: float = 0.0
 ## El cliente especial de la próxima jornada, o "", y lo que cambiaron los clientes los de ayer: 0.2 son un 20 % más.
@@ -90,7 +92,37 @@ func _try_level_up(grade: float) -> bool:
 	if streak < level_days():
 		return false
 	streak = 0
+	if rules.site_index(level + 1) != rules.site_index(level):
+		can_move = true
+		return false
 	level += 1
+	return true
+
+
+## El oro con el que se empieza en el local siguiente.
+func move_money() -> float:
+	return float(rules.sites[rules.site_index(level + 1)]["money"])
+
+
+## Deja este local y todo lo que tiene, y empieza en el siguiente. False si aún no se puede.
+func move() -> bool:
+	if not can_move:
+		return false
+	can_move = false
+	money = move_money()
+	level += 1
+	streak = 0
+	reputation = rules.opinion["start_reputation"]
+	publicity = 0.0
+	crowd_change = 0.0
+	guest = ""
+	offer = ""
+	is_accepted = false
+	last_day = {}
+	building = Building.new(rules, level)
+	pantry = Pantry.new(rules)
+	employees.clear()
+	_find_candidates()
 	return true
 
 
@@ -201,7 +233,7 @@ func has_too_many_employees() -> bool:
 		for item in building.items:
 			if item.kind == data["station"]:
 				var servings := float(building.level_data(item)["servings"])
-				value += float(data.get("gift", 0)) * servings * float(rules.product_of(item.kind)["price"])
+				value += float(data.get("gift", 0)) * servings * building.base_price(rules.product_of(item.kind)["id"])
 				break
 	return wages() > value
 
@@ -408,7 +440,7 @@ func to_data() -> Dictionary:
 	for item in building.items:
 		items.append({"kind": item.kind, "position": [item.position.x, item.position.y], "turn": item.turn, "level": item.level, "left": item.servings_left})
 	var to_dictionary := func(e: Employee) -> Dictionary: return e.to_data()
-	return {"employees": employees.map(to_dictionary), "candidates": candidates.map(to_dictionary), "money": money, "reputation": reputation, "day": day_number, "level": level, "streak": streak, "publicity": publicity, "guest": guest, "crowd_change": crowd_change, "offer": offer, "accepted": is_accepted, "last_day": last_day, "pantry": pantry.to_data(), "areas": building.areas, "items": items}
+	return {"employees": employees.map(to_dictionary), "candidates": candidates.map(to_dictionary), "money": money, "reputation": reputation, "day": day_number, "level": level, "streak": streak, "can_move": can_move, "publicity": publicity, "guest": guest, "crowd_change": crowd_change, "offer": offer, "accepted": is_accepted, "last_day": last_day, "pantry": pantry.to_data(), "areas": building.areas, "items": items}
 
 
 ## Recupera una partida guardada. Si lo construido ya no vale con las reglas de ahora,
@@ -419,6 +451,7 @@ func restore(data: Dictionary) -> void:
 	day_number = maxi(int(_number(data.get("day"), day_number)), 1)
 	level = clampi(int(_number(data.get("level"), level)), 1, rules.levels.size())
 	streak = clampi(int(_number(data.get("streak"), streak)), 0, level_days() - 1)
+	can_move = data.get("can_move") == true and not is_top_level() and rules.site_index(level + 1) != rules.site_index(level)
 	var paid := _number(data.get("publicity"), 0.0)
 	publicity = paid if paid in rules.publicity["options"] else 0.0
 	guest = str(data.get("guest", ""))
@@ -438,7 +471,8 @@ func restore(data: Dictionary) -> void:
 	var offered := _read_employees(data.get("candidates"), int(rules.staff["candidates"]))
 	if data.has("candidates"):
 		candidates = offered
-	var saved := Building.new(rules)
+	building = Building.new(rules, level)
+	var saved := Building.new(rules, level)
 	if saved.restore(data.get("areas"), data.get("items")):
 		building = saved
 		money += saved.removed_value

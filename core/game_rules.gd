@@ -55,12 +55,14 @@ var stains: Dictionary = {}
 ## "gift" son las que se regalan a quien se queda sin nada. Ver GameState.take_gift.
 var supplies: Array[Dictionary] = []
 var player: Dictionary = {}
-## La parcela y sus zonas. En una zona, "level" es el nivel del local que pide, "items" lo que trae puesto
+## Los locales, uno por cada vez que el jugador se muda. "level" es el primer nivel que se juega en él "money", el oro con que se empieza,
+## y "prices", por cuánto se multiplica lo que se cobra.
+## En cada uno, la parcela y sus zonas. En una zona, "level" es el nivel del local que pide, "items" lo que trae puesto
 ## "part_of", la habitación a la que se suma, y "walled" la separa con paredes de lo que no sea de empleados.
 ## "plot_from" es la casilla de más arriba y a la izquierda, y "plot", cuántas hay. Las de números negativos son terreno
 ## añadido después, sin mover lo que ya había.
 ## "board" es dónde está el tablón de anuncios, y "crate", la caja de los encargos.
-var room: Dictionary = {}
+var sites: Array = []
 ## Lo que está mal en el archivo. Las pruebas exigen que esté vacío.
 var errors: Array[String] = []
 
@@ -72,9 +74,10 @@ static func from_file(path: String = PATH) -> GameRules:
 static func from_data(data: Dictionary) -> GameRules:
 	var rules := GameRules.new()
 	rules.start_money = float(data.get("start_money", 0.0))
-	for section: String in ["day", "customer", "opinion", "publicity", "ambience", "stains", "staff", "player", "room"]:
+	for section: String in ["day", "customer", "opinion", "publicity", "ambience", "stains", "staff", "player"]:
 		rules.set(section, data.get(section, {}))
 	rules.levels = data.get("levels", [{"customers": 10, "arrival": 5.0, "stains": 1.0, "workers": 0}])
+	rules.sites = data.get("sites", [{}])
 	rules.requests_chance = float(data.get("requests_chance", 0.0))
 	rules.guests_chance = float(data.get("guests_chance", 0.0))
 	rules.requests_fail = float(data.get("requests_fail", 0.0))
@@ -101,6 +104,15 @@ static func from_data(data: Dictionary) -> GameRules:
 		if not rules.stations.any(func(s: Dictionary) -> bool: return s["id"] == product.get("station")):
 			rules.errors.append("%s: su puesto no existe" % product["id"])
 	return rules
+
+
+## Cuál de los locales toca en un nivel.
+func site_index(level: int) -> int:
+	var result := 0
+	for i in sites.size():
+		if level >= int(sites[i].get("level", 1)):
+			result = i
+	return result
 
 
 ## Los productos que prepara y sirve un trabajo. Vacío si no sirve nada.

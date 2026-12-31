@@ -11,6 +11,7 @@ signal request_chosen
 signal open_chosen
 signal slots_chosen
 signal pantry_chosen
+signal move_chosen
 
 const PAPER := Vector2(300, 224)
 ## Los de abajo, cuando son cuatro.
@@ -55,6 +56,8 @@ func open() -> void:
 	_add_renovations()
 	if not _state.last_day.is_empty():
 		_add_day_page()
+	if _state.can_move:
+		_add_move()
 	if not _state.offer.is_empty():
 		_add_request()
 	if _state.has_unlocked("publicity"):
@@ -79,8 +82,15 @@ func _add_resumes() -> void:
 		_add_label(lines, _skin.worker_name(_state.candidates[i].variant), 24)
 
 
+## La carta que ofrece mudarse. Los otros dos papeles se aprietan para hacerle sitio.
+func _add_move() -> void:
+	var lines := _add_paper(Vector2(0.435, 0.26), RESUME, -3.0, move_chosen.emit)
+	_add_label(lines, _skin.text("move_title"), 24)
+	lines.add_child(Photos.frame(_photos.thing("move"), PHOTO))
+
+
 func _add_renovations() -> void:
-	var lines := _add_paper(Vector2(0.53, 0.27), PAPER, 1.5, build_chosen.emit)
+	var lines := _add_paper(Vector2(0.628 if _state.can_move else 0.53, 0.27), NARROW_PAPER if _state.can_move else PAPER, 1.5, build_chosen.emit)
 	_add_label(lines, _skin.text("build"), 32)
 	var photos := _add_line(lines)
 	var things := _state.rules.for_sale().filter(func(f: Dictionary) -> bool: return _state.level_of(f["id"]) <= _state.level)
@@ -90,7 +100,7 @@ func _add_renovations() -> void:
 
 func _add_day_page() -> void:
 	var data := _state.last_day
-	var lines := _add_paper(Vector2(0.83, 0.26), PAPER, -2.0, page_chosen.emit)
+	var lines := _add_paper(Vector2(0.868 if _state.can_move else 0.83, 0.26), NARROW_PAPER if _state.can_move else PAPER, -2.0, page_chosen.emit)
 	_add_label(lines, _skin.text("summary_title", {"day": roundi(data["day"])}), 30)
 	_add_label(lines, "%s: %d" % [_skin.text("day_earned"), roundi(data["earned"])], 24)
 	_add_label(lines, "%s: %s" % [_skin.text("day_grade"), _skin.text("percent", {"value": roundi(data["grade"] * 100.0)})], 24)

@@ -19,7 +19,8 @@ const CAMERA_ANGLES := Vector3(-35, 45, 0)
 const CAMERA_FOV := 22.0
 const CAMERA_HEIGHT := 17.0
 const CLOSEST := 8.0
-const FARTHEST := 28.0
+## Lo que se aleja, por cada metro de ancho y fondo de la parcela.
+const FARTHEST := 0.585
 ## Lo cerca que hay que tocar de algo para elegirlo, en metros.
 const PICK_STATION := 1.3
 const PICK_TABLE := 1.9
@@ -152,7 +153,7 @@ func pick_item(screen: Vector2) -> PlacedItem:
 ## factor mayor que 1 acerca. Lo que hay bajo el dedo se queda en su sitio.
 func zoom(factor: float, at: Vector2) -> void:
 	var before := ground_at(at)
-	_height = clampf(_height / factor, CLOSEST, FARTHEST)
+	_height = clampf(_height / factor, CLOSEST, farthest())
 	camera.position = _camera_position(_looking_at)
 	look_at_ground(_looking_at + before - ground_at(at))
 
@@ -163,7 +164,7 @@ func view() -> Vector3:
 
 
 func set_view(new_view: Vector3) -> void:
-	_height = clampf(new_view.z, CLOSEST, FARTHEST)
+	_height = clampf(new_view.z, CLOSEST, farthest())
 	look_at_ground(Vector2(new_view.x, new_view.y))
 
 
@@ -178,6 +179,12 @@ func room_center() -> Vector2:
 
 func looking_at() -> Vector2:
 	return _looking_at
+
+
+## Los metros de alto con los que cabe la parcela entera.
+func farthest() -> float:
+	var size := _room.plot_area().size
+	return FARTHEST * (size.x + size.y)
 
 
 ## Cuánto más grande se ve todo que al empezar.
@@ -467,7 +474,7 @@ func rebuild() -> void:
 
 
 func _board_position() -> Vector2:
-	return GameRules.point(_building.rules.room["board"])
+	return GameRules.point(_building.site["board"])
 
 
 func _is_decor_visible(part: Dictionary) -> bool:
@@ -487,7 +494,7 @@ func _add_ground(room: Room) -> void:
 	var center := room.plot_area().get_center()
 	_add_plane(center, Vector2(140, 140), -0.3, _skin.color("ground"))
 	_add_plane(Vector2(center.x, room.street(0.0).y), Vector2(140, Room.STREET * 1.6), -0.25, _skin.color("street"))
-	for area: Dictionary in _building.rules.room["areas"]:
+	for area: Dictionary in _building.site["areas"]:
 		if not _building.areas.has(area["id"]):
 			var area_size := GameRules.point(area["size"]) * room.cell_size
 			var at := GameRules.point(area["position"]) * room.cell_size + area_size / 2.0
@@ -566,7 +573,7 @@ func _add_camera() -> void:
 	camera.fov = CAMERA_FOV
 	camera.rotation_degrees = CAMERA_ANGLES
 	camera.position = _camera_position(_looking_at)
-	camera.far = 120.0
+	camera.far = 200.0
 	add_child(camera)
 	camera.make_current()
 

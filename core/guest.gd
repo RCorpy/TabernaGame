@@ -3,7 +3,7 @@ extends RefCounted
 ## Los clientes especiales: como mucho uno al día. Lo que hace cada uno lo dice su "task", en las reglas:
 ## - "judge": pide como los demás, pero su nota cuenta mucho más y cambia los clientes de mañana.
 ## - "mess": no pide nada. Va dejando manchas hasta que se cansa o el jugador lo echa.
-## - "extort": pide dinero. Si el jugador no se lo lleva, mañana vienen menos clientes.
+## - "extort": pide dinero, más cuanta más gente venga. Si el jugador no se lo lleva, mañana vienen menos clientes.
 ## - "unpaid": come y se va sin pagar, salvo que el jugador lo alcance antes de salir.
 ## - "gift": si queda contento, deja algo para la despensa.
 

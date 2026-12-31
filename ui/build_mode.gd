@@ -15,7 +15,6 @@ const UPGRADES := "upgrades"
 const TAG_MARGIN := Vector2(20, 20)
 const BAR_HEIGHT := 246.0
 ## Metros de alto que se ven al elegir una zona: la parcela entera.
-const AREA_VIEW := 28.0
 ## Ancho de la foto en el cartel de una zona que trae algo.
 const TAG_PHOTO := 72
 const SECTION_WIDTH := 200.0
@@ -243,7 +242,7 @@ func _refresh(problem: String) -> void:
 			var quality := _state.building.quality(_selected, _state.level)
 			var product := _state.rules.product_of(_selected.kind)
 			text = _skin.text("build_level", {"name": text, "level": _selected.level, "servings": int(data.get("servings", 0)),
-				"quality": roundi(quality * 100.0), "price": roundi(Opinion.price(_state.rules, float(product["price"]), quality))})
+				"quality": roundi(quality * 100.0), "price": roundi(Opinion.price(_state.rules, _state.building.base_price(product["id"]), quality))})
 		elif _state.rules.kind(_selected.kind).has("improves"):
 			text = _improver_text()
 	else:
@@ -392,7 +391,7 @@ func _make_shop() -> void:
 		var button := _shop_button(_photo(kind), _price(data["cost"]))
 		button.pressed.connect(_buy_item.bind(kind))
 		_shop_buttons[kind] = button
-	for data: Dictionary in _state.rules.room["areas"]:
+	for data: Dictionary in _state.building.site["areas"]:
 		for item: Dictionary in data.get("items", []):
 			_area_photos[data["id"]] = _photo(item["kind"])
 
@@ -475,7 +474,7 @@ func _shop_button(picture: Texture2D, text: String) -> Button:
 func _start_expanding() -> void:
 	_expanding = true
 	var center := _world.plot_center()
-	_world.set_view(Vector3(center.x, center.y, AREA_VIEW))
+	_world.set_view(Vector3(center.x, center.y, _world.farthest()))
 	_world.drag(Vector2(0, BAR_HEIGHT / 2.0), Vector2.ZERO)
 	_make_tags()
 	_select(null)

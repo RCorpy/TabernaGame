@@ -1,6 +1,6 @@
 class_name NoticePanel
 extends PanelContainer
-## Un papel del tablón visto de cerca, con algo que aceptar: el pregonero, la despensa, un encargo o las partidas.
+## Un papel del tablón visto de cerca, con algo que aceptar: el pregonero, la despensa, un encargo, la mudanza o las partidas.
 
 signal finished
 ## Se ha pagado o aceptado algo: hay que guardar.
@@ -8,6 +8,8 @@ signal changed
 signal slot_chosen(slot: int)
 ## Borrar la partida de ahora y empezarla otra vez.
 signal restart_chosen
+## Se ha mudado: el local es otro.
+signal moved
 
 const PHOTO := 130.0
 ## Las filas de la despensa.
@@ -117,6 +119,20 @@ func open_request() -> void:
 		_state.is_accepted = true
 		open_request()
 		changed.emit())
+
+
+## La carta que ofrece un local mejor. Aceptar pide un segundo toque: se pierde lo de ahora.
+func open_move(is_sure := false) -> void:
+	_start(_skin.text("move_title"))
+	_add_label(_skin.text("move_letter"))
+	_add_label(_skin.text("move_terms", {"money": _money(_state.move_money())}), 22)
+	var button := _add_button(_skin.text("move_sure" if is_sure else "move_accept"), func() -> void:
+		if not is_sure:
+			open_move(true)
+		elif _state.move():
+			moved.emit())
+	if is_sure:
+		button.modulate = _skin.color("danger")
 
 
 ## Los huecos de partida. Empezar de nuevo pide un segundo toque, porque borra.

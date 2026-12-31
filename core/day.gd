@@ -140,7 +140,10 @@ func _init(new_building: Building, rng: RandomNumberGenerator, start_reputation:
 			counter_spots.append(Spot.new(place, COUNTER_REACH))
 	var expected := Opinion.expected_customers(rules, reputation, level, publicity, change)
 	total_customers = maxi(roundi(expected * _rng.randf_range(1.0 - CROWD_CHANGE, 1.0 + CROWD_CHANGE)), 1)
-	guest = new_guest
+	guest = new_guest.duplicate()
+	if guest.has("cost_per_customer"):
+		# De cinco en cinco: queda un número redondo.
+		guest["cost"] = maxf(snappedf(float(guest["cost_per_customer"]) * expected, 5.0), 5.0)
 	if not guest.is_empty():
 		_guest_at = roundi(total_customers * _rng.randf_range(GUEST_FROM, GUEST_TO))
 	# Con publicidad vienen más en el mismo tiempo: hay que dar abasto.
@@ -152,7 +155,7 @@ func _init(new_building: Building, rng: RandomNumberGenerator, start_reputation:
 	request = new_request
 	if not request.is_empty():
 		request_left = int(request["count"])
-		crate = PlacedItem.new("crate", GameRules.point(rules.room["crate"]))
+		crate = PlacedItem.new("crate", GameRules.point(building.site["crate"]))
 	for employee in employees:
 		workers.append(_new_worker(employee))
 
@@ -821,7 +824,7 @@ func _pay(customer: Customer) -> void:
 	var satisfaction := Opinion.satisfaction(rules, customer.scores)
 	satisfaction_total += satisfaction
 	reputation = Opinion.new_reputation(rules, reputation, satisfaction)
-	var price := Opinion.price(rules, float(rules.product(customer.product)["price"]), customer.quality)
+	var price := Opinion.price(rules, building.base_price(customer.product), customer.quality)
 	if customer.guest.get("task") == "unpaid":
 		customer.owes = price * float(customer.guest["fine"])
 		return

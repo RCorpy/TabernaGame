@@ -9,6 +9,8 @@ const SNAP := 0.5
 const SEAT := 0.7
 
 var rules: GameRules
+## Los datos de su local: ver GameRules.sites.
+var site: Dictionary
 ## ids de las zonas compradas.
 var areas: Array[String] = []
 var items: Array[PlacedItem] = []
@@ -16,10 +18,12 @@ var items: Array[PlacedItem] = []
 var removed_value: float = 0.0
 
 
-func _init(new_rules: GameRules) -> void:
+## level dice en cuál de los locales está.
+func _init(new_rules: GameRules, level := 1) -> void:
 	rules = new_rules
-	areas.assign(rules.room["start_areas"])
-	for data: Dictionary in rules.room["items"]:
+	site = rules.sites[rules.site_index(level)]
+	areas.assign(site["start_areas"])
+	for data: Dictionary in site["items"]:
 		_place_from_rules(data)
 	_place_area_items()
 
@@ -64,12 +68,12 @@ func can_do(job: String) -> bool:
 ## Lo que cuesta una zona. Las que no traen su precio cuestan más cuantas más se tengan. INF si no existe.
 func area_cost(id: String) -> float:
 	var owned := areas.filter(func(a: String) -> bool:
-		return not rules.room["start_areas"].has(a) and not area(a).has("cost")).size()
+		return not site["start_areas"].has(a) and not area(a).has("cost")).size()
 	return INF if area(id).is_empty() else _area_cost_after(id, owned)
 
 
 func _area_cost_after(id: String, owned: int) -> float:
-	var list: Array = rules.room["land_costs"]
+	var list: Array = site["land_costs"]
 	return float(area(id).get("cost", list[mini(owned, list.size() - 1)]))
 
 
@@ -147,7 +151,7 @@ static func area_cells(data: Dictionary) -> Array[Vector2i]:
 
 
 func area(id: String) -> Dictionary:
-	for item: Dictionary in rules.room["areas"]:
+	for item: Dictionary in site["areas"]:
 		if item["id"] == id:
 			return item
 	return {}
@@ -155,7 +159,7 @@ func area(id: String) -> Dictionary:
 
 ## Lo que ocupa una zona, en metros.
 func area_rect(id: String) -> Rect2:
-	var cell: float = rules.room["cell"]
+	var cell: float = site["cell"]
 	return Rect2(GameRules.point(area(id).get("position")) * cell, GameRules.point(area(id).get("size")) * cell)
 
 
@@ -163,7 +167,7 @@ func area_rect(id: String) -> Rect2:
 func available_areas() -> Array[String]:
 	var owned := cells()
 	var result: Array[String] = []
-	for data: Dictionary in rules.room["areas"]:
+	for data: Dictionary in site["areas"]:
 		if areas.has(data["id"]) or not areas.has(data.get("part_of", areas[0])):
 			continue
 		for cell in area_cells(data):
@@ -171,6 +175,11 @@ func available_areas() -> Array[String]:
 				result.append(data["id"])
 				break
 	return result
+
+
+## Lo que vale aquí un producto, sin contar la calidad: hay zonas donde se cobra más.
+func base_price(product: String) -> float:
+	return float(rules.product(product)["price"]) * float(site.get("prices", 1.0))
 
 
 ## Los sitios de pie donde se pide lo de un puesto con mostrador: {"position", "look"}.
@@ -390,7 +399,7 @@ func _place_area_items() -> void:
 
 ## Lo fijo va siempre donde digan las reglas de ahora, no donde estaba al guardar.
 func _place_fixed() -> void:
-	var places: Array = rules.room["items"].duplicate()
+	var places: Array = site["items"].duplicate()
 	for id in areas:
 		places.append_array(area(id).get("items", []))
 	for item in items.filter(is_fixed):
@@ -425,7 +434,7 @@ func fits(item: PlacedItem) -> bool:
 	for id in areas:
 		if area(id).get("staff", false) == data.get("staff", false) and data.get("area", id) in [id, area(id).get("part_of", id)]:
 			owned.append_array(area_cells(area(id)))
-	var cell: float = rules.room["cell"]
+	var cell: float = site["cell"]
 	for block in blocks(item):
 		var inner := block.grow(-0.01)
 		for x in [inner.position.x, inner.get_center().x, inner.end.x]:

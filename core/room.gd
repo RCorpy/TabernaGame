@@ -29,10 +29,9 @@ var _grid := AStarGrid2D.new()
 
 
 func _init(building: Building) -> void:
-	var rules := building.rules
-	cell_size = rules.room["cell"]
-	plot = Rect2i(Vector2i(GameRules.point(rules.room.get("plot_from"))), Vector2i(GameRules.point(rules.room["plot"])))
-	door_cell = Vector2i(GameRules.point(rules.room["door"]))
+	cell_size = building.site["cell"]
+	plot = Rect2i(Vector2i(GameRules.point(building.site.get("plot_from"))), Vector2i(GameRules.point(building.site["plot"])))
+	door_cell = Vector2i(GameRules.point(building.site["door"]))
 	cells = building.cells()
 	_staff = building.staff_cells()
 	for id in building.areas:

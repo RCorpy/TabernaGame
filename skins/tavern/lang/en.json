@@ -138,7 +138,16 @@
 		"guest_5_good": "Very happy: they leave something for the pantry.",
 		"guest_5_bad": "They go without leaving you anything.",
 		"unlock_station_4_title": "Meat stew",
-		"unlock_station_4": "People want meat, and leave if there is none.\nBuy its cauldron: it is in Renovations, under Kitchen and bar. It goes in the kitchen, next to the other.\nMeat is bought separately, for the pantry."
+		"unlock_station_4": "People want meat, and leave if there is none.\nBuy its cauldron: it is in Renovations, under Kitchen and bar. It goes in the kitchen, next to the other.\nMeat is bought separately, for the pantry.",
+		"level_up_workers": "You can now have {count} employees.",
+		"move_title": "A letter",
+		"move_letter": "\"The new royal road will pass by the river crossing.\nThere is a huge plot there, and no tavern.\nIf you sell yours, you can afford the land and little else.\nDo you dare?\"",
+		"move_terms": "You will leave this tavern, your employees and your gold.\nYou will start again there, with {money}. There is no way back.\nIf you don't want to, the letter will stay on the board.",
+		"move_accept": "Sell the tavern and move",
+		"move_sure": "Sure? Tap again to move",
+		"move_waiting": "The letter is still on the board: decide whether to move.",
+		"move_done_title": "The river crossing",
+		"move_done": "A huge plot, almost empty. Few people will come, but they already ask for everything and pay better.\nYou have {money}: share it well.\nWithout employees there are no wages: you can always serve yourself."
 	},
 	"names": {
 		"product_1": "Mug of beer",

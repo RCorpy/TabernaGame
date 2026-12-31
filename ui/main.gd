@@ -46,7 +46,7 @@ func _ready() -> void:
 	_money_panel.get_parent().add_child(_guest_note)
 	# El primer día no hay nada que mirar en el tablón: se abre directamente.
 	_page.closed.connect(func() -> void:
-		if _state.last_day.is_empty():
+		if _state.day_number == 1:
 			_open_day()
 		elif not _unlock.is_empty():
 			_show_unlock()
@@ -94,6 +94,9 @@ func _ready() -> void:
 	_board.pantry_chosen.connect(func() -> void:
 		_board.hide()
 		_notice.open_pantry())
+	_board.move_chosen.connect(func() -> void:
+		_board.hide()
+		_notice.open_move())
 	_board.slots_chosen.connect(func() -> void:
 		_board.hide()
 		_notice.open_slots(_slots))
@@ -103,6 +106,9 @@ func _ready() -> void:
 	_notice.restart_chosen.connect(func() -> void:
 		SaveFile.delete(_slots.path())
 		get_tree().reload_current_scene())
+	_notice.moved.connect(func() -> void:
+		_save()
+		get_tree().reload_current_scene())
 	_notice.setup(_skin, _state, _photos)
 	_notice.changed.connect(_save)
 	_notice.changed.connect(_update_labels)
@@ -110,6 +116,9 @@ func _ready() -> void:
 	# Las instrucciones, solo el primer día.
 	if _state.day_number == 1:
 		_page.show_text(_skin.name, _skin.text("start_info"), _skin.text("start"))
+	elif _state.last_day.is_empty():
+		# Recién mudado, hasta que abra por primera vez.
+		_page.show_text(_skin.text("move_done_title"), _skin.text("move_done", {"money": _money_text(_state.money)}), _skin.text("to_board"), _photos.thing("move"))
 	else:
 		_open_board()
 	_update_labels()
@@ -160,6 +169,10 @@ func _show_page(title: String, note: String) -> void:
 func _show_unlock() -> void:
 	var id := _unlock
 	_unlock = ""
+	if id == "move":
+		_page.hide()
+		_notice.open_move()
+		return
 	var picture: Texture2D
 	match id:
 		"staff", "team":
@@ -265,8 +278,11 @@ func _close_early() -> void:
 func _close_day() -> void:
 	_close_button.hide()
 	_guest_note.hide()
+	var could_move := _state.can_move
 	var is_level_up := _state.close_day(_day)
 	_unlock = _state.new_unlock() if is_level_up else ""
+	if _state.can_move and not could_move:
+		_unlock = "move"
 	_save()
 	_update_labels()
 	var title := _skin.text("level_up" if is_level_up else "summary_title", {"day": roundi(_state.last_day["day"]), "level": _state.level})
@@ -312,7 +328,11 @@ func _crowd_text() -> String:
 ## Lo que falta para subir de nivel, o lo que cambia en el nuevo.
 func _level_text(is_level_up: bool) -> String:
 	if is_level_up:
-		return _skin.text("level_up_info")
+		var workers := _state.max_employees()
+		var is_team_bigger := _unlock.is_empty() and workers > int(_rules.levels[_state.level - 2]["workers"])
+		return (_skin.text("level_up_workers", {"count": workers}) + "\n" if is_team_bigger else "") + _skin.text("level_up_info")
+	if _state.can_move:
+		return _skin.text("move_waiting")
 	if _state.is_top_level():
 		return _skin.text("level_top")
 	if _state.level_days() == 1:
