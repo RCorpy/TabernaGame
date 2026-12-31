@@ -63,6 +63,8 @@ Qué está decidido y qué no: `docs/DISENO.md`. No programar mecánicas que sig
 - Posiciones del motor: [x, y] desde arriba. La cámara está girada 45° e inclinada 35°: la x va hacia abajo a la derecha y la y, hacia abajo a la izquierda.
 - La skin activa está en `game/skin`, en `project.godot`. Para exportar otro juego: `skin.spa="spa"` en esa sección y la
   etiqueta `spa` en su exportación. Los JSON no se exportan solos: ponerlos en `include_filter`.
+- El juego abre en `ui/studio_screen.tscn`, el nombre del estudio: igual en todos los juegos, así que su texto va en la escena. Un toque la salta.
+- El icono está en `skins/tavern/icon/`. La APK de prueba: `<godot> --headless --path . --export-debug Android build/taberna.apk`.
 - Todo asset ajeno se apunta con su autor, enlace y licencia al añadirlo.
 - Código en inglés, con tipos. Comentarios en español.
 - Pensar en móviles lentos: renderizador Compatibility, horizontal, botones grandes.
