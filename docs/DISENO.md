@@ -79,6 +79,9 @@ Propuestas, sin decidir:
 - **Nota del día:** la media de todos los clientes. Los que se van sin nada, o por no haber mesa, cuentan como 0.
 - **Reputación** («fama», de 0 a 100): cada cliente la acerca un poco a su satisfacción. Quien se va sin nada cuenta como 0.
   Decide cada cuánto llega gente. Las mesas no atraen clientes, pero dan sitio.
+- **Precio según la calidad:** lo bien hecho se cobra más, hasta un 40 % (`quality_price`). Cuentan el puesto, la habilidad de quien
+  lo prepara y los adornos de cocina. La calidad puede pasar de 100 %: en la fama ya no suma, pero en el precio sí, hasta el 130 %.
+  Un estofado va de 12 a 17, una hidromiel de 10 a 14 y una cerveza de 5 a 7.
 - **Propina:** solo desde un 60 % de satisfacción, y crece hasta el 60 % del precio.
 - El resumen del día enseña cada nota, para saber qué mejorar.
 
@@ -192,6 +195,22 @@ al cerrar con tres empleados y hacia el minuto 1 con cuatro. Al usuario le parec
 - Se pide en la barra, como la cerveza. **Bebidas en la barra y comidas en la mesa**, siempre: lo que venga, igual.
 - En la barra comparte los dos huecos y la cola con la cerveza. Simulado con 60 o 70 clientes, se van uno o dos por cola llena.
 
+## Adornos de cocina
+
+Suben la calidad de lo que se prepara. Solo caben en la zona de empleados, y se pueden repetir.
+
+| Adorno | Mejora | Precio | Puntos | Nivel |
+|---|---|---|---|---|
+| Mesita de especias | Comidas | 90 | 1 | 4 |
+| Botellero | Bebidas | 90 | 1 | 4 |
+| Mesa de cortar | Comidas | 220 | 3 | 5 |
+| Mesa de catas | Bebidas | 220 | 3 | 5 |
+
+- Con todos los puntos que espera el nivel (`improve`: 2, 4 y 6 en los niveles 4, 5 y 6) la calidad sube un 25 % (`improvement`).
+  Se suma a la del puesto y a la habilidad de quien prepara, y también sube el precio.
+- Simulado en el nivel 6, al día: un cocinero de 9 cobra 20 más que uno de 1 y deja unos 50 limpios más. Uno de cada adorno deja unos 80 más,
+  y se paga en una semana. Con adornos y cocinero de 4, subirlo a 9 solo cubre su sueldo.
+
 ## Raciones
 
 - Los puestos se llenan y se gastan. Una barra encima enseña lo que queda; en rojo, si es poco. Siempre continua, sin divisiones.
@@ -214,7 +233,7 @@ elige desde cualquier sitio, menos en Terreno. Una sección sin nada que ofrecer
 
 | Sección | Qué tiene |
 |---|---|
-| Cocina y barra | Más calderos y el barril de hidromiel. Antes de su nivel, se ven con el nivel que piden |
+| Cocina y barra | Más calderos, el barril de hidromiel y los adornos de cocina. Antes de su nivel, se ven con el nivel que piden |
 | Salón | Mesas y adornos |
 | Terreno | Zonas, con su precio sobre la parcela. También la cocina, que es una habitación |
 | Mejorar | Barril y calderos, con una flecha. Dan más raciones, calidad y rapidez |
@@ -241,7 +260,6 @@ Propuesta, por confirmar:
 
 ## Ideas aceptadas, sin definir (no programar aún)
 
-- **Adornos de cocina:** que suban la calidad de la comida y la bebida. Dicho por el usuario.
 - **Muchos empleados:** repartir trabajos con la columna de caras no servirá con más de cuatro. Dejarlos fijos durante la
   jornada o buscar otra forma. El vestuario, de «Hacia dónde crece», es una opción.
 - **Más niveles:** seis son pocos para un juego completo. Harán falta también más mejoras y adornos.

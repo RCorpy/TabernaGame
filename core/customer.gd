@@ -15,6 +15,8 @@ var counter: Spot
 var access: Vector2
 ## Segundos que le quedan de espera, contando la cola, o de consumir.
 var time_left: float = 0.0
+## La calidad de lo que le han servido. Puede pasar de 1: en su nota no cuenta más, pero lo paga mejor.
+var quality: float = 0.0
 ## Sus notas, de 0 a 1: "speed", "quality" y "ambience". Ver Opinion.
 var scores: Dictionary[String, float] = {}
 ## Se ha ido sin que le atiendan.

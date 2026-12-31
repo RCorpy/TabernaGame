@@ -7,7 +7,7 @@ var speed: float
 var capacity: int
 ## ids de los productos que lleva encima.
 var carrying: Array[String] = []
-## La calidad de lo último que ha preparado, de 0 a 1.
+## La calidad de lo último que ha preparado. Puede pasar de 1.
 var quality: float = 0.0
 ## El puesto donde ha ido a preparar, o la caja del encargo. null si nada.
 var task: PlacedItem

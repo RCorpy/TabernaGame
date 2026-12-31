@@ -36,6 +36,7 @@ var ambience: Dictionary = {}
 ## Los niveles del local. "customers" son los clientes de una jornada con fama media, "arrival" los segundos
 ## entre uno y otro, "stains" multiplica las manchas y "workers" es a cuántos empleados se puede tener.
 ## "decor" son los puntos de decoración que se esperan en ese nivel: con ellos se llega al 100 %.
+## "improve" son los puntos de adornos de cocina que se esperan para cada trabajo.
 ## Para subir, "next_reputation" es la fama con la que hay que acabar "days" días seguidos (uno, si no lo dice).
 ## El último nivel no la tiene.
 ## "seat_wait" son los segundos que espera el siguiente cliente si no quedan asientos, antes de irse.
@@ -43,6 +44,8 @@ var ambience: Dictionary = {}
 var levels: Array = []
 ## La parte de lo pagado que se recupera al vender.
 var resale: float = 0.5
+## Lo que suben la calidad los adornos de cocina ("improves", el trabajo) cuando están todos los que se esperan.
+var improvement: float = 0.0
 ## Cada cuántos segundos andando deja un cliente una mancha, y con cuántas está todo sucio.
 var stains: Dictionary = {}
 var player: Dictionary = {}
@@ -69,6 +72,7 @@ static func from_data(data: Dictionary) -> GameRules:
 	rules.requests_chance = float(data.get("requests_chance", 0.0))
 	rules.requests_fail = float(data.get("requests_fail", 0.0))
 	rules.resale = float(data.get("resale", 0.5))
+	rules.improvement = float(data.get("improvement", 0.0))
 	var used: Dictionary[String, bool] = {}
 	for list in LISTS:
 		var items: Array[Dictionary] = []
@@ -95,6 +99,22 @@ static func from_data(data: Dictionary) -> GameRules:
 ## Los productos que prepara y sirve un trabajo. Vacío si no sirve nada.
 func products_of(job_id: String) -> Array:
 	return job(job_id).get("products", [])
+
+
+## El producto que sale de un puesto. Vacío si no es un puesto.
+func product_of(kind_id: String) -> Dictionary:
+	for item in products:
+		if item["station"] == kind_id:
+			return item
+	return {}
+
+
+## El trabajo que lleva un puesto, o "" si ninguno.
+func job_of_station(kind_id: String) -> String:
+	for item in jobs:
+		if products_of(item["id"]).has(product_of(kind_id).get("id", "")):
+			return item["id"]
+	return ""
 
 
 func job(id: String) -> Dictionary:

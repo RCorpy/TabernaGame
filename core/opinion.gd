@@ -26,6 +26,14 @@ static func satisfaction(rules: GameRules, scores: Dictionary) -> float:
 	return total / weights
 
 
+## Lo que se cobra por algo: su precio, y más cuanto mejor hecho esté. La calidad puede pasar de 1.
+static func price(rules: GameRules, base: float, quality: float) -> float:
+	var data: Dictionary = rules.opinion.get("quality_price", {})
+	if data.is_empty():
+		return base
+	return roundf(base * (1.0 + float(data["most"]) * clampf(inverse_lerp(float(data["from"]), float(data["to"]), quality), 0.0, 1.0)))
+
+
 ## Solo hay propina si ha quedado bastante contento. Cuanto más, mayor.
 static func tip(rules: GameRules, price: float, value: float) -> float:
 	var from: float = rules.opinion["tip_from"]

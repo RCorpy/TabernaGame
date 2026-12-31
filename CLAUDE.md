@@ -39,7 +39,7 @@ Qué está decidido y qué no: `docs/DISENO.md`. No programar mecánicas que sig
 - `core/game_state.gd` es la partida: dinero, día y edificio. Compra y se guarda. Al cargar se valida todo.
 - `Employee.SPEED` es una habilidad, pero no un trabajo: para recorrer trabajos, `employee.jobs()`, no `skills.keys()`.
 - `core/save_slots.gd` son los tres huecos de partida. El 1 es el archivo de siempre.
-- `core/opinion.gd` calcula la satisfacción, la reputación y la propina. Los pesos van en `opinion`, en `rules.json`.
+- `core/opinion.gd` calcula la satisfacción, la reputación, la propina y lo que se cobra según la calidad. Los pesos van en `opinion`, en `rules.json`.
 - Un mueble con `cost` sale en la tienda, y con `decor` suma ambiente. Basta con añadirlo a `furniture` y a las skins.
 - `core/employee.gd` es un contratado (se guarda) y `core/worker.gd`, quien se mueve en la jornada. Cada trabajo, en `core/job.gd`; sus números, en `jobs` y `staff`.
 - `ui/board_panel.gd` es el tablón: cada papel lleva a una pantalla. Su sitio en el local, en `room.board`.
@@ -53,6 +53,7 @@ Qué está decidido y qué no: `docs/DISENO.md`. No programar mecánicas que sig
 - En un producto, `level` es desde cuándo lo piden los clientes: el mismo nivel en que se puede conseguir su puesto. Si no lo hay, se van.
 - Los encargos van en `requests`, en `rules.json`. `Day.request` es el de hoy y `Day.crate`, su caja: no es un mueble del local ni ocupa sitio.
 - En una zona de `rules.json`, `level` es el nivel que pide, `items` lo que trae y `walled` la separa de la sala. En un puesto, `area` es la única zona donde cabe.
+- Un mueble con `improves` (un trabajo) e `improve` (puntos) sube la calidad de lo que sirve ese trabajo. Cada nivel dice en `improve` cuántos espera.
 - `part_of` en una zona: es la ampliación de otra y pide tenerla. Las casillas negativas son terreno añadido a la izquierda y arriba (`plot_from`): así no se mueven las partidas guardadas.
 - Bebidas en la barra (`counter`) y comidas en la mesa (`table`). Cada trabajo sirve todos los productos de su lista `products`: uno nuevo se añade ahí. Su dibujo, en `models` de la skin (`job_2`).
 - En `rules.json`, `staff` marca la zona de empleados y lo que solo va en ella; `fixed`, lo que no se mueve.

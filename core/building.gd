@@ -49,6 +49,9 @@ func stations_of(product: String) -> Array[PlacedItem]:
 func can_have_more(kind: String) -> bool:
 	var data := rules.kind(kind)
 	var owned := items.filter(func(i: PlacedItem) -> bool: return i.kind == kind).size()
+	# De nada sirve mejorar las comidas sin cocina.
+	if data.has("improves") and not can_do(data["improves"]):
+		return false
 	return (not data.has("area") or areas.has(data["area"])) and owned < int(data.get("most", 1000))
 
 
@@ -213,6 +216,22 @@ func decoration(level: int) -> float:
 	for item in items:
 		total += float(rules.kind(item.kind).get("decor", 0.0))
 	return clampf(total / float(rules.levels[level - 1].get("decor", 1.0)), 0.0, 1.0)
+
+
+## Lo que suben la calidad de un trabajo los adornos de cocina. Como la decoración, cada nivel espera más.
+func improvement(job: String, level: int) -> float:
+	var total := 0.0
+	for item in items:
+		var data := rules.kind(item.kind)
+		if data.get("improves", "") == job:
+			total += float(data["improve"])
+	return rules.improvement * clampf(total / float(rules.levels[level - 1].get("improve", 1.0)), 0.0, 1.0)
+
+
+## La calidad de lo que sale de un puesto: la de su nivel y la de los adornos. Falta la habilidad de quien prepara.
+## Puede pasar de 1: ver Opinion.price.
+func quality(station: PlacedItem, level: int) -> float:
+	return float(level_data(station)["quality"]) + improvement(rules.job_of_station(station.kind), level)
 
 
 ## True si no se puede mover.

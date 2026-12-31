@@ -9,7 +9,7 @@ func _initialize() -> void:
 		_test_rules, _test_skins_are_complete, _test_same_rules_other_skin, _test_skin_per_export, _test_save,
 		_test_room, _test_building, _test_shopping, _test_kitchen, _test_queue, _test_opinion, _test_crowd, _test_stock, _test_decoration,
 		_test_levels, _test_employees, _test_orders, _test_world_without_models,
-		_test_counter, _test_cleaning, _test_help, _test_chosen_customer, _test_last_day, _test_two_stations, _test_close_early, _test_unlocks, _test_offers, _test_second_drink, _test_deliveries, _test_bigger_kitchen, _test_staff_idle, _test_sell, _test_speed_skill, _test_waiting_spot, _test_no_seat, _test_skill_quality, _test_slots, _test_missing_product, _test_request, _test_publicity, _test_jobs, _test_day,
+		_test_counter, _test_cleaning, _test_help, _test_chosen_customer, _test_last_day, _test_two_stations, _test_close_early, _test_unlocks, _test_offers, _test_second_drink, _test_deliveries, _test_improvers, _test_quality_price, _test_bigger_kitchen, _test_staff_idle, _test_sell, _test_speed_skill, _test_waiting_spot, _test_no_seat, _test_skill_quality, _test_slots, _test_missing_product, _test_request, _test_publicity, _test_jobs, _test_day,
 	]
 	# Con «-- 0 4» hace solo la primera de cuatro partes, para lanzar las cuatro a la vez.
 	var args := OS.get_cmdline_user_args()
@@ -823,6 +823,65 @@ func _test_deliveries() -> void:
 		_check(jobs.size() == 1, "%s: lo sirve un solo trabajo" % product["id"])
 		for other: String in rules.products_of(jobs[0]["id"]):
 			_check(rules.product(other)["delivery"] == product["delivery"], "un trabajo entrega todo en el mismo sitio")
+
+
+## Lo bien hecho se paga más, venga del puesto, de los adornos o de la habilidad.
+func _test_quality_price() -> void:
+	var rules := GameRules.from_file()
+	_check(Opinion.price(rules, 12, 0.4) == 12.0, "lo sencillo se cobra a su precio")
+	_check(Opinion.price(rules, 12, 1.2) > Opinion.price(rules, 12, 0.9) and Opinion.price(rules, 12, 0.9) > 12.0, "cuanto mejor, más caro, aunque pase del 100 %")
+	_check(Opinion.price(rules, 12, 9.0) == roundf(12.0 * 1.4), "tiene un tope")
+	var paid: Array[float] = []
+	for skill: int in [1, 9]:
+		var day := _day_with([_employee("job_3", skill)], 1)
+		var station := day.building.station_of("product_2")
+		station.level = 3
+		var cook := day.workers[0]
+		cook.start_job(day.rules)
+		cook.task = station
+		day.stocks[station].left = 1
+		day.prepare(cook, "product_2", 100.0)
+		var customer := Customer.new()
+		customer.product = "product_2"
+		customer.quality = cook.quality
+		customer.scores = {"quality": minf(cook.quality, 1.0)}
+		day._pay(customer)
+		paid.append(day.earned - day.tips)
+		day.clear()
+	_check(paid[1] > paid[0], "con un cocinero de 9 se cobra más que con uno de 1 %s" % [paid])
+
+
+## Los adornos de cocina suben la calidad de su trabajo, solo caben en la zona de empleados y cada nivel espera más.
+func _test_improvers() -> void:
+	var state := GameState.new(GameRules.from_file())
+	state.money = 5000.0
+	state.level = 6
+	var drinks := state.building.station_of("product_1")
+	var base := state.building.quality(drinks, 6)
+	_check(not state.is_for_sale("improver_1") and state.is_for_sale("improver_2"), "sin cocina no se venden los de comidas")
+	state.buy_area("area_5")
+	var food := state.building.station_of("product_2")
+	var food_base := state.building.quality(food, 6)
+	var item := state.buy_item("improver_2", Vector2(10, 14))
+	_check(item != null and state.building.staff_cells().has(Vector2i((item.position / 4.0).floor())), "van en la zona de empleados")
+	var one := state.building.quality(drinks, 6)
+	_check(one > base and state.building.quality(food, 6) == food_base, "el botellero solo mejora las bebidas")
+	_check(state.building.improvement("job_2", 4) > state.building.improvement("job_2", 6), "cada nivel espera más")
+	_check(state.buy_item("improver_1", Vector2(3, 5)) != null and state.building.quality(food, 6) > food_base, "las especias mejoran las comidas")
+	for i in 2:
+		_check(state.buy_item("improver_3", Vector2(3, 5)) != null and state.buy_item("improver_4", Vector2(3, 5)) != null, "caben sin ampliar la cocina")
+	_check(is_equal_approx(state.building.improvement("job_3", 6), state.rules.improvement), "no se pasa del máximo")
+	var day := Day.new(state.building, RandomNumberGenerator.new(), 0.5, 6)
+	var cook := Worker.new(day.rules.player, Vector2.ZERO)
+	cook.task = drinks
+	day.stocks[drinks].left = 1
+	day.prepare(cook, "product_1", 100.0)
+	_check(is_equal_approx(cook.quality, state.building.quality(drinks, 6)) and cook.quality > base, "lo servido sale con esa calidad")
+	day.clear()
+	var loaded := GameState.new(state.rules)
+	loaded.restore(JSON.parse_string(JSON.stringify(state.to_data())))
+	_check(is_equal_approx(loaded.building.quality(drinks, 6), state.building.quality(drinks, 6)), "se guardan")
+	_check(state.sell(item, true), "se pueden quitar")
 
 
 ## La segunda bebida: su puesto se compra, lejos del primero, y quien lleva la barra sirve las dos.

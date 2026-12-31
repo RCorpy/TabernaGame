@@ -109,6 +109,8 @@ const DEFAULT_TEXTS: Dictionary[String, String] = {
 	"build_queue": "X",
 	"build_area": "+",
 	"build_bigger": "+",
+	"build_improves": "{name}: {job} +{amount} %",
+	"build_quality": "{job} +{amount} %",
 	"build_stations": "",
 	"build_furniture": "",
 	"build_land": "",

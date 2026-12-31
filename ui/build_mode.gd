@@ -229,6 +229,7 @@ func _refresh(problem: String) -> void:
 	_refresh_sell()
 	var text := _skin.text("build_info" if _section.is_empty() else "build_" + _section, {
 		"decoration": roundi(_state.building.decoration(_state.level) * 100.0), "seats": _state.building.seat_count(), "level": _state.level,
+		"quality": _qualities(),
 	})
 	if not _area.is_empty():
 		_world.highlight([_state.building.area_rect(_area).grow(-0.4)] as Array[Rect2])
@@ -239,8 +240,12 @@ func _refresh(problem: String) -> void:
 		text = _skin.name_of(_selected.kind)
 		if _is_upgrade():
 			var data := _state.building.level_data(_selected)
+			var quality := _state.building.quality(_selected, _state.level)
+			var product := _state.rules.product_of(_selected.kind)
 			text = _skin.text("build_level", {"name": text, "level": _selected.level, "servings": int(data.get("servings", 0)),
-				"quality": roundi(float(data["quality"]) * 100.0)})
+				"quality": roundi(quality * 100.0), "price": roundi(Opinion.price(_state.rules, float(product["price"]), quality))})
+		elif _state.rules.kind(_selected.kind).has("improves"):
+			text = _improver_text()
 	else:
 		_world.highlight([])
 	_label.text = text if problem.is_empty() else problem
@@ -255,7 +260,7 @@ func _refresh_shop() -> void:
 	var is_full := {STATIONS: false, FURNITURE: false, LAND: not _state.building.available_areas().is_empty(), UPGRADES: not _upgrade_buttons.is_empty()}
 	for kind in _shop_buttons:
 		var button := _shop_buttons[kind]
-		var section := STATIONS if _state.rules.is_station(kind) else FURNITURE
+		var section := _section_of(kind)
 		var can_have := _state.building.can_have_more(kind)
 		is_full[section] = is_full[section] or can_have
 		button.visible = _section == section and can_have
@@ -267,6 +272,27 @@ func _refresh_shop() -> void:
 		_section_buttons[id].disabled = not is_full[id]
 
 
+## Lo que va en la zona de empleados se vende con los puestos. Lo demás, con las mesas.
+func _section_of(kind: String) -> String:
+	return STATIONS if _state.rules.kind(kind).get("staff", false) else FURNITURE
+
+
+## Lo que suben los adornos la calidad de cada trabajo que ya se puede hacer.
+func _qualities() -> String:
+	var parts: PackedStringArray = []
+	for job in _state.rules.jobs:
+		var id: String = job["id"]
+		if not _state.rules.products_of(id).is_empty() and _state.building.can_do(id):
+			parts.append(_skin.text("build_quality", {"job": _skin.name_of(id), "amount": roundi(_state.building.improvement(id, _state.level) * 100.0)}))
+	return " · ".join(parts)
+
+
+func _improver_text() -> String:
+	var job: String = _state.rules.kind(_selected.kind)["improves"]
+	return _skin.text("build_improves", {"name": _skin.name_of(_selected.kind), "job": _skin.name_of(job), "most": roundi(_state.rules.improvement * 100.0),
+		"amount": roundi(_state.building.improvement(job, _state.level) * 100.0)})
+
+
 ## Una zona vacía, o una habitación con su puesto y lo que se podrá servir.
 func _area_text() -> String:
 	if _state.building.area(_area).has("part_of"):
@@ -275,10 +301,7 @@ func _area_text() -> String:
 	if items.is_empty():
 		return _skin.text("build_area")
 	var kind: String = items[0]["kind"]
-	var product := ""
-	for data in _state.rules.products:
-		if data["station"] == kind:
-			product = _skin.name_of(data["id"])
+	var product := _skin.name_of(_state.rules.product_of(kind)["id"])
 	return _skin.text("build_room", {"name": _skin.name_of(kind), "product": product})
 
 
@@ -351,7 +374,7 @@ func _buy_item(kind: String) -> void:
 		return
 	_world.add_item(item)
 	_new_item = item
-	if _state.rules.kind(kind).has("area"):
+	if _section_of(kind) == STATIONS:
 		_show_station(item)
 	else:
 		_select(item)

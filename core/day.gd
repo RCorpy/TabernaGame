@@ -419,7 +419,8 @@ func _serve(person: Worker) -> void:
 		if person.carrying.has(customer.product) and person.position.distance_to(place.position) <= place.reach:
 			person.carrying.erase(customer.product)
 			customer.scores["speed"] = Opinion.speed(rules, float(rules.customer["patience"]) - customer.time_left)
-			customer.scores["quality"] = person.quality
+			customer.quality = person.quality
+			customer.scores["quality"] = minf(person.quality, 1.0)
 			if customer.counter != null:
 				customer.state = Customer.State.CARRYING
 				customer.go(_path_to_seat(customer, customer.position))
@@ -524,8 +525,8 @@ func prepare(person: Worker, product: String, delta: float) -> bool:
 	while person.carrying.size() >= maxi(person.capacity, 1):
 		person.carrying.pop_front()
 	person.carrying.append(product)
-	# La pone el puesto, y la habilidad de quien lo prepara la sube.
-	person.quality = minf(float(building.level_data(station)["quality"]) + person.quality_bonus, 1.0)
+	# La ponen el puesto y los adornos, y la habilidad de quien lo prepara la sube.
+	person.quality = building.quality(station, _level) + person.quality_bonus
 	if stock != null:
 		stock.left -= 1
 	return true
@@ -601,7 +602,7 @@ func _pay(customer: Customer) -> void:
 	var satisfaction := Opinion.satisfaction(rules, customer.scores)
 	satisfaction_total += satisfaction
 	reputation = Opinion.new_reputation(rules, reputation, satisfaction)
-	var price: float = rules.product(customer.product)["price"]
+	var price := Opinion.price(rules, float(rules.product(customer.product)["price"]), customer.quality)
 	var tip := Opinion.tip(rules, price, satisfaction)
 	tips += tip
 	earned += price + tip
