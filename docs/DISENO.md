@@ -128,6 +128,9 @@ Propuestas, sin decidir:
 - **Trabajos:** limpiar, bebidas (todas) y comidas (todas). Un plato o una bebida nuevos entran en el suyo. Cualquiera puede hacer
   cualquiera. Se elige en el tablón, en Empleados, antes de abrir, y **es para todo el día**. Durante la jornada no se cambia: quien está
   parado ya ayuda a los demás.
+- **Prohibiciones:** cada toque en una tarea la cambia: ayuda si está libre (clara), principal (dorada), prohibida (tachada) y otra vez ayuda.
+  Siempre hay una principal: al prohibirla vuelve la de antes. Lo prohibido no se hace nunca, tampoco para el encargo.
+  Si nadie puede hacer algo, la pantalla lo avisa. El jugador puede servir, pero no limpiar. No hay tarea de reponer: quien cocina o sirve se trae lo suyo.
 - La pantalla de Empleados es una lista, una fila por persona. Caben seis sin deslizar; con ocho habrá que poder deslizarla.
 - **Llegada:** entran por la puerta al abrir, uno tras otro. Parados, no se ponen uno encima de otro.
 - **Con el jugador:** le dejan el cliente al que va. Si se queda parado con algo en la mano, a los 3 segundos no cuentan con él.
@@ -267,8 +270,6 @@ Propuesta, por confirmar:
   taberna mucho más grande, o comprar otra propiedad cuando esta se quede pequeña. Propuesta, por confirmar:
   - Esta taberna llega hasta el nivel 10, con 8 empleados como mucho. Con más no se ve qué hace cada uno y el móvil sufre.
   - En el 11 se compra otra propiedad, más grande. Nada se pierde: la primera sigue abierta sola y da oro cada día.
-- **Prohibiciones** (aceptado, lo siguiente): en Empleados, cada uno tiene un botón por tarea (limpiar, bebidas, comidas y reponer), con tres
-  estados: principal, ayuda si está libre y prohibido.
 - **Clientes especiales** (nivel 9, aceptada la idea; faltan los números). Como mucho uno al día:
   - Crítico: su nota cuenta mucho más, para bien o para mal, y cambia los clientes del día siguiente.
   - Borracho: solo ensucia.

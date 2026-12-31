@@ -113,6 +113,7 @@ const DEFAULT_TEXTS: Dictionary[String, String] = {
 	"staff_title": "{count}/{max} | {gold}",
 	"staff_candidates": "+",
 	"staff_info": "",
+	"staff_uncovered": "{jobs}: 0",
 	"staff_empty": "",
 	"staff_full": "",
 	"staff_wage": "-{amount}",

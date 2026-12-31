@@ -21,7 +21,7 @@ static func step(day: Day, worker: Worker, delta: float) -> void:
 
 
 ## Busca algo que hacer: alguien o algo que atender en su trabajo, dejar lleno su puesto,
-## ayudar en lo que mejor se le dé de lo demás, llenar la caja del encargo o, sin nada, volver a su sitio.
+## ayudar en lo que mejor se le dé de lo demás, si no lo tiene prohibido, llenar la caja del encargo o, sin nada, volver a su sitio.
 static func _choose(day: Day, worker: Worker) -> void:
 	if _finish_bringing(day, worker):
 		return
@@ -32,7 +32,7 @@ static func _choose(day: Day, worker: Worker) -> void:
 	others.erase(own)
 	others.sort_custom(func(a: String, b: String) -> bool: return worker.employee.skills[a] > worker.employee.skills[b])
 	for job: String in others:
-		if _find_task(day, worker, job):
+		if not worker.employee.forbidden.has(job) and _find_task(day, worker, job):
 			return
 	if not _choose_crate(day, worker):
 		_go_home(day, worker)
@@ -144,6 +144,8 @@ static func _choose_crate(day: Day, worker: Worker) -> bool:
 	if busy >= day.request_left:
 		return false
 	var product: String = day.request["product"]
+	if worker.employee.forbidden.any(func(id: String) -> bool: return day.rules.products_of(id).has(product)):
+		return false
 	if day.station_for(worker, product) == null and not worker.carrying.has(product):
 		return false
 	for job in day.rules.jobs:

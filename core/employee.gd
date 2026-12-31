@@ -13,11 +13,31 @@ var skills: Dictionary[String, int] = {}
 var experience: Dictionary[String, int] = {}
 ## El trabajo que tiene asignado. Es lo primero que atiende.
 var job: String
+## Los trabajos en los que no puede ayudar aunque esté parado. Nunca está el suyo.
+var forbidden: Array[String] = []
+
+## El que tenía asignado antes de este, para volver a él. No se guarda.
+var _previous_job := ""
 
 
 ## Los trabajos que sabe hacer: todas sus habilidades menos la velocidad.
 func jobs() -> Array:
 	return skills.keys().filter(func(id: String) -> bool: return id != SPEED)
+
+
+## Cambia un trabajo: de ayudar a ser el suyo, de ahí a prohibido y otra vez a ayudar.
+## Siempre tiene uno: al prohibir el suyo vuelve al de antes, o al que mejor se le dé. "options" son los que se pueden hacer.
+func cycle_job(id: String, options: Array) -> void:
+	if forbidden.has(id):
+		forbidden.erase(id)
+	elif id != job:
+		_previous_job = job
+		job = id
+	else:
+		var others := options.filter(func(o: String) -> bool: return o != id and not forbidden.has(o))
+		if not others.is_empty():
+			forbidden.append(id)
+			job = _previous_job if others.has(_previous_job) else best_job(others)
 
 
 ## Lo que valen todas sus habilidades juntas: de ahí sale su sueldo.
@@ -60,7 +80,7 @@ static func random(rules: GameRules, rng: RandomNumberGenerator, new_variant: in
 
 
 func to_data() -> Dictionary:
-	return {"variant": variant, "skills": skills, "experience": experience, "job": job}
+	return {"variant": variant, "skills": skills, "experience": experience, "job": job, "forbidden": forbidden}
 
 
 ## null si lo guardado no vale. Un trabajo que antes no existía empieza en 1.
@@ -81,6 +101,10 @@ static func from_data(rules: GameRules, data: Variant) -> Employee:
 	employee.job = str(data.get("job"))
 	if not employee.jobs().has(employee.job):
 		employee.job = employee.best_job()
+	var banned: Variant = data.get("forbidden")
+	for id: String in employee.jobs():
+		if banned is Array and banned.has(id) and id != employee.job:
+			employee.forbidden.append(id)
 	return employee
 
 

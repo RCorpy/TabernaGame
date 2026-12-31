@@ -73,6 +73,9 @@ func _refresh() -> void:
 		_info.text = _skin.text("staff_full" if is_full else "staff_candidates")
 	else:
 		_info.text = _skin.text("staff_empty" if _state.employees.is_empty() else "staff_info")
+		var uncovered := _state.uncovered_jobs()
+		if not uncovered.is_empty():
+			_info.text = _skin.text("staff_uncovered", {"jobs": ", ".join(uncovered.map(_skin.name_of))})
 
 
 ## El currículum de quien se ofrece.
@@ -150,8 +153,10 @@ func _add_skill(card: Control, employee: Employee, job: String) -> void:
 	if button != null:
 		button.disabled = not _state.building.can_do(job)
 		button.pressed.connect(func() -> void:
-			employee.job = job
+			employee.cycle_job(job, _state.possible_jobs())
 			_after_change())
+		if employee.forbidden.has(job):
+			button.forbid(_skin.color("danger"))
 	if not _state.is_ready_to_train(employee, job):
 		_add_bar(line, employee.experience.get(job, 0), _state.experience_needed(employee, job)).custom_minimum_size.x = TRAIN_WIDTH
 		return

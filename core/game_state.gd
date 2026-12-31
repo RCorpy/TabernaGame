@@ -214,7 +214,19 @@ func hire(candidate: Employee) -> bool:
 ## Si su trabajo aún no se puede hacer aquí, le da el que mejor se le dé de los demás.
 func _give_possible_job(employee: Employee) -> void:
 	if not building.can_do(employee.job):
-		employee.job = employee.best_job(employee.jobs().filter(building.can_do))
+		employee.job = employee.best_job(possible_jobs())
+		employee.forbidden.erase(employee.job)
+
+
+## Los trabajos que ya se pueden hacer aquí.
+func possible_jobs() -> Array:
+	return rules.jobs.map(func(data: Dictionary) -> String: return data["id"]).filter(building.can_do)
+
+
+## Los que tienen prohibidos todos los empleados. Servir puede hacerlo el jugador; limpiar, no.
+func uncovered_jobs() -> Array:
+	return [] if employees.is_empty() else possible_jobs().filter(func(id: String) -> bool:
+		return employees.all(func(e: Employee) -> bool: return e.forbidden.has(id)))
 
 
 func dismiss(employee: Employee) -> void:

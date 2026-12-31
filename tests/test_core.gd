@@ -9,7 +9,7 @@ func _initialize() -> void:
 		_test_rules, _test_skins_are_complete, _test_same_rules_other_skin, _test_skin_per_export, _test_save,
 		_test_room, _test_building, _test_shopping, _test_kitchen, _test_queue, _test_opinion, _test_crowd, _test_stock, _test_decoration,
 		_test_levels, _test_employees, _test_orders, _test_world_without_models,
-		_test_counter, _test_cleaning, _test_help, _test_chosen_customer, _test_last_day, _test_two_stations, _test_close_early, _test_unlocks, _test_offers, _test_second_drink, _test_deliveries, _test_improvers, _test_quality_price, _test_big_team, _test_pantry, _test_pantry_day, _test_gift, _test_bigger_kitchen, _test_staff_idle, _test_sell, _test_speed_skill, _test_waiting_spot, _test_no_seat, _test_skill_quality, _test_slots, _test_missing_product, _test_request, _test_publicity, _test_jobs, _test_day,
+		_test_counter, _test_cleaning, _test_help, _test_chosen_customer, _test_last_day, _test_two_stations, _test_close_early, _test_unlocks, _test_offers, _test_second_drink, _test_deliveries, _test_improvers, _test_quality_price, _test_big_team, _test_forbidden, _test_pantry, _test_pantry_day, _test_gift, _test_bigger_kitchen, _test_staff_idle, _test_sell, _test_speed_skill, _test_waiting_spot, _test_no_seat, _test_skill_quality, _test_slots, _test_missing_product, _test_request, _test_publicity, _test_jobs, _test_day,
 	]
 	# Con «-- 0 4» hace solo la primera de cuatro partes, para lanzar las cuatro a la vez.
 	var args := OS.get_cmdline_user_args()
@@ -999,6 +999,42 @@ func _step_until(day: Day, is_done: Callable) -> void:
 		if is_done.call():
 			return
 		day.step(0.02)
+
+
+## Cada tarea pasa por tres estados, siempre hay una principal, y lo prohibido no se hace ni para ayudar.
+func _test_forbidden() -> void:
+	var all := ["job_1", "job_2", "job_3"]
+	var employee := _employee("job_2", 5)
+	employee.cycle_job("job_1", all)
+	_check(employee.job == "job_1" and employee.forbidden.is_empty(), "un toque la hace principal")
+	employee.cycle_job("job_1", all)
+	_check(employee.job == "job_2" and employee.forbidden.has("job_1"), "otro la prohíbe y vuelve la de antes")
+	employee.cycle_job("job_3", all)
+	employee.cycle_job("job_3", all)
+	employee.cycle_job("job_2", all)
+	_check(employee.job == "job_2" and employee.forbidden.size() == 2, "la única que queda no se puede prohibir")
+	var state := GameState.new(GameRules.from_file())
+	state.level = 5
+	state.employees.append(employee)
+	_check(state.uncovered_jobs() == ["job_1"], "avisa de lo que nadie hace, si ya se puede hacer")
+	var loaded := GameState.new(state.rules)
+	loaded.restore(JSON.parse_string(JSON.stringify(state.to_data())))
+	_check(loaded.employees[0].forbidden == employee.forbidden and loaded.employees[0].job == "job_2", "se guarda")
+	for is_banned: bool in [false, true]:
+		var worker := _employee("job_2", 5)
+		if is_banned:
+			worker.forbidden = ["job_1", "job_3"]
+		var building := _with_kitchen()
+		var rng := RandomNumberGenerator.new()
+		rng.seed = 3
+		var day := Day.new(building, rng, 0.5, 3, [worker], 0.0, building.rules.requests[1])
+		while not day.is_finished:
+			day.step(0.02)
+		_check((worker.experience["job_1"] + worker.experience["job_3"] == 0) == is_banned, "ayuda solo si no lo tiene prohibido (%s)" % is_banned)
+		_check(worker.experience["job_2"] > 0 and (not is_banned or day.request_left == 10), "lo suyo sí, y el encargo prohibido no")
+		day.clear()
+	employee.cycle_job("job_1", all)
+	_check(not employee.forbidden.has("job_1") and employee.job == "job_2", "otro toque deja que ayude")
 
 
 ## Seis empleados trabajan a la vez: todos hacen algo y ninguno se queda atascado.
