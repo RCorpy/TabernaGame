@@ -7,6 +7,7 @@ signal build_chosen
 signal page_chosen
 signal publicity_chosen
 signal team_chosen
+signal request_chosen
 signal open_chosen
 
 const PAPER := Vector2(300, 224)
@@ -40,13 +41,17 @@ func open() -> void:
 	for paper in _surface.get_children():
 		_surface.remove_child(paper)
 		paper.queue_free()
-	_add_resumes()
+	if _state.max_employees() > 0:
+		_add_resumes()
 	_add_renovations()
 	if not _state.last_day.is_empty():
 		_add_day_page()
-	# Abajo a la izquierda queda el hueco de los encargos, sin decidir todavía.
-	_add_publicity()
-	_add_team()
+	if not _state.offer.is_empty():
+		_add_request()
+	if _state.has_unlocked("publicity"):
+		_add_publicity()
+	if _state.max_employees() > 0 or not _state.employees.is_empty():
+		_add_team()
 	show()
 	modulate.a = 0.0
 	create_tween().tween_property(self, "modulate:a", 1.0, APPEAR_TIME)
@@ -77,6 +82,17 @@ func _add_day_page() -> void:
 	_add_label(lines, _skin.text("summary_title", {"day": roundi(data["day"])}), 30)
 	_add_label(lines, "%s: %d" % [_skin.text("day_earned"), roundi(data["earned"])], 24)
 	_add_label(lines, "%s: %s" % [_skin.text("day_grade"), _skin.text("percent", {"value": roundi(data["grade"] * 100.0)})], 24)
+
+
+func _add_request() -> void:
+	var data := _state.rules.request(_state.offer)
+	var lines := _add_paper(Vector2(0.19, 0.75), PAPER, -2.5, request_chosen.emit)
+	_add_label(lines, _skin.name_of(_state.offer), 30)
+	var line := _add_line(lines)
+	line.add_child(Photos.frame(_photos.thing(data["product"]), PHOTO))
+	_add_label(line, "× %d" % int(data["count"]), 40)
+	if _state.is_accepted:
+		_add_label(lines, _skin.text("request_taken"), 20)
 
 
 func _add_publicity() -> void:

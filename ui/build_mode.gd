@@ -36,6 +36,9 @@ var _tags: Dictionary[String, Button] = {}
 var _area_photos: Dictionary[String, Thumbnail] = {}
 ## Mueble en venta -> su botón.
 var _shop_buttons: Dictionary[String, Button] = {}
+## Los puestos que se pueden mejorar: sus botones y sus fotos.
+var _upgrade_buttons: Array[Button] = []
+var _station_photos: Dictionary[String, Thumbnail] = {}
 ## La vista de antes de reformar.
 var _old_view := Vector3.ZERO
 var _moving := false
@@ -171,14 +174,18 @@ func _refresh(problem: String) -> void:
 		_world.highlight(_state.building.blocks(_selected), true, height)
 		text = _skin.name_of(_selected.kind)
 		if _is_upgrade():
-			text = _skin.text("build_level", {"name": text, "level": _selected.level})
+			var data := _state.building.level_data(_selected)
+			text = _skin.text("build_level", {"name": text, "level": _selected.level, "servings": int(data.get("servings", 0)),
+				"quality": roundi(float(data["quality"]) * 100.0)})
 	else:
 		_world.highlight([])
 		if _expanding:
 			text = _skin.text("build_choose_area")
 	_label.text = text if problem.is_empty() else problem
 	for kind in _shop_buttons:
+		_shop_buttons[kind].visible = _state.is_for_sale(kind)
 		_shop_buttons[kind].disabled = _state.money < float(_state.rules.kind(kind)["cost"])
+	_make_upgrades()
 	_expand_button.disabled = _state.building.available_areas().is_empty()
 	if can_buy:
 		_refresh_price()
@@ -230,14 +237,18 @@ func _buy() -> void:
 	bought.emit()
 
 
-## Lo comprado aparece cerca de donde se mira y queda elegido, para moverlo.
+## Lo comprado aparece cerca de donde se mira y queda elegido, para moverlo. Lo que solo cabe en
+## una zona puede caer lejos: entonces va la cámara.
 func _buy_item(kind: String) -> void:
 	var item := _state.buy_item(kind, _world.looking_at())
 	if item == null:
 		_refresh(_skin.text("build_full"))
 		return
 	_world.add_item(item)
-	_select(item)
+	if _state.rules.kind(kind).has("area"):
+		_show_station(item)
+	else:
+		_select(item)
 	bought.emit()
 
 
@@ -258,6 +269,34 @@ func _make_shop() -> void:
 		for item: Dictionary in data.get("items", []):
 			_area_photos[data["id"]] = Thumbnail.new(ModelBuilder.build_item(_skin, _state.rules.kind(item["kind"])))
 			add_child(_area_photos[data["id"]])
+
+
+## Las mejoras de los puestos, con una flecha, delante de lo que se compra.
+func _make_upgrades() -> void:
+	for button in _upgrade_buttons:
+		button.queue_free()
+	_upgrade_buttons.clear()
+	for item in _state.building.items:
+		var cost := _state.building.upgrade_cost(item)
+		if cost == INF:
+			continue
+		if not _station_photos.has(item.kind):
+			_station_photos[item.kind] = Thumbnail.new(ModelBuilder.build_item(_skin, _state.rules.kind(item.kind)))
+			add_child(_station_photos[item.kind])
+		var button := _shop_button(_station_photos[item.kind].image(), _price(cost))
+		button.pressed.connect(_show_station.bind(item))
+		var arrow := Photos.frame(ICON_UPGRADE, Vector2(40, 40))
+		arrow.modulate = _skin.color("accent").darkened(0.25)
+		button.add_child(arrow)
+		_upgrade_buttons.append(button)
+		_shop_items.move_child(button, _upgrade_buttons.size())
+
+
+## Lleva la cámara a un puesto y lo deja elegido, para ver qué se gana al mejorarlo.
+func _show_station(item: PlacedItem) -> void:
+	_world.look_at_ground(item.position)
+	_world.drag(Vector2(0, BAR_HEIGHT / 2.0), Vector2.ZERO)
+	_select(item)
 
 
 func _shop_button(picture: Texture2D, text: String) -> Button:

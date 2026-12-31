@@ -9,8 +9,8 @@ var seconds: float
 var progress: float = 0.0
 
 
-func _init(data: Dictionary) -> void:
-	most = int(data["servings"])
+func _init(data: Dictionary, servings: int) -> void:
+	most = servings
 	seconds = data["seconds"]
 	left = most if data.get("starts_full", false) else 0
 

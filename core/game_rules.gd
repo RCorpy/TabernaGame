@@ -6,17 +6,22 @@ extends RefCounted
 
 const PATH := "res://rules/rules.json"
 ## Listas con cosas que la skin nombra. Cada elemento tiene un "id" único en todo el juego.
-const LISTS: Array[String] = ["products", "stations", "furniture", "jobs"]
+const LISTS: Array[String] = ["products", "stations", "furniture", "jobs", "requests"]
 
 var start_money: float = 0.0
 var products: Array[Dictionary] = []
-## Puestos. "batch" son las raciones que caben y los segundos que cuesta llenarlo (ver Stock).
-## Sin "batch" no se acaba nunca.
+## Puestos. "batch" son los segundos que cuesta llenarlo (ver Stock) y "servings", en cada nivel, las raciones
+## que caben. Sin "batch" no se acaba nunca. Con "cost" se puede comprar otro, hasta "most", desde el nivel "level".
 var stations: Array[Dictionary] = []
 ## Muebles. "spots" son sus asientos, contados desde su centro.
 var furniture: Array[Dictionary] = []
 ## Trabajos que se pueden asignar a un empleado. "task" dice lo que hacen (ver Job).
 var jobs: Array[Dictionary] = []
+## Encargos que salen a veces en el tablón: tantas unidades de un producto en una jornada.
+## "chance" es lo a menudo que salen, y "fail", la fama que se pierde si falta algo.
+var requests: Array[Dictionary] = []
+var requests_chance: float = 0.0
+var requests_fail: float = 0.0
 ## Lo común a todos los empleados: lo que cuestan y cuánto influyen sus habilidades.
 var staff: Dictionary = {}
 ## "crowd": por cuánto se multiplican los clientes sin fama y con toda. "seat_wait": lo que se tarda en
@@ -33,6 +38,7 @@ var ambience: Dictionary = {}
 ## entre uno y otro, "stains" multiplica las manchas y "workers" es a cuántos empleados se puede tener.
 ## Para subir, "next_reputation" es la fama que hay que alcanzar, y "next_grade", la nota que hay que
 ## sacar "level_days" días seguidos. El último nivel no tiene ninguna.
+## "unlock" es lo nuevo que se explica al llegar: una zona, "staff", "publicity" o "request".
 var levels: Array = []
 var level_days: int = 1
 ## Cada cuántos segundos andando deja un cliente una mancha, y con cuántas está todo sucio.
@@ -40,7 +46,7 @@ var stains: Dictionary = {}
 var player: Dictionary = {}
 ## La parcela y sus zonas. En una zona, "level" es el nivel del local que pide, "items" lo que trae puesto
 ## y "walled" la separa con paredes de lo que no sea de empleados.
-## "board" es dónde está el tablón de anuncios.
+## "board" es dónde está el tablón de anuncios, y "crate", la caja de los encargos.
 var room: Dictionary = {}
 ## Lo que está mal en el archivo. Las pruebas exigen que esté vacío.
 var errors: Array[String] = []
@@ -56,6 +62,8 @@ static func from_data(data: Dictionary) -> GameRules:
 	for section: String in ["day", "customer", "opinion", "publicity", "ambience", "stains", "staff", "player", "room"]:
 		rules.set(section, data.get(section, {}))
 	rules.levels = data.get("levels", [{"customers": 10, "arrival": 5.0, "stains": 1.0, "workers": 0}])
+	rules.requests_chance = float(data.get("requests_chance", 0.0))
+	rules.requests_fail = float(data.get("requests_fail", 0.0))
 	rules.level_days = int(data.get("level_days", 1))
 	var used: Dictionary[String, bool] = {}
 	for list in LISTS:
@@ -71,6 +79,9 @@ static func from_data(data: Dictionary) -> GameRules:
 	for job in rules.jobs:
 		if job.get("task") == "serve" and rules.product(str(job.get("product"))).is_empty():
 			rules.errors.append("%s: su producto no existe" % job["id"])
+	for request in rules.requests:
+		if rules.product(str(request.get("product"))).is_empty():
+			rules.errors.append("%s: su producto no existe" % request["id"])
 	for product in rules.products:
 		if not rules.stations.any(func(s: Dictionary) -> bool: return s["id"] == product.get("station")):
 			rules.errors.append("%s: su puesto no existe" % product["id"])
@@ -84,15 +95,22 @@ func job(id: String) -> Dictionary:
 	return {}
 
 
-## Los muebles que se pueden comprar.
+func request(id: String) -> Dictionary:
+	for item in requests:
+		if item["id"] == id:
+			return item
+	return {}
+
+
+## Lo que se puede comprar para el local: puestos y muebles.
 func for_sale() -> Array[Dictionary]:
-	return furniture.filter(func(f: Dictionary) -> bool: return f.has("cost"))
+	return (stations + furniture).filter(func(f: Dictionary) -> bool: return f.has("cost"))
 
 
 ## Todo lo que una skin tiene que nombrar.
 func ids() -> Array[String]:
 	var result: Array[String] = []
-	for list: Array[Dictionary] in [products, stations, furniture, jobs]:
+	for list: Array[Dictionary] in [products, stations, furniture, jobs, requests]:
 		for item in list:
 			result.append(item["id"])
 	return result

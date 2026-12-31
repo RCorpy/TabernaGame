@@ -22,7 +22,7 @@
 		"money": "{amount} de oro",
 		"day": "Nivel {level} · Día {day}\nFama {reputation}",
 		"closing": "¡Últimos clientes!",
-		"start_info": "Toca el barril para preparar cerveza.\nToca a un cliente para servirle.\nEl suelo se ensucia: contrata a alguien que limpie.\n\nCon clientes contentos hay propinas y más fama.",
+		"start_info": "Toca el barril para preparar cerveza.\nToca a un cliente para servirle.\nSi el barril se acaba, tócalo para cambiarlo.\n\nCon clientes contentos hay propinas y más fama.",
 		"start": "Abrir taberna",
 		"summary_title": "Fin del día {day}",
 		"day_earned": "Ganado",
@@ -39,13 +39,33 @@
 		"percent": "{value} %",
 		"change": "{before} → {after}",
 		"to_board": "Ir al tablón",
+		"to_unlock": "Ver la novedad",
+		"close_door": "Cerrar puerta",
+		"finish_day": "Terminar ya",
+		"unlock_area_5_title": "Comida caliente",
+		"unlock_area_5": "Los clientes ya piden comida, y se van si no hay.\nCompra la cocina: está en el tablón, en Reformas.\nToca el caldero para guisar. Luego llena un plato y llévalo a la mesa.",
+		"unlock_staff_title": "Empleados",
+		"unlock_staff": "Ya puedes contratar. Mira los currículums del tablón.\nCada uno tiene un trabajo: limpiar, servir en la barra o cocinar.\nSi está parado, ayuda a los demás. Cobra un sueldo cada día.",
+		"unlock_publicity_title": "El pregonero",
+		"unlock_publicity": "Págale y mañana vendrá más gente.\nLlegarán más seguidos: asegúrate de dar abasto.\nY en Reformas ya puedes comprar otro caldero.",
+		"unlock_request_title": "Encargos",
+		"unlock_request": "Bodas, banquetes... Saldrán a veces en el tablón.\nSi aceptas, llena la caja de la barra antes de cerrar.\nLos empleados parados te ayudan.",
+		"request_goods": "Piden: {count} × {product}",
+		"request_reward": "Pagan {money} y ganas {fame} de fama.",
+		"request_risk": "Lo recogen al cerrar. Si falta algo, pierdes {fame} de fama.",
+		"request_accept": "Aceptar el encargo",
+		"request_accepted": "¡Aceptado! La caja estará en la barra.",
+		"request_taken": "¡Aceptado!",
+		"day_missing": "Se fueron por no haber {product}: {count}.",
+		"request_done": "{name}: entregado, +{money}.",
+		"request_missed": "{name}: {made} de {count}. No dio tiempo.",
 		"build": "Reformas",
 		"build_info": "Decoración: {decoration} %. Arrastra para mover; toca para girar o mejorar.",
 		"build_no_room": "Ahí no cabe.",
 		"build_blocked": "Así no se podría llegar a todo.",
 		"build_area": "Zona nueva. Se compra entera.",
 		"build_full": "No hay sitio para eso.",
-		"build_level": "{name}, nivel {level}\nAl mejorar: más calidad y más rapidez.",
+		"build_level": "{name}, nivel {level}: {servings} raciones y calidad {quality} %.\nAl mejorar: más raciones, más calidad y más rapidez.",
 		"build_max": "Máx.",
 		"gain": "+{price}",
 		"gain_tip": "+{price}\n+{tip} propina",
@@ -72,7 +92,6 @@
 		"staff_candidates": "Solo se ofrece hoy. Mañana vendrán otros.",
 		"build_needs_level": "Nivel {level}",
 		"build_room": "Habitación nueva: {name}.\nLa gente podrá pedir: {product}. Se sirve en la mesa.",
-		"level_up_room": "Ya puedes comprar: {name}.",
 		"level_reputation": "Para el nivel {next}: llega a {reputation} de fama."
 	},
 	"names": {
@@ -90,7 +109,11 @@
 		"decor_5": "Columna con escudo",
 		"job_1": "Limpieza",
 		"job_2": "Barra",
-		"job_3": "Cocina"
+		"job_3": "Cocina",
+		"crate": "Caja de encargos",
+		"request_1": "Boda",
+		"request_2": "Banquete del gremio",
+		"request_3": "Cumpleaños"
 	},
 	"models": {
 		"floor": [
@@ -436,6 +459,17 @@
 				"turn": 0,
 				"scale": 0.6,
 				"tilt": -90
+			}
+		],
+		"crate": [
+			{
+				"file": "crate.gltf",
+				"position": [
+					0,
+					0,
+					0
+				],
+				"scale": 0.6
 			}
 		]
 	},

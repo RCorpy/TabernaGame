@@ -45,7 +45,11 @@ Qué está decidido y qué no: `docs/DISENO.md`. No programar mecánicas que sig
   tablas se dibujan solas en `paper_box.gd` y `planks_box.gd`, con los colores `paper` y `board` de la skin.
 - En `models`, `turn` gira una pieza en el suelo y `tilt` la tumba.
 - `core/building.gd` es lo que ha construido el jugador (zonas y muebles). `core/room.gd` calcula por dónde se anda y se rehace si cambia.
+- Lo nuevo de cada nivel va en `unlock`, en `levels`, y se explica con los textos `unlock_<id>_title` y `unlock_<id>` de la skin.
+- Puede haber varios puestos iguales: usar `Day.station_for`, no `Building.station_of`, para saber a cuál ir.
 - `core/stock.gd` son las raciones que quedan en un puesto, si tiene `batch` en las reglas. La skin puede traer su modelo vacío: `station_2_empty`.
+- En un producto, `level` es desde cuándo lo piden los clientes: el mismo nivel en que se puede conseguir su puesto. Si no lo hay, se van.
+- Los encargos van en `requests`, en `rules.json`. `Day.request` es el de hoy y `Day.crate`, su caja: no es un mueble del local ni ocupa sitio.
 - En una zona de `rules.json`, `level` es el nivel que pide, `items` lo que trae y `walled` la separa de la sala. En un puesto, `area` es la única zona donde cabe.
 - En `rules.json`, `staff` marca la zona de empleados y lo que solo va en ella; `fixed`, lo que no se mueve.
 - Posiciones del motor: [x, y] desde arriba. La cámara está girada 45° e inclinada 35°: la x va hacia abajo a la derecha y la y, hacia abajo a la izquierda.

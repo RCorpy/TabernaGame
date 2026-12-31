@@ -35,12 +35,21 @@ func _place_from_rules(data: Dictionary) -> void:
 	items.append(PlacedItem.new(data["kind"], GameRules.point(data["position"]), int(data.get("turn", 0))))
 
 
-## El puesto donde se prepara algo, o null si aún no se tiene.
+## El primer puesto donde se prepara algo, o null si aún no se tiene.
 func station_of(product: String) -> PlacedItem:
-	for item in items:
-		if item.kind == rules.product(product)["station"]:
-			return item
-	return null
+	var all := stations_of(product)
+	return null if all.is_empty() else all[0]
+
+
+func stations_of(product: String) -> Array[PlacedItem]:
+	return items.filter(func(i: PlacedItem) -> bool: return i.kind == rules.product(product)["station"])
+
+
+## True si cabe otro de esos en las reglas: hay su zona y no se ha llegado a "most".
+func can_have_more(kind: String) -> bool:
+	var data := rules.kind(kind)
+	var owned := items.filter(func(i: PlacedItem) -> bool: return i.kind == kind).size()
+	return (not data.has("area") or areas.has(data["area"])) and owned < int(data.get("most", 1000))
 
 
 ## True si ese trabajo se puede hacer: servir algo pide tener su puesto.
@@ -52,10 +61,13 @@ func can_do(job: String) -> bool:
 ## Lo gastado en una partida guardada cuyo local ya no vale, para devolverlo.
 func refund(saved_areas: Variant, saved_items: Variant) -> float:
 	var total := 0.0
+	var kinds := items.map(func(i: PlacedItem) -> String: return i.kind)
 	for id: Variant in saved_areas if saved_areas is Array else []:
 		if not areas.has(str(id)):
 			total += area(str(id)).get("cost", 0.0)
-	var kinds := items.map(func(i: PlacedItem) -> String: return i.kind)
+			# Lo que traía la zona no se pagó aparte.
+			for data: Dictionary in area(str(id)).get("items", []):
+				kinds.append(data["kind"])
 	for data: Variant in saved_items if saved_items is Array else []:
 		var kind := str(data.get("kind")) if data is Dictionary else ""
 		if kinds.has(kind):
@@ -153,7 +165,7 @@ func levels(item: PlacedItem) -> Array:
 	return rules.kind(item.kind).get("levels", [])
 
 
-## Los datos de su nivel de ahora: {"quality", "speed"}.
+## Los datos de su nivel de ahora: {"quality", "speed", "servings"}.
 func level_data(item: PlacedItem) -> Dictionary:
 	var list := levels(item)
 	return {} if list.is_empty() else list[item.level - 1]

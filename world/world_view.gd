@@ -22,6 +22,7 @@ const FARTHEST := 28.0
 ## Lo cerca que hay que tocar de algo para elegirlo, en metros.
 const PICK_STATION := 1.3
 const PICK_TABLE := 1.9
+const PICK_CRATE := 1.0
 const PICK_PERSON := 0.9
 const MARK_TIME := 0.5
 ## Separación entre las zonas de la parcela.
@@ -38,6 +39,8 @@ var _height := CAMERA_HEIGHT
 var _items: Dictionary[PlacedItem, Node3D] = {}
 ## Los puestos que ahora se ven vacíos.
 var _empty_items: Array[PlacedItem] = []
+## La caja del encargo, si hoy hay.
+var _crate: Node3D
 var _highlight: Node3D
 ## Todo lo que se rehace al ampliar.
 var _room_root: Node3D
@@ -78,6 +81,11 @@ func show_day(day: Day) -> void:
 			node.queue_free()
 		map.clear()
 	_plate_ids.clear()
+	_remove_crate()
+	if day.crate != null:
+		_crate = ModelBuilder.build(_skin, day.crate.kind, Vector3.ONE * 0.8)
+		_crate.position = ModelBuilder.to_3d(day.crate.position, TABLE_HEIGHT)
+		add_child(_crate)
 	_player.position = ModelBuilder.to_3d(day.player.position)
 	for worker in day.workers:
 		var view := CharacterView.new(_skin, _skin.worker_file(worker.employee.variant))
@@ -85,6 +93,12 @@ func show_day(day: Day) -> void:
 		view.position = ModelBuilder.to_3d(worker.position)
 		view.add_child(_ring_mesh("good"))
 		_workers[worker] = view
+
+
+func _remove_crate() -> void:
+	if _crate != null:
+		_crate.queue_free()
+		_crate = null
 
 
 func add_item(item: PlacedItem) -> void:
@@ -198,6 +212,8 @@ func _pick_options() -> Array[Dictionary]:
 	for item in _building.items:
 		if _building.is_workplace(item):
 			options.append({"item": item, "at": ModelBuilder.to_3d(item.position, 0.8), "radius": PICK_STATION})
+	if _day.crate != null:
+		options.append({"item": _day.crate, "at": ModelBuilder.to_3d(_day.crate.position, 1.2), "radius": PICK_CRATE})
 	for customer in _day.customers:
 		if customer.state == Customer.State.WAITING:
 			var spot := customer.waiting_at()
@@ -227,12 +243,17 @@ func update(delta: float) -> void:
 		if not _day.customers.has(customer):
 			_customers[customer].queue_free()
 			_customers.erase(customer)
+			if _orders.has(customer):
+				_orders[customer].queue_free()
+				_orders.erase(customer)
 	for customer in _day.customers:
 		_update_customer(customer, delta)
 	for spot in _day.spots:
 		_update_plate(spot)
 	_update_stains()
 	_update_stocks()
+	if _day.is_finished:
+		_remove_crate()
 
 
 ## Dónde pintar en pantalla el aro de espera de un cliente.
@@ -267,7 +288,8 @@ func _update_customer(customer: Customer, delta: float) -> void:
 		add_child(created)
 		_customers[customer] = created
 	var view := _customers[customer]
-	var waiting := customer.state == Customer.State.WAITING
+	# Quien se va porque no hay lo que quería lo va enseñando.
+	var waiting := customer.state == Customer.State.WAITING or is_missing_order(customer)
 	var carried: Array[String] = []
 	if customer.state == Customer.State.CARRYING:
 		carried.append(customer.product)
@@ -277,9 +299,15 @@ func _update_customer(customer: Customer, delta: float) -> void:
 	view.play("sit" if customer.is_seated() else "customer_walk" if customer.is_walking() else "idle")
 	if waiting and not _orders.has(customer):
 		_orders[customer] = _show_above(customer.product, customer.position)
+	elif waiting and customer.is_walking():
+		_orders[customer].position = ModelBuilder.to_3d(customer.position, ORDER_HEIGHT - 0.4)
 	elif not waiting and _orders.has(customer):
 		_orders[customer].queue_free()
 		_orders.erase(customer)
+
+
+func is_missing_order(customer: Customer) -> bool:
+	return customer.wants_missing and customer.state == Customer.State.LEAVING
 
 
 ## Un producto flotando dentro de su aro.

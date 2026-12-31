@@ -17,6 +17,9 @@ var level: int = 1
 var streak: int = 0
 ## La gente de más que traerá la publicidad en la próxima jornada. 0.5 es la mitad más.
 var publicity: float = 0.0
+## El encargo que se ofrece para la próxima jornada, o "", y si se ha aceptado.
+var offer := ""
+var is_accepted := false
 ## La hoja del último día, con lo de LAST_DAY. Vacía si aún no hay ninguno.
 var last_day: Dictionary = {}
 var building: Building
@@ -55,6 +58,12 @@ func end_day(earned: float, new_reputation: float, grade: float) -> bool:
 	publicity = 0.0
 	day_number += 1
 	_find_candidates()
+	var is_level_up := _try_level_up(grade)
+	_find_offer(is_level_up and new_unlock() == "request")
+	return is_level_up
+
+
+func _try_level_up(grade: float) -> bool:
 	if is_top_level():
 		return false
 	if next_reputation() > 0:
@@ -67,6 +76,22 @@ func end_day(earned: float, new_reputation: float, grade: float) -> bool:
 	streak = 0
 	level += 1
 	return true
+
+
+## A veces se ofrece un encargo de algo que se pueda preparar. Al desbloquearlos, seguro.
+func _find_offer(is_sure: bool) -> void:
+	offer = ""
+	is_accepted = false
+	if not has_unlocked("request") or (not is_sure and _rng.randf() >= rules.requests_chance):
+		return
+	var possible := rules.requests.filter(func(data: Dictionary) -> bool: return building.station_of(data["product"]) != null)
+	if not possible.is_empty():
+		offer = possible[_rng.randi() % possible.size()]["id"]
+
+
+## El encargo aceptado para la próxima jornada, o vacío.
+func accepted_request() -> Dictionary:
+	return rules.request(offer) if is_accepted else {}
 
 
 func max_employees() -> int:
@@ -166,7 +191,7 @@ func publicity_cost(extra: float) -> float:
 ## Paga publicidad para la próxima jornada. Una sola vez al día.
 func buy_publicity(extra: float) -> bool:
 	var cost := publicity_cost(extra)
-	if publicity > 0.0 or money < cost or not extra in rules.publicity["options"]:
+	if not has_unlocked("publicity") or publicity > 0.0 or money < cost or not extra in rules.publicity["options"]:
 		return false
 	money -= cost
 	publicity = extra
@@ -188,13 +213,19 @@ func is_unlocked(area: String) -> bool:
 	return level >= int(building.area(area).get("level", 1))
 
 
-## Las zonas que se abren justo en el nivel de ahora.
-func new_areas() -> Array[Dictionary]:
-	var result: Array[Dictionary] = []
-	for data: Dictionary in rules.room["areas"]:
-		if int(data.get("level", 1)) == level:
-			result.append(data)
-	return result
+## Lo nuevo que trae el nivel de ahora, o "" si nada.
+func new_unlock() -> String:
+	return rules.levels[level - 1].get("unlock", "")
+
+
+## True si ya se ha llegado al nivel que abre eso.
+func has_unlocked(id: String) -> bool:
+	return rules.levels.slice(0, level).any(func(data: Dictionary) -> bool: return data.get("unlock") == id)
+
+
+## True si hoy se puede comprar otro de esos, sin mirar el dinero.
+func is_for_sale(kind: String) -> bool:
+	return level >= int(rules.kind(kind).get("level", 1)) and building.can_have_more(kind)
 
 
 ## Compra una zona entera. False si no llega el dinero, no toca al local o pide más nivel.
@@ -210,7 +241,7 @@ func buy_area(id: String) -> bool:
 ## Compra un mueble y lo pone en el hueco libre más cercano a ese punto. null si no se puede.
 func buy_item(kind: String, near: Vector2) -> PlacedItem:
 	var cost: float = rules.kind(kind).get("cost", INF)
-	if money < cost:
+	if money < cost or not is_for_sale(kind):
 		return null
 	var item := building.place_new(kind, near)
 	if item != null:
@@ -233,7 +264,7 @@ func to_data() -> Dictionary:
 	for item in building.items:
 		items.append({"kind": item.kind, "position": [item.position.x, item.position.y], "turn": item.turn, "level": item.level})
 	var to_dictionary := func(e: Employee) -> Dictionary: return e.to_data()
-	return {"employees": employees.map(to_dictionary), "candidates": candidates.map(to_dictionary), "money": money, "reputation": reputation, "day": day_number, "level": level, "streak": streak, "publicity": publicity, "last_day": last_day, "areas": building.areas, "items": items}
+	return {"employees": employees.map(to_dictionary), "candidates": candidates.map(to_dictionary), "money": money, "reputation": reputation, "day": day_number, "level": level, "streak": streak, "publicity": publicity, "offer": offer, "accepted": is_accepted, "last_day": last_day, "areas": building.areas, "items": items}
 
 
 ## Recupera una partida guardada. Si lo construido ya no vale con las reglas de ahora,
@@ -246,10 +277,16 @@ func restore(data: Dictionary) -> void:
 	streak = clampi(int(_number(data.get("streak"), streak)), 0, rules.level_days - 1)
 	var paid := _number(data.get("publicity"), 0.0)
 	publicity = paid if paid in rules.publicity["options"] else 0.0
+	offer = str(data.get("offer", ""))
+	if rules.request(offer).is_empty():
+		offer = ""
+	is_accepted = not offer.is_empty() and data.get("accepted") == true
 	var page: Variant = data.get("last_day")
 	var is_page: bool = page is Dictionary and LAST_DAY.all(func(id: String) -> bool: return page.get(id) is float or page.get(id) is int)
 	last_day = page if is_page else {}
-	employees = _read_employees(data.get("employees"), max_employees())
+	# Quien ya estaba contratado se queda, aunque con las reglas de ahora aún no tocara.
+	var most_employees: int = rules.levels.map(func(data: Dictionary) -> int: return int(data["workers"])).max()
+	employees = _read_employees(data.get("employees"), most_employees)
 	var offered := _read_employees(data.get("candidates"), int(rules.staff["candidates"]))
 	if data.has("candidates"):
 		candidates = offered

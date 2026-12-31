@@ -11,6 +11,7 @@ var _skin: GameSkin
 var _writing: Tween
 
 @onready var _title: Label = %PanelTitle
+@onready var _photo: TextureRect = %PanelPhoto
 @onready var _rows: GridContainer = %PanelRows
 @onready var _text: Label = %PanelText
 @onready var _button: Button = %PanelButton
@@ -21,13 +22,15 @@ func setup(skin: GameSkin) -> void:
 	_button.pressed.connect(func() -> void: closed.emit())
 
 
-## Una hoja solo con texto, como las instrucciones.
-func show_text(title: String, text: String, button: String) -> void:
+## Una hoja solo con texto, como las instrucciones, y un dibujo si hace falta.
+func show_text(title: String, text: String, button: String, picture: Texture2D = null) -> void:
+	_photo.texture = picture
 	_fill(title, [], text, button)
 
 
 ## data es GameState.last_day. note es lo que va debajo de los números.
-func show_day(title: String, data: Dictionary, note: String) -> void:
+func show_day(title: String, data: Dictionary, note: String, button: String) -> void:
+	_photo.texture = null
 	var rows: Array = []
 	for id: String in ["earned", "tips", "wages", "served", "lost", "away"]:
 		rows.append([_skin.text("day_" + id), str(roundi(data[id]))])
@@ -40,7 +43,7 @@ func show_day(title: String, data: Dictionary, note: String) -> void:
 	for i in rows.size():
 		cells.append_array(rows[i])
 		cells.append_array(notes[i] if i < notes.size() else ["", ""])
-	_fill(title, cells, note, _skin.text("to_board"))
+	_fill(title, cells, note, button)
 
 
 func _percent(value: float) -> int:
@@ -54,6 +57,7 @@ func _fill(title: String, cells: Array, text: String, button: String) -> void:
 	_title.text = title
 	_text.text = text
 	_button.text = button
+	_photo.visible = _photo.texture != null
 	_rows.visible = not cells.is_empty()
 	for i in cells.size():
 		var label := Label.new()

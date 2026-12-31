@@ -12,6 +12,7 @@ const WORKER_SCALE := 0.6
 const STOCK_SIZE := Vector2(64, 12)
 const MOST_MARKS := 6
 const STOCK_LOW := 0.25
+const COUNT_SIZE := 26
 
 var day: Day
 var world: WorldView
@@ -31,10 +32,14 @@ func _draw() -> void:
 			var left := customer.time_left / patience
 			var scale_factor := QUEUE_SCALE if customer.state == Customer.State.QUEUING else 1.0
 			_ring(world.order_position(customer), left, skin.color("danger").lerp(skin.color("good"), left), scale_factor)
+		elif world.is_missing_order(customer):
+			_ring(world.order_position(customer), 1.0, skin.color("danger"))
 	for station in day.stocks:
 		# Mientras alguien lo llena, ya lo dice el aro de su cabeza.
 		if not day.stocks[station].is_empty() or not _is_busy(station):
 			_stock(world.station_position(station), day.stocks[station])
+	if day.crate != null:
+		_count(world.station_position(day.crate), int(day.request["count"]) - day.request_left, int(day.request["count"]))
 	for worker in day.workers:
 		if worker.working:
 			_ring(world.head_position(worker.position), worker.progress, _work_color(worker), WORKER_SCALE)
@@ -50,6 +55,18 @@ func _ring(center: Vector2, amount: float, color: Color, scale_factor := 1.0) ->
 
 func _is_busy(station: PlacedItem) -> bool:
 	return (day.workers + [day.player]).any(func(w: Worker) -> bool: return w.working and w.task == station)
+
+
+## Lo que lleva la caja del encargo: «7/20».
+func _count(center: Vector2, amount: int, most: int) -> void:
+	var text := "%d/%d" % [amount, most]
+	var font := ThemeDB.fallback_font
+	var font_size := roundi(COUNT_SIZE * world.zoom_level())
+	var size := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size)
+	var box := Rect2(center - size / 2.0, size).grow_individual(8, 0, 8, 0)
+	draw_rect(box, Color(0, 0, 0, 0.55))
+	var color := skin.color("good" if amount == most else "text")
+	draw_string(font, center + Vector2(-size.x / 2.0, -size.y / 2.0 + font.get_ascent(font_size)), text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, color)
 
 
 ## Llenar un puesto se ve de otro color que preparar una ración.

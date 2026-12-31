@@ -33,6 +33,15 @@ func think() -> void:
 		if player.carrying.has(customer.product):
 			day.send_to_spot(customer.waiting_at())
 			return
+	# Sin nadie que espere, el encargo.
+	if waiting.is_empty() and day.request_left > 0:
+		var product: String = day.request["product"]
+		if player.carrying.has(product):
+			day.send_to_item(day.crate)
+			return
+		if player.carrying.is_empty():
+			day.send_to_item(_item(day.rules.product(product)["station"]))
+			return
 	if player.is_full() and not waiting.is_empty():
 		day.send_to_item(_item(Building.BIN))
 	elif at_station and missing.is_empty():

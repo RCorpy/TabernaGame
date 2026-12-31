@@ -7,6 +7,8 @@ var speed: float
 var capacity: int
 ## ids de los productos que lleva encima.
 var carrying: Array[String] = []
+## La calidad de lo último que ha preparado, de 0 a 1.
+var quality: float = 0.0
 ## El puesto donde ha ido a preparar, o la papelera si va a tirar lo que lleva. null si nada.
 var task: PlacedItem
 ## La mancha que va a limpiar, o null.
@@ -15,6 +17,8 @@ var stain: Stain
 var customer: Customer
 ## Solo para empleados: quién es, su trabajo de ahora, su ritmo y dónde espera.
 var employee: Employee
+## True si prepara algo para la caja del encargo, no para un cliente.
+var for_crate := false
 ## El trabajo que hace ahora. No siempre es el suyo: parado, ayuda en otros.
 var job := ""
 var pace: float = 1.0
@@ -60,6 +64,7 @@ func finish_task() -> void:
 
 
 func drop_task() -> void:
+	for_crate = false
 	task = null
 	stain = null
 	customer = null

@@ -81,13 +81,26 @@ Propuestas, sin decidir:
 - Para el nivel 5 hacen falta 3 días seguidos con nota 85. Un día por debajo pone la cuenta a cero.
 - La lista está en `levels`, en `rules.json`, y se alarga añadiendo líneas. `next_reputation` pide fama y `next_grade`, nota.
 - Cada nivel trae más clientes (8, 11, 16, 30 y 50 con fama media), más seguidos, y más manchas.
-- El nivel también dice cuántos empleados caben: 1, 2, 2, 3 y 4.
+- El nivel también dice cuántos empleados caben: 0, 0, 2, 3 y 4.
+- **Cada nivel enseña una cosa nueva,** y un papiro la explica al llegar (`unlock`, en `levels`):
+
+| Nivel | Novedad |
+|---|---|
+| 1 | Servir cerveza y cambiar el barril |
+| 2 | Comida: se puede comprar la cocina |
+| 3 | Empleados |
+| 4 | Pregonero, y otro caldero en Reformas |
+| 5 | Encargos |
+
+  Más arriba ya no hace falta algo nuevo en cada uno.
 
 ## Jornada
 
 - Dura lo que se tarde en atender a los clientes del día. Cuántos vienen depende del nivel y de la fama, hasta un 30 % más o menos.
 - Cuántos se esperan es un dato oculto, para no llenar la pantalla. Solo se enseña en el tablón, junto a la publicidad.
 - La barra baja según van llegando.
+- **Cerrar antes:** el primer toque cierra la puerta y se atiende a los de dentro. El segundo acaba ya: quien tiene lo suyo
+  paga y quien esperaba cuenta como perdido.
 - Si no queda ningún asiento, el siguiente espera un poco, se asoma y se va: «Sin sitio». Por eso hacen falta más mesas.
 
 ## Empleados
@@ -115,23 +128,45 @@ Propuestas, sin decidir:
     y se paga una vez al día. Llegan más seguidos: con empleados compensa; sin ellos, no se da abasto y baja la fama.
   - **Empleados:** repartir trabajos, mejorar y despedir.
   - El volumen y el idioma irán en otro papel, por decidir.
-  - **Encargos:** solo está el hueco. Saldrán a veces, a partir de cierto nivel.
+  - **Encargos:** desde el nivel 5, a veces. Ver «Encargos».
 - Los números del pregonero están en `publicity`, en `rules.json`.
+
+## Encargos
+
+- Desde el nivel 5 sale uno la mitad de las noches, y seguro al llegar a ese nivel. Solo piden lo que ya se puede preparar,
+  por si acaso: al nivel 5 no se debería llegar sin cocina.
+- Valen para la jornada que se va a abrir. Se aceptan o se ignoran; ignorarlos no cuesta nada, y aceptados no se pueden quitar.
+- Hay una caja en la barra, con un marcador («7/20»). Se toca llevando lo que piden y se deja una unidad.
+- Los empleados parados también la llenan, después de atender, limpiar y rellenar.
+- Al completarla se cobra y sube la fama. Si al cerrar falta algo, no se cobra nada y se pierden 8 de fama.
+
+| Encargo | Piden | Oro | Fama |
+|---|---|---|---|
+| Boda | 20 cervezas | 160 | +6 |
+| Banquete del gremio | 10 estofados | 200 | +6 |
+| Cumpleaños | 10 cervezas | 75 | +3 |
+
+Los números, en `requests`, `requests_chance` y `requests_fail`, en `rules.json`. En la simulación, el jugador automático los
+completa todos: quizá haya que pedir más.
 
 ## Cocina
 
-- Se empieza solo con cerveza. Nadie pide lo que no se puede preparar.
-- Es una habitación de empleados de 8 x 8 m, arriba del todo. Cuesta 80, trae el caldero y pide nivel 2.
+- Se empieza solo con cerveza.
+- **Variedad:** nadie pide algo antes de poder desbloquearlo. Desde ese nivel (`level`, en `products`) sí lo piden, y quien
+  no lo encuentra se da la vuelta en la puerta: cuenta como perdido y baja la fama. La hoja del día dice cuántos fueron.
+  Valdrá igual para lo que venga, como la hidromiel.
+- Es una habitación de empleados de 8 x 8 m, arriba del todo. Cuesta 30, para poder comprarla tras el primer día, trae el caldero y pide nivel 2.
   Con menos nivel se ve su cartel, pero no se puede comprar.
 - Solo se abre a la barra: la comida da la vuelta hasta la mesa. Por eso vale 12 y la cerveza, 5.
-- El caldero se mueve dentro de la cocina, y no sale de ella. Hay sitio para más puestos.
+- El caldero se mueve dentro de la cocina, y no sale de ella. Desde el nivel 4 se pueden comprar más, a 150, hasta tres.
+  Cada uno se gasta y se mejora por su cuenta, y dos cocineros se los reparten.
 - Sin cocina, el trabajo de cocinar sale apagado.
 
 ## Raciones
 
 - Los puestos se llenan y se gastan. Una barra encima enseña lo que queda; en rojo, si es poco.
-- **Caldero:** 12 segundos para guisar 5 raciones. Después solo hay que llenar el plato. Empieza el día vacío.
-- **Barril:** 12 cervezas. Cambiarlo son 4 segundos, sin coste. Empieza el día lleno.
+- **Caldero:** 12 segundos para guisar 5 raciones (7 y 9 al mejorarlo). Después solo hay que llenar el plato. Empieza el día vacío.
+- **Barril:** 12 cervezas (16 y 20 al mejorarlo). Cambiarlo son 4 segundos, sin coste. Empieza el día lleno.
 - Si se deja a medias, se sigue luego por donde iba, y puede seguir otro. Mientras tanto se ve vacío.
 - Al llenarlos, el círculo es blanco y enseña el caldero o el barril; al servir, es dorado y enseña el plato o la jarra.
 - El trabajo de cocina guisa y también lleva los platos. No hace falta separarlos: quien esté parado ayuda.
@@ -139,6 +174,7 @@ Propuestas, sin decidir:
 
 ## Construcción con imágenes
 
+En Reformas, lo primero son las mejoras del barril y de los calderos, con una flecha. Dan más raciones, calidad y rapidez.
 Cada cosa en venta enseña su modelo y su precio, sin nombre. Las fotos salen solas de los modelos de la skin
 (`ui/thumbnail.gd`). Los iconos de `ui/icons` son propios y valen para cualquier skin.
 
@@ -150,14 +186,12 @@ Dicho por el usuario:
 - Para dar comida hay que comprar un fogón, y necesita más sitio a lo ancho, quizá su propia habitación.
 - El local se amplía hacia la derecha y hacia abajo. Arriba queda la cocina.
 - Cambiar de trabajo a un empleado debe costar más que un par de toques. Quizá con un cuarto donde cambiarse de ropa.
-- En el tablón, además de empleados y pregonero, encargos («20 cervezas para una boda, mañana»).
 
 Propuesta, por confirmar:
 
 1. **Cocina:** hecha, ver «Cocina».
 2. **Tablón:** hecho, con empleados y pregonero. Ver «Hoja del día y tablón».
-3. **Encargos:** se preparan durante la jornada, sin dejar de atender. Dan uso a quien está en la barra y le sobra tiempo.
-   Cumplir da oro y fama; fallar quita fama.
+3. **Encargos:** hechos, ver «Encargos».
 4. **Vestuario:** se sigue eligiendo el trabajo con un toque, pero el empleado tiene que ir hasta allí y cambiarse.
    Durante ese rato no trabaja, y la ropa enseña su trabajo.
 
@@ -172,11 +206,9 @@ Simulado con un jugador que tarda segundo y medio en decidir cada cosa. Los minu
 
 | Momento | Cuándo |
 |---|---|
-| Nivel 2 | Día 1, minuto 1 |
-| Nivel 3 | Día 2, minuto 3 |
-| Cocina comprada | Antes del día 3 |
-| Nivel 4, con empleados | Día 9, minutos 16 y 17 |
-| Nivel 4, sin empleados | Día 12, minuto 23 |
+| Nivel 2, y cocina comprada | Día 1, minuto 1 |
+| Nivel 3 | Día 4, minuto 5 |
+| Nivel 4, con empleados | Día 8, minuto 13 |
 
 - La jornada va de 1 minuto en el nivel 1 a unos 3 minutos en el 4. Al nivel 5 solo se llegó una vez en 14 días.
 - Oro por jornada: 35 al empezar y, en el nivel 4, unos 290 con empleados (y 48 de sueldos) o 210 sin ellos.
@@ -240,7 +272,7 @@ Orden propuesto. Cada paso se puede jugar antes de empezar el siguiente.
 4. **Ampliar:** comprar mesas, puestos y salas en huecos ya preparados. Construcción libre, no: es incómoda en móvil.
 5. **Cuellos de botella:** limpieza, paciencia, horas punta.
 
-Para más adelante: otro local, clientes especiales, encargos, decoración, ingredientes.
+Para más adelante: otro local, clientes especiales, decoración, ingredientes.
 
 ### 5. Juego activo o con esperas
 
