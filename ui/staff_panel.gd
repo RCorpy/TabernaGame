@@ -18,6 +18,9 @@ const NAME_WIDTH := 110.0
 const TRAIN_WIDTH := 118.0
 const NUMBER_WIDTH := 34.0
 const GAP := 6
+## Lo que ocupa una habilidad: el dibujo, el número y lo de su derecha.
+const COLUMN_WIDTH := JOB_SIDE + NUMBER_WIDTH + TRAIN_WIDTH + GAP * 2
+const DISMISS_SIDE := 52.0
 const COLUMN_GAP := 14
 ## En el currículum no se tocan: pueden ser más pequeños.
 const RESUME_SIDE := 42.0
@@ -65,8 +68,9 @@ func _refresh() -> void:
 		card.queue_free()
 	if _candidate != null:
 		_add_card(_candidate)
-	elif not _state.employees.is_empty():
+	else:
 		_add_titles()
+		_add_row(_state.manager)
 		for employee in _state.employees:
 			_add_row(employee)
 	_fit_list()
@@ -119,29 +123,37 @@ func _skills() -> Array[String]:
 ## El nombre de cada trabajo, encima de su columna.
 func _add_titles() -> void:
 	var row := _add_line(_cards, COLUMN_GAP)
-	var space := Control.new()
-	space.custom_minimum_size.x = JOB_SIDE + COLUMN_GAP + NAME_WIDTH
-	row.add_child(space)
+	_add_space(row, JOB_SIDE + COLUMN_GAP + NAME_WIDTH)
 	for data in _state.rules.jobs:
 		var title := _add_label(row, _skin.name_of(data["id"]), 20)
 		title.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-		title.custom_minimum_size.x = JOB_SIDE + NUMBER_WIDTH + TRAIN_WIDTH + GAP * 2
+		title.custom_minimum_size.x = COLUMN_WIDTH
 
 
 ## Un empleado: quién es, lo que cobra, sus habilidades y el botón de despedirlo.
+## El jugador va el primero: ni cobra, ni limpia, ni se le despide.
 func _add_row(employee: Employee) -> void:
 	var row := _add_line(_cards, COLUMN_GAP)
-	row.add_child(Photos.frame(_photos.person(employee), Vector2(JOB_SIDE, JOB_SIDE)))
+	var is_manager := employee == _state.manager
+	var photo := _photos.character(_skin.characters().get("player", "")) if is_manager else _photos.person(employee)
+	row.add_child(Photos.frame(photo, Vector2(JOB_SIDE, JOB_SIDE)))
 	var who := VBoxContainer.new()
 	who.custom_minimum_size.x = NAME_WIDTH
 	who.alignment = BoxContainer.ALIGNMENT_CENTER
 	who.add_theme_constant_override("separation", -4)
 	row.add_child(who)
-	_add_label(who, _skin.worker_name(employee.variant), 24).horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-	_add_label(who, _skin.text("staff_wage", {"amount": roundi(_state.wage(employee))}), 18).horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	_add_label(who, _skin.text("staff_manager") if is_manager else _skin.worker_name(employee.variant), 24).horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	if not is_manager:
+		_add_label(who, _skin.text("staff_wage", {"amount": roundi(_state.wage(employee))}), 18).horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	for id in _skills():
-		_add_skill(row, employee, id)
-	_add_dismiss_button(row, employee)
+		if employee.skills.has(id):
+			_add_skill(row, employee, id)
+		else:
+			_add_space(row, COLUMN_WIDTH)
+	if is_manager:
+		_add_space(row, DISMISS_SIDE)
+	else:
+		_add_dismiss_button(row, employee)
 
 
 ## Una habilidad: el trabajo, lo bien que se le da y, si está contratado, su experiencia o el botón de mejorar.
@@ -149,10 +161,11 @@ func _add_skill(card: Control, employee: Employee, job: String) -> void:
 	var line := _add_line(card, 10 if _candidate != null else GAP)
 	var side := JOB_SIDE if _candidate == null else RESUME_SIDE
 	var button: JobButton = null
-	if job == Employee.SPEED:
-		# No es un trabajo: se enseña, pero no se elige.
-		var icon := Photos.frame(ICON_SPEED, Vector2(side, side))
-		icon.modulate = _skin.color("accent").darkened(0.25)
+	if job == Employee.SPEED or employee == _state.manager:
+		# La velocidad no es un trabajo, y el jugador hace lo que quiera: se enseña, pero no se elige.
+		var icon := Photos.frame(ICON_SPEED if job == Employee.SPEED else _photos.job(job), Vector2(side, side))
+		if job == Employee.SPEED:
+			icon.modulate = _skin.color("accent").darkened(0.25)
 		line.add_child(icon)
 	else:
 		button = JobButton.new(_photos.job(job), _candidate == null and employee.job == job, side)
@@ -172,7 +185,10 @@ func _add_skill(card: Control, employee: Employee, job: String) -> void:
 		if employee.forbidden.has(job):
 			button.forbid(_skin.color("danger"))
 	if not _state.is_ready_to_train(employee, job):
-		_add_bar(line, employee.experience.get(job, 0), _state.experience_needed(employee, job)).custom_minimum_size.x = TRAIN_WIDTH
+		# Al máximo ya no hay nada que aprender: la barra se queda llena.
+		var needed := _state.experience_needed(employee, job)
+		var done: int = needed if employee.skills[job] >= int(_state.rules.staff["skill_max"]) else employee.experience.get(job, 0)
+		_add_bar(line, done, needed).custom_minimum_size.x = TRAIN_WIDTH
 		return
 	var cost := _state.training_cost(employee, job)
 	var train := _action_button(line, ICON_UPGRADE, cost, 26)
@@ -199,7 +215,7 @@ func _add_dismiss_button(row: Control, employee: Employee) -> void:
 	var button := Button.new()
 	button.icon = ICON_DISMISS
 	button.expand_icon = true
-	button.custom_minimum_size = Vector2(52, 52)
+	button.custom_minimum_size = Vector2(DISMISS_SIDE, DISMISS_SIDE)
 	button.theme_type_variation = "SmallButton"
 	if employee == _dismissing:
 		button.modulate = _skin.color("danger")
@@ -243,6 +259,12 @@ func _add_bar(parent: Control, value: int, most: int) -> ProgressBar:
 	bar.value = value
 	parent.add_child(bar)
 	return bar
+
+
+func _add_space(parent: Control, width: float) -> void:
+	var space := Control.new()
+	space.custom_minimum_size.x = width
+	parent.add_child(space)
 
 
 func _add_line(parent: Control, gap: int) -> HBoxContainer:

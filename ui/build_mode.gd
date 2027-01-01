@@ -136,7 +136,7 @@ func drag(from: Vector2, to: Vector2) -> void:
 	_selected.position = (_world.ground_at(to) + _grab).snapped(Vector2.ONE * Building.SNAP)
 	_world.update_item(_selected)
 	# Aquí no se mira si se llega a todo: es lento para hacerlo en cada paso.
-	_show_place(not _state.building.fits(_selected) or not _state.building.leaves_queue_free(_selected))
+	_show_place(not _state.building.fits(_selected) or not _state.building.leaves_queue_free(_selected) or not _state.building.leaves_seats_free(_selected))
 
 
 func end_drag() -> void:
@@ -188,6 +188,8 @@ func _problem() -> String:
 		return _skin.text("build_no_room")
 	if not _state.building.leaves_queue_free(_selected):
 		return _skin.text("build_queue")
+	if not _state.building.leaves_seats_free(_selected):
+		return _skin.text("build_seats")
 	return "" if _state.building.is_usable() else _skin.text("build_blocked")
 
 

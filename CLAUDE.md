@@ -52,6 +52,9 @@ Qué está decidido y qué no: `docs/DISENO.md`. No programar mecánicas que sig
   tablas se dibujan solas en `paper_box.gd` y `planks_box.gd`, con los colores `paper` y `board` de la skin.
 - En `models`, `turn` gira una pieza en el suelo y `tilt` la tumba.
 - `core/building.gd` es lo que ha construido el jugador (zonas y muebles). `core/room.gd` calcula por dónde se anda y se rehace si cambia.
+- En una zona, `walls` son los lados que llevan pared (`walled` es por todos) y `needs`, otra zona que hay que tener antes.
+- Un local puede traer lo suyo: `spots` (huecos y cola de un puesto), `places` (dónde cae lo comprado) y, en la skin, `floor_2`, `wall_2`... y adornos con `site`.
+- `GameState.manager` son las habilidades del jugador: un `Employee` que no está en `employees`. En la jornada, `Day.manager`.
 - Los locales van en `sites`, en `rules.json`: el nivel dice en cuál se está. Usar `building.site`, nunca `rules.sites[0]`. Las zonas con el mismo papel llevan el mismo id en todos. Lo que vale un producto, `building.base_price`.
 - `GameState.move` es la mudanza. `tests/try_move.tscn` es el juego empezando con la carta, con su propio archivo de partida. Con `-- 15` o `-- 20` empieza en ese nivel, con el local montado.
 - Lo nuevo de cada nivel va en `unlock`, en `levels`, y se explica con los textos `unlock_<id>_title` y `unlock_<id>` de la skin.

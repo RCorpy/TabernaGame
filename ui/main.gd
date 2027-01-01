@@ -310,7 +310,7 @@ func _on_tapped(at: Vector2) -> void:
 func _open_day() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.randomize()
-	_day = Day.new(_state.building, rng, _state.reputation, _state.level, _state.employees, _state.publicity, _state.accepted_request(), _state.active_pantry(), _rules.guest(_state.guest), _state.crowd_change)
+	_day = Day.new(_state.building, rng, _state.reputation, _state.level, _state.employees, _state.publicity, _state.accepted_request(), _state.active_pantry(), _rules.guest(_state.guest), _state.crowd_change, _state.manager)
 	_day.purse = _state.money
 	_day.guest_came.connect(func(customer: Customer) -> void: _guest_note.open(customer.guest, "info"))
 	_day.guest_done.connect(func(customer: Customer, result: String) -> void: _guest_note.open(customer.guest, result))
@@ -368,7 +368,8 @@ func _request_text() -> String:
 	if _day.request.is_empty():
 		return ""
 	var count: int = GameRules.goods_of(_day.request).values().reduce(func(a: int, b: int) -> int: return a + b)
-	return _skin.text("request_done" if _day.request_left == 0 else "request_missed", {
+	var done := "final_delivered" if _day.request.get("final", false) else "request_done"
+	return _skin.text(done if _day.request_left == 0 else "request_missed", {
 		"name": _skin.name_of(_day.request["id"]), "money": _money_text(_day.request["reward"]),
 		"made": count - _day.request_left, "count": count,
 	}) + "\n"

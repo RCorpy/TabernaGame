@@ -22,8 +22,8 @@ var door_cell: Vector2i
 ## Muebles, asientos y paredes.
 var obstacles: Array[Rect2] = []
 
-## Las casillas que van separadas de la sala con paredes, y las de empleados.
-var _walled: Array[Vector2i] = []
+## Las casillas que van separadas de la sala con paredes, y los lados por los que las llevan. Después, las de empleados.
+var _walled: Dictionary[Vector2i, Array] = {}
 var _staff: Array[Vector2i] = []
 var _grid := AStarGrid2D.new()
 
@@ -35,8 +35,11 @@ func _init(building: Building) -> void:
 	cells = building.cells()
 	_staff = building.staff_cells()
 	for id in building.areas:
-		if building.area(id).get("walled", false):
-			_walled.append_array(Building.area_cells(building.area(id)))
+		var area := building.area(id)
+		# "walled" es por todos los lados; "walls", solo por esos.
+		var sides: Array = SIDES if area.get("walled", false) else area.get("walls", []).map(func(s: Array) -> Vector2i: return Vector2i(GameRules.point(s)))
+		for cell in Building.area_cells(area):
+			_walled[cell] = sides
 	for item in building.items:
 		obstacles.append_array(building.blocks(item))
 	for wall in walls():
@@ -64,7 +67,7 @@ func walls() -> Array[Dictionary]:
 					"door": cell == door_cell and side == Vector2i.DOWN,
 					"low": side in [Vector2i.RIGHT, Vector2i.DOWN] or cells.has(cell + Vector2i(-1, -1)),
 				})
-			elif _walled.has(cell) and not _staff.has(cell + side):
+			elif _walled.get(cell, []).has(side) and not _staff.has(cell + side):
 				result.append({"cell": cell, "side": side, "door": false, "low": true})
 	return result
 

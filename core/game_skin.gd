@@ -32,6 +32,7 @@ const DEFAULT_TEXTS: Dictionary[String, String] = {
 	"hud_money": "{money}",
 	"price": "{amount}",
 	"closing": "!",
+	"build_seats": "!",
 	"start_info": "",
 	"start": ">",
 	"summary_title": "{day}",
@@ -75,7 +76,9 @@ const DEFAULT_TEXTS: Dictionary[String, String] = {
 	"unlock_pantry": "",
 	"pantry": "=",
 	"pantry_used": "-{count}",
-	"pantry_restock": "+ {cost}",
+	"pantry_fill": "+ {cost}",
+	"pantry_fill_some": "+ {cost}",
+	"pantry_full": "OK",
 	"pantry_info": "",
 	"sold_out": "0",
 	"gift_title": "+",
@@ -99,7 +102,9 @@ const DEFAULT_TEXTS: Dictionary[String, String] = {
 	"final_progress": "{streak}/{days} ({reputation})",
 	"final_ready": "!",
 	"final_letter": "",
-	"final_rule": "{reputation}",
+	"final_rule": "-{fame}",
+	"final_reward": "+{fame}",
+	"final_delivered": "{name}",
 	"final_complete": "",
 	"final_done_title": "!",
 	"final_done": "",
@@ -173,6 +178,7 @@ const DEFAULT_TEXTS: Dictionary[String, String] = {
 	"staff_empty": "",
 	"staff_full": "",
 	"staff_wage": "-{amount}",
+	"staff_manager": "*",
 	"build_info": "",
 	"build_no_room": "X",
 	"build_blocked": "X",
@@ -258,7 +264,7 @@ func model(id: String) -> Array[Dictionary]:
 	return _parts(_section(_data, "models").get(id, []))
 
 
-## Adornos. No estorban ni cambian el juego. Los de fuera ("outside") se quitan si el local
+## Adornos. No estorban ni cambian el juego. Los que llevan "site" solo están en ese local. Los de fuera ("outside") se quitan si el local
 ## llega hasta ellos, y los colgados ("wall": [x, y], hacia su pared) si la pared desaparece.
 func decor() -> Array[Dictionary]:
 	return _parts(_data.get("decor", []))
@@ -333,6 +339,7 @@ func _parts(list: Variant) -> Array[Dictionary]:
 			"tilt": float(part.get("tilt", 0.0)),
 			"scale": float(part.get("scale", 1.0)),
 			"node_turns": _section(part, "node_turns"),
+			"site": int(part.get("site", 0)),
 			"outside": bool(part.get("outside", false)),
 			"wall": GameRules.point(part.get("wall")),
 			"supply": str(part.get("supply", "")),

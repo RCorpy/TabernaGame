@@ -45,13 +45,13 @@ func _furnish(state: GameState) -> void:
 		state.buy_area(id)
 	for data in _rules.stations:
 		if state.level_of(data["id"]) < state.level:
-			state.buy_item(data["id"], Vector2(6, 3))
+			state.buy_item(data["id"], Vector2(20, 4))
 	for i in TABLES:
-		state.buy_item("furniture_1", Vector2(14, 12))
-	while state.building.decoration(state.level) < 0.8 and state.buy_item("decor_5", Vector2(22, 4)) != null:
+		state.buy_item("furniture_1", Vector2(22, 18))
+	while state.building.decoration(state.level) < 0.8 and state.buy_item("decor_5", Vector2(34, 14)) != null:
 		pass
 	for id: String in ["improver_3", "improver_4", "improver_3", "improver_4"]:
-		state.buy_item(id, Vector2(6, -4))
+		state.buy_item(id, Vector2(20, -4))
 	for item in state.building.items:
 		state.buy_upgrade(item)
 	var team := int(_rules.levels[state.level - 2]["workers"])

@@ -67,6 +67,30 @@ func quality_bonus(rules: GameRules, in_job: String) -> float:
 	return float(rules.staff["quality_per_skill"]) * skills.get(in_job, 1)
 
 
+## El jugador. No se contrata ni cobra, y solo tiene los trabajos de servir. "data" es lo guardado, si lo hay.
+static func manager(rules: GameRules, data: Variant = null) -> Employee:
+	var start := int(rules.player["skill"])
+	var saved := from_data(rules, data)
+	var employee := Employee.new()
+	for item in rules.jobs:
+		if item.has("products"):
+			employee.skills[item["id"]] = start
+	employee.skills[SPEED] = start
+	for id in employee.skills:
+		employee.experience[id] = 0
+		if saved != null:
+			employee.skills[id] = maxi(saved.skills[id], start)
+			employee.experience[id] = saved.experience[id]
+	employee.job = employee.best_job()
+	return employee
+
+
+## Una tarea hecha en un trabajo: se aprende de él y de andar.
+func practice(in_job: String) -> void:
+	for id: String in [in_job, SPEED]:
+		experience[id] = experience.get(id, 0) + 1
+
+
 static func random(rules: GameRules, rng: RandomNumberGenerator, new_variant: int) -> Employee:
 	var employee := Employee.new()
 	employee.variant = new_variant

@@ -7,6 +7,8 @@ extends RefCounted
 const SNAP := 0.5
 ## Lado del hueco que ocupa un asiento.
 const SEAT := 0.7
+## Lo que queda libre detrás de un asiento para que se pueda pasar.
+const SEAT_BACK := 1.0
 
 var rules: GameRules
 ## Los datos de su local: ver GameRules.sites.
@@ -132,6 +134,11 @@ func cells() -> Array[Vector2i]:
 	return result
 
 
+## Cuál de los locales es, desde 1.
+func site_number() -> int:
+	return rules.sites.find(site) + 1
+
+
 func staff_cells() -> Array[Vector2i]:
 	var result: Array[Vector2i] = []
 	for id in areas:
@@ -163,12 +170,13 @@ func area_rect(id: String) -> Rect2:
 	return Rect2(GameRules.point(area(id).get("position")) * cell, GameRules.point(area(id).get("size")) * cell)
 
 
-## Las zonas que se pueden comprar: enteras y pegadas a lo que ya se tiene. Ampliar una habitación pide tenerla.
+## Las zonas que se pueden comprar: enteras y pegadas a lo que ya se tiene. Ampliar una habitación pide tenerla,
+## y "needs" es otra que hace falta antes, para no dejar huecos ni salas sin entrada.
 func available_areas() -> Array[String]:
 	var owned := cells()
 	var result: Array[String] = []
 	for data: Dictionary in site["areas"]:
-		if areas.has(data["id"]) or not areas.has(data.get("part_of", areas[0])):
+		if areas.has(data["id"]) or not areas.has(data.get("part_of", areas[0])) or not areas.has(data.get("needs", areas[0])):
 			continue
 		for cell in area_cells(data):
 			if Room.SIDES.any(func(side: Vector2i) -> bool: return owned.has(cell + side)):
@@ -199,6 +207,22 @@ func leaves_queue_free(item: PlacedItem) -> bool:
 			for block in blocks(item):
 				if block.grow(Room.BODY).has_point(place["position"]):
 					return false
+	return true
+
+
+## True si se puede pasar por detrás de sus asientos, y no quita el paso a los de otros. Las paredes no cuentan.
+func leaves_seats_free(item: PlacedItem) -> bool:
+	return items.all(func(other: PlacedItem) -> bool:
+		return other == item or (_is_behind_free(item, other) and _is_behind_free(other, item)))
+
+
+func _is_behind_free(item: PlacedItem, other: PlacedItem) -> bool:
+	for seat in seats(item):
+		var side := Vector2.ONE * SEAT
+		var back := Rect2(seat["position"] - side / 2.0, side)
+		back = back.expand(back.get_center() - seat["look"] * (SEAT / 2.0 + SEAT_BACK)).grow(-0.01)
+		if blocks(other).any(func(b: Rect2) -> bool: return b.intersects(back)):
+			return false
 	return true
 
 
@@ -303,7 +327,9 @@ func seats(item: PlacedItem) -> Array[Dictionary]:
 
 func _spots(item: PlacedItem, list: String) -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
-	for spot: Dictionary in rules.kind(item.kind).get(list, []):
+	# Un local puede traer los suyos: una barra más larga tiene más huecos.
+	var own: Dictionary = site.get("spots", {}).get(item.kind, {})
+	for spot: Dictionary in own.get(list, rules.kind(item.kind).get(list, [])):
 		result.append({
 			"position": item.to_room(GameRules.point(spot["position"])),
 			"look": item.turned(GameRules.point(spot["look"])),
@@ -333,7 +359,7 @@ func place_new(kind: String, near: Vector2) -> PlacedItem:
 	for point: Vector2 in sorted:
 		for turn in 2:
 			var item := PlacedItem.new(kind, point, turn)
-			if not fits(item):
+			if not fits(item) or not leaves_seats_free(item):
 				continue
 			items.append(item)
 			if is_usable():
@@ -381,6 +407,9 @@ func restore(saved_areas: Variant, saved_items: Variant) -> bool:
 		for data: Dictionary in area(id).get("items", []):
 			needed.erase(data["kind"])
 	_place_fixed()
+	# Si el local ha cambiado de forma, no hay nada que apartar: se ve antes de buscar sitios, que es lento.
+	if not items.all(func(i: PlacedItem) -> bool: return fits(i) or not leaves_queue_free(i)):
+		return false
 	_clear_queue()
 	return needed.is_empty() and seat_count() > 0 and items.all(fits) and is_usable(false)
 

@@ -66,12 +66,19 @@ func open_pantry() -> void:
 	_lines.add_child(rows)
 	for data in supplies:
 		_add_supply(rows, data["id"], most, SHORT_WIDTH if is_long else SUPPLY_WIDTH)
-	var cost := _state.restock_cost()
-	var button := _add_button(_skin.text("pantry_restock", {"cost": _money(cost)}), func() -> void:
-		_state.restock()
+	var cost := _state.fill_cost()
+	# Si no llega para todo, el botón dice lo que se gastará de verdad.
+	var spent := 0.0
+	for id in _state.fill_order():
+		spent += float(_state.rules.supply(id)["cost"])
+	var text := _skin.text("pantry_full")
+	if cost > 0.0:
+		text = _skin.text("pantry_fill_some", {"cost": _money(spent)}) if spent > 0.0 and spent < cost else _skin.text("pantry_fill", {"cost": _money(cost)})
+	var button := _add_button(text, func() -> void:
+		_state.fill_pantry()
 		open_pantry()
 		changed.emit())
-	button.disabled = cost == 0.0 or _state.money < cost
+	button.disabled = spent == 0.0
 	# Con cuatro filas no cabe todo.
 	if supplies.size() != ONE_COLUMN:
 		_add_label(_skin.text("pantry_info"), 22)
@@ -125,10 +132,10 @@ func open_request() -> void:
 		_add_goods(goods)
 	if data.get("final", false):
 		_add_label(_skin.text("final_letter"), 24)
-		_add_label(_skin.text("final_rule", {"reputation": _state.next_reputation(), "fame": roundi(_state.rules.requests_fail * 100.0)}), 22)
-	_add_label(_skin.text("request_reward", {"money": _money(data["reward"]), "fame": roundi(data["reputation"] * 100.0)}))
-	# En el final, lo que se arriesga ya está dicho, y no cabría.
-	if not data.get("final", false):
+		_add_label(_skin.text("final_rule", {"fame": roundi(_state.rules.requests_fail * 100.0)}), 22)
+		_add_label(_skin.text("final_reward", {"fame": roundi(data["reputation"] * 100.0)}))
+	else:
+		_add_label(_skin.text("request_reward", {"money": _money(data["reward"]), "fame": roundi(data["reputation"] * 100.0)}))
 		_add_label(_skin.text("request_risk", {"fame": roundi(_state.rules.requests_fail * 100.0)}))
 	if _state.is_accepted:
 		_add_label(_skin.text("request_accepted"))

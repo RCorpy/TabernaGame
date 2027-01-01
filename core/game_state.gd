@@ -34,6 +34,8 @@ var is_accepted := false
 var last_day: Dictionary = {}
 var building: Building
 var employees: Array[Employee] = []
+## El jugador: también mejora, no cobra y se viene en la mudanza.
+var manager: Employee
 ## Los que se ofrecen hoy. Cambian cada día.
 var candidates: Array[Employee] = []
 ## Lo que hay para llenar los puestos. Hasta que se desbloquea no se usa: ver active_pantry.
@@ -48,6 +50,7 @@ func _init(new_rules: GameRules) -> void:
 	reputation = rules.opinion["start_reputation"]
 	building = Building.new(rules)
 	pantry = Pantry.new(rules)
+	manager = Employee.manager(rules)
 	_rng.randomize()
 	_find_candidates()
 
@@ -87,14 +90,14 @@ func end_day(earned: float, new_reputation: float, grade: float, is_request_done
 	return is_level_up
 
 
-## En el último nivel hay que mantener la fama varios días y, el último, cumplir el encargo final.
+## En el último nivel hay que mantener la fama varios días y, después, entregar el encargo final.
 ## La cuenta espera un día antes del final hasta que se acepte. Si no sale bien, se empieza de nuevo.
 func _step_final(grade: float, is_request_done: bool, is_cut: bool) -> void:
 	if not has_final():
 		return
 	var is_famous := roundi(reputation * 100.0) >= next_reputation()
 	if accepted_request().get("final", false):
-		is_complete = is_famous and is_request_done and not is_cut
+		is_complete = is_request_done
 		streak = 0
 	elif grade != NO_GRADE:
 		_count_day(is_famous, is_cut)
@@ -233,28 +236,37 @@ func return_supply(id: String) -> bool:
 	return true
 
 
-## Lo que falta de cada cosa para reponer lo que se gastó la última jornada, si cabe.
-func missing_supplies() -> Dictionary[String, int]:
-	var result: Dictionary[String, int] = {}
-	for id in pantry.units:
-		result[id] = clampi(pantry.used[id] - pantry.bought[id], 0, building.storage() - pantry.units[id])
-	return result
-
-
-func restock_cost() -> float:
+## Lo que costaría llenar la despensa entera con lo que aquí se usa.
+func fill_cost() -> float:
 	var total := 0.0
-	var needed := missing_supplies()
-	for id in needed:
-		total += needed[id] * float(rules.supply(id)["cost"])
+	for data in used_supplies():
+		total += (building.storage() - pantry.units[data["id"]]) * float(data["cost"])
 	return total
 
 
-## Repone lo gastado, hasta donde llegue el dinero.
-func restock() -> void:
-	var needed := missing_supplies()
-	for id in needed:
-		for i in needed[id]:
-			buy_supply(id)
+## Lo que se compraría al llenarla, en orden. Si no llega el dinero, primero lo que menos queda.
+func fill_order() -> Array[String]:
+	var order: Array[String] = []
+	var units := pantry.units.duplicate()
+	var left := money
+	while true:
+		var next := ""
+		for data in used_supplies():
+			var id: String = data["id"]
+			if units[id] < building.storage() and float(data["cost"]) <= left and (next.is_empty() or units[id] < units[next]):
+				next = id
+		if next.is_empty():
+			break
+		order.append(next)
+		units[next] += 1
+		left -= float(rules.supply(next)["cost"])
+	return order
+
+
+## Llena la despensa hasta donde llegue el dinero.
+func fill_pantry() -> void:
+	for id in fill_order():
+		buy_supply(id)
 
 
 ## True si no queda nada que servir ni oro para comprarlo: así no se podría seguir.
@@ -453,7 +465,8 @@ func buy_item(kind: String, near: Vector2) -> PlacedItem:
 	if money < cost or not is_for_sale(kind):
 		return null
 	# Lo que tiene un sitio pensado va allí, si está libre.
-	var item := building.place_new(kind, GameRules.point(rules.kind(kind).get("place", [near.x, near.y])))
+	var place: Array = building.site.get("places", {}).get(kind, rules.kind(kind).get("place", [near.x, near.y]))
+	var item := building.place_new(kind, GameRules.point(place))
 	if item != null:
 		money -= cost
 	return item
@@ -488,7 +501,7 @@ func to_data() -> Dictionary:
 	for item in building.items:
 		items.append({"kind": item.kind, "position": [item.position.x, item.position.y], "turn": item.turn, "level": item.level, "left": item.servings_left})
 	var to_dictionary := func(e: Employee) -> Dictionary: return e.to_data()
-	return {"employees": employees.map(to_dictionary), "candidates": candidates.map(to_dictionary), "money": money, "reputation": reputation, "day": day_number, "level": level, "streak": streak, "can_move": can_move, "complete": is_complete, "publicity": publicity, "guest": guest, "crowd_change": crowd_change, "offer": offer, "accepted": is_accepted, "last_day": last_day, "pantry": pantry.to_data(), "areas": building.areas, "items": items}
+	return {"manager": manager.to_data(), "employees": employees.map(to_dictionary), "candidates": candidates.map(to_dictionary), "money": money, "reputation": reputation, "day": day_number, "level": level, "streak": streak, "can_move": can_move, "complete": is_complete, "publicity": publicity, "guest": guest, "crowd_change": crowd_change, "offer": offer, "accepted": is_accepted, "last_day": last_day, "pantry": pantry.to_data(), "areas": building.areas, "items": items}
 
 
 ## Recupera una partida guardada. Si lo construido ya no vale con las reglas de ahora,
@@ -514,9 +527,10 @@ func restore(data: Dictionary) -> void:
 	var page: Variant = data.get("last_day")
 	var is_page: bool = page is Dictionary and LAST_DAY.all(func(id: String) -> bool: return page.get(id) is float or page.get(id) is int)
 	last_day = page if is_page else {}
-	# Quien ya estaba contratado se queda, aunque con las reglas de ahora aún no tocara.
-	var most_employees: int = rules.levels.map(func(data: Dictionary) -> int: return int(data["workers"])).max()
-	employees = _read_employees(data.get("employees"), most_employees)
+	manager = Employee.manager(rules, data.get("manager"))
+	# Quien ya estaba contratado se queda, aunque con las reglas de ahora no cupiera.
+	var saved_employees: Variant = data.get("employees")
+	employees = _read_employees(saved_employees, saved_employees.size() if saved_employees is Array else 0)
 	var offered := _read_employees(data.get("candidates"), int(rules.staff["candidates"]))
 	if data.has("candidates"):
 		candidates = offered

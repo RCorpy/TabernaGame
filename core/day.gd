@@ -54,6 +54,8 @@ var rules: GameRules
 var building: Building
 var room: Room
 var player: Worker
+## Las habilidades del jugador. null si no cuentan: entonces trabaja a ritmo 1 y no mejora lo que prepara.
+var manager: Employee
 var workers: Array[Worker] = []
 ## Asientos y huecos del mostrador.
 var spots: Array[Spot] = []
@@ -123,7 +125,7 @@ var _arrival_seconds: float
 var _next_stain: float
 
 
-func _init(new_building: Building, rng: RandomNumberGenerator, start_reputation: float, level: int = 1, employees: Array[Employee] = [], publicity: float = 0.0, new_request: Dictionary = {}, new_pantry: Pantry = null, new_guest: Dictionary = {}, change: float = 0.0) -> void:
+func _init(new_building: Building, rng: RandomNumberGenerator, start_reputation: float, level: int = 1, employees: Array[Employee] = [], publicity: float = 0.0, new_request: Dictionary = {}, new_pantry: Pantry = null, new_guest: Dictionary = {}, change: float = 0.0, new_manager: Employee = null) -> void:
 	reputation = start_reputation
 	_level = level
 	_level_data = new_building.rules.levels[level - 1]
@@ -135,6 +137,9 @@ func _init(new_building: Building, rng: RandomNumberGenerator, start_reputation:
 		pantry.start_day()
 	room = Room.new(building)
 	player = Worker.new(rules.player, room.entrance())
+	manager = new_manager
+	if manager != null:
+		player.speed *= manager.pace(rules, Employee.SPEED)
 	for item in building.items:
 		for seat in building.seats(item):
 			spots.append(Spot.new(seat, SPOT_REACH))
@@ -612,11 +617,19 @@ func _serve(person: Worker) -> void:
 			else:
 				_start_consuming(customer)
 			customer_served.emit(customer)
+			if person == player:
+				_practice(customer.product)
 			# Lo que le sobraba también se entrega, pero no cuenta como tarea.
 			if person.employee != null and person.customer != null:
 				person.finish_task()
 			elif customer == person.customer:
 				person.customer = null
+
+
+## El jugador aprende sirviendo, como los empleados.
+func _practice(product: String) -> void:
+	if manager != null:
+		manager.practice(rules.job_of_station(rules.product(product)["station"]))
 
 
 func _start_consuming(customer: Customer) -> void:
@@ -758,6 +771,10 @@ func prepare(person: Worker, product: String, delta: float) -> bool:
 func _work(delta: float) -> void:
 	var product := product_in_progress()
 	var was_empty := needs_refill(player.task)
+	if manager != null:
+		var job := rules.job_of_station(player.task.kind)
+		player.pace = manager.pace(rules, job)
+		player.quality_bonus = manager.quality_bonus(rules, job)
 	var is_made := prepare(player, product, delta)
 	if is_made or (was_empty and not needs_refill(player.task) and not player.carrying.is_empty()):
 		player.working = false
@@ -889,11 +906,14 @@ func fill_crate(person: Worker) -> void:
 	person.carrying.erase(wanted[0])
 	person.look = person.position.direction_to(crate.position)
 	goods_left[wanted[0]] -= 1
+	if person == player:
+		_practice(wanted[0])
 	if request_left > 0:
 		return
 	earned += float(request["reward"])
 	reputation = clampf(reputation + float(request["reputation"]), 0.0, 1.0)
-	money_earned.emit(float(request["reward"]), 0.0, 1.0, crate.position)
+	if float(request["reward"]) > 0.0:
+		money_earned.emit(float(request["reward"]), 0.0, 1.0, crate.position)
 	request_done.emit()
 
 

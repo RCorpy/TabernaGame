@@ -474,13 +474,13 @@ func rebuild() -> void:
 	_add_ground(room)
 	var staff := _building.staff_cells()
 	for at in room.cells:
-		_place("floor_staff" if staff.has(at) else "floor", room.cell_center(at), Vector3(cell, 0.05, cell))
+		_place(_look("floor_staff" if staff.has(at) else "floor"), room.cell_center(at), Vector3(cell, 0.05, cell))
 	for wall in room.walls():
 		var side: Vector2i = wall["side"]
 		var is_low: bool = wall["low"]
 		var id: String = "wall_door" if wall["door"] else "wall_low" if is_low else "wall"
 		var box := Vector3(cell, 1.0 if is_low else 4.0, 0.3)
-		var node := _place(id, room.wall_center(wall) + Vector2(side) * WALL_OUT, box)
+		var node := _place(_look(id), room.wall_center(wall) + Vector2(side) * WALL_OUT, box)
 		node.rotation.y = ModelBuilder.angle(-Vector2(side))
 	for item in _building.items:
 		add_item(item)
@@ -488,11 +488,19 @@ func rebuild() -> void:
 	_room_root.add_child(ModelBuilder.build_parts(_skin.decor().filter(_is_decor_visible)))
 
 
+## El modelo de una parte del local: el propio de este, "floor_2", si la skin lo trae.
+func _look(id: String) -> String:
+	var own := "%s_%d" % [id, _building.site_number()]
+	return id if _skin.model(own).is_empty() else own
+
+
 func _board_position() -> Vector2:
 	return GameRules.point(_building.site["board"])
 
 
 func _is_decor_visible(part: Dictionary) -> bool:
+	if part["site"] > 0 and part["site"] != _building.site_number():
+		return false
 	var at := Vector2(part["position"].x, part["position"].z)
 	if part["outside"]:
 		return not _room.is_inside(at)

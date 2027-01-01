@@ -9,7 +9,7 @@ func _initialize() -> void:
 		_test_rules, _test_skins_are_complete, _test_same_rules_other_skin, _test_skin_per_export, _test_save,
 		_test_room, _test_building, _test_shopping, _test_kitchen, _test_queue, _test_opinion, _test_crowd, _test_stock, _test_decoration,
 		_test_levels, _test_employees, _test_orders, _test_world_without_models,
-		_test_counter, _test_cleaning, _test_help, _test_chosen_customer, _test_last_day, _test_two_stations, _test_close_early, _test_language, _test_menu, _test_unlocks, _test_offers, _test_second_drink, _test_deliveries, _test_improvers, _test_quality_price, _test_big_team, _test_guests, _test_meat, _test_move, _test_final, _test_forbidden, _test_pantry, _test_pantry_day, _test_gift, _test_bigger_kitchen, _test_staff_idle, _test_sell, _test_speed_skill, _test_waiting_spot, _test_no_seat, _test_skill_quality, _test_slots, _test_missing_product, _test_request, _test_many_goods, _test_publicity, _test_jobs, _test_day,
+		_test_manager, _test_room_behind_seats, _test_counter, _test_cleaning, _test_help, _test_chosen_customer, _test_last_day, _test_two_stations, _test_close_early, _test_language, _test_menu, _test_unlocks, _test_offers, _test_second_drink, _test_deliveries, _test_improvers, _test_quality_price, _test_big_team, _test_guests, _test_meat, _test_move, _test_final, _test_forbidden, _test_pantry, _test_pantry_day, _test_gift, _test_bigger_kitchen, _test_staff_idle, _test_sell, _test_speed_skill, _test_waiting_spot, _test_no_seat, _test_skill_quality, _test_slots, _test_missing_product, _test_request, _test_many_goods, _test_publicity, _test_jobs, _test_day,
 	]
 	# Con «-- 0 4» hace solo la primera de cuatro partes, para lanzar las cuatro a la vez.
 	var args := OS.get_cmdline_user_args()
@@ -118,6 +118,61 @@ func _check_room(building: Building, when: String) -> void:
 				if not room.is_free(walker.position):
 					_check(false, "%s: el camino a %s choca en %s" % [when, seat["position"], walker.position])
 					break
+
+
+## El jugador mejora como los empleados, no cobra y se viene en la mudanza.
+func _test_manager() -> void:
+	var state := GameState.new(GameRules.from_file())
+	var me := state.manager
+	_check(me.skills.values().all(func(s: int) -> bool: return s == 5) and not me.skills.has("job_1") and state.wages() == 0.0, "empieza con 5, no limpia ni cobra")
+	_check(is_equal_approx(me.pace(state.rules, "job_2"), 1.0), "con 5 va al ritmo de siempre")
+	var rng := RandomNumberGenerator.new()
+	var day := Day.new(_with_kitchen(), rng, 0.5, 1, [], 0.0, {}, null, {}, 0.0, me)
+	var bot := TestBot.new(day)
+	for i in 20000:
+		if day.is_finished:
+			break
+		bot.think()
+		day.step(1.0 / 60.0)
+	_check(me.experience[Employee.SPEED] == day.served and day.served > 0, "aprende con cada cliente que sirve")
+	_check(day.player.quality > day.building.quality(day.building.station_of("product_1"), 1), "su habilidad sube la calidad")
+	day.clear()
+	me.experience["job_2"] = 1000
+	state.money = 1000.0
+	_check(state.train(me, "job_2") and me.skills["job_2"] == 6, "se puede mejorar")
+	var loaded := GameState.new(state.rules)
+	loaded.restore(JSON.parse_string(JSON.stringify(state.to_data())))
+	_check(loaded.manager.skills == me.skills and loaded.manager.experience == me.experience, "se guarda")
+	var old := state.to_data()
+	old.erase("manager")
+	loaded.restore(JSON.parse_string(JSON.stringify(old)))
+	_check(loaded.manager.skills["job_2"] == 5, "una partida de antes empieza con 5")
+	# Un local que ya no existe se devuelve en oro, y sin tardar.
+	var moved := GameState.new(state.rules)
+	moved.level = 20
+	moved.building = Building.new(state.rules, 20)
+	old = JSON.parse_string(JSON.stringify(moved.to_data()))
+	for i in 12:
+		old["items"].append({"kind": "decor_5", "position": [23.0, 9.0], "turn": 1.0, "level": 1.0})
+	var start := Time.get_ticks_msec()
+	loaded.restore(old)
+	_check(loaded.building.items.size() == moved.building.items.size() and loaded.money == 12 * 180.0, "se devuelve lo que ya no vale")
+	_check(Time.get_ticks_msec() - start < 5000, "y sin colgarse")
+	state.level = FIRST_SITE_LEVELS
+	state.can_move = true
+	_check(state.move() and state.manager.skills["job_2"] == 6, "lo aprendido se viene en la mudanza")
+
+
+## Detrás de las sillas se tiene que poder pasar. Por los otros lados las mesas se pueden juntar.
+func _test_room_behind_seats() -> void:
+	var building := Building.new(GameRules.from_file())
+	building.items = building.items.filter(func(i: PlacedItem) -> bool: return building.seats(i).is_empty())
+	building.items.append(PlacedItem.new("furniture_1", Vector2(8, 11)))
+	for option: Array in [[Vector2(8, 13), 0, true], [Vector2(12.5, 11), 0, false], [Vector2(13, 11), 0, true], [Vector2(11.5, 11), 1, false]]:
+		var table := PlacedItem.new("furniture_1", option[0], option[1])
+		building.items.append(table)
+		_check(building.leaves_seats_free(table) == option[2], "mesa en %s" % option[0])
+		building.items.erase(table)
 
 
 ## Reformar: girar una mesa gira sus asientos, y no se admite lo que no cabe o cierra el paso.
@@ -589,7 +644,8 @@ func _test_close_early() -> void:
 	state.end_day(0.0, 1.0, 1.0)
 	state.is_accepted = true
 	state.end_day(0.0, 1.0, 1.0, true, true)
-	_check(not state.is_complete and state.streak == 0, "el encargo final pide el día entero")
+	_check(state.is_complete and state.streak == 0, "el encargo final entregado vale aunque se cierre antes")
+	state.is_complete = false
 	state.end_day(0.0, 1.0, 1.0)
 	state.end_day(0.0, 0.0, 1.0, false, true)
 	_check(state.streak == 0, "cortar no salva la cuenta si falta fama")
@@ -941,9 +997,18 @@ func _test_pantry() -> void:
 	var cost: float = state.rules.supply("supply_1")["cost"]
 	_check(state.buy_supply("supply_1") and state.money == 100.0 - cost, "se compra una unidad")
 	_check(state.return_supply("supply_1") and state.money == 100.0 and not state.return_supply("supply_1"), "se devuelve lo comprado hoy, y nada más")
-	_check(state.restock_cost() == cost * 2.0, "reponer cuesta lo gastado")
-	state.restock()
-	_check(state.pantry.units["supply_1"] == 2 and state.restock_cost() == 0.0, "repone lo gastado una sola vez")
+	_check(state.fill_cost() == cost * most, "llenar cuesta todo lo que falta, y solo de lo que aquí se usa")
+	state.money = 5000.0
+	state.fill_pantry()
+	_check(state.pantry.units["supply_1"] == most and state.fill_cost() == 0.0 and state.fill_order().is_empty(), "se llena entera")
+	_check(state.money == 5000.0 - cost * most, "y se paga lo justo")
+	# Con cocina y poco dinero, se reparte: primero lo que menos queda.
+	state.buy_area("area_5")
+	state.pantry.units["supply_1"] = 2
+	state.pantry.units["supply_2"] = 0
+	state.money = float(state.rules.supply("supply_2")["cost"]) * 2.0
+	state.fill_pantry()
+	_check(state.pantry.units["supply_2"] == 2 and state.pantry.units["supply_1"] == 2 and state.money == 0.0, "sin dinero para todo, primero lo que falta")
 	state.money = 0.0
 	_check(not state.buy_supply("supply_1"), "sin dinero no se compra")
 	state.building.station_of("product_1").servings_left = 5
@@ -1207,18 +1272,23 @@ func _test_move() -> void:
 	_check(state.expected_customers() <= state.rules.levels[1]["customers"], "viene tan poca gente como en el nivel 2")
 	_check(not state.is_ruined(), "se puede abrir desde el primer día")
 	_check(state.building.base_price("product_1") > Building.new(state.rules).base_price("product_1"), "aquí se cobra más")
+	# Ninguna compra deja una sala sin entrada, ni huecos en la cocina.
+	_check(not state.building.available_areas().has("area_6") and not state.building.available_areas().has("area_9"), "el salón de atrás pide antes el de delante")
 	# Todo el terreno se puede comprar, y se sigue llegando a todo.
 	state.money = 90000.0
 	while not state.building.available_areas().is_empty():
 		_check(state.buy_area(state.building.available_areas()[0]), "se puede comprar")
 	_check(state.building.areas.size() == state.building.site["areas"].size() and state.building.is_usable(), "la parcela se compra entera")
-	_check(Room.new(state.building).cells.size() == Room.new(state.building).plot.get_area() - 2, "y no quedan huecos, salvo el rincón de detrás de la cocina")
+	_check(Room.new(state.building).cells.size() == Room.new(state.building).plot.get_area(), "y no quedan huecos: es un rectángulo")
 	state.level = state.rules.levels.size()
 	for kind: String in ["station_3", "station_4", "station_5", "station_6", "improver_3", "decor_5"]:
 		_check(state.buy_item(kind, Vector2(5, 3)) != null, "%s cabe en el local nuevo" % kind)
 	var loaded := GameState.new(state.rules)
 	loaded.restore(JSON.parse_string(JSON.stringify(state.to_data())))
 	_check(loaded.building.items.size() == state.building.items.size() and loaded.money == state.money and loaded.building.site == state.building.site, "el local nuevo se guarda")
+	# La barra está cerrada por los lados y abierta por delante.
+	var bar := Room.new(state.building).walls().filter(func(w: Dictionary) -> bool: return state.building.area_rect("area_2").has_point(Vector2(w["cell"]) * 4.0))
+	_check(bar.size() == 2 and bar.all(func(w: Dictionary) -> bool: return w["side"].y == 0), "a la barra se entra de frente")
 
 
 ## En el último nivel: mantener la fama, aceptar el encargo final y entregarlo entero el mismo día.
@@ -1247,12 +1317,12 @@ func _test_final() -> void:
 	state.is_accepted = true
 	state.end_day(0.0, goal, 0.5, false)
 	_check(not state.is_complete and state.streak == 0 and state.offer != final_id, "sin entregarlo entero hay que volver a ganárselo")
-	for result: Array in [[goal - 0.01, true, false], [goal, true, true]]:
+	for result: Array in [[goal, false, false], [goal - 0.01, true, true]]:
 		state.end_day(0.0, goal, 0.5)
 		state.end_day(0.0, goal, 0.5)
 		state.is_accepted = true
 		state.end_day(0.0, result[0], 0.5, result[1])
-		_check(state.is_complete == result[2], "hace falta la fama además del encargo")
+		_check(state.is_complete == result[2], "basta con entregarlo: la fama ya se ha ganado")
 	for i in 5:
 		state.end_day(0.0, goal, 0.5)
 		_check(state.offer != final_id, "cumplido, no vuelve a salir")

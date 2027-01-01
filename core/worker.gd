@@ -21,14 +21,14 @@ var stain: Stain
 var customer: Customer
 ## Solo para el jugador: el cliente especial al que va a ver, aunque se mueva.
 var guest: Customer
-## Solo para empleados: quién es, su trabajo de ahora, su ritmo y dónde espera.
+## Solo para empleados: quién es, su trabajo de ahora, su ritmo y dónde espera. Lo del jugador está en Day.manager.
 var employee: Employee
 ## El producto que prepara para la caja del encargo, o "" si no es para ella.
 var crate_product := ""
 ## El trabajo que hace ahora. No siempre es el suyo: parado, ayuda en otros.
 var job := ""
 var pace: float = 1.0
-## Lo que suma su habilidad a la calidad. El jugador no suma.
+## Lo que suma su habilidad a la calidad.
 var quality_bonus: float = 0.0
 var home: Vector2
 ## True mientras viene por la calle, al empezar el día.
@@ -70,8 +70,7 @@ func use_job(rules: GameRules, new_job: String) -> void:
 
 ## Tarea terminada: gana experiencia en el trabajo que ha hecho y en velocidad, y queda libre para otra.
 func finish_task() -> void:
-	for id: String in [job, Employee.SPEED]:
-		employee.experience[id] = employee.experience.get(id, 0) + 1
+	employee.practice(job)
 	drop_task()
 
 

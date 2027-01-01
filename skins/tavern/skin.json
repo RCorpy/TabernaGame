@@ -20,7 +20,7 @@
 	},
 	"texts": {
 		"money": "{amount} de oro",
-		"closing": "¡Últimos clientes!",
+		"closing": "¡Última ronda!",
 		"start_info": "Toca el barril para preparar cerveza.\nToca a un cliente para servirle.\nSi el barril se acaba, tócalo para cambiarlo.\n\nCon clientes contentos hay propinas y más fama.",
 		"start": "Abrir taberna",
 		"summary_title": "Fin del día {day}",
@@ -56,6 +56,7 @@
 		"request_taken": "¡Aceptado!",
 		"day_missing": "Se fueron por no haber {product}: {count}.",
 		"request_done": "{name}: entregado, +{money}.",
+		"final_delivered": "{name}: entregado. ¡Toda la comarca habla de ti!",
 		"request_missed": "{name}: {made} de {count}. No dio tiempo.",
 		"build": "Reformas",
 		"build_info": "Asientos: {seats} · Decoración: {decoration} %. Arrastra para mover; toca para girar, mejorar o vender.",
@@ -68,6 +69,7 @@
 		"gain": "+{price}",
 		"gain_tip": "+{price}\n+{tip} propina",
 		"build_queue": "Ahí espera la gente para pedir.",
+		"build_seats": "Deja sitio para pasar por detrás de las sillas.",
 		"hud_money": "Oro {amount}",
 		"price": "{amount}",
 		"level_progress": "Para el nivel {next}: {streak} de {days} días seguidos acabando con {reputation} de fama",
@@ -87,6 +89,7 @@
 		"staff_empty": "Aún no has contratado a nadie.",
 		"staff_full": "Al subir de nivel la taberna podrás contratar a más.",
 		"staff_wage": "Sueldo {amount}",
+		"staff_manager": "Tú",
 		"staff_candidates": "Solo se ofrece hoy. Mañana vendrán otros.",
 		"build_needs_level": "Nivel {level}",
 		"build_room": "Habitación nueva: {name}.\nLa gente podrá pedir: {product}. Se sirve en la mesa.",
@@ -122,7 +125,9 @@
 		"unlock_pantry": "Desde hoy, los barriles y los ingredientes se compran en el tablón. Hoy hay de todo.\nPara cambiar un barril o guisar, ve a la despensa a por ello. Si se acaba, no hay más hasta mañana.",
 		"pantry": "Despensa",
 		"pantry_used": "Ayer: {count}",
-		"pantry_restock": "Reponer lo de ayer: {cost}",
+		"pantry_fill": "Llenar todo: {cost}",
+		"pantry_fill_some": "Comprar lo que se pueda: {cost}",
+		"pantry_full": "La despensa está llena",
 		"pantry_info": "Cada unidad llena una vez su puesto.",
 		"sold_out": "¡No queda!",
 		"build_storage": "La despensa crece: caben {count} más de cada cosa.",
@@ -165,13 +170,14 @@
 		"unlock_station_5": "Por la calzada pasa gente fina, y pide vino. Si no hay, se va.\nCompra el botellero: está en Reformas, en Cocina y barra. Va detrás de la barra.\nEs lo que más caro se vende, y lo que más cuesta reponer.",
 		"unlock_station_6_title": "Pan recién hecho",
 		"unlock_station_6": "El olor a pan llena mesas, y quien no lo encuentra se va.\nCompra el horno: está en Reformas, en Cocina y barra. Va en la cocina.\nTarda mucho en cocer, pero salen muchos panes de una vez.",
-		"final_progress": "Para el Pedido Real: {streak} de {days} días seguidos acabando con {reputation} de fama.",
-		"final_ready": "¡El Pedido Real está en el tablón! Acéptalo cuando tengas la despensa llena.",
-		"final_letter": "«Su Majestad cenará en el cruce con toda su corte.\nTodo debe estar en la caja al cerrar.\nEl honor de servirle ya es buena paga.»",
-		"final_rule": "Acaba también el día con {reputation} de fama. Si falta algo, pierdes {fame} de fama y vuelta a empezar.",
-		"final_complete": "Eres la taberna del rey.",
-		"final_done_title": "La taberna del rey",
-		"final_done": "El rey ha cenado de tu cocina y no habla de otra cosa.\nEmpezaste con un barril y dos mesas, y hoy te conoce todo el reino.\n¡Enhorabuena! Puedes seguir jugando todo lo que quieras.",
+		"final_progress": "Para el Banquete de la nobleza: {streak} de {days} días seguidos acabando con {reputation} de fama.",
+		"final_ready": "¡El Banquete de la nobleza está en el tablón! Acéptalo cuando tengas la despensa llena.",
+		"final_letter": "«El duque y toda la nobleza de la comarca cenarán en el cruce.\nTodo debe estar en la caja al cerrar.\nNo esperéis oro: el honor de servirles ya es buena paga.»",
+		"final_rule": "Si falta algo, pierdes {fame} de fama y vuelta a empezar.",
+		"final_reward": "Al entregarlo llegas a {fame} de fama.",
+		"final_complete": "Eres la taberna de la nobleza.",
+		"final_done_title": "La taberna de la nobleza",
+		"final_done": "El duque ha cenado de tu cocina y no habla de otra cosa.\nEmpezaste con un barril y dos mesas, y hoy te conoce toda la comarca.\n¡Enhorabuena! Puedes seguir jugando todo lo que quieras.",
 		"close_door_info": "No entrará nadie más y se atiende a los de dentro.\nHoy ya no podrás subir de nivel.",
 		"day_cut": "Has cerrado antes de tiempo: hoy no cuenta para subir de nivel.",
 		"pause": "Pausa",
@@ -235,7 +241,7 @@
 		"storage_4": "Despensa de harina",
 		"request_5": "Cata de mercaderes",
 		"request_6": "Romería",
-		"request_7": "Pedido Real"
+		"request_7": "Banquete de la nobleza"
 	},
 	"models": {
 		"floor": [
@@ -394,6 +400,21 @@
 				],
 				"turn": 0,
 				"scale": 1
+			}
+		],
+		"floor_2": [
+			{
+				"file": "floor_wood_large_dark.gltf"
+			}
+		],
+		"floor_staff_2": [
+			{
+				"file": "floor_diamonds.gltf"
+			}
+		],
+		"wall_2": [
+			{
+				"file": "wall_window_closed.gltf"
 			}
 		],
 		"wall_low": [
@@ -2272,6 +2293,7 @@
 	},
 	"decor": [
 		{
+			"site": 1,
 			"file": "banner_patternA_red.gltf",
 			"position": [
 				14,
@@ -2284,6 +2306,7 @@
 			]
 		},
 		{
+			"site": 1,
 			"file": "crates_stacked.gltf",
 			"position": [
 				17.8,
@@ -2293,6 +2316,7 @@
 			"outside": true
 		},
 		{
+			"site": 1,
 			"file": "barrel_large.gltf",
 			"position": [
 				-1.4,

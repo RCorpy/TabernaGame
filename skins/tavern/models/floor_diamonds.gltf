@@ -1,0 +1,118 @@
+{
+	"asset": {
+		"version": "2.0"
+	},
+	"scene": 0,
+	"scenes": [
+		{
+			"nodes": [
+				0
+			]
+		}
+	],
+	"nodes": [
+		{
+			"mesh": 0,
+			"name": "floor_diamonds"
+		}
+	],
+	"meshes": [
+		{
+			"name": "floor_diamonds",
+			"primitives": [
+				{
+					"attributes": {
+						"POSITION": 0,
+						"NORMAL": 1,
+						"TEXCOORD_0": 2
+					},
+					"material": 0
+				}
+			]
+		}
+	],
+	"materials": [
+		{
+			"name": "restaurant",
+			"pbrMetallicRoughness": {
+				"baseColorTexture": {
+					"index": 0
+				},
+				"metallicFactor": 0,
+				"roughnessFactor": 0.5
+			}
+		}
+	],
+	"textures": [
+		{
+			"sampler": 0,
+			"source": 0
+		}
+	],
+	"images": [
+		{
+			"mimeType": "image/png",
+			"name": "restaurantbits_texture",
+			"uri": "restaurantbits_texture.png"
+		}
+	],
+	"samplers": [
+		{
+			"magFilter": 9729,
+			"minFilter": 9987
+		}
+	],
+	"accessors": [
+		{
+			"bufferView": 0,
+			"componentType": 5126,
+			"count": 96,
+			"type": "VEC3",
+			"min": [
+				-2,
+				0.05,
+				-2
+			],
+			"max": [
+				2,
+				0.05,
+				2
+			]
+		},
+		{
+			"bufferView": 1,
+			"componentType": 5126,
+			"count": 96,
+			"type": "VEC3"
+		},
+		{
+			"bufferView": 2,
+			"componentType": 5126,
+			"count": 96,
+			"type": "VEC2"
+		}
+	],
+	"bufferViews": [
+		{
+			"buffer": 0,
+			"byteOffset": 0,
+			"byteLength": 1152
+		},
+		{
+			"buffer": 0,
+			"byteOffset": 1152,
+			"byteLength": 1152
+		},
+		{
+			"buffer": 0,
+			"byteOffset": 2304,
+			"byteLength": 768
+		}
+	],
+	"buffers": [
+		{
+			"uri": "floor_diamonds.bin",
+			"byteLength": 3072
+		}
+	]
+}

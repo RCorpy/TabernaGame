@@ -121,7 +121,7 @@ Propuestas, sin decidir:
 - **Velocidad:** un botón junto a la pausa: ×1, ×1.5 y ×2. Acelera todo por igual, así que no cambia lo que se gana ni la fama, pero deja
   menos tiempo para pensar. Se recuerda para las siguientes jornadas.
 - **Cerrar antes:** desde la pausa. No entra nadie más y se atiende a los de dentro. Ese día no se sube de nivel ni cuenta para el
-  Pedido Real, aunque si falta fama la cuenta se pierde igual. No se puede acabar al instante: castigaba por gente que ya estaba dentro.
+  Banquete de la nobleza, aunque si falta fama la cuenta se pierde igual. No se puede acabar al instante: castigaba por gente que ya estaba dentro.
 - **Toques:** si el dedo no acierta en nada, vale lo que haya cerca, con un mínimo en la pantalla para cuando se ve de lejos.
   Entre dos cosas juntas gana la que sirve de algo: con una cerveza en la mano, el cliente que la pide.
 - **Mesas:** si no queda ningún asiento, el siguiente espera un poco, se asoma y se va enfadado, con una mesa sobre la cabeza.
@@ -139,14 +139,17 @@ Propuestas, sin decidir:
 - **Prohibiciones:** cada toque en una tarea la cambia: ayuda si está libre (clara), principal (dorada), prohibida (tachada) y otra vez ayuda.
   Siempre hay una principal: al prohibirla vuelve la de antes. Lo prohibido no se hace nunca, tampoco para el encargo.
   Si nadie puede hacer algo, la pantalla lo avisa. El jugador puede servir, pero no limpiar. No hay tarea de reponer: quien cocina o sirve se trae lo suyo.
-- La pantalla de Empleados es una lista, una fila por persona. Caben seis sin deslizar; con ocho habrá que poder deslizarla.
+- La pantalla de Empleados es una lista, una fila por persona. Si no caben, se desliza. Como mucho hay ocho.
 - **Llegada:** entran por la puerta al abrir, uno tras otro. Parados, no se ponen uno encima de otro.
 - **Con el jugador:** le dejan el cliente al que va. Si se queda parado con algo en la mano, a los 3 segundos no cuentan con él.
 - **Ayudar:** cada uno atiende primero lo suyo y deja lleno su puesto. Si está parado, hace lo que haga falta de los demás
   trabajos, empezando por el que mejor se le dé. Va al ritmo de su habilidad en eso, y gana experiencia en eso.
   Termina lo que ha empezado antes de volver a lo suyo.
 - **Habilidades:** una por trabajo y otra de velocidad (la bota), de 1 a 10. La velocidad es lo deprisa que anda, en
-  cualquier trabajo, y se practica con todos. Con más, se trabaja más rápido y lo que se prepara tiene más calidad. Con 5 va como el jugador.
+  cualquier trabajo, y se practica con todos. Con más, se trabaja más rápido y lo que se prepara tiene más calidad. El jugador empieza con 5.
+- **El jugador:** es la primera fila de la tabla. Empieza con 5 en bebidas, comidas y velocidad, mejora igual que los demás, no cobra, no limpia
+  y conserva lo aprendido en la mudanza (`manager`, en `core/game_state.gd`).
+- **Calidad de un plato:** cuenta la habilidad de quien lo saca del puesto, no la de quien guisó. Es interno: el jugador no lo ve.
 - **Experiencia:** 1 por tarea, en el trabajo que se hace. Con la suficiente, se paga para subir esa habilidad.
 - **Sueldo:** 2,5 de oro al día por cada punto de habilidad, sumándolas todas. Si no llega el oro, no se queda a deber.
 - Los números están en `jobs` y `staff`, en `rules.json`. Lo que hace cada trabajo, en `core/job.gd`.
@@ -249,9 +252,13 @@ Desde el nivel 9. Como mucho uno al día, y no todos los días (`guests_chance`,
 
 - Los niveles 1 a 10 enseñan. Desde el 11 es la segunda parte, más difícil: solo trae empleados, bebidas y comidas.
 - Con 80 de fama en el nivel 10 llega una carta. Se queda en el tablón y no caduca: sin aceptarla no se pasa del 10.
-- Al aceptar se pierden la taberna, el oro, los empleados y la despensa. No da oro cada día. Se empieza con 800 de oro y 30 de fama.
+- Al aceptar se pierden la taberna, el oro, los empleados y la despensa. No da oro cada día. Se empieza con 1.000 de oro y 30 de fama.
 - Todo está desbloqueado y la gente pide de todo desde el primer día. Quien no encuentra lo suyo se va y baja la fama.
-- La parcela es de 9 × 7 casillas (la primera, 6 × 6). Por la calzada pasa gente con dinero: se cobra la mitad más (`prices`).
+- **Otra forma:** la parcela es de 11 × 8 casillas, 44 × 32 m (la primera, 6 × 6). La barra está de frente, en el centro, y es más larga: cuatro huecos para pedir
+  y cuatro de cola. Detrás van la cocina y la despensa, y el salón las rodea en U según se compra.
+  A la barra se entra solo por delante, por sus dos extremos. La despensa es una fila pegada a la pared derecha, y crece hacia el fondo. Otro suelo y paredes con ventanas: en la skin, `floor_2`, `wall_2`...
+- Se empieza con 22 casillas y se llega a 88, la parcela entera. La primera llega a 36.
+-  Por la calzada pasa gente con dinero: se cobra la mitad más (`prices`).
   Sin eso, con tan poca gente, la despensa y los sueldos se llevaban casi todo.
 - El matón pide 1,2 de oro por cada cliente que se espera, para no arruinar a quien empieza.
 
@@ -261,12 +268,12 @@ Desde el nivel 9. Como mucho uno al día, y no todos los días (`guests_chance`,
 | 12 | 24 | 3 | 46 |
 | 13 | 36 | 4 | 56 |
 | 14 | 48 | 5 | 62 |
-| 15 (vino) | 54 | 6 | 67 |
-| 16 (pan) | 61 | 7 | 71 |
-| 17 | 68 | 8 | 74 |
-| 18 | 75 | 9 | 76 |
-| 19 | 82 | 10 | 77 |
-| 20 (Pedido Real) | 90 | 11 | 78, y ver abajo |
+| 15 (vino) | 54 | 5 | 67 |
+| 16 (pan) | 61 | 6 | 71 |
+| 17 | 68 | 6 | 76 |
+| 18 | 75 | 7 | 80 |
+| 19 | 82 | 7 | 84 |
+| 20 (Banquete de la nobleza) | 90 | 8 | 88, y ver abajo |
 
 - En un salón tan grande se anda más y se ensucia más. Por eso aquí caben 10 manchas antes de estar todo sucio (`stains_limit`), y no 6,
   y los niveles multiplican menos las manchas. Sin eso el ambiente no pasaba de 34 y era imposible llegar a la fama pedida.
@@ -275,15 +282,16 @@ Desde el nivel 9. Como mucho uno al día, y no todos los días (`guests_chance`,
   con el local ya montado: jornadas de 3 minutos y cuarto a 4 y pico, y de 1.600 a 3.400 de oro al día. Por ajustar jugando.
 - Los locales van en `sites`, en `rules.json`. Se prueba sin jugar diez niveles con `tests/try_move.tscn`.
 
-## Vino, pan y Pedido Real
+## Vino, pan y Banquete de la nobleza
 
 - **Vino (nivel 15):** 700 el botellero, detrás de la barra. Se vende a 20, lo más caro, pero solo da 8 botellas por caja de 110.
 - **Pan (nivel 16):** 900 el horno, en la cocina. Tarda mucho en cocer, pero salen 10 panes de una vez. Se vende a 14 y se lleva a la mesa.
 - La despensa del segundo local tiene ya su sitio para el vino y la harina, junto a lo demás.
-- **Pedido Real (nivel 20):** es el final. Tras acabar dos días seguidos con 78 de fama, aparece en el tablón y espera hasta que se acepte,
-  mientras no baje la fama. El tercer día hay que entregarlo entero y acabar también con 78. Si algo falla, se vuelve a contar desde cero.
-- Pide de todo a la vez: 24 cervezas, 14 estofados, 16 hidromieles, 14 guisos, 16 vinos y 20 panes. Paga 300, menos de lo que cuesta.
-- Simulado: con empleados de 7 u 8 se entrega, y lo difícil es que la fama no caiga ese día.
+- **Banquete de la nobleza (nivel 20):** es el final de este local. Tras acabar dos días seguidos con 88 de fama, aparece en el tablón y espera
+  hasta que se acepte, mientras no baje la fama. El tercer día hay que entregarlo entero; si falta algo, se vuelve a contar desde cero.
+- Pide de todo a la vez: 24 cervezas, 14 estofados, 16 hidromieles, 14 guisos, 16 vinos y 20 panes. No paga oro: al entregarlo, la fama sube a 100.
+- El usuario lo ha completado con 8 empleados y la dificultad le parece perfecta. Se llama así, y no «real», por si algún día hay un tercer local más grande y difícil.
+- Simulado con 8 empleados de 9, la fama ronda 90 en el nivel 20, y con empleados de 7, 88.
 - Al cumplirlo sale una hoja de enhorabuena y se puede seguir jugando.
 
 ## Adornos de cocina
@@ -315,6 +323,7 @@ Suben la calidad de lo que se prepara. Solo caben en la zona de empleados, y se 
 
 ## Construcción con imágenes
 
+- **Mesas:** detrás de cada silla queda un metro libre para pasar (`SEAT_BACK`). Por los lados sin sillas se pueden juntar y hacer una grande. Las mesas de una partida anterior se quedan donde estén hasta que se muevan.
 - **Cancelar:** lo recién comprado se puede devolver por todo lo pagado mientras siga elegido y no se mejore.
 - **Vender:** después se recupera la mitad (`resale`), mejoras incluidas. El botón es rojo, con la señal de prohibido, y pide un segundo toque. No se puede vender la última
   mesa, el último caldero, el barril ni lo fijo.
@@ -368,7 +377,8 @@ Se abre en el nivel 7. Hasta entonces es gratis e infinita, y solo se ve.
   y los lleva. Si se le desvía, los sigue llevando encima. Los empleados hacen lo mismo, y nunca van dos a por lo mismo.
 - Como se anda, llenar cuesta menos (`supplied_seconds`): el barril, 2 segundos en vez de 4; el de hidromiel, 2,5 en vez de 5; guisar, 9 en vez de 12.
 - En la despensa se ve lo que queda: los barriles desaparecen y las cajas se vacían.
-- Se compra en el tablón, antes de abrir. Lo comprado hoy se puede devolver por lo que costó. «Reponer» compra lo que se gastó ayer.
+- Se compra en el tablón, antes de abrir. Lo comprado hoy se puede devolver por lo que costó. «Llenar todo» la llena de lo que aquí se usa.
+  Si no llega el oro, compra lo que se pueda, empezando por lo que menos queda, y el botón dice cuánto se gasta. Así cuesta quedarse bloqueado.
 - **A mitad del día no se puede comprar.** Si algo se acaba, quien lo quería se va enfadado, y los que vengan a por ello también.
 - Los puestos guardan sus raciones de un día a otro. El primer día la despensa se regala llena.
 - Caben 4 de cada cosa. La esquina de delante la amplía a 8, por 300.
