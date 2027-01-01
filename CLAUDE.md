@@ -41,7 +41,9 @@ Qué está decidido y qué no: `docs/DISENO.md`. No programar mecánicas que sig
 - `core/save_slots.gd` son los tres huecos de partida. El 1 es el archivo de siempre.
 - `core/settings.gd` guarda lo que vale para todas las partidas: el idioma y la velocidad (`Engine.time_scale`, solo durante la jornada). Lo que escriba textos una sola vez, al crearse, no cambiará de idioma: escribirlos al abrir.
 - `ui/menu_screen.tscn` es el menú inicial: del estudio se va a él, y de él a `ui/main.tscn`. Su portada la monta `world/menu_stage.gd` con `menu`, de `skin.json`.
-- `ui/paper_menu.gd` es la base de los papeles que paran el juego: la pausa y `ui/slots_panel.gd`, las partidas.
+- `ui/sign_menu.gd` es la base de los menús de madera que paran el juego: la pausa y `ui/slots_panel.gd`, las partidas. Las banderas de los idiomas, en `ui/icons/flags/<id>.svg`.
+- `ui/game_audio.gd` es la música y los efectos: `GameAudio.play("coin")`, `music("day")` y `loops`, lo que suena sin parar. Los botones suenan solos; para otro sonido, `set_meta(GameAudio.SOUND, "paper")`. Qué archivo suena, en `sounds` y `music`, de `skin.json`. Un puesto nuevo necesita `work_<puesto>`, y un trabajo que sirve, `serve_<trabajo>`.
+- En una lista que se desliza, los botones que la rehacen se conectan con `CONNECT_DEFERRED`: si no, se queda enganchada al dedo.
 - `ui/day_clock.gd` es el reloj del día: un disco que gira, con el sol y la luna. Sus colores, `sky_day`, `sun`..., puede cambiarlos la skin.
 - `ui/pause_panel.gd` es la pausa y los ajustes. `Day.is_cut` es que se ha cerrado antes de tiempo.
 - `core/opinion.gd` calcula la satisfacción, la reputación, la propina y lo que se cobra según la calidad. Los pesos van en `opinion`, en `rules.json`.

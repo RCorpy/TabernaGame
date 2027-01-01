@@ -63,7 +63,8 @@ const DEFAULT_TEXTS: Dictionary[String, String] = {
 	"to_menu": "<<",
 	"to_menu_sure": "<<!",
 	"back": "<",
-	"language": "",
+	"music": "",
+	"effects": "",
 	"unlock_area_5_title": "!",
 	"unlock_area_5": "",
 	"unlock_staff_title": "!",
@@ -316,6 +317,55 @@ func worker_name(variant: int) -> String:
 func _choose(list: String, variant: int) -> String:
 	var options: Variant = characters().get(list)
 	return str(options[variant % options.size()]) if options is Array and not options.is_empty() else ""
+
+
+## Un efecto: uno de sus archivos al azar, y cada vez con un tono algo distinto. null si la skin no lo trae.
+## Con "loop" es un solo archivo que se repite.
+func sound(id: String) -> AudioStream:
+	var data := _section(_section(_data, "sounds"), id)
+	var files := _streams(data.get("files", []))
+	if files.is_empty():
+		return null
+	if data.get("loop", false):
+		if files[0] is AudioStreamWAV:
+			files[0].loop_mode = AudioStreamWAV.LOOP_FORWARD
+			files[0].loop_end = roundi(files[0].get_length() * files[0].mix_rate)
+		elif files[0] is AudioStreamOggVorbis:
+			files[0].loop = true
+		return files[0]
+	var result := AudioStreamRandomizer.new()
+	result.random_pitch = float(data.get("pitch", 1.0))
+	for file in files:
+		result.add_stream(-1, file)
+	return result
+
+
+## En decibelios: 0 es tal como está grabado.
+func sound_volume(id: String) -> float:
+	return float(_section(_section(_data, "sounds"), id).get("volume", 0.0))
+
+
+## Cuántos segundos pasan, como poco, hasta que se puede repetir.
+func sound_gap(id: String) -> float:
+	return float(_section(_section(_data, "sounds"), id).get("gap", 0.07))
+
+
+## Las músicas de una pantalla. Si hay varias, se turnan.
+func music(id: String) -> Array[AudioStream]:
+	return _streams(_section(_data, "music").get(id, []))
+
+
+## Archivos de la carpeta sounds/.
+func _streams(list: Variant) -> Array[AudioStream]:
+	var result: Array[AudioStream] = []
+	for file: Variant in list if list is Array else []:
+		var full := path.path_join("sounds").path_join(str(file))
+		var found: AudioStream = load(full) as AudioStream if ResourceLoader.exists(full) else null
+		if found == null:
+			push_warning("%s: falta el sonido %s" % [path, file])
+		else:
+			result.append(found)
+	return result
 
 
 ## Un archivo de la carpeta models/, o null si no está.

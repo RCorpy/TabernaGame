@@ -1,12 +1,22 @@
 class_name PausePanel
-extends PaperMenu
-## La pausa: seguir, cerrar la puerta, el idioma y salir al menú. Fuera de la jornada son los ajustes.
+extends SignMenu
+## La pausa: seguir, cerrar la puerta, los volúmenes, el idioma y salir al menú. Fuera de la jornada son los ajustes.
 
 ## Cerrar la puerta: no entra nadie más.
 signal door_chosen
 signal language_chosen(id: String)
 ## Salir al menú inicial.
 signal left
+
+const ICON_PLAY := preload("res://ui/icons/play.svg")
+const ICON_BACK := preload("res://ui/icons/back.svg")
+const ICON_DOOR := preload("res://ui/icons/door.svg")
+const ICON_HOME := preload("res://ui/icons/home.svg")
+const ICON_MUSIC := preload("res://ui/icons/music.svg")
+const ICON_SOUND := preload("res://ui/icons/sound.svg")
+## Las banderas, por el id de su idioma. Sin ella, solo se ve el nombre.
+const FLAGS := "res://ui/icons/flags"
+const OTHER := Color(0.62, 0.62, 0.62)
 
 var _language: String
 var _in_day := false
@@ -31,31 +41,51 @@ func open(in_day: bool, can_close_door: bool, can_leave := true) -> void:
 
 
 func _fill() -> void:
-	_add_label(_lines, _skin.text("pause" if _in_day else "settings"), 40)
-	_add_button(_lines, _skin.text("pause_go" if _in_day else "back"), close)
+	_add_title(_skin.text("pause" if _in_day else "settings"))
+	_add_button(_lines, ICON_PLAY if _in_day else ICON_BACK, _skin.text("pause_go" if _in_day else "back"), close)
 	if _can_close_door:
-		_add_button(_lines, _skin.text("close_door"), func() -> void:
+		_add_button(_lines, ICON_DOOR, _skin.text("close_door"), func() -> void:
 			door_chosen.emit()
 			close())
-		_add_label(_lines, _skin.text("close_door_info"), 22)
+		_add_note(_skin.text("close_door_info"))
+	_add_volumes()
 	if _skin.languages.size() > 1:
 		_add_languages()
 	if _can_leave:
-		var button := _add_button(_lines, _skin.text("to_menu_sure" if _leaving else "to_menu"), _leave)
+		var button := _add_button(_lines, ICON_HOME, _skin.text("to_menu_sure" if _leaving else "to_menu"), _leave)
 		if _leaving:
-			button.theme_type_variation = "DangerButton"
+			button.theme_type_variation = "DangerPlank"
 
 
-## Un botón por idioma. El de ahora, apagado.
+## El de la música se oye al moverlo; el de los efectos, al soltarlo, con uno de muestra.
+func _add_volumes() -> void:
+	var row := _add_row()
+	_add_volume(row, ICON_MUSIC, "music", GameAudio.MUSIC)
+	_add_volume(row, ICON_SOUND, "effects", GameAudio.EFFECTS).drag_ended.connect(func(_is_changed: bool) -> void: GameAudio.play("coin"))
+
+
+## Se guarda al soltarlo, no a cada paso.
+func _add_volume(row: Control, picture: Texture2D, text: String, bus: String) -> HSlider:
+	var slider := _add_slider(row, picture, _skin.text(text), Settings.volume(bus), func(value: float) -> void: GameAudio.set_volume(bus, value))
+	slider.drag_ended.connect(func(_is_changed: bool) -> void: Settings.set_volume(bus, slider.value))
+	return slider
+
+
+## Una tabla por idioma, con su bandera. La del que está puesto se lee en dorado, y las demás quedan en sombra.
 func _add_languages() -> void:
 	var row := _add_row()
-	_add_label(row, _skin.text("language"), 28).size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	for id: String in _skin.languages:
-		var button := _add_button(row, str(_skin.languages[id]), func() -> void:
+		var file := FLAGS.path_join(id + ".svg")
+		var flag: Texture2D = load(file) if ResourceLoader.exists(file) else null
+		var button := _add_button(row, flag, str(_skin.languages[id]), func() -> void:
 			_language = id
 			language_chosen.emit(id)
 			_refresh())
-		button.disabled = id == _language
+		if id == _language:
+			button.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			button.add_theme_color_override("font_color", _skin.color("accent"))
+		else:
+			button.modulate = OTHER
 
 
 ## A mitad de la jornada se pierde lo de hoy: pide un segundo toque.

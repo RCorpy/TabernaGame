@@ -87,6 +87,8 @@ func _refresh() -> void:
 			_info.text = _skin.text("staff_uncovered", {"jobs": ", ".join(uncovered.map(_skin.name_of))})
 
 
+## Ojo: los botones de la lista avisan con CONNECT_DEFERRED. Si la rehicieran en el mismo toque, no se enteraría de que se ha
+## levantado el dedo y se quedaría deslizando.
 ## La lista ocupa lo suyo, hasta donde cabe. Los botones dejan pasar el dedo que la desliza.
 func _fit_list() -> void:
 	for button: Button in _cards.find_children("*", "Button", true, false):
@@ -181,7 +183,7 @@ func _add_skill(card: Control, employee: Employee, job: String) -> void:
 		button.disabled = not _state.building.can_do(job)
 		button.pressed.connect(func() -> void:
 			employee.cycle_job(job, _state.possible_jobs())
-			_after_change())
+			_after_change(), CONNECT_DEFERRED)
 		if employee.forbidden.has(job):
 			button.forbid(_skin.color("danger"))
 	if not _state.is_ready_to_train(employee, job):
@@ -195,7 +197,7 @@ func _add_skill(card: Control, employee: Employee, job: String) -> void:
 	train.custom_minimum_size.x = TRAIN_WIDTH
 	train.pressed.connect(func() -> void:
 		if _state.train(employee, job):
-			_after_change())
+			_after_change(), CONNECT_DEFERRED)
 
 
 func _add_hire_button(card: Control, employee: Employee) -> void:
@@ -207,7 +209,7 @@ func _add_hire_button(card: Control, employee: Employee) -> void:
 			# De vuelta al tablón, donde ya sale entre los empleados.
 			changed.emit()
 			hide()
-			finished.emit())
+			finished.emit(), CONNECT_DEFERRED)
 
 
 ## Hay que tocarlo dos veces: a la primera se pone rojo.
@@ -218,7 +220,7 @@ func _add_dismiss_button(row: Control, employee: Employee) -> void:
 	button.custom_minimum_size = Vector2(DISMISS_SIDE, DISMISS_SIDE)
 	button.theme_type_variation = "SmallButton"
 	if employee == _dismissing:
-		button.modulate = _skin.color("danger")
+		button.theme_type_variation = "DangerSmall"
 	button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	row.add_child(button)
 	button.pressed.connect(func() -> void:
@@ -228,7 +230,7 @@ func _add_dismiss_button(row: Control, employee: Employee) -> void:
 			return
 		_dismissing = null
 		_state.dismiss(employee)
-		_after_change())
+		_after_change(), CONNECT_DEFERRED)
 
 
 func _after_change() -> void:

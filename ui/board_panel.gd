@@ -184,6 +184,7 @@ func _add_paper(at: Vector2, paper_size: Vector2, angle: float, chosen: Callable
 	for state in GameTheme.STATES:
 		var dark := 0.12 if state == "pressed" else 0.0
 		paper.add_theme_stylebox_override(state, GameTheme.paper_box(_skin, 14, _surface.get_child_count(), dark))
+	paper.set_meta(GameAudio.SOUND, "paper")
 	paper.theme = GameTheme.paper(_skin)
 	paper.size = paper_size
 	paper.pivot_offset = paper_size / 2.0

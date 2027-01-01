@@ -7,6 +7,12 @@ const FLOAT_TIME := 0.9
 const SPEEDS: Array[float] = [1.0, 1.5, 2.0]
 ## Lo más que avanza la jornada de una vez.
 const LONGEST_STEP := 0.05
+## Cada cuánto se oye un paso del jugador, en segundos.
+const STEP_EVERY := 0.33
+## Con cuántos clientes se oye del todo el murmullo.
+const CROWD := 15.0
+## Lo que se oye trabajar a un empleado, si el jugador es 1.
+const STAFF_NOISE := 0.35
 
 var _rules: GameRules
 var _state: GameState
@@ -19,6 +25,9 @@ var _unlock := ""
 ## Quién es el cliente especial que acaba de entrar, y qué hacer con él.
 var _guest_note: GuestNote
 var _pause: PausePanel
+## El oro que había, para que suene al gastarlo.
+var _last_money := 0.0
+var _next_step := 0.0
 
 @onready var _world: WorldView = %World
 @onready var _touch: TouchArea = %TouchArea
@@ -42,6 +51,9 @@ func _ready() -> void:
 	_skin = GameSkin.current(Settings.language())
 	_slots = SaveSlots.new(_save_path())
 	_state = _load_state()
+	_last_money = _state.money
+	GameAudio.setup(_skin, get_tree())
+	GameAudio.music("board")
 	_apply_colors()
 	add_child(_photos)
 	_photos.setup(_skin, _rules)
@@ -72,11 +84,13 @@ func _ready() -> void:
 	_touch.drag_ended.connect(_build.end_drag)
 	_touch.zoomed.connect(_world.zoom)
 	_build.setup(_skin, _world, _state)
+	_build.bought.connect(_hear_money)
 	_build.bought.connect(_save)
 	_build.bought.connect(_update_labels)
 	_build.finished.connect(_save)
 	_build.finished.connect(_open_board)
 	_staff.setup(_skin, _state, _photos)
+	_staff.changed.connect(_hear_money)
 	_staff.changed.connect(_save)
 	_staff.changed.connect(_update_labels)
 	_staff.finished.connect(_open_board)
@@ -116,6 +130,7 @@ func _ready() -> void:
 		_save()
 		get_tree().reload_current_scene())
 	_notice.setup(_skin, _state, _photos)
+	_notice.changed.connect(_hear_money)
 	_notice.changed.connect(_save)
 	_notice.changed.connect(_update_labels)
 	_notice.finished.connect(_open_board)
@@ -182,6 +197,7 @@ func _open_board() -> void:
 	_page.hide()
 	_money_panel.show()
 	_board.open()
+	GameAudio.music("board")
 
 
 ## Quien se queda sin oro y sin nada que servir recibe algo para volver a empezar.
@@ -265,6 +281,31 @@ func _process(delta: float) -> void:
 		left -= LONGEST_STEP
 	_world.update(delta)
 	_update_labels()
+	_hear_day(delta)
+
+
+## Lo que se oye mientras dura la jornada: la gente, los puestos donde se trabaja, quien limpia y los pasos del jugador.
+func _hear_day(delta: float) -> void:
+	if _day.is_finished:
+		return
+	var heard: Dictionary[String, float] = {"crowd": clampf(_day.customers.size() / CROWD, 0.0, 1.0)}
+	for person: Worker in _day.workers + [_day.player]:
+		if not person.working or (person.stain == null and person.task == null):
+			continue
+		var id := "clean" if person.stain != null else "work_" + person.task.kind
+		heard[id] = maxf(heard.get(id, 0.0), 1.0 if person == _day.player else STAFF_NOISE)
+	GameAudio.loops(heard)
+	_next_step -= delta
+	if _day.player.is_walking() and _next_step <= 0.0:
+		_next_step = STEP_EVERY
+		GameAudio.play("step")
+
+
+## Comprar, vender, contratar... lo que mueva el oro suena a monedas.
+func _hear_money() -> void:
+	if _state.money != _last_money:
+		GameAudio.play("buy")
+	_last_money = _state.money
 
 
 func _load_state() -> GameState:
@@ -318,6 +359,17 @@ func _open_day() -> void:
 		_float_text(_skin.text("sold_out"), _skin.color("danger"), station.position))
 	_day.money_earned.connect(_show_gain)
 	_day.finished.connect(_close_day)
+	_day.guest_came.connect(func(_customer: Customer) -> void: GameAudio.play("guest"))
+	_day.guest_done.connect(func(_customer: Customer, result: String) -> void: GameAudio.play("good" if result == "good" else "bad"))
+	_day.sold_out.connect(func(_station: PlacedItem) -> void: GameAudio.play("no"))
+	# Solo lo que sirve el jugador: con muchos empleados sería un ruido continuo.
+	_day.customer_served.connect(func(customer: Customer, by_player: bool) -> void:
+		if by_player:
+			GameAudio.play("serve_" + _rules.job_of_station(_rules.product(customer.product)["station"])))
+	_day.customer_lost.connect(func(_customer: Customer) -> void: GameAudio.play("lost"))
+	_day.money_earned.connect(func(_price: float, _tip: float, _satisfaction: float, _at: Vector2) -> void: GameAudio.play("coin"))
+	_day.request_done.connect(func() -> void: GameAudio.play("good"))
+	_day.closed.connect(func() -> void: GameAudio.play("close"))
 	_world.show_day(_day)
 	_rings.day = _day
 	_page.hide()
@@ -325,6 +377,8 @@ func _open_day() -> void:
 	_money_panel.show()
 	_show_day_signs(true)
 	_apply_speed()
+	GameAudio.play("open")
+	GameAudio.music("day")
 
 
 func _close_day() -> void:
@@ -339,6 +393,12 @@ func _close_day() -> void:
 		_unlock = "move"
 	if _state.is_complete and not was_complete:
 		_unlock = "final"
+	_last_money = _state.money
+	GameAudio.loops({})
+	# Subir de nivel se celebra con su propia música; un día normal, con una melodía corta y alegre.
+	GameAudio.music("final" if _unlock == "final" else "level_up" if is_level_up else "")
+	if not is_level_up and _unlock != "final":
+		GameAudio.play("day_end")
 	_save()
 	_update_labels()
 	var title := _skin.text("level_up", {"level": _state.level}) if is_level_up else _page_title()
@@ -472,15 +532,16 @@ func _apply_colors() -> void:
 	theme = GameTheme.screen(_skin)
 	_money_label.add_theme_color_override("font_color", _skin.color("accent"))
 	_clock.skin = _skin
-	_money_panel.add_theme_stylebox_override("panel", GameTheme.box(_skin.color("panel"), 16))
-	_closing_label.add_theme_stylebox_override("normal", GameTheme.box(_skin.color("panel"), 10))
-	_build.add_theme_stylebox_override("panel", GameTheme.box(_skin.color("panel"), 20))
+	_money_panel.add_theme_stylebox_override("panel", GameTheme.plank(_skin, 2, Vector2(40, 16)))
+	_closing_label.add_theme_stylebox_override("normal", GameTheme.plank(_skin, 1, Vector2(36, 10)))
+	_build.add_theme_stylebox_override("panel", GameTheme.plank(_skin, 1, Vector2(48, 20)))
 	for paper: PanelContainer in [_page, _staff, _notice]:
 		paper.theme = GameTheme.paper(_skin)
 		paper.add_theme_stylebox_override("panel", GameTheme.paper_box(_skin, 38))
 
 
 func _exit_tree() -> void:
+	GameAudio.loops({})
 	Engine.time_scale = 1.0
 	if _day != null:
 		_day.clear()

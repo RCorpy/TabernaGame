@@ -5,7 +5,8 @@ extends RefCounted
 ## No dibuja nada. La pantalla lee estas variables y escucha las señales.
 
 signal product_made(product: String)
-signal customer_served(customer: Customer)
+## by_player dice si lo ha servido el jugador o un empleado.
+signal customer_served(customer: Customer, by_player: bool)
 signal customer_lost(customer: Customer)
 ## Un cliente ha pagado. satisfaction va de 0 a 1.
 signal money_earned(price: float, tip: float, satisfaction: float, position: Vector2)
@@ -170,15 +171,19 @@ func _init(new_building: Building, rng: RandomNumberGenerator, start_reputation:
 		workers.append(_new_worker(employee))
 
 
-## Con la despensa abierta se guarda lo de ayer, y llenar cuesta menos: ya se ha andado para traerlo.
+## Empieza con lo que quedó ayer. Con la despensa abierta, llenar cuesta menos: ya se ha andado para traerlo.
 func _new_stock(station: PlacedItem) -> Stock:
 	var data: Dictionary = rules.kind(station.kind)["batch"]
 	var servings := int(building.level_data(station)["servings"])
-	if pantry == null:
-		return Stock.new(data, servings)
-	var stock := Stock.new(data, servings, station.servings_left)
-	stock.seconds = data.get("supplied_seconds", stock.seconds)
+	var stock := Stock.new(data, servings, -1 if _is_renewed(station) else station.servings_left)
+	if pantry != null:
+		stock.seconds = data.get("supplied_seconds", stock.seconds)
 	return stock
+
+
+## Mientras la despensa es gratis, los que amanecen llenos se cambian por la noche.
+func _is_renewed(station: PlacedItem) -> bool:
+	return pantry == null and rules.kind(station.kind)["batch"].get("starts_full", false)
 
 
 ## El jugador va a un punto del suelo. False si no se puede.
@@ -616,7 +621,7 @@ func _serve(person: Worker) -> void:
 				_free_counter(customer)
 			else:
 				_start_consuming(customer)
-			customer_served.emit(customer)
+			customer_served.emit(customer, person == player)
 			if person == player:
 				_practice(customer.product)
 			# Lo que le sobraba también se entrega, pero no cuenta como tarea.
@@ -931,8 +936,7 @@ func close_early() -> void:
 func _finish() -> void:
 	if request_left > 0:
 		reputation = maxf(reputation - rules.requests_fail, 0.0)
-	if pantry != null:
-		_keep_stocks()
+	_keep_stocks()
 	is_finished = true
 	finished.emit()
 
@@ -942,6 +946,8 @@ func _keep_stocks() -> void:
 	for person in workers + [player]:
 		put_back(person)
 	for station in stocks:
+		if _is_renewed(station):
+			continue
 		station.servings_left = stocks[station].left
 		if stocks[station].is_supplied:
 			pantry.give_back(station.kind)

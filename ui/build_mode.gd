@@ -143,6 +143,7 @@ func end_drag() -> void:
 	if not _moving:
 		return
 	_moving = false
+	GameAudio.play("place")
 	_check_place()
 
 

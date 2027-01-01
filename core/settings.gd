@@ -1,7 +1,8 @@
 class_name Settings
-## Lo que elige el jugador y vale para todas sus partidas. El idioma y la velocidad.
+## Lo que elige el jugador y vale para todas sus partidas. El idioma, la velocidad y los volúmenes.
 
 const PATH := "user://settings.json"
+const DEFAULT_VOLUME := 0.8
 
 
 ## El idioma elegido. Si aún no se ha elegido ninguno, el del móvil.
@@ -21,6 +22,16 @@ static func speed() -> float:
 
 static func set_speed(value: float) -> void:
 	_save("speed", value)
+
+
+## De 0 a 1. id es "Music" o "Effects".
+static func volume(id: String) -> float:
+	var saved: Variant = SaveFile.read(PATH).get("volume_" + id)
+	return clampf(saved, 0.0, 1.0) if saved is float else DEFAULT_VOLUME
+
+
+static func set_volume(id: String, value: float) -> void:
+	_save("volume_" + id, value)
 
 
 static func _save(id: String, value: Variant) -> void:

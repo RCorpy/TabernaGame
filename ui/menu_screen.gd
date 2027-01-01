@@ -25,8 +25,10 @@ func _ready() -> void:
 	_skin = GameSkin.current(Settings.language())
 	_slots = SaveSlots.new(SaveSlots.base_path(_skin))
 	theme = GameTheme.screen(_skin)
+	GameAudio.setup(_skin, get_tree())
+	GameAudio.music("menu")
 	_sign.add_theme_stylebox_override("panel", PlanksBox.new(_skin.color("board"), 2, 0.0, Vector2(40, 14)))
-	_slot_panel.add_theme_stylebox_override("panel", GameTheme.box(Color(_skin.color("panel"), 0.85), 8))
+	_slot_panel.add_theme_stylebox_override("panel", GameTheme.plank(_skin, 1, Vector2(36, 8)))
 	_stage.setup(_skin)
 	add_child(_photos)
 	_photos.setup(_skin, _rules)
@@ -66,7 +68,7 @@ func _play() -> void:
 func _notification(what: int) -> void:
 	if what != NOTIFICATION_WM_GO_BACK_REQUEST:
 		return
-	for panel: PaperMenu in [_settings, _slots_panel]:
+	for panel: SignMenu in [_settings, _slots_panel]:
 		if panel.visible:
 			panel.close()
 			return

@@ -184,7 +184,8 @@
 		"pause_go": "Seguir",
 		"settings": "Ajustes",
 		"back": "Volver",
-		"language": "Idioma",
+		"music": "Música",
+		"effects": "Efectos",
 		"speed": "×{speed}",
 		"summary_page": "Fin del día {day} · Nivel {level}",
 		"play": "Jugar",
@@ -2290,6 +2291,39 @@
 				"turn": 0
 			}
 		]
+	},
+	"sounds": {
+		"button": {"files": ["button.wav"], "volume": -8, "pitch": 1.05},
+		"paper": {"files": ["paper_1.wav", "paper_2.wav"], "volume": -6, "pitch": 1.08},
+		"place": {"files": ["place.wav"], "volume": -4, "pitch": 1.05},
+		"no": {"files": ["no.wav"], "volume": -8},
+		"buy": {"files": ["coins_1.wav", "coins_2.wav"], "volume": -4, "pitch": 1.05},
+		"open": {"files": ["door_open_1.wav", "door_open_2.wav"], "volume": -3},
+		"close": {"files": ["door_close_1.wav", "door_close_2.wav"], "volume": -3},
+		"serve_job_2": {"files": ["mug_1.wav", "mug_2.wav"], "volume": -2, "pitch": 1.06},
+		"serve_job_3": {"files": ["bowl_1.wav", "bowl_2.wav"], "volume": -2, "pitch": 1.06},
+		"coin": {"files": ["coin_1.wav", "coin_2.wav", "coin_3.wav"], "volume": -10, "gap": 0.6, "pitch": 1.1},
+		"lost": {"files": ["sigh_1.wav", "sigh_2.wav"], "volume": -5, "pitch": 1.12},
+		"guest": {"files": ["guest.wav"], "volume": -3},
+		"good": {"files": ["good.wav"], "volume": -3},
+		"bad": {"files": ["bad.wav"], "volume": -3},
+		"day_end": {"files": ["day_end.wav"], "volume": 1},
+		"step": {"files": ["step_1.wav", "step_2.wav", "step_3.wav", "step_4.wav"], "volume": -17, "pitch": 1.1},
+		"clean": {"files": ["broom.wav"], "volume": -16, "loop": true},
+		"work_station_1": {"files": ["pour.wav"], "volume": -12, "loop": true},
+		"work_station_2": {"files": ["cook.wav"], "volume": -8, "loop": true},
+		"work_station_3": {"files": ["pour.wav"], "volume": -12, "loop": true},
+		"work_station_4": {"files": ["cook.wav"], "volume": -8, "loop": true},
+		"work_station_5": {"files": ["pour.wav"], "volume": -12, "loop": true},
+		"work_station_6": {"files": ["oven.wav"], "volume": -8, "loop": true},
+		"crowd": {"files": ["crowd.ogg"], "volume": -4, "loop": true}
+	},
+	"music": {
+		"menu": ["music_menu.res"],
+		"board": ["music_board.res"],
+		"day": ["music_day_1.res", "music_day_2.res"],
+		"level_up": ["music_level_up.res"],
+		"final": ["music_final.mp3"]
 	},
 	"decor": [
 		{

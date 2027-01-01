@@ -159,6 +159,8 @@ Propuestas, sin decidir:
 - **Menú inicial:** tras la pantalla del estudio. La portada es una escena 3D animada: el tabernero corre con una bandeja llena de
   jarras y los clientes le reclaman. Botones: Jugar (sigue la última partida), Partidas y Ajustes.
   Jugar es un cartel de posada que cuelga del título con dos cadenas y se balancea.
+- **Estilo:** la pausa, Ajustes y Partidas son tablas de madera que caen colgadas de dos cadenas, con un dibujo en cada una. Los idiomas llevan su bandera.
+  Todos los botones y los cuadros del oro, «¡Última ronda!» y Reformas son también de madera; los que venden, despiden o borran, de madera roja. Las hojas siguen siendo de papel.
 - **Partidas:** tres huecos. Tocar uno es jugarlo. La X lo borra, y pide un segundo toque.
 - **Volver al menú:** desde Ajustes, en el tablón, y desde la pausa. A mitad del día se pierde lo de hoy, y pide un segundo toque.
 - **Durante la jornada:** el oro arriba a la izquierda; velocidad y pausa arriba a la derecha. Ni la fama, ni el día, ni el nivel: salen en la hoja del día.
@@ -313,9 +315,9 @@ Suben la calidad de lo que se prepara. Solo caben en la zona de empleados, y se 
 ## Raciones
 
 - Los puestos se llenan y se gastan. Una barra encima enseña lo que queda; en rojo, si es poco. Siempre continua, sin divisiones.
-- **Caldero:** 12 segundos para guisar 5 raciones (7 y 9 al mejorarlo). Después solo hay que llenar el plato. Empieza el día vacío.
+- **Caldero:** 12 segundos para guisar 5 raciones (7 y 9 al mejorarlo). Después solo hay que llenar el plato. El primer día está vacío; luego guarda lo que sobró ayer, también antes de tener despensa.
 - **Hidromiel:** 10 botellas (14 y 18). Cambiar el barril son 5 segundos.
-- **Barril:** 12 cervezas (16 y 20 al mejorarlo). Cambiarlo son 4 segundos, sin coste. Empieza el día lleno.
+- **Barril:** 12 cervezas (16 y 20 al mejorarlo). Cambiarlo son 4 segundos, sin coste. Antes de tener despensa empieza cada día lleno; después, con lo que quedó.
 - Si se deja a medias, se sigue luego por donde iba, y puede seguir otro. Mientras tanto se ve vacío.
 - Al llenarlos, el círculo es blanco y enseña el caldero o el barril; al servir, es dorado y enseña el plato o la jarra.
 - El trabajo de cocina guisa y también lleva los platos. No hace falta separarlos: quien esté parado ayuda.
@@ -357,9 +359,13 @@ Propuesta, por confirmar:
 2. **Tablón:** hecho, con empleados y pregonero. Ver «Hoja del día y tablón».
 3. **Encargos:** hechos, ver «Encargos».
 
-## Ideas aceptadas, sin definir (no programar aún)
+## Sonido
 
-- **Sonido:** al final, cuando esté todo lo demás. No es jugabilidad. El volumen irá en Ajustes y en la pausa, junto al idioma.
+- **Música:** una para el menú, otra para el tablón y dos que se turnan en la jornada. Subir de nivel y el banquete final tienen la suya.
+- **Efectos:** botones, papeles, comprar, colocar, abrir y cerrar la puerta, servir, cobrar, clientes que se van, clientes especiales, y fin del día: alegre aunque no se suba, porque toca comprar mejoras.
+- **Con el local lleno:** servir solo suena cuando lo hace el jugador, y las monedas, como mucho, cada 0,6 segundos. Nada de metal ni cristal: cansa.
+- **De fondo:** el murmullo crece con la gente. El caldero, el horno, los barriles y la escoba suenan mientras alguien los usa. En pausa se callan; la música sigue.
+- **Volumen:** música y efectos por separado, en Ajustes y en la pausa. Vale para todas las partidas.
 
 ## Despensa
 

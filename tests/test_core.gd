@@ -9,7 +9,7 @@ func _initialize() -> void:
 		_test_rules, _test_skins_are_complete, _test_same_rules_other_skin, _test_skin_per_export, _test_save,
 		_test_room, _test_building, _test_shopping, _test_kitchen, _test_queue, _test_opinion, _test_crowd, _test_stock, _test_decoration,
 		_test_levels, _test_employees, _test_orders, _test_world_without_models,
-		_test_manager, _test_room_behind_seats, _test_counter, _test_cleaning, _test_help, _test_chosen_customer, _test_last_day, _test_two_stations, _test_close_early, _test_language, _test_menu, _test_unlocks, _test_offers, _test_second_drink, _test_deliveries, _test_improvers, _test_quality_price, _test_big_team, _test_guests, _test_meat, _test_move, _test_final, _test_forbidden, _test_pantry, _test_pantry_day, _test_gift, _test_bigger_kitchen, _test_staff_idle, _test_sell, _test_speed_skill, _test_waiting_spot, _test_no_seat, _test_skill_quality, _test_slots, _test_missing_product, _test_request, _test_many_goods, _test_publicity, _test_jobs, _test_day,
+		_test_manager, _test_room_behind_seats, _test_counter, _test_cleaning, _test_help, _test_chosen_customer, _test_last_day, _test_two_stations, _test_close_early, _test_language, _test_sounds, _test_menu, _test_unlocks, _test_offers, _test_second_drink, _test_deliveries, _test_improvers, _test_quality_price, _test_big_team, _test_guests, _test_meat, _test_move, _test_final, _test_forbidden, _test_pantry, _test_pantry_day, _test_kept_stew, _test_gift, _test_bigger_kitchen, _test_staff_idle, _test_sell, _test_speed_skill, _test_waiting_spot, _test_no_seat, _test_skill_quality, _test_slots, _test_missing_product, _test_request, _test_many_goods, _test_publicity, _test_jobs, _test_day,
 	]
 	# Con «-- 0 4» hace solo la primera de cuatro partes, para lanzar las cuatro a la vez.
 	var args := OS.get_cmdline_user_args()
@@ -662,6 +662,25 @@ func _test_menu() -> void:
 	_check(GameSkin.from_folder("res://tests/skins/other").menu_parts().is_empty(), "sin portada no falla")
 
 
+## No falta ningún archivo de sonido, y una skin sin sonidos no falla.
+func _test_sounds() -> void:
+	var skin := GameSkin.from_folder("res://skins/tavern")
+	var data := JsonFile.read("res://skins/tavern/skin.json")
+	for id: String in data["sounds"]:
+		for file: String in data["sounds"][id]["files"]:
+			_check(ResourceLoader.exists("res://skins/tavern/sounds/" + file), "existe el sonido %s" % file)
+		_check(skin.sound(id) != null, "suena %s" % id)
+	for station in GameRules.from_file().stations:
+		_check(data["sounds"].has("work_" + str(station["id"])), "suena %s al usarlo" % station["id"])
+	for job in GameRules.from_file().jobs:
+		if job["task"] == "serve":
+			_check(data["sounds"].has("serve_" + str(job["id"])), "suena servir con %s" % job["id"])
+	for id: String in data["music"]:
+		_check(skin.music(id).size() == data["music"][id].size(), "no falta música en %s" % id)
+	var other := GameSkin.from_folder("res://tests/skins/other")
+	_check(other.sound("coin") == null and other.music("day").is_empty(), "sin sonidos no falla")
+
+
 ## Cambiar de idioma a mitad cambia los textos, y se puede volver.
 func _test_language() -> void:
 	var skin := GameSkin.from_folder("res://skins/tavern", "en")
@@ -1051,6 +1070,23 @@ func _test_gift() -> void:
 	_check(not state.is_ruined(), "antes de la despensa no hace falta")
 
 
+## Sin despensa, lo guisado también queda para mañana, y el barril amanece lleno.
+func _test_kept_stew() -> void:
+	var building := _with_kitchen()
+	var keg := building.station_of("product_1")
+	var pot := building.station_of("product_2")
+	var day := Day.new(building, RandomNumberGenerator.new(), 1.0, 4)
+	_check(day.stocks[pot].left == 0, "el primer día el caldero está vacío")
+	day.stocks[pot].left = 3
+	day.stocks[keg].left = 2
+	day._finish()
+	day.clear()
+	day = Day.new(building, RandomNumberGenerator.new(), 1.0, 4)
+	_check(day.stocks[pot].left == 3, "el caldero guarda lo de ayer")
+	_check(day.stocks[keg].left == day.stocks[keg].most, "el barril amanece lleno")
+	day.clear()
+
+
 ## En la jornada se gasta una unidad al llenar un puesto. Sin nada, se van; lo que sobra queda para mañana.
 func _test_pantry_day() -> void:
 	var building := _with_kitchen()
@@ -1421,7 +1457,7 @@ func _test_second_drink() -> void:
 	var team: Array[Employee] = [_employee("job_2", 6), _employee("job_2", 6), _employee("job_3", 6)]
 	var day := Day.new(state.building, rng, 0.7, 6, team)
 	var served := {}
-	day.customer_served.connect(func(c: Customer) -> void: served[c.product] = served.get(c.product, 0) + 1)
+	day.customer_served.connect(func(c: Customer, _by_player: bool) -> void: served[c.product] = served.get(c.product, 0) + 1)
 	while not day.is_finished:
 		day.step(0.02)
 	_check(served.size() == 3 and served["product_3"] > 3, "los empleados sirven de todo: %s" % served)

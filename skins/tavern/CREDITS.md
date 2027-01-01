@@ -8,4 +8,19 @@ Licencia CC0 1.0: uso comercial permitido, sin obligación de citar.
 - [KayKit Adventurers 2.0, Free](https://kaylousberg.itch.io/kaykit-adventurers): personajes, jarras, libro y espada.
 - [KayKit Character Animations 1.1](https://kaylousberg.itch.io/kaykit-character-animations): animaciones.
 
+## Sonido
+
+Todo lo de `sounds/` es CC0 1.0. Los efectos están recortados e igualados de volumen.
+
+- Música, de RandomMind: [The Old Tower Inn](https://opengameart.org/content/medieval-the-old-tower-inn) (`music_menu`), [Minstrel Dance](https://opengameart.org/content/medieval-minstrel-dance) (`music_day_1`), [King's Feast](https://opengameart.org/content/medieval-kings-feast) (`music_day_2`), [The Bard's Tale](https://opengameart.org/content/medieval-the-bards-tale) (`music_board`) y [Victory Theme](https://opengameart.org/content/medieval-victory-theme) (`music_final` y su comienzo, `music_level_up`).
+- [50 RPG sound effects](https://opengameart.org/content/50-rpg-sound-effects), de Kenney (www.kenney.nl): `paper`, `door`, `coin_1`, `coins_1` y `step`.
+- [Interface Sounds](https://opengameart.org/content/interface-sounds), de Kenney: `no`.
+- [85 Short music jingles](https://opengameart.org/content/85-short-music-jingles), de Kenney: `day_end` (melodía propia con una de sus notas), `good`, `bad` y `guest`.
+- [Fantasy Accessory SFX Library](https://opengameart.org/node/48440), de Vehicle: `button`, `mug`, `bowl`, `place`, `coin_2`, `coin_3` y `coins_2`.
+- [Teapot sounds](https://opengameart.org/node/157988), de liltechdude: `pour`.
+- [Boiling water loops](https://opengameart.org/content/boiling-water-loops), de TinyWorlds: `cook` y `oven`.
+- BigSoundBank, de Joseph Sardin: [escoba](https://bigsoundbank.com/broom-s0024.html) (`broom`), suspiros [1404](https://bigsoundbank.com/sigh-by-the-nose-s1404.html) y [1405](https://bigsoundbank.com/sound-1405-sigh-by-the-mouth.html) (`sigh`) y [restaurante](https://bigsoundbank.com/small-restaurant-conversations-s3542.html) (`crowd`).
+
+## Modelos propios
+
 `floor_diamonds` es propio: un suelo de rombos con la textura de KayKit Restaurant Bits.

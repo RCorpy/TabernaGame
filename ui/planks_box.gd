@@ -5,6 +5,9 @@ extends StyleBox
 const GAP := 4.0
 const UNEVEN := 9.0
 const NAIL := 5.0
+## Una tabla suelta más corta que esto, o con el dibujo pegado al borde, es un botón pequeño: más recta y sin clavos, que taparían el dibujo.
+const SHORT := 240.0
+const SHORT_UNEVEN := 2.0
 
 var color: Color
 var planks: int
@@ -26,12 +29,16 @@ func _draw(item: RID, rect: Rect2) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = planks * 100 + int(rect.size.x)
 	var height := rect.size.y / planks
-	RenderingServer.canvas_item_add_rect(item, Rect2(rect.position + Vector2(UNEVEN + 4, 8), rect.size - Vector2(UNEVEN * 2, 0)), Color(0, 0, 0, 0.4))
-	RenderingServer.canvas_item_add_rect(item, rect.grow_individual(-UNEVEN, -3, -UNEVEN, -3), color.darkened(0.6))
+	var is_short := planks == 1 and (rect.size.x < SHORT or get_content_margin(SIDE_LEFT) < UNEVEN + 14.0 + NAIL)
+	var uneven := SHORT_UNEVEN if is_short else UNEVEN
+	RenderingServer.canvas_item_add_rect(item, Rect2(rect.position + Vector2(uneven + 4, 5 if is_short else 8), rect.size - Vector2(uneven * 2 + 4, 0)), Color(0, 0, 0, 0.4))
+	RenderingServer.canvas_item_add_rect(item, rect.grow_individual(-uneven, -3, -uneven, -3), color.darkened(0.6))
 	for i in planks:
-		var left := rect.position.x + rng.randf_range(0.0, UNEVEN)
-		var right := rect.end.x - rng.randf_range(0.0, UNEVEN)
+		var left := rect.position.x + rng.randf_range(0.0, uneven)
+		var right := rect.end.x - rng.randf_range(0.0, uneven)
 		_plank(item, Rect2(left, rect.position.y + i * height, right - left, height - GAP), color.darkened(rng.randf_range(0.0, 0.16)), rng)
+	if is_short:
+		return
 	for x: float in [rect.position.x + UNEVEN + 14.0, rect.end.x - UNEVEN - 14.0 - batten]:
 		if batten > 0.0:
 			var post := Rect2(x, rect.position.y - 4.0, batten, rect.size.y + 6.0)
