@@ -1,6 +1,7 @@
 extends Control
 ## Pantalla de juego: une la jornada, el local en 3D y los marcadores.
 
+const MENU_SCENE := "res://ui/menu_screen.tscn"
 const FLOAT_TIME := 0.9
 ## Las velocidades de la jornada. Cada toque pasa a la siguiente.
 const SPEEDS: Array[float] = [1.0, 1.5, 2.0]
@@ -23,10 +24,10 @@ var _pause: PausePanel
 @onready var _touch: TouchArea = %TouchArea
 @onready var _rings: Rings = %Rings
 @onready var _money_label: Label = %Money
-@onready var _day_label: Label = %Day
+@onready var _closing_label: Label = %Closing
 @onready var _money_panel: PanelContainer = %MoneyPanel
-@onready var _day_panel: PanelContainer = %DayPanel
-@onready var _clock: ProgressBar = %Clock
+@onready var _day_panel: VBoxContainer = %DayPanel
+@onready var _clock: DayClock = %Clock
 @onready var _page: DayPage = %Panel
 @onready var _board: BoardPanel = %BoardPanel
 @onready var _notice: NoticePanel = %NoticePanel
@@ -82,6 +83,7 @@ func _ready() -> void:
 	_pause = PausePanel.new(_skin, Settings.language())
 	add_child(_pause)
 	_pause.door_chosen.connect(func() -> void: _day.close_early())
+	_pause.left.connect(_go_to_menu)
 	_pause.language_chosen.connect(_change_language)
 	_speed_button.hide()
 	_speed_button.pressed.connect(_change_speed)
@@ -94,11 +96,10 @@ func _ready() -> void:
 	_board.team_chosen.connect(_open_staff.bind(null))
 	_board.build_chosen.connect(func() -> void:
 		_board.hide()
-		_show_corners(true)
 		_build.open())
 	_board.page_chosen.connect(func() -> void:
 		_board.hide()
-		_show_page(_skin.text("summary_title", {"day": roundi(_state.last_day["day"])}), _level_text(false)))
+		_show_page(_page_title(), _level_text(false)))
 	_board.publicity_chosen.connect(func() -> void:
 		_board.hide()
 		_notice.open_publicity())
@@ -111,15 +112,6 @@ func _ready() -> void:
 	_board.move_chosen.connect(func() -> void:
 		_board.hide()
 		_notice.open_move())
-	_board.slots_chosen.connect(func() -> void:
-		_board.hide()
-		_notice.open_slots(_slots))
-	_notice.slot_chosen.connect(func(slot: int) -> void:
-		_slots.choose(slot)
-		get_tree().reload_current_scene())
-	_notice.restart_chosen.connect(func() -> void:
-		SaveFile.delete(_slots.path())
-		get_tree().reload_current_scene())
 	_notice.moved.connect(func() -> void:
 		_save()
 		get_tree().reload_current_scene())
@@ -146,6 +138,10 @@ func _show_start() -> void:
 
 func _is_playing() -> bool:
 	return _day != null and not _day.is_finished
+
+
+func _go_to_menu() -> void:
+	get_tree().change_scene_to_file(MENU_SCENE)
 
 
 func _change_speed() -> void:
@@ -185,7 +181,6 @@ func _open_board() -> void:
 		return
 	_page.hide()
 	_money_panel.show()
-	_day_panel.hide()
 	_board.open()
 
 
@@ -214,8 +209,12 @@ func _open_staff(candidate: Employee) -> void:
 	_staff.open(candidate)
 
 
+## «Fin del día 7 · Nivel 3».
+func _page_title() -> String:
+	return _skin.text("summary_page", {"day": roundi(_state.last_day["day"]), "level": _state.level})
+
+
 func _show_page(title: String, note: String) -> void:
-	_day_panel.hide()
 	_page.show_day(title, _state.last_day, note, _skin.text("to_board" if _unlock.is_empty() else "to_unlock"))
 
 
@@ -248,10 +247,11 @@ func _show_unlock() -> void:
 	_page.show_text(_skin.text("unlock_%s_title" % id), _skin.text("unlock_" + id), _skin.text("to_board"), picture)
 
 
-## El panel de empleados es ancho y necesita el sitio de los marcadores.
-func _show_corners(is_shown: bool) -> void:
-	_money_panel.visible = is_shown
+## Lo que solo está a la vista durante la jornada.
+func _show_day_signs(is_shown: bool) -> void:
 	_day_panel.visible = is_shown
+	_speed_button.visible = is_shown
+	_pause_button.visible = is_shown
 
 
 func _process(delta: float) -> void:
@@ -277,9 +277,9 @@ func _save() -> void:
 	SaveFile.write(_slots.path(), _state.to_data())
 
 
-## Cada skin tiene sus partidas. Esta es la primera; las otras salen de su nombre.
+## La primera partida; las otras salen de su nombre.
 func _save_path() -> String:
-	return "user://saves/%s.json" % _skin.path.get_file()
+	return SaveSlots.base_path(_skin)
 
 
 func _on_tapped(at: Vector2) -> void:
@@ -322,16 +322,14 @@ func _open_day() -> void:
 	_rings.day = _day
 	_page.hide()
 	_board.hide()
-	_show_corners(true)
-	_pause_button.show()
-	_speed_button.show()
+	_money_panel.show()
+	_show_day_signs(true)
 	_apply_speed()
 
 
 func _close_day() -> void:
 	Engine.time_scale = 1.0
-	_speed_button.hide()
-	_pause_button.hide()
+	_show_day_signs(false)
 	_guest_note.hide()
 	var could_move := _state.can_move
 	var was_complete := _state.is_complete
@@ -343,7 +341,7 @@ func _close_day() -> void:
 		_unlock = "final"
 	_save()
 	_update_labels()
-	var title := _skin.text("level_up" if is_level_up else "summary_title", {"day": roundi(_state.last_day["day"]), "level": _state.level})
+	var title := _skin.text("level_up", {"level": _state.level}) if is_level_up else _page_title()
 	_show_page(title, _problem_text() + _request_text() + _crowd_text() + _cut_text() + _level_text(is_level_up))
 	# Para quitar de la vista lo que solo está durante la jornada.
 	_world.update(0.0)
@@ -435,16 +433,10 @@ func _update_labels() -> void:
 	var amount := roundi(_state.money + (_day.earned if playing else 0.0))
 	_money_label.text = _skin.text("hud_money", {"amount": amount, "money": _money_text(amount)})
 	var closing := playing and not _day.is_open
-	_day_label.text = _skin.text("closing") if closing else _skin.text("day", {
-		"day": _state.day_number,
-		"level": _state.level,
-		"reputation": _percent(_day.reputation if playing else _state.reputation),
-	})
-	_clock.value = _day.remaining() if playing else 1.0
-
-
-func _percent(value: float) -> int:
-	return roundi(value * 100.0)
+	_closing_label.text = _skin.text("closing")
+	_closing_label.visible = closing
+	_clock.progress = 1.0 - _day.remaining() if playing else 0.0
+	_clock.is_night = closing
 
 
 func _money_text(amount: float) -> String:
@@ -478,8 +470,9 @@ func _float_text(text: String, color: Color, at: Vector2) -> void:
 func _apply_colors() -> void:
 	theme = GameTheme.screen(_skin)
 	_money_label.add_theme_color_override("font_color", _skin.color("accent"))
-	for corner: PanelContainer in [_money_panel, _day_panel]:
-		corner.add_theme_stylebox_override("panel", GameTheme.box(_skin.color("panel"), 16))
+	_clock.skin = _skin
+	_money_panel.add_theme_stylebox_override("panel", GameTheme.box(_skin.color("panel"), 16))
+	_closing_label.add_theme_stylebox_override("normal", GameTheme.box(_skin.color("panel"), 10))
 	_build.add_theme_stylebox_override("panel", GameTheme.box(_skin.color("panel"), 20))
 	for paper: PanelContainer in [_page, _staff, _notice]:
 		paper.theme = GameTheme.paper(_skin)
@@ -498,10 +491,16 @@ func _notification(what: int) -> void:
 		_open_pause()
 	if what != NOTIFICATION_WM_GO_BACK_REQUEST:
 		return
-	# El botón «atrás» de Android.
+	# El botón «atrás» de Android: un paso atrás, hasta el menú.
 	if _pause.visible:
 		_pause.close()
 	elif _is_playing():
 		_open_pause()
+	elif _build.visible:
+		_build.go_back()
+	elif _staff.visible or _notice.visible:
+		_staff.hide()
+		_notice.hide()
+		_open_board()
 	else:
-		get_tree().quit()
+		_go_to_menu()

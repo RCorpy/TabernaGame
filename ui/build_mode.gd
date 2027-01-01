@@ -81,7 +81,7 @@ func setup(skin: GameSkin, world: WorldView, state: GameState) -> void:
 	_turn_button.icon = ICON_TURN
 	_turn_button.pressed.connect(_turn)
 	_sell_button.pressed.connect(_sell)
-	_done_button.pressed.connect(_go_back)
+	_done_button.pressed.connect(go_back)
 	_buy_button.pressed.connect(_buy)
 	_make_shop()
 
@@ -551,7 +551,7 @@ func _clear_tags() -> void:
 
 
 ## De lo elegido a su sección, de la sección a la lista y de ahí, fuera.
-func _go_back() -> void:
+func go_back() -> void:
 	if _expanding:
 		_stop_expanding()
 	elif _selected != null or not _area.is_empty():

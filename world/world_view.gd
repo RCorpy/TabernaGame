@@ -74,7 +74,7 @@ var _stains: Dictionary[Stain, Node3D] = {}
 func setup(skin: GameSkin, building: Building) -> void:
 	_building = building
 	_skin = skin
-	_add_light()
+	ModelBuilder.add_light(self, skin)
 	rebuild()
 	_looking_at = _room.center()
 	_add_camera()
@@ -562,24 +562,6 @@ func _ring_mesh(color := "accent") -> MeshInstance3D:
 	mark.material_override = material
 	mark.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return mark
-
-
-func _add_light() -> void:
-	var sun := DirectionalLight3D.new()
-	sun.rotation_degrees = Vector3(-55, 20, 0)
-	sun.light_energy = 0.75
-	sun.shadow_enabled = true
-	sun.directional_shadow_max_distance = 60.0
-	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
-	add_child(sun)
-	var environment := WorldEnvironment.new()
-	environment.environment = Environment.new()
-	environment.environment.background_mode = Environment.BG_COLOR
-	environment.environment.background_color = _skin.color("background")
-	environment.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	environment.environment.ambient_light_color = Color("fff0dc")
-	environment.environment.ambient_light_energy = 0.45
-	add_child(environment)
 
 
 ## Se aleja lo justo para que quepa el alto del local, sea cual sea la pantalla.

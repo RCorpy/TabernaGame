@@ -18,6 +18,11 @@ func _init(base: String) -> void:
 		current = clampi(int(saved), 1, COUNT)
 
 
+## Cada skin tiene sus partidas.
+static func base_path(skin: GameSkin) -> String:
+	return "user://saves/%s.json" % skin.path.get_file()
+
+
 func path(slot: int = current) -> String:
 	return _base if slot == 1 else "%s_%d.json" % [_base.get_basename(), slot]
 

@@ -21,16 +21,21 @@ const DEFAULT_COLORS: Dictionary[String, Color] = {
 	"stain": Color("6b5236"),
 	"board": Color("806040"),
 	"paper": Color("f0f0f0"),
+	"sky_day": Color("7ec3ee"),
+	"sky_evening": Color("f08a4b"),
+	"sky_night": Color("232a55"),
+	"sun": Color("ffdf6b"),
+	"moon": Color("f4f0d8"),
 }
 const DEFAULT_TEXTS: Dictionary[String, String] = {
 	"money": "{amount}",
 	"hud_money": "{money}",
 	"price": "{amount}",
-	"day": "{level} | {reputation} | {day}",
 	"closing": "!",
 	"start_info": "",
 	"start": ">",
 	"summary_title": "{day}",
+	"summary_page": "{day} | {level}",
 	"day_earned": "+",
 	"day_tips": "++",
 	"day_wages": "-",
@@ -53,6 +58,9 @@ const DEFAULT_TEXTS: Dictionary[String, String] = {
 	"speed": "x{speed}",
 	"pause_go": ">",
 	"settings": "=",
+	"play": ">",
+	"to_menu": "<<",
+	"to_menu_sure": "<<!",
 	"back": "<",
 	"language": "",
 	"unlock_area_5_title": "!",
@@ -133,12 +141,10 @@ const DEFAULT_TEXTS: Dictionary[String, String] = {
 	"hint_quality": "",
 	"hint_ambience": "",
 	"publicity_seats": "{count}",
+	"slot_delete_sure": "X?",
 	"slots": "=",
 	"slot": "{slot}: {level} · {day}",
 	"slot_empty": "{slot}: -",
-	"slot_current": "{slot}",
-	"slot_restart": "X {slot}",
-	"slot_restart_sure": "X?",
 	"request_done": "{name}: +{money}",
 	"request_missed": "{name}: {made}/{count}",
 	"level_reputation": "{next}: {reputation}",
@@ -261,6 +267,15 @@ func decor() -> Array[Dictionary]:
 ## Personajes y animaciones. Ver world/character_view.gd.
 func characters() -> Dictionary:
 	return _section(_data, "characters")
+
+
+## La portada del menú inicial. Ver world/menu_stage.gd.
+func menu() -> Dictionary:
+	return _section(_data, "menu")
+
+
+func menu_parts() -> Array[Dictionary]:
+	return _parts(menu().get("pieces", []))
 
 
 ## El personaje y el nombre propio de un empleado, según su número.

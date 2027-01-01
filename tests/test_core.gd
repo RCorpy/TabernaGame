@@ -9,7 +9,7 @@ func _initialize() -> void:
 		_test_rules, _test_skins_are_complete, _test_same_rules_other_skin, _test_skin_per_export, _test_save,
 		_test_room, _test_building, _test_shopping, _test_kitchen, _test_queue, _test_opinion, _test_crowd, _test_stock, _test_decoration,
 		_test_levels, _test_employees, _test_orders, _test_world_without_models,
-		_test_counter, _test_cleaning, _test_help, _test_chosen_customer, _test_last_day, _test_two_stations, _test_close_early, _test_language, _test_unlocks, _test_offers, _test_second_drink, _test_deliveries, _test_improvers, _test_quality_price, _test_big_team, _test_guests, _test_meat, _test_move, _test_final, _test_forbidden, _test_pantry, _test_pantry_day, _test_gift, _test_bigger_kitchen, _test_staff_idle, _test_sell, _test_speed_skill, _test_waiting_spot, _test_no_seat, _test_skill_quality, _test_slots, _test_missing_product, _test_request, _test_many_goods, _test_publicity, _test_jobs, _test_day,
+		_test_counter, _test_cleaning, _test_help, _test_chosen_customer, _test_last_day, _test_two_stations, _test_close_early, _test_language, _test_menu, _test_unlocks, _test_offers, _test_second_drink, _test_deliveries, _test_improvers, _test_quality_price, _test_big_team, _test_guests, _test_meat, _test_move, _test_final, _test_forbidden, _test_pantry, _test_pantry_day, _test_gift, _test_bigger_kitchen, _test_staff_idle, _test_sell, _test_speed_skill, _test_waiting_spot, _test_no_seat, _test_skill_quality, _test_slots, _test_missing_product, _test_request, _test_many_goods, _test_publicity, _test_jobs, _test_day,
 	]
 	# Con «-- 0 4» hace solo la primera de cuatro partes, para lanzar las cuatro a la vez.
 	var args := OS.get_cmdline_user_args()
@@ -593,6 +593,17 @@ func _test_close_early() -> void:
 	state.end_day(0.0, 1.0, 1.0)
 	state.end_day(0.0, 0.0, 1.0, false, true)
 	_check(state.streak == 0, "cortar no salva la cuenta si falta fama")
+
+
+## La portada del menú: están todas sus piezas y personajes, y la skin a medias también vale.
+func _test_menu() -> void:
+	var skin := GameSkin.from_folder("res://skins/tavern")
+	var menu := skin.menu()
+	_check(skin.menu_parts().size() == menu["pieces"].size(), "no falta ninguna pieza")
+	for person: Dictionary in menu["people"] + [menu["runner"]]:
+		_check(skin.scene(person["file"]) != null, "existe %s" % person["file"])
+	_check(menu["runner"]["stops"].size() > 1, "el tabernero tiene a dónde ir")
+	_check(GameSkin.from_folder("res://tests/skins/other").menu_parts().is_empty(), "sin portada no falla")
 
 
 ## Cambiar de idioma a mitad cambia los textos, y se puede volver.

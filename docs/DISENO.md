@@ -115,8 +115,8 @@ Propuestas, sin decidir:
 
 - Dura lo que se tarde en atender a los clientes del día. Cuántos vienen depende del nivel y de la fama, hasta un 30 % más o menos.
 - Cuántos se esperan es un dato oculto, para no llenar la pantalla. Solo se enseña en el tablón, junto a la publicidad.
-- La barra baja según van llegando.
-- **Pausa:** un botón abajo a la derecha para el juego. Dentro se sigue, se cierra la puerta o se cambia el idioma. También se abre
+- El sol avanza según van llegando. Ver «Menú inicial y marcadores».
+- **Pausa:** un botón arriba a la derecha para el juego. Dentro se sigue, se cierra la puerta, se cambia el idioma o se sale al menú. También se abre
   sola al volver de otra app, y con el botón «atrás» de Android, que antes cerraba el juego en mitad del día.
 - **Velocidad:** un botón junto a la pausa: ×1, ×1.5 y ×2. Acelera todo por igual, así que no cambia lo que se gana ni la fama, pero deja
   menos tiempo para pensar. Se recuerda para las siguientes jornadas.
@@ -151,6 +151,19 @@ Propuestas, sin decidir:
 - **Sueldo:** 2,5 de oro al día por cada punto de habilidad, sumándolas todas. Si no llega el oro, no se queda a deber.
 - Los números están en `jobs` y `staff`, en `rules.json`. Lo que hace cada trabajo, en `core/job.gd`.
 
+## Menú inicial y marcadores
+
+- **Menú inicial:** tras la pantalla del estudio. La portada es una escena 3D animada: el tabernero corre con una bandeja llena de
+  jarras y los clientes le reclaman. Botones: Jugar (sigue la última partida), Partidas y Ajustes.
+  Jugar es un cartel de posada que cuelga del título con dos cadenas y se balancea.
+- **Partidas:** tres huecos. Tocar uno es jugarlo. La X lo borra, y pide un segundo toque.
+- **Volver al menú:** desde Ajustes, en el tablón, y desde la pausa. A mitad del día se pierde lo de hoy, y pide un segundo toque.
+- **Durante la jornada:** el oro arriba a la izquierda; velocidad y pausa arriba a la derecha. Ni la fama, ni el día, ni el nivel: salen en la hoja del día.
+- **El reloj,** abajo a la derecha, es un disco de madera que gira, con el sol en una mitad y la luna en la otra. Una flecha fija señala el momento:
+  del amanecer al anochecer y, con la puerta cerrada, la luna.
+  Abajo a la izquierda taparía la puerta.
+- El botón «atrás» de Android da un paso atrás, hasta el menú. Solo ahí cierra el juego.
+
 ## Hoja del día y tablón
 
 - Al acabar el día, una hoja con las cuentas y las notas se va escribiendo sola. Al tocarla sale entera. Se guarda.
@@ -163,8 +176,6 @@ Propuestas, sin decidir:
     y se paga una vez al día. Llegan más seguidos: con empleados compensa; sin ellos, no se da abasto y baja la fama.
   - **Empleados:** repartir trabajos, mejorar y despedir.
   - **Ajustes:** un cartel arriba, con el idioma. El volumen irá ahí también. Sin elegir ninguno, se usa el del móvil.
-  - **Partidas:** un cartel junto a «Abrir taberna». Hay tres huecos, para empezar otra sin perder la de ahora.
-    Empezar de cero borra la que se juega, y pide un segundo toque.
   - **Encargos:** desde el nivel 5, a veces. Ver «Encargos».
 - Los números del pregonero están en `publicity`, en `rules.json`.
 

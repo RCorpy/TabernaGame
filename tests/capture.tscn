@@ -1,4 +1,4 @@
-[gd_scene load_steps=14 format=3]
+[gd_scene load_steps=15 format=3]
 
 [ext_resource type="Script" path="res://tests/auto_play.gd" id="1"]
 [ext_resource type="Script" path="res://world/world_view.gd" id="2"]
@@ -12,6 +12,7 @@
 [ext_resource type="Script" path="res://ui/board_panel.gd" id="10"]
 [ext_resource type="Script" path="res://ui/day_page.gd" id="11"]
 [ext_resource type="Script" path="res://ui/notice_panel.gd" id="12"]
+[ext_resource type="Script" path="res://ui/day_clock.gd" id="13"]
 
 [node name="Main" type="Control"]
 layout_mode = 3
@@ -74,33 +75,29 @@ unique_name_in_owner = true
 layout_mode = 2
 theme_override_font_sizes/font_size = 36
 
-[node name="DayPanel" type="PanelContainer" parent="Margin"]
+[node name="DayPanel" type="VBoxContainer" parent="Margin"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(260, 0)
+visible = false
 layout_mode = 2
 size_flags_horizontal = 8
-size_flags_vertical = 0
-mouse_filter = 2
-
-[node name="Lines" type="VBoxContainer" parent="Margin/DayPanel"]
-layout_mode = 2
+size_flags_vertical = 8
 mouse_filter = 2
 theme_override_constants/separation = 8
 
-[node name="Day" type="Label" parent="Margin/DayPanel/Lines"]
+[node name="Closing" type="Label" parent="Margin/DayPanel"]
 unique_name_in_owner = true
+visible = false
 layout_mode = 2
-theme_override_font_sizes/font_size = 26
+theme_override_font_sizes/font_size = 22
 horizontal_alignment = 1
 
-[node name="Clock" type="ProgressBar" parent="Margin/DayPanel/Lines"]
+[node name="Clock" type="Control" parent="Margin/DayPanel"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 14)
+custom_minimum_size = Vector2(176, 176)
 layout_mode = 2
+size_flags_horizontal = 8
 mouse_filter = 2
-max_value = 1.0
-step = 0.0
-show_percentage = false
+script = ExtResource("13")
 
 [node name="BuildMode" type="PanelContainer" parent="Margin"]
 unique_name_in_owner = true
@@ -177,7 +174,7 @@ icon_alignment = 1
 [node name="DayButtons" type="HBoxContainer" parent="Margin"]
 layout_mode = 2
 size_flags_horizontal = 8
-size_flags_vertical = 8
+size_flags_vertical = 0
 mouse_filter = 2
 theme_override_constants/separation = 16
 
@@ -214,13 +211,6 @@ alignment = 2
 [node name="BoardSettings" type="Button" parent="Margin/BoardPanel/Top"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(200, 88)
-theme_type_variation = &"SignButton"
-layout_mode = 2
-theme_override_font_sizes/font_size = 26
-
-[node name="BoardSlots" type="Button" parent="Margin/BoardPanel/Top"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(210, 88)
 theme_type_variation = &"SignButton"
 layout_mode = 2
 theme_override_font_sizes/font_size = 26

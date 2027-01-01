@@ -2,7 +2,7 @@ extends Control
 ## Pantalla del estudio, al abrir el juego. Es la misma en todos los juegos: "INSERT COIN"
 ## parpadea, la ranura rechaza la moneda y queda "INSERT NOTHING". Un toque la salta.
 
-const GAME_SCENE := "res://ui/main.tscn"
+const MENU_SCENE := "res://ui/menu_screen.tscn"
 const BLINK_TIME := 0.22
 const STRIKE_TIME := 0.18
 ## La moneda cae hasta la boca, rebota y se va por la derecha.
@@ -50,7 +50,7 @@ func _gui_input(event: InputEvent) -> void:
 	if click and click.pressed and click.button_index == MOUSE_BUTTON_LEFT:
 		accept_event()
 		_tween.kill()
-		_open_game()
+		_open_menu()
 
 
 func _play() -> void:
@@ -77,7 +77,7 @@ func _play() -> void:
 		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	_tween.tween_interval(HOLD_TIME)
 	_tween.tween_property(_content, "modulate:a", 0.0, FADE_TIME)
-	_tween.tween_callback(_open_game)
+	_tween.tween_callback(_open_menu)
 
 
 ## "step" va de 0 (en la boca) a 1 (fuera de la pantalla).
@@ -94,5 +94,5 @@ func _laugh() -> void:
 	_happy_face.scale = Vector2.ONE * 1.15
 
 
-func _open_game() -> void:
-	get_tree().change_scene_to_file(GAME_SCENE)
+func _open_menu() -> void:
+	get_tree().change_scene_to_file(MENU_SCENE)

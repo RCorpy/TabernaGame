@@ -1,13 +1,10 @@
 class_name NoticePanel
 extends PanelContainer
-## Un papel del tablón visto de cerca, con algo que aceptar: el pregonero, la despensa, un encargo, la mudanza o las partidas.
+## Un papel del tablón visto de cerca, con algo que aceptar: el pregonero, la despensa, un encargo, o la mudanza.
 
 signal finished
 ## Se ha pagado o aceptado algo: hay que guardar.
 signal changed
-signal slot_chosen(slot: int)
-## Borrar la partida de ahora y empezarla otra vez.
-signal restart_chosen
 ## Se ha mudado: el local es otro.
 signal moved
 
@@ -167,29 +164,6 @@ func open_move(is_sure := false) -> void:
 			moved.emit())
 	if is_sure:
 		button.modulate = _skin.color("danger")
-
-
-## Los huecos de partida. Empezar de nuevo pide un segundo toque, porque borra.
-func open_slots(slots: SaveSlots, is_sure := false) -> void:
-	_start(_skin.text("slots"))
-	for slot in range(1, SaveSlots.COUNT + 1):
-		var saved := GameState.new(_state.rules)
-		var data := slots.read(slot)
-		saved.restore(data)
-		var is_current := slot == slots.current
-		var text := _skin.text("slot_empty" if data.is_empty() and not is_current else "slot", {
-			"slot": slot, "level": saved.level, "day": saved.day_number,
-		})
-		var button := _add_button(text, slot_chosen.emit.bind(slot))
-		button.disabled = is_current
-	_add_label(_skin.text("slot_current", {"slot": slots.current}))
-	var restart := _add_button(_skin.text("slot_restart_sure" if is_sure else "slot_restart", {"slot": slots.current}), func() -> void:
-		if is_sure:
-			restart_chosen.emit()
-		else:
-			open_slots(slots, true))
-	if is_sure:
-		restart.modulate = _skin.color("danger")
 
 
 func _start(title: String, picture: Texture2D = null) -> void:

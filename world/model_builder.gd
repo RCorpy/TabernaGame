@@ -56,6 +56,25 @@ static func build_parts(parts: Array[Dictionary]) -> Node3D:
 	return root
 
 
+## El sol y el fondo de una escena.
+static func add_light(root: Node3D, skin: GameSkin) -> void:
+	var sun := DirectionalLight3D.new()
+	sun.rotation_degrees = Vector3(-55, 20, 0)
+	sun.light_energy = 0.75
+	sun.shadow_enabled = true
+	sun.directional_shadow_max_distance = 60.0
+	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
+	root.add_child(sun)
+	var environment := WorldEnvironment.new()
+	environment.environment = Environment.new()
+	environment.environment.background_mode = Environment.BG_COLOR
+	environment.environment.background_color = skin.color("background")
+	environment.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	environment.environment.ambient_light_color = Color("fff0dc")
+	environment.environment.ambient_light_energy = 0.45
+	root.add_child(environment)
+
+
 ## Punto del motor (visto desde arriba) -> punto en 3D.
 static func to_3d(point: Vector2, height: float = 0.0) -> Vector3:
 	return Vector3(point.x, height, point.y)

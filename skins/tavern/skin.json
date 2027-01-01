@@ -20,7 +20,6 @@
 	},
 	"texts": {
 		"money": "{amount} de oro",
-		"day": "Nivel {level} · Día {day}\nFama {reputation}",
 		"closing": "¡Últimos clientes!",
 		"start_info": "Toca el barril para preparar cerveza.\nToca a un cliente para servirle.\nSi el barril se acaba, tócalo para cambiarlo.\n\nCon clientes contentos hay propinas y más fama.",
 		"start": "Abrir taberna",
@@ -100,9 +99,6 @@
 		"slots": "Partidas",
 		"slot": "Partida {slot}: nivel {level}, día {day}",
 		"slot_empty": "Partida {slot}: vacía",
-		"slot_current": "Estás en la partida {slot}.",
-		"slot_restart": "Empezar de cero la partida {slot}",
-		"slot_restart_sure": "¿Borrarla? Toca otra vez",
 		"sell_price": "+{amount}",
 		"build_sell_sure": "{name}: ¿vender? Toca otra vez.",
 		"build_undo": "Muévelo, o toca el suelo para dejarlo como estaba.",
@@ -183,7 +179,12 @@
 		"settings": "Ajustes",
 		"back": "Volver",
 		"language": "Idioma",
-		"speed": "×{speed}"
+		"speed": "×{speed}",
+		"summary_page": "Fin del día {day} · Nivel {level}",
+		"play": "Jugar",
+		"to_menu": "Salir al menú",
+		"to_menu_sure": "¿Salir? Se pierde lo de hoy",
+		"slot_delete_sure": "¿Borrar la partida {slot}?"
 	},
 	"names": {
 		"product_1": "Jarra de cerveza",
@@ -2165,6 +2166,108 @@
 				"supply": "supply_6",
 				"from": 8
 			}
+		],
+		"menu_tray": [
+			{
+				"file": "plate.gltf",
+				"position": [
+					0,
+					-0.1,
+					0
+				],
+				"scale": 1.5,
+				"turn": 0
+			},
+			{
+				"file": "mug_full.gltf",
+				"position": [
+					-0.3,
+					0.02,
+					-0.2
+				],
+				"scale": 1.0,
+				"turn": 0
+			},
+			{
+				"file": "mug_full.gltf",
+				"position": [
+					0.1,
+					0.02,
+					-0.25
+				],
+				"scale": 1.0,
+				"turn": 0
+			},
+			{
+				"file": "mug_full.gltf",
+				"position": [
+					0.4,
+					0.02,
+					0
+				],
+				"scale": 1.0,
+				"turn": 0
+			},
+			{
+				"file": "mug_full.gltf",
+				"position": [
+					0.1,
+					0.02,
+					0.25
+				],
+				"scale": 1.0,
+				"turn": 0
+			},
+			{
+				"file": "mug_full.gltf",
+				"position": [
+					-0.3,
+					0.02,
+					0.2
+				],
+				"scale": 1.0,
+				"turn": 0
+			},
+			{
+				"file": "mug_full.gltf",
+				"position": [
+					-0.12,
+					0.42,
+					0.1
+				],
+				"scale": 1.0,
+				"turn": 0
+			},
+			{
+				"file": "mug_full.gltf",
+				"position": [
+					0.2,
+					0.42,
+					0.05
+				],
+				"scale": 1.0,
+				"turn": 0
+			},
+			{
+				"file": "mug_full.gltf",
+				"position": [
+					0.02,
+					0.42,
+					-0.15
+				],
+				"scale": 1.0,
+				"turn": 0
+			},
+			{
+				"file": "mug_full.gltf",
+				"position": [
+					0.03,
+					0.82,
+					0
+				],
+				"scale": 1.0,
+				"turn": 0
+			}
 		]
 	},
 	"decor": [
@@ -2218,7 +2321,9 @@
 			"customer_walk": "Walking_A",
 			"sit": "Sit_Chair_Idle",
 			"work": "Working_A",
-			"carry": "Holding_A"
+			"carry": "Holding_A",
+			"wave": "Waving",
+			"cheer": "Cheering"
 		},
 		"arm_bones": [
 			"upperarm.l",
@@ -2282,6 +2387,472 @@
 				"file": "Ranger.glb",
 				"tint": "#e0904066"
 			}
+		}
+	},
+	"menu": {
+		"camera": {
+			"position": [
+				1.6,
+				3.5,
+				11.6
+			],
+			"look_at": [
+				1.6,
+				1.25,
+				0
+			]
+		},
+		"pieces": [
+			{
+				"file": "floor_wood_large_dark.gltf",
+				"position": [
+					-12,
+					0,
+					-2
+				],
+				"scale": 1,
+				"turn": 0
+			},
+			{
+				"file": "floor_wood_large_dark.gltf",
+				"position": [
+					-12,
+					0,
+					2
+				],
+				"scale": 1,
+				"turn": 0
+			},
+			{
+				"file": "floor_wood_large_dark.gltf",
+				"position": [
+					-12,
+					0,
+					6
+				],
+				"scale": 1,
+				"turn": 0
+			},
+			{
+				"file": "wall.gltf",
+				"position": [
+					-12,
+					0,
+					-4.2
+				],
+				"scale": 1,
+				"turn": 0
+			},
+			{
+				"file": "floor_wood_large_dark.gltf",
+				"position": [
+					-8,
+					0,
+					-2
+				],
+				"scale": 1,
+				"turn": 0
+			},
+			{
+				"file": "floor_wood_large_dark.gltf",
+				"position": [
+					-8,
+					0,
+					2
+				],
+				"scale": 1,
+				"turn": 0
+			},
+			{
+				"file": "floor_wood_large_dark.gltf",
+				"position": [
+					-8,
+					0,
+					6
+				],
+				"scale": 1,
+				"turn": 0
+			},
+			{
+				"file": "wall.gltf",
+				"position": [
+					-8,
+					0,
+					-4.2
+				],
+				"scale": 1,
+				"turn": 0
+			},
+			{
+				"file": "floor_wood_large_dark.gltf",
+				"position": [
+					-4,
+					0,
+					-2
+				],
+				"scale": 1,
+				"turn": 0
+			},
+			{
+				"file": "floor_wood_large_dark.gltf",
+				"position": [
+					-4,
+					0,
+					2
+				],
+				"scale": 1,
+				"turn": 0
+			},
+			{
+				"file": "floor_wood_large_dark.gltf",
+				"position": [
+					-4,
+					0,
+					6
+				],
+				"scale": 1,
+				"turn": 0
+			},
+			{
+				"file": "wall.gltf",
+				"position": [
+					-4,
+					0,
+					-4.2
+				],
+				"scale": 1,
+				"turn": 0
+			},
+			{
+				"file": "floor_wood_large_dark.gltf",
+				"position": [
+					0,
+					0,
+					-2
+				],
+				"scale": 1,
+				"turn": 0
+			},
+			{
+				"file": "floor_wood_large_dark.gltf",
+				"position": [
+					0,
+					0,
+					2
+				],
+				"scale": 1,
+				"turn": 0
+			},
+			{
+				"file": "floor_wood_large_dark.gltf",
+				"position": [
+					0,
+					0,
+					6
+				],
+				"scale": 1,
+				"turn": 0
+			},
+			{
+				"file": "wall.gltf",
+				"position": [
+					0,
+					0,
+					-4.2
+				],
+				"scale": 1,
+				"turn": 0
+			},
+			{
+				"file": "floor_wood_large_dark.gltf",
+				"position": [
+					4,
+					0,
+					-2
+				],
+				"scale": 1,
+				"turn": 0
+			},
+			{
+				"file": "floor_wood_large_dark.gltf",
+				"position": [
+					4,
+					0,
+					2
+				],
+				"scale": 1,
+				"turn": 0
+			},
+			{
+				"file": "floor_wood_large_dark.gltf",
+				"position": [
+					4,
+					0,
+					6
+				],
+				"scale": 1,
+				"turn": 0
+			},
+			{
+				"file": "wall.gltf",
+				"position": [
+					4,
+					0,
+					-4.2
+				],
+				"scale": 1,
+				"turn": 0
+			},
+			{
+				"file": "floor_wood_large_dark.gltf",
+				"position": [
+					8,
+					0,
+					-2
+				],
+				"scale": 1,
+				"turn": 0
+			},
+			{
+				"file": "floor_wood_large_dark.gltf",
+				"position": [
+					8,
+					0,
+					2
+				],
+				"scale": 1,
+				"turn": 0
+			},
+			{
+				"file": "floor_wood_large_dark.gltf",
+				"position": [
+					8,
+					0,
+					6
+				],
+				"scale": 1,
+				"turn": 0
+			},
+			{
+				"file": "wall.gltf",
+				"position": [
+					8,
+					0,
+					-4.2
+				],
+				"scale": 1,
+				"turn": 0
+			},
+			{
+				"file": "floor_wood_large_dark.gltf",
+				"position": [
+					12,
+					0,
+					-2
+				],
+				"scale": 1,
+				"turn": 0
+			},
+			{
+				"file": "floor_wood_large_dark.gltf",
+				"position": [
+					12,
+					0,
+					2
+				],
+				"scale": 1,
+				"turn": 0
+			},
+			{
+				"file": "floor_wood_large_dark.gltf",
+				"position": [
+					12,
+					0,
+					6
+				],
+				"scale": 1,
+				"turn": 0
+			},
+			{
+				"file": "wall.gltf",
+				"position": [
+					12,
+					0,
+					-4.2
+				],
+				"scale": 1,
+				"turn": 0
+			},
+			{
+				"file": "banner_patternA_red.gltf",
+				"position": [
+					8.0,
+					0.5,
+					-3.6
+				],
+				"scale": 1,
+				"turn": 0
+			},
+			{
+				"file": "table_long.gltf",
+				"position": [
+					0.7,
+					0,
+					-2.5
+				],
+				"scale": 1,
+				"turn": 0
+			},
+			{
+				"file": "keg.gltf",
+				"position": [
+					-0.1,
+					1,
+					-2.6
+				],
+				"scale": 0.65,
+				"turn": 0
+			},
+			{
+				"file": "keg.gltf",
+				"position": [
+					1.5,
+					1,
+					-2.6
+				],
+				"scale": 0.65,
+				"turn": 0
+			},
+			{
+				"file": "barrel_small_stack.gltf",
+				"position": [
+					-3.2,
+					0,
+					-2.6
+				],
+				"scale": 1,
+				"turn": 0
+			},
+			{
+				"file": "table_medium.gltf",
+				"position": [
+					6.0,
+					0,
+					-2.0
+				],
+				"scale": 1,
+				"turn": 0
+			},
+			{
+				"file": "mug_empty.gltf",
+				"position": [
+					5.5,
+					1,
+					-1.8
+				],
+				"scale": 1,
+				"turn": 0
+			},
+			{
+				"file": "food_stew.gltf",
+				"position": [
+					6.4,
+					1,
+					-2.0
+				],
+				"scale": 1,
+				"turn": 0
+			},
+			{
+				"file": "mug_full.gltf",
+				"position": [
+					3.2,
+					2.75,
+					-2.4
+				],
+				"scale": 1.5,
+				"turn": 0
+			},
+			{
+				"file": "mug_full.gltf",
+				"position": [
+					4.6,
+					2.75,
+					-1.6
+				],
+				"scale": 1.5,
+				"turn": 0
+			},
+			{
+				"file": "mug_full.gltf",
+				"position": [
+					6.3,
+					2.9,
+					0
+				],
+				"scale": 1.5,
+				"turn": 0
+			}
+		],
+		"people": [
+			{
+				"file": "Knight.glb",
+				"position": [
+					4.6,
+					0,
+					-1.6
+				],
+				"turn": -5,
+				"animation": "wave"
+			},
+			{
+				"file": "Mage.glb",
+				"position": [
+					6.3,
+					0,
+					0
+				],
+				"turn": -35,
+				"animation": "cheer"
+			},
+			{
+				"file": "Rogue_Hooded.glb",
+				"position": [
+					3.2,
+					0,
+					-2.4
+				],
+				"turn": 5,
+				"animation": "wave"
+			}
+		],
+		"runner": {
+			"file": "Barbarian.glb",
+			"speed": 3.0,
+			"stops": [
+				{
+					"position": [
+						1.1,
+						0,
+						-0.6
+					],
+					"turn": 180,
+					"wait": 0.5,
+					"hold": [
+						"menu_tray"
+					]
+				},
+				{
+					"position": [
+						4.3,
+						0,
+						3.4
+					],
+					"turn": 60,
+					"wait": 0.4,
+					"hold": []
+				}
+			]
 		}
 	}
 }

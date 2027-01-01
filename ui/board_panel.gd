@@ -9,7 +9,6 @@ signal publicity_chosen
 signal team_chosen
 signal request_chosen
 signal open_chosen
-signal slots_chosen
 signal settings_chosen
 signal pantry_chosen
 signal move_chosen
@@ -37,7 +36,6 @@ var _photos: Photos
 @onready var _surface: Panel = %BoardSurface
 @onready var _open_button: Button = %BoardOpen
 @onready var _settings_button: Button = %BoardSettings
-@onready var _slots_button: Button = %BoardSlots
 
 
 func setup(skin: GameSkin, state: GameState, photos: Photos) -> void:
@@ -47,14 +45,12 @@ func setup(skin: GameSkin, state: GameState, photos: Photos) -> void:
 	_surface.add_theme_stylebox_override("panel", PlanksBox.new(skin.color("board"), PLANKS, BATTEN))
 	_open_button.icon = photos.thing(skin.sign_model())
 	_settings_button.pressed.connect(func() -> void: settings_chosen.emit())
-	_slots_button.pressed.connect(func() -> void: slots_chosen.emit())
 	_open_button.pressed.connect(func() -> void: open_chosen.emit())
 
 
 func open() -> void:
 	_open_button.text = _skin.text("start")
 	_settings_button.text = _skin.text("settings")
-	_slots_button.text = _skin.text("slots")
 	for paper in _surface.get_children():
 		_surface.remove_child(paper)
 		paper.queue_free()

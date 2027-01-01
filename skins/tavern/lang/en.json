@@ -2,7 +2,6 @@
 	"name": "Tavern",
 	"texts": {
 		"money": "{amount} gold",
-		"day": "Level {level} · Day {day}\nFame {reputation}",
 		"closing": "Last customers!",
 		"start_info": "Tap the barrel to pour beer.\nTap a customer to serve them.\nIf the barrel runs out, tap it to replace it.\n\nHappy customers leave tips and bring more fame.",
 		"start": "Open the tavern",
@@ -82,9 +81,6 @@
 		"slots": "Saved games",
 		"slot": "Game {slot}: level {level}, day {day}",
 		"slot_empty": "Game {slot}: empty",
-		"slot_current": "You are playing game {slot}.",
-		"slot_restart": "Start game {slot} over",
-		"slot_restart_sure": "Delete it? Tap again",
 		"sell_price": "+{amount}",
 		"build_sell_sure": "{name}: sell it? Tap again.",
 		"build_undo": "Move it, or tap the floor to put it back.",
@@ -165,7 +161,12 @@
 		"settings": "Settings",
 		"back": "Back",
 		"language": "Language",
-		"speed": "×{speed}"
+		"speed": "×{speed}",
+		"summary_page": "End of day {day} · Level {level}",
+		"play": "Play",
+		"to_menu": "Exit to menu",
+		"to_menu_sure": "Exit? Today will be lost",
+		"slot_delete_sure": "Delete game {slot}?"
 	},
 	"names": {
 		"product_1": "Mug of beer",
