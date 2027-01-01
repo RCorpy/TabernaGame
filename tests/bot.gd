@@ -32,7 +32,10 @@ func think() -> void:
 		return
 	# Sin nadie que espere, el encargo.
 	if day.request_left > 0:
-		var product: String = day.request["product"]
+		var left := day.goods_left.keys().filter(func(id: String) -> bool: return day.goods_left[id] > 0 and day.can_make(id))
+		if left.is_empty():
+			return
+		var product: String = left[0]
 		if player.carrying.has(product):
 			day.send_to_item(day.crate)
 			return

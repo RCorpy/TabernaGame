@@ -40,8 +40,7 @@
 		"change": "{before} → {after}",
 		"to_board": "Ir al tablón",
 		"to_unlock": "Ver la novedad",
-		"close_door": "Cerrar puerta",
-		"finish_day": "Terminar ya",
+		"close_door": "Cerrar la puerta",
 		"unlock_area_5_title": "Comida caliente",
 		"unlock_area_5": "Los clientes ya piden comida, y se van si no hay.\nCompra la cocina: está en el tablón, en Reformas.\nToca el caldero para guisar. Luego llena un plato y llévalo a la mesa.",
 		"unlock_staff_title": "Empleados",
@@ -128,7 +127,7 @@
 		"pantry": "Despensa",
 		"pantry_used": "Ayer: {count}",
 		"pantry_restock": "Reponer lo de ayer: {cost}",
-		"pantry_info": "Cada unidad llena una vez su barril o caldero.",
+		"pantry_info": "Cada unidad llena una vez su puesto.",
 		"sold_out": "¡No queda!",
 		"build_storage": "La despensa crece: caben {count} más de cada cosa.",
 		"gift_title": "Sin dinero, pero con suerte",
@@ -165,7 +164,26 @@
 		"move_sure": "¿Seguro? Toca otra vez para mudarte",
 		"move_waiting": "La carta sigue en el tablón: decide si te mudas.",
 		"move_done_title": "El cruce del río",
-		"move_done": "Un solar enorme y casi vacío. Vendrá poca gente, pero ya pide de todo y paga mejor.\nTienes {money}: repártelo bien.\nSin empleados no hay sueldos: siempre puedes servir tú."
+		"move_done": "Un solar enorme y casi vacío. Vendrá poca gente, pero ya pide de todo y paga mejor.\nTienes {money}: repártelo bien.\nSin empleados no hay sueldos: siempre puedes servir tú.",
+		"unlock_station_5_title": "Vino",
+		"unlock_station_5": "Por la calzada pasa gente fina, y pide vino. Si no hay, se va.\nCompra el botellero: está en Reformas, en Cocina y barra. Va detrás de la barra.\nEs lo que más caro se vende, y lo que más cuesta reponer.",
+		"unlock_station_6_title": "Pan recién hecho",
+		"unlock_station_6": "El olor a pan llena mesas, y quien no lo encuentra se va.\nCompra el horno: está en Reformas, en Cocina y barra. Va en la cocina.\nTarda mucho en cocer, pero salen muchos panes de una vez.",
+		"final_progress": "Para el Pedido Real: {streak} de {days} días seguidos acabando con {reputation} de fama.",
+		"final_ready": "¡El Pedido Real está en el tablón! Acéptalo cuando tengas la despensa llena.",
+		"final_letter": "«Su Majestad cenará en el cruce con toda su corte.\nTodo debe estar en la caja al cerrar.\nEl honor de servirle ya es buena paga.»",
+		"final_rule": "Acaba también el día con {reputation} de fama. Si falta algo, pierdes {fame} de fama y vuelta a empezar.",
+		"final_complete": "Eres la taberna del rey.",
+		"final_done_title": "La taberna del rey",
+		"final_done": "El rey ha cenado de tu cocina y no habla de otra cosa.\nEmpezaste con un barril y dos mesas, y hoy te conoce todo el reino.\n¡Enhorabuena! Puedes seguir jugando todo lo que quieras.",
+		"close_door_info": "No entrará nadie más y se atiende a los de dentro.\nHoy ya no podrás subir de nivel.",
+		"day_cut": "Has cerrado antes de tiempo: hoy no cuenta para subir de nivel.",
+		"pause": "Pausa",
+		"pause_go": "Seguir",
+		"settings": "Ajustes",
+		"back": "Volver",
+		"language": "Idioma",
+		"speed": "×{speed}"
 	},
 	"names": {
 		"product_1": "Jarra de cerveza",
@@ -205,7 +223,18 @@
 		"guest_5": "Granjero",
 		"product_4": "Guiso de carne",
 		"station_4": "Caldero de guiso",
-		"supply_4": "Carne"
+		"supply_4": "Carne",
+		"product_5": "Botella de vino",
+		"product_6": "Pan",
+		"station_5": "Botellero de vino",
+		"station_6": "Horno de pan",
+		"supply_5": "Vino",
+		"supply_6": "Harina",
+		"storage_3": "Despensa de vino",
+		"storage_4": "Despensa de harina",
+		"request_5": "Cata de mercaderes",
+		"request_6": "Romería",
+		"request_7": "Pedido Real"
 	},
 	"models": {
 		"floor": [
@@ -1499,6 +1528,642 @@
 					0
 				],
 				"scale": 1
+			}
+		],
+		"product_5": [
+			{
+				"file": "bottle_A_labeled_green.gltf",
+				"position": [
+					0,
+					0,
+					0
+				],
+				"scale": 1.2
+			}
+		],
+		"product_6": [
+			{
+				"file": "plate.gltf",
+				"position": [
+					0,
+					0,
+					0
+				],
+				"scale": 0.8
+			},
+			{
+				"file": "food_ingredient_bun_top.gltf",
+				"position": [
+					0,
+					0.06,
+					0
+				],
+				"scale": 1
+			}
+		],
+		"station_5": [
+			{
+				"file": "box_small.gltf",
+				"position": [
+					0,
+					0,
+					0
+				],
+				"scale": 0.95
+			},
+			{
+				"file": "bottle_A_labeled_green.gltf",
+				"position": [
+					-0.24,
+					0.95,
+					-0.24
+				],
+				"scale": 1
+			},
+			{
+				"file": "bottle_A_labeled_green.gltf",
+				"position": [
+					0.24,
+					0.95,
+					-0.24
+				],
+				"scale": 1
+			},
+			{
+				"file": "bottle_A_labeled_green.gltf",
+				"position": [
+					-0.24,
+					0.95,
+					0.24
+				],
+				"scale": 1
+			},
+			{
+				"file": "bottle_A_labeled_green.gltf",
+				"position": [
+					0.24,
+					0.95,
+					0.24
+				],
+				"scale": 1
+			}
+		],
+		"station_5_empty": [
+			{
+				"file": "box_small.gltf",
+				"position": [
+					0,
+					0,
+					0
+				],
+				"scale": 0.95
+			}
+		],
+		"station_6_empty": [
+			{
+				"file": "wall_archedwindow_open.gltf",
+				"position": [
+					0,
+					0,
+					0.7
+				],
+				"scale": 0.45
+			},
+			{
+				"file": "wall.gltf",
+				"position": [
+					0,
+					0,
+					-0.75
+				],
+				"scale": 0.45
+			},
+			{
+				"file": "wall.gltf",
+				"position": [
+					-0.72,
+					0,
+					0
+				],
+				"scale": 0.4,
+				"turn": 90
+			},
+			{
+				"file": "wall.gltf",
+				"position": [
+					0.72,
+					0,
+					0
+				],
+				"scale": 0.4,
+				"turn": 90
+			},
+			{
+				"file": "floor_tile_large.gltf",
+				"position": [
+					0,
+					1.72,
+					0
+				],
+				"scale": 0.45
+			},
+			{
+				"file": "pillar.gltf",
+				"position": [
+					-0.5,
+					1.7,
+					-0.5
+				],
+				"scale": 0.25
+			},
+			{
+				"file": "torch_lit.gltf",
+				"position": [
+					-0.3,
+					0.1,
+					0.35
+				],
+				"scale": 0.8
+			},
+			{
+				"file": "torch_lit.gltf",
+				"position": [
+					0.3,
+					0.1,
+					0.35
+				],
+				"scale": 0.8,
+				"turn": 40
+			}
+		],
+		"station_6": [
+			{
+				"file": "wall_archedwindow_open.gltf",
+				"position": [
+					0,
+					0,
+					0.7
+				],
+				"scale": 0.45
+			},
+			{
+				"file": "wall.gltf",
+				"position": [
+					0,
+					0,
+					-0.75
+				],
+				"scale": 0.45
+			},
+			{
+				"file": "wall.gltf",
+				"position": [
+					-0.72,
+					0,
+					0
+				],
+				"scale": 0.4,
+				"turn": 90
+			},
+			{
+				"file": "wall.gltf",
+				"position": [
+					0.72,
+					0,
+					0
+				],
+				"scale": 0.4,
+				"turn": 90
+			},
+			{
+				"file": "floor_tile_large.gltf",
+				"position": [
+					0,
+					1.72,
+					0
+				],
+				"scale": 0.45
+			},
+			{
+				"file": "pillar.gltf",
+				"position": [
+					-0.5,
+					1.7,
+					-0.5
+				],
+				"scale": 0.25
+			},
+			{
+				"file": "torch_lit.gltf",
+				"position": [
+					-0.3,
+					0.1,
+					0.35
+				],
+				"scale": 0.8
+			},
+			{
+				"file": "torch_lit.gltf",
+				"position": [
+					0.3,
+					0.1,
+					0.35
+				],
+				"scale": 0.8,
+				"turn": 40
+			},
+			{
+				"file": "food_ingredient_bun_top.gltf",
+				"position": [
+					0.1,
+					1.78,
+					0.35
+				],
+				"scale": 0.8
+			},
+			{
+				"file": "food_ingredient_bun_top.gltf",
+				"position": [
+					0.6,
+					1.78,
+					0.35
+				],
+				"scale": 0.8
+			},
+			{
+				"file": "food_ingredient_bun_top.gltf",
+				"position": [
+					0.35,
+					1.78,
+					-0.15
+				],
+				"scale": 0.8
+			}
+		],
+		"supply_5": [
+			{
+				"file": "box_small.gltf",
+				"position": [
+					0,
+					0,
+					0
+				],
+				"scale": 0.8
+			},
+			{
+				"file": "bottle_A_labeled_green.gltf",
+				"position": [
+					0,
+					0.8,
+					0
+				],
+				"scale": 1
+			}
+		],
+		"supply_6": [
+			{
+				"file": "jar_A_large.gltf",
+				"position": [
+					0,
+					0,
+					0
+				],
+				"scale": 1.3
+			}
+		],
+		"final": [
+			{
+				"file": "chest_gold.gltf",
+				"position": [
+					0,
+					0,
+					0
+				],
+				"scale": 1
+			}
+		],
+		"storage_3": [
+			{
+				"file": "box_small.gltf",
+				"position": [
+					-0.72,
+					0,
+					0.22
+				],
+				"scale": 0.42
+			},
+			{
+				"file": "bottle_A_labeled_green.gltf",
+				"position": [
+					-0.72,
+					0.42,
+					0.22
+				],
+				"scale": 0.8,
+				"supply": "supply_5",
+				"from": 1
+			},
+			{
+				"file": "box_small.gltf",
+				"position": [
+					-0.24,
+					0,
+					0.22
+				],
+				"scale": 0.42
+			},
+			{
+				"file": "bottle_A_labeled_green.gltf",
+				"position": [
+					-0.24,
+					0.42,
+					0.22
+				],
+				"scale": 0.8,
+				"supply": "supply_5",
+				"from": 2
+			},
+			{
+				"file": "box_small.gltf",
+				"position": [
+					0.24,
+					0,
+					0.22
+				],
+				"scale": 0.42
+			},
+			{
+				"file": "bottle_A_labeled_green.gltf",
+				"position": [
+					0.24,
+					0.42,
+					0.22
+				],
+				"scale": 0.8,
+				"supply": "supply_5",
+				"from": 3
+			},
+			{
+				"file": "box_small.gltf",
+				"position": [
+					0.72,
+					0,
+					0.22
+				],
+				"scale": 0.42
+			},
+			{
+				"file": "bottle_A_labeled_green.gltf",
+				"position": [
+					0.72,
+					0.42,
+					0.22
+				],
+				"scale": 0.8,
+				"supply": "supply_5",
+				"from": 4
+			},
+			{
+				"file": "box_small.gltf",
+				"position": [
+					-0.72,
+					0,
+					-0.24
+				],
+				"scale": 0.42
+			},
+			{
+				"file": "bottle_A_labeled_green.gltf",
+				"position": [
+					-0.72,
+					0.42,
+					-0.24
+				],
+				"scale": 0.8,
+				"supply": "supply_5",
+				"from": 5
+			},
+			{
+				"file": "box_small.gltf",
+				"position": [
+					-0.24,
+					0,
+					-0.24
+				],
+				"scale": 0.42
+			},
+			{
+				"file": "bottle_A_labeled_green.gltf",
+				"position": [
+					-0.24,
+					0.42,
+					-0.24
+				],
+				"scale": 0.8,
+				"supply": "supply_5",
+				"from": 6
+			},
+			{
+				"file": "box_small.gltf",
+				"position": [
+					0.24,
+					0,
+					-0.24
+				],
+				"scale": 0.42
+			},
+			{
+				"file": "bottle_A_labeled_green.gltf",
+				"position": [
+					0.24,
+					0.42,
+					-0.24
+				],
+				"scale": 0.8,
+				"supply": "supply_5",
+				"from": 7
+			},
+			{
+				"file": "box_small.gltf",
+				"position": [
+					0.72,
+					0,
+					-0.24
+				],
+				"scale": 0.42
+			},
+			{
+				"file": "bottle_A_labeled_green.gltf",
+				"position": [
+					0.72,
+					0.42,
+					-0.24
+				],
+				"scale": 0.8,
+				"supply": "supply_5",
+				"from": 8
+			}
+		],
+		"storage_4": [
+			{
+				"file": "box_small.gltf",
+				"position": [
+					-0.72,
+					0,
+					0.22
+				],
+				"scale": 0.42
+			},
+			{
+				"file": "jar_A_large.gltf",
+				"position": [
+					-0.72,
+					0.42,
+					0.22
+				],
+				"scale": 0.75,
+				"supply": "supply_6",
+				"from": 1
+			},
+			{
+				"file": "box_small.gltf",
+				"position": [
+					-0.24,
+					0,
+					0.22
+				],
+				"scale": 0.42
+			},
+			{
+				"file": "jar_A_large.gltf",
+				"position": [
+					-0.24,
+					0.42,
+					0.22
+				],
+				"scale": 0.75,
+				"supply": "supply_6",
+				"from": 2
+			},
+			{
+				"file": "box_small.gltf",
+				"position": [
+					0.24,
+					0,
+					0.22
+				],
+				"scale": 0.42
+			},
+			{
+				"file": "jar_A_large.gltf",
+				"position": [
+					0.24,
+					0.42,
+					0.22
+				],
+				"scale": 0.75,
+				"supply": "supply_6",
+				"from": 3
+			},
+			{
+				"file": "box_small.gltf",
+				"position": [
+					0.72,
+					0,
+					0.22
+				],
+				"scale": 0.42
+			},
+			{
+				"file": "jar_A_large.gltf",
+				"position": [
+					0.72,
+					0.42,
+					0.22
+				],
+				"scale": 0.75,
+				"supply": "supply_6",
+				"from": 4
+			},
+			{
+				"file": "box_small.gltf",
+				"position": [
+					-0.72,
+					0,
+					-0.24
+				],
+				"scale": 0.42
+			},
+			{
+				"file": "jar_A_large.gltf",
+				"position": [
+					-0.72,
+					0.42,
+					-0.24
+				],
+				"scale": 0.75,
+				"supply": "supply_6",
+				"from": 5
+			},
+			{
+				"file": "box_small.gltf",
+				"position": [
+					-0.24,
+					0,
+					-0.24
+				],
+				"scale": 0.42
+			},
+			{
+				"file": "jar_A_large.gltf",
+				"position": [
+					-0.24,
+					0.42,
+					-0.24
+				],
+				"scale": 0.75,
+				"supply": "supply_6",
+				"from": 6
+			},
+			{
+				"file": "box_small.gltf",
+				"position": [
+					0.24,
+					0,
+					-0.24
+				],
+				"scale": 0.42
+			},
+			{
+				"file": "jar_A_large.gltf",
+				"position": [
+					0.24,
+					0.42,
+					-0.24
+				],
+				"scale": 0.75,
+				"supply": "supply_6",
+				"from": 7
+			},
+			{
+				"file": "box_small.gltf",
+				"position": [
+					0.72,
+					0,
+					-0.24
+				],
+				"scale": 0.42
+			},
+			{
+				"file": "jar_A_large.gltf",
+				"position": [
+					0.72,
+					0.42,
+					-0.24
+				],
+				"scale": 0.75,
+				"supply": "supply_6",
+				"from": 8
 			}
 		]
 	},

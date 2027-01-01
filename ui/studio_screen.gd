@@ -28,7 +28,7 @@ var _tween: Tween
 
 
 func _ready() -> void:
-	var skin := GameSkin.current(OS.get_locale_language())
+	var skin := GameSkin.current(Settings.language())
 	RenderingServer.set_default_clear_color(skin.color("background"))
 	theme = GameTheme.screen(skin)
 	_strike.color = skin.color("accent")

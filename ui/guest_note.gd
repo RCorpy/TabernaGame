@@ -44,7 +44,8 @@ func open(data: Dictionary, what: String) -> void:
 	show()
 	if _tween != null:
 		_tween.kill()
-	_tween = create_tween()
+	# Hay que poder leerlo, aunque la jornada vaya más rápida.
+	_tween = create_tween().set_ignore_time_scale()
 	_tween.tween_interval(SECONDS)
 	_tween.tween_property(self, "modulate:a", 0.0, 0.4)
 	_tween.tween_callback(hide)

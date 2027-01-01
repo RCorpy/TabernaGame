@@ -47,7 +47,14 @@ const DEFAULT_TEXTS: Dictionary[String, String] = {
 	"to_board": "#",
 	"to_unlock": "!",
 	"close_door": "X",
-	"finish_day": ">>",
+	"close_door_info": "",
+	"day_cut": "",
+	"pause": "=",
+	"speed": "x{speed}",
+	"pause_go": ">",
+	"settings": "=",
+	"back": "<",
+	"language": "",
 	"unlock_area_5_title": "!",
 	"unlock_area_5": "",
 	"unlock_staff_title": "!",
@@ -77,6 +84,17 @@ const DEFAULT_TEXTS: Dictionary[String, String] = {
 	"move_done": "",
 	"unlock_station_4_title": "!",
 	"unlock_station_4": "",
+	"unlock_station_5_title": "!",
+	"unlock_station_5": "",
+	"unlock_station_6_title": "!",
+	"unlock_station_6": "",
+	"final_progress": "{streak}/{days} ({reputation})",
+	"final_ready": "!",
+	"final_letter": "",
+	"final_rule": "{reputation}",
+	"final_complete": "",
+	"final_done_title": "!",
+	"final_done": "",
 	"unlock_guests_title": "!",
 	"unlock_guests": "",
 	"crowd_more": "+{percent} %",
@@ -191,11 +209,15 @@ static func from_folder(folder: String, language: String = "") -> GameSkin:
 	var skin := GameSkin.new()
 	skin.path = folder
 	skin._data = JsonFile.read(folder.path_join("skin.json"))
-	if not language.is_empty():
-		skin._translation = JsonFile.read(folder.path_join("lang/%s.json" % language))
-	skin.name = str(skin._translation.get("name", skin._data.get("name", "")))
+	skin.set_language(language)
 	skin.languages = skin._section(skin._data, "languages")
 	return skin
+
+
+## Cambia los textos a otro idioma. Si no lo tiene, quedan en el de la skin.
+func set_language(language: String) -> void:
+	_translation = {} if language.is_empty() else JsonFile.read(path.path_join("lang/%s.json" % language))
+	name = str(_translation.get("name", _data.get("name", "")))
 
 
 ## Texto de la interfaz, con sus {huecos} rellenos.

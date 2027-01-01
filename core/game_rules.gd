@@ -18,6 +18,7 @@ var furniture: Array[Dictionary] = []
 ## Trabajos que se pueden asignar a un empleado. "task" dice lo que hacen (ver Job).
 var jobs: Array[Dictionary] = []
 ## Encargos que salen a veces en el tablón: tantas unidades de un producto en una jornada.
+## Con "goods" piden varias cosas: {producto: unidades}. El que lleva "final" solo sale en el último nivel: ver GameState.
 ## "chance" es lo a menudo que salen, y "fail", la fama que se pierde si falta algo.
 var requests: Array[Dictionary] = []
 var requests_chance: float = 0.0
@@ -41,7 +42,7 @@ var ambience: Dictionary = {}
 ## "decor" son los puntos de decoración que se esperan en ese nivel: con ellos se llega al 100 %.
 ## "improve" son los puntos de adornos de cocina que se esperan para cada trabajo.
 ## Para subir, "next_reputation" es la fama con la que hay que acabar "days" días seguidos (uno, si no lo dice).
-## El último nivel no la tiene.
+## En el último nivel son lo que hace falta para el encargo final: ver GameState.
 ## "seat_wait" son los segundos que espera el siguiente cliente si no quedan asientos, antes de irse.
 ## "unlock" es lo nuevo que se explica al llegar: una zona, un puesto, "staff", "publicity", "request", "pantry", "team" (más empleados) o "guests".
 var levels: Array = []
@@ -56,7 +57,7 @@ var stains: Dictionary = {}
 var supplies: Array[Dictionary] = []
 var player: Dictionary = {}
 ## Los locales, uno por cada vez que el jugador se muda. "level" es el primer nivel que se juega en él "money", el oro con que se empieza,
-## y "prices", por cuánto se multiplica lo que se cobra.
+## y "prices", por cuánto se multiplica lo que se cobra. "stains_limit" es con cuántas manchas está todo sucio, si no vale lo de "stains".
 ## En cada uno, la parcela y sus zonas. En una zona, "level" es el nivel del local que pide, "items" lo que trae puesto
 ## "part_of", la habitación a la que se suma, y "walled" la separa con paredes de lo que no sea de empleados.
 ## "plot_from" es la casilla de más arriba y a la izquierda, y "plot", cuántas hay. Las de números negativos son terreno
@@ -98,7 +99,7 @@ static func from_data(data: Dictionary) -> GameRules:
 		if job.get("task") == "serve" and (rules.products_of(str(job["id"])).is_empty() or rules.products_of(str(job["id"])).any(func(p: Variant) -> bool: return rules.product(str(p)).is_empty())):
 			rules.errors.append("%s: su producto no existe" % job["id"])
 	for request in rules.requests:
-		if rules.product(str(request.get("product"))).is_empty():
+		if goods_of(request).keys().any(func(id: String) -> bool: return rules.product(id).is_empty()):
 			rules.errors.append("%s: su producto no existe" % request["id"])
 	for product in rules.products:
 		if not rules.stations.any(func(s: Dictionary) -> bool: return s["id"] == product.get("station")):
@@ -161,6 +162,23 @@ func job(id: String) -> Dictionary:
 func request(id: String) -> Dictionary:
 	for item in requests:
 		if item["id"] == id:
+			return item
+	return {}
+
+
+## Lo que pide un encargo: las unidades de cada producto.
+static func goods_of(data: Dictionary) -> Dictionary[String, int]:
+	var result: Dictionary[String, int] = {}
+	var goods: Dictionary = data.get("goods", {str(data.get("product")): data.get("count", 0)})
+	for id: String in goods:
+		result[id] = int(goods[id])
+	return result
+
+
+## El encargo con el que se acaba el juego, o vacío si no lo hay.
+func final_request() -> Dictionary:
+	for item in requests:
+		if item.get("final", false):
 			return item
 	return {}
 

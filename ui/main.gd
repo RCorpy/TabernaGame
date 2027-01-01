@@ -2,6 +2,10 @@ extends Control
 ## Pantalla de juego: une la jornada, el local en 3D y los marcadores.
 
 const FLOAT_TIME := 0.9
+## Las velocidades de la jornada. Cada toque pasa a la siguiente.
+const SPEEDS: Array[float] = [1.0, 1.5, 2.0]
+## Lo más que avanza la jornada de una vez.
+const LONGEST_STEP := 0.05
 
 var _rules: GameRules
 var _state: GameState
@@ -13,6 +17,7 @@ var _slots: SaveSlots
 var _unlock := ""
 ## Quién es el cliente especial que acaba de entrar, y qué hacer con él.
 var _guest_note: GuestNote
+var _pause: PausePanel
 
 @onready var _world: WorldView = %World
 @onready var _touch: TouchArea = %TouchArea
@@ -25,14 +30,15 @@ var _guest_note: GuestNote
 @onready var _page: DayPage = %Panel
 @onready var _board: BoardPanel = %BoardPanel
 @onready var _notice: NoticePanel = %NoticePanel
-@onready var _close_button: Button = %CloseButton
+@onready var _pause_button: Button = %PauseButton
+@onready var _speed_button: Button = %SpeedButton
 @onready var _staff: StaffPanel = %StaffPanel
 @onready var _build: BuildMode = %BuildMode
 
 
 func _ready() -> void:
 	_rules = GameRules.from_file()
-	_skin = GameSkin.current(OS.get_locale_language())
+	_skin = GameSkin.current(Settings.language())
 	_slots = SaveSlots.new(_save_path())
 	_state = _load_state()
 	_apply_colors()
@@ -41,6 +47,7 @@ func _ready() -> void:
 	_world.setup(_skin, _state.building)
 	_rings.world = _world
 	_rings.skin = _skin
+	_rings.photos = _photos
 	_page.setup(_skin)
 	_guest_note = GuestNote.new(_skin, _photos)
 	_money_panel.get_parent().add_child(_guest_note)
@@ -72,8 +79,15 @@ func _ready() -> void:
 	_staff.changed.connect(_save)
 	_staff.changed.connect(_update_labels)
 	_staff.finished.connect(_open_board)
-	_close_button.hide()
-	_close_button.pressed.connect(_close_early)
+	_pause = PausePanel.new(_skin, Settings.language())
+	add_child(_pause)
+	_pause.door_chosen.connect(func() -> void: _day.close_early())
+	_pause.language_chosen.connect(_change_language)
+	_speed_button.hide()
+	_speed_button.pressed.connect(_change_speed)
+	_pause_button.hide()
+	_pause_button.pressed.connect(_open_pause)
+	_board.settings_chosen.connect(_open_pause)
 	_board.setup(_skin, _state, _photos)
 	_board.open_chosen.connect(_open_day)
 	_board.hire_chosen.connect(_open_staff)
@@ -115,13 +129,53 @@ func _ready() -> void:
 	_notice.finished.connect(_open_board)
 	# Las instrucciones, solo el primer día.
 	if _state.day_number == 1:
-		_page.show_text(_skin.name, _skin.text("start_info"), _skin.text("start"))
+		_show_start()
 	elif _state.last_day.is_empty():
 		# Recién mudado, hasta que abra por primera vez.
 		_page.show_text(_skin.text("move_done_title"), _skin.text("move_done", {"money": _money_text(_state.money)}), _skin.text("to_board"), _photos.thing("move"))
 	else:
 		_open_board()
 	_update_labels()
+
+
+## Las instrucciones. El botón de pausa ya se ve, por si hay que cambiar el idioma.
+func _show_start() -> void:
+	_page.show_text(_skin.name, _skin.text("start_info"), _skin.text("start"))
+	_pause_button.show()
+
+
+func _is_playing() -> bool:
+	return _day != null and not _day.is_finished
+
+
+func _change_speed() -> void:
+	Settings.set_speed(SPEEDS[(SPEEDS.find(Settings.speed()) + 1) % SPEEDS.size()])
+	_apply_speed()
+
+
+## Acelera el reloj del juego entero: así las animaciones van a la par. Solo durante la jornada.
+func _apply_speed() -> void:
+	var speed := Settings.speed()
+	if not SPEEDS.has(speed):
+		speed = SPEEDS[0]
+	Engine.time_scale = speed
+	_speed_button.text = _skin.text("speed", {"speed": String.num(speed).trim_suffix(".0")})
+
+
+func _open_pause() -> void:
+	_pause.open(_is_playing(), _is_playing() and _day.is_open)
+
+
+## Los textos que están a la vista se escriben otra vez. Los demás se escriben al abrirse.
+func _change_language(id: String) -> void:
+	Settings.set_language(id)
+	_skin.set_language(id)
+	_guest_note.hide()
+	_update_labels()
+	if _board.visible:
+		_board.open()
+	elif _page.visible and _day == null:
+		_show_start()
 
 
 ## El dinero se sigue viendo, porque aquí se gasta.
@@ -173,6 +227,9 @@ func _show_unlock() -> void:
 		_page.hide()
 		_notice.open_move()
 		return
+	if id == "final":
+		_page.show_text(_skin.text("final_done_title"), _skin.text("final_done"), _skin.text("to_board"), _photos.thing("final"))
+		return
 	var picture: Texture2D
 	match id:
 		"staff", "team":
@@ -201,7 +258,11 @@ func _process(delta: float) -> void:
 	if _day == null or _day.is_finished:
 		return
 	# Si el móvil se atasca un momento, la jornada va más lenta en vez de dar un salto.
-	_day.step(minf(delta, 0.05))
+	# A más velocidad, varios pasos cortos en vez de uno largo.
+	var left := minf(delta, LONGEST_STEP * Engine.time_scale)
+	while left > 0.0:
+		_day.step(minf(left, LONGEST_STEP))
+		left -= LONGEST_STEP
 	_world.update(delta)
 	_update_labels()
 
@@ -257,36 +318,33 @@ func _open_day() -> void:
 		_float_text(_skin.text("sold_out"), _skin.color("danger"), station.position))
 	_day.money_earned.connect(_show_gain)
 	_day.finished.connect(_close_day)
-	_day.closed.connect(func() -> void: _close_button.text = _skin.text("finish_day"))
 	_world.show_day(_day)
 	_rings.day = _day
 	_page.hide()
 	_board.hide()
 	_show_corners(true)
-	_close_button.text = _skin.text("close_door")
-	_close_button.show()
-
-
-## Primero se cierra la puerta. Con ella cerrada, el botón acaba la jornada sin esperar a los de dentro.
-func _close_early() -> void:
-	if _day.is_open:
-		_day.close_early()
-	else:
-		_day.finish_now()
+	_pause_button.show()
+	_speed_button.show()
+	_apply_speed()
 
 
 func _close_day() -> void:
-	_close_button.hide()
+	Engine.time_scale = 1.0
+	_speed_button.hide()
+	_pause_button.hide()
 	_guest_note.hide()
 	var could_move := _state.can_move
+	var was_complete := _state.is_complete
 	var is_level_up := _state.close_day(_day)
 	_unlock = _state.new_unlock() if is_level_up else ""
 	if _state.can_move and not could_move:
 		_unlock = "move"
+	if _state.is_complete and not was_complete:
+		_unlock = "final"
 	_save()
 	_update_labels()
 	var title := _skin.text("level_up" if is_level_up else "summary_title", {"day": roundi(_state.last_day["day"]), "level": _state.level})
-	_show_page(title, _problem_text() + _request_text() + _crowd_text() + _level_text(is_level_up))
+	_show_page(title, _problem_text() + _request_text() + _crowd_text() + _cut_text() + _level_text(is_level_up))
 	# Para quitar de la vista lo que solo está durante la jornada.
 	_world.update(0.0)
 
@@ -311,7 +369,7 @@ func _missing_text() -> String:
 func _request_text() -> String:
 	if _day.request.is_empty():
 		return ""
-	var count := int(_day.request["count"])
+	var count: int = GameRules.goods_of(_day.request).values().reduce(func(a: int, b: int) -> int: return a + b)
 	return _skin.text("request_done" if _day.request_left == 0 else "request_missed", {
 		"name": _skin.name_of(_day.request["id"]), "money": _money_text(_day.request["reward"]),
 		"made": count - _day.request_left, "count": count,
@@ -325,15 +383,26 @@ func _crowd_text() -> String:
 	return _skin.text("crowd_more" if _state.crowd_change > 0.0 else "crowd_less", {"percent": roundi(absf(_state.crowd_change) * 100.0)}) + "\n"
 
 
+## Que el día no cuenta para subir, si se ha cerrado antes de tiempo.
+func _cut_text() -> String:
+	return _skin.text("day_cut") + "\n" if _day.is_cut and not _state.is_complete else ""
+
+
 ## Lo que falta para subir de nivel, o lo que cambia en el nuevo.
 func _level_text(is_level_up: bool) -> String:
 	if is_level_up:
 		var workers := _state.max_employees()
-		var is_team_bigger := _unlock.is_empty() and workers > int(_rules.levels[_state.level - 2]["workers"])
+		var is_team_bigger := not _unlock in ["staff", "team"] and workers > int(_rules.levels[_state.level - 2]["workers"])
 		return (_skin.text("level_up_workers", {"count": workers}) + "\n" if is_team_bigger else "") + _skin.text("level_up_info")
 	if _state.can_move:
 		return _skin.text("move_waiting")
 	if _state.is_top_level():
+		if _state.is_complete:
+			return _skin.text("final_complete")
+		if _state.is_final_ready():
+			return _skin.text("final_ready")
+		if _state.has_final():
+			return _skin.text("final_progress", {"streak": _state.streak, "days": _state.level_days() - 1, "reputation": _state.next_reputation()})
 		return _skin.text("level_top")
 	if _state.level_days() == 1:
 		return _skin.text("level_reputation", {"next": _state.level + 1, "reputation": _state.next_reputation()})
@@ -418,10 +487,21 @@ func _apply_colors() -> void:
 
 
 func _exit_tree() -> void:
+	Engine.time_scale = 1.0
 	if _day != null:
 		_day.clear()
 
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
+	# Al irse a otra app en mitad de la jornada, a la vuelta espera en pausa.
+	if what == NOTIFICATION_APPLICATION_PAUSED and _is_playing() and not _pause.visible:
+		_open_pause()
+	if what != NOTIFICATION_WM_GO_BACK_REQUEST:
+		return
+	# El botón «atrás» de Android.
+	if _pause.visible:
+		_pause.close()
+	elif _is_playing():
+		_open_pause()
+	else:
 		get_tree().quit()

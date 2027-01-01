@@ -116,8 +116,14 @@ Propuestas, sin decidir:
 - Dura lo que se tarde en atender a los clientes del día. Cuántos vienen depende del nivel y de la fama, hasta un 30 % más o menos.
 - Cuántos se esperan es un dato oculto, para no llenar la pantalla. Solo se enseña en el tablón, junto a la publicidad.
 - La barra baja según van llegando.
-- **Cerrar antes:** el primer toque cierra la puerta y se atiende a los de dentro. El segundo acaba ya: quien tiene lo suyo
-  paga y quien esperaba cuenta como perdido.
+- **Pausa:** un botón abajo a la derecha para el juego. Dentro se sigue, se cierra la puerta o se cambia el idioma. También se abre
+  sola al volver de otra app, y con el botón «atrás» de Android, que antes cerraba el juego en mitad del día.
+- **Velocidad:** un botón junto a la pausa: ×1, ×1.5 y ×2. Acelera todo por igual, así que no cambia lo que se gana ni la fama, pero deja
+  menos tiempo para pensar. Se recuerda para las siguientes jornadas.
+- **Cerrar antes:** desde la pausa. No entra nadie más y se atiende a los de dentro. Ese día no se sube de nivel ni cuenta para el
+  Pedido Real, aunque si falta fama la cuenta se pierde igual. No se puede acabar al instante: castigaba por gente que ya estaba dentro.
+- **Toques:** si el dedo no acierta en nada, vale lo que haya cerca, con un mínimo en la pantalla para cuando se ve de lejos.
+  Entre dos cosas juntas gana la que sirve de algo: con una cerveza en la mano, el cliente que la pide.
 - **Mesas:** si no queda ningún asiento, el siguiente espera un poco, se asoma y se va enfadado, con una mesa sobre la cabeza.
   Baja la fama y la nota, y la hoja del día lo dice. Lo que espera depende del nivel (`seat_wait`): de 10 segundos en el 1 a
   uno o menos desde el 4. Así al empezar bastan dos mesas y después no. En el nivel 4, simulado: con 8 asientos se ganan
@@ -156,7 +162,7 @@ Propuestas, sin decidir:
   - **Pregonero:** trae un 25 % o un 50 % más de clientes en la próxima jornada. Cuesta 3 de oro por cada cliente de más
     y se paga una vez al día. Llegan más seguidos: con empleados compensa; sin ellos, no se da abasto y baja la fama.
   - **Empleados:** repartir trabajos, mejorar y despedir.
-  - El volumen y el idioma irán en otro papel, por decidir.
+  - **Ajustes:** un cartel arriba, con el idioma. El volumen irá ahí también. Sin elegir ninguno, se usa el del móvil.
   - **Partidas:** un cartel junto a «Abrir taberna». Hay tres huecos, para empezar otra sin perder la de ahora.
     Empezar de cero borra la que se juega, y pide un segundo toque.
   - **Encargos:** desde el nivel 5, a veces. Ver «Encargos».
@@ -243,10 +249,31 @@ Desde el nivel 9. Como mucho uno al día, y no todos los días (`guests_chance`,
 | 11 | 11 | 2 | 38 |
 | 12 | 24 | 3 | 46 |
 | 13 | 36 | 4 | 56 |
-| 14 | 48 | 5 | es el último, por ahora |
+| 14 | 48 | 5 | 62 |
+| 15 (vino) | 54 | 6 | 67 |
+| 16 (pan) | 61 | 7 | 71 |
+| 17 | 68 | 8 | 74 |
+| 18 | 75 | 9 | 76 |
+| 19 | 82 | 10 | 77 |
+| 20 (Pedido Real) | 90 | 11 | 78, y ver abajo |
 
-- Simulado con un jugador torpe: el 11 dura de 2 a 6 días; el 12, de 1 a 15; el 13, más de 12. Nadie se arruina. Por ajustar jugando.
+- En un salón tan grande se anda más y se ensucia más. Por eso aquí caben 10 manchas antes de estar todo sucio (`stains_limit`), y no 6,
+  y los niveles multiplican menos las manchas. Sin eso el ambiente no pasaba de 34 y era imposible llegar a la fama pedida.
+- Los encargos también se pagan la mitad más aquí.
+- Simulado con un jugador torpe: el 11 dura de 4 a 6 días, el 12, de 2 a 4, y el 13, unos 8. Nadie se arruina. Los niveles 15 a 20 se han simulado
+  con el local ya montado: jornadas de 3 minutos y cuarto a 4 y pico, y de 1.600 a 3.400 de oro al día. Por ajustar jugando.
 - Los locales van en `sites`, en `rules.json`. Se prueba sin jugar diez niveles con `tests/try_move.tscn`.
+
+## Vino, pan y Pedido Real
+
+- **Vino (nivel 15):** 700 el botellero, detrás de la barra. Se vende a 20, lo más caro, pero solo da 8 botellas por caja de 110.
+- **Pan (nivel 16):** 900 el horno, en la cocina. Tarda mucho en cocer, pero salen 10 panes de una vez. Se vende a 14 y se lleva a la mesa.
+- La despensa del segundo local tiene ya su sitio para el vino y la harina, junto a lo demás.
+- **Pedido Real (nivel 20):** es el final. Tras acabar dos días seguidos con 78 de fama, aparece en el tablón y espera hasta que se acepte,
+  mientras no baje la fama. El tercer día hay que entregarlo entero y acabar también con 78. Si algo falla, se vuelve a contar desde cero.
+- Pide de todo a la vez: 24 cervezas, 14 estofados, 16 hidromieles, 14 guisos, 16 vinos y 20 panes. Paga 300, menos de lo que cuesta.
+- Simulado: con empleados de 7 u 8 se entrega, y lo difícil es que la fama no caiga ese día.
+- Al cumplirlo sale una hoja de enhorabuena y se puede seguir jugando.
 
 ## Adornos de cocina
 
@@ -286,7 +313,7 @@ elige desde cualquier sitio, menos en Terreno. Una sección sin nada que ofrecer
 
 | Sección | Qué tiene |
 |---|---|
-| Cocina y barra | El barril de hidromiel y los adornos de cocina. Antes de su nivel, se ven con el nivel que piden |
+| Cocina y barra | La cocina, hasta que se compra (también sale en Terreno). El barril de hidromiel y los adornos de cocina. Antes de su nivel, se ven con el nivel que piden |
 | Salón | Mesas y adornos |
 | Terreno | Zonas, con su precio sobre la parcela. También la cocina, que es una habitación |
 | Mejorar | Barril y calderos, con una flecha. Dan más raciones, calidad y rapidez |
@@ -312,11 +339,7 @@ Propuesta, por confirmar:
 
 ## Ideas aceptadas, sin definir (no programar aún)
 
-- **Niveles 15 a 20** (decidido por el usuario, sin programar): 15, seis empleados y vino; 16, siete y otra comida; después, un
-  empleado más por nivel hasta el 20.
-- **Pedido Real** (idea del usuario): en el último nivel hay que mantener la fama 3 días y, el último, cumplir un encargo muy grande
-  y complicado que además paga poco.
-- **Sonido:** al final, cuando esté todo lo demás. No es jugabilidad. Con un papel para el volumen y el idioma.
+- **Sonido:** al final, cuando esté todo lo demás. No es jugabilidad. El volumen irá en Ajustes y en la pausa, junto al idioma.
 
 ## Despensa
 

@@ -10,6 +10,7 @@ signal team_chosen
 signal request_chosen
 signal open_chosen
 signal slots_chosen
+signal settings_chosen
 signal pantry_chosen
 signal move_chosen
 
@@ -21,6 +22,9 @@ const PHOTO := Vector2(110, 110)
 const SMALL_PHOTO := Vector2(76, 96)
 ## Lo que ocupan juntas las cosas de la despensa.
 const SUPPLIES_WIDTH := 208.0
+## Los empleados que salen en una fila, y las cosas de la despensa.
+const TEAM_ROW := 6
+const SUPPLIES_ROW := 4
 const NAIL := 8.0
 const PLANKS := 6
 const BATTEN := 34.0
@@ -32,6 +36,7 @@ var _photos: Photos
 
 @onready var _surface: Panel = %BoardSurface
 @onready var _open_button: Button = %BoardOpen
+@onready var _settings_button: Button = %BoardSettings
 @onready var _slots_button: Button = %BoardSlots
 
 
@@ -40,13 +45,15 @@ func setup(skin: GameSkin, state: GameState, photos: Photos) -> void:
 	_state = state
 	_photos = photos
 	_surface.add_theme_stylebox_override("panel", PlanksBox.new(skin.color("board"), PLANKS, BATTEN))
-	_open_button.text = skin.text("start")
 	_open_button.icon = photos.thing(skin.sign_model())
+	_settings_button.pressed.connect(func() -> void: settings_chosen.emit())
 	_slots_button.pressed.connect(func() -> void: slots_chosen.emit())
 	_open_button.pressed.connect(func() -> void: open_chosen.emit())
 
 
 func open() -> void:
+	_open_button.text = _skin.text("start")
+	_settings_button.text = _skin.text("settings")
 	_slots_button.text = _skin.text("slots")
 	for paper in _surface.get_children():
 		_surface.remove_child(paper)
@@ -107,12 +114,15 @@ func _add_day_page() -> void:
 
 
 func _add_request() -> void:
-	var data := _state.rules.request(_state.offer)
+	var goods := GameRules.goods_of(_state.offered_request())
 	var lines := _add_low_paper(0, 0.19, -2.5, request_chosen.emit)
 	_add_label(lines, _skin.name_of(_state.offer), 25 if _state.active_pantry() == null else 23)
 	var line := _add_line(lines)
-	line.add_child(Photos.frame(_photos.thing(data["product"]), PHOTO))
-	_add_label(line, "× %d" % int(data["count"]), 40)
+	if goods.size() == 1:
+		line.add_child(Photos.frame(_photos.thing(goods.keys()[0]), PHOTO))
+		_add_label(line, "× %d" % goods.values()[0], 40)
+	else:
+		line.add_child(Photos.frame(_photos.thing("final"), PHOTO))
 	if _state.is_accepted:
 		_add_label(lines, _skin.text("request_taken"), 20)
 
@@ -128,9 +138,14 @@ func _add_publicity() -> void:
 func _add_team() -> void:
 	var lines := _add_low_paper(3, 0.83, 2.0, team_chosen.emit)
 	_add_label(lines, _skin.text("staff"), 32)
-	var photos: HBoxContainer = null if _state.employees.is_empty() else _add_line(lines)
-	for employee in _state.employees:
-		photos.add_child(Photos.frame(_photos.person(employee), Vector2(minf(PHOTO.x, 230.0 / _state.employees.size()), PHOTO.y)))
+	# Los que no caben en una fila van en otra.
+	var count := _state.employees.size()
+	var rows := ceili(count / float(TEAM_ROW))
+	var in_row := ceili(count / float(maxi(rows, 1)))
+	for row in rows:
+		var photos := _add_line(lines, PHOTO.y / rows)
+		for employee: Employee in _state.employees.slice(row * in_row, (row + 1) * in_row):
+			photos.add_child(Photos.frame(_photos.person(employee), Vector2(minf(PHOTO.x, 230.0 / in_row), PHOTO.y / rows)))
 	_add_label(lines, _skin.text("staff_count", {"count": _state.employees.size(), "max": _state.max_employees()}), 24)
 
 
@@ -138,16 +153,22 @@ func _add_team() -> void:
 func _add_pantry() -> void:
 	var lines := _add_low_paper(1, 0.0, 1.5, pantry_chosen.emit)
 	_add_label(lines, _skin.text("pantry"), 32)
-	var line := _add_line(lines)
-	line.add_theme_constant_override("separation", 10)
 	var supplies := _state.used_supplies()
-	var side := minf(66.0, SUPPLIES_WIDTH / supplies.size())
-	for data in supplies:
-		var column := VBoxContainer.new()
+	var is_long := supplies.size() > SUPPLIES_ROW
+	var in_row := ceili(supplies.size() / 2.0) if is_long else maxi(supplies.size(), 1)
+	var side := 40.0 if is_long else minf(66.0, SUPPLIES_WIDTH / in_row)
+	var line: HBoxContainer
+	for i in supplies.size():
+		var data := supplies[i]
+		if i % in_row == 0:
+			line = _add_line(lines, 0.0 if is_long else PHOTO.y)
+			line.add_theme_constant_override("separation", 10)
+		# En dos filas, el número va al lado para que quepan.
+		var column: BoxContainer = HBoxContainer.new() if is_long else VBoxContainer.new()
 		column.alignment = BoxContainer.ALIGNMENT_CENTER
 		column.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		line.add_child(column)
-		column.add_child(Photos.frame(_photos.thing(data["id"]), Vector2(side, 66)))
+		column.add_child(Photos.frame(_photos.thing(data["id"]), Vector2(side, 56 if is_long else 66)))
 		var units := _state.pantry.units[data["id"]]
 		var label := _add_label(column, str(units), 30)
 		if units == 0:
@@ -187,11 +208,11 @@ func _add_paper(at: Vector2, paper_size: Vector2, angle: float, chosen: Callable
 	return lines
 
 
-func _add_line(parent: Control) -> HBoxContainer:
+func _add_line(parent: Control, height := PHOTO.y) -> HBoxContainer:
 	var line := HBoxContainer.new()
 	line.alignment = BoxContainer.ALIGNMENT_CENTER
 	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	line.custom_minimum_size.y = PHOTO.y
+	line.custom_minimum_size.y = height
 	parent.add_child(line)
 	return line
 

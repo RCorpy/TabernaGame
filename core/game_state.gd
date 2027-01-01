@@ -20,6 +20,8 @@ var level: int = 1
 var streak: int = 0
 ## True si ya ha llegado la oferta de mudarse. No caduca: el nivel no sube hasta aceptarla.
 var can_move := false
+## True si ya se ha cumplido el encargo final, el del último nivel. Se puede seguir jugando.
+var is_complete := false
 ## La gente de más que traerá la publicidad en la próxima jornada. 0.5 es la mitad más.
 var publicity: float = 0.0
 ## El cliente especial de la próxima jornada, o "", y lo que cambiaron los clientes los de ayer: 0.2 son un 20 % más.
@@ -61,20 +63,22 @@ func close_day(day: Day) -> bool:
 	}
 	# Un día sin nadie a quien atender no dice nada del local.
 	var is_empty := day.served + day.lost + day.without_seat == 0
-	var is_level_up := end_day(day.earned, day.reputation, NO_GRADE if is_empty else day.grade())
+	var is_level_up := end_day(day.earned, day.reputation, NO_GRADE if is_empty else day.grade(), day.request_left == 0, day.is_cut)
 	crowd_change = day.crowd_change
 	return is_level_up
 
 
 ## Se cierra una jornada y se pagan los sueldos, hasta donde llegue el dinero. True si el local sube de nivel.
-func end_day(earned: float, new_reputation: float, grade: float) -> bool:
+## is_request_done dice si se ha entregado todo lo del encargo, e is_cut, si se ha cerrado antes de tiempo.
+func end_day(earned: float, new_reputation: float, grade: float, is_request_done := false, is_cut := false) -> bool:
 	money = maxf(money + earned - wages(), 0.0)
 	reputation = new_reputation
 	publicity = 0.0
 	crowd_change = 0.0
 	day_number += 1
 	_find_candidates()
-	var is_level_up := _try_level_up(grade)
+	_step_final(grade, is_request_done, is_cut)
+	var is_level_up := _try_level_up(grade, is_cut)
 	_find_offer(is_level_up and new_unlock() == "request")
 	_find_guest(is_level_up and new_unlock() == "guests")
 	if is_level_up and new_unlock() == "pantry":
@@ -83,12 +87,44 @@ func end_day(earned: float, new_reputation: float, grade: float) -> bool:
 	return is_level_up
 
 
-func _try_level_up(grade: float) -> bool:
+## En el último nivel hay que mantener la fama varios días y, el último, cumplir el encargo final.
+## La cuenta espera un día antes del final hasta que se acepte. Si no sale bien, se empieza de nuevo.
+func _step_final(grade: float, is_request_done: bool, is_cut: bool) -> void:
+	if not has_final():
+		return
+	var is_famous := roundi(reputation * 100.0) >= next_reputation()
+	if accepted_request().get("final", false):
+		is_complete = is_famous and is_request_done and not is_cut
+		streak = 0
+	elif grade != NO_GRADE:
+		_count_day(is_famous, is_cut)
+		streak = mini(streak, level_days() - 1)
+
+
+## True si queda por cumplir el encargo final y ya se está en el último nivel.
+func has_final() -> bool:
+	return is_top_level() and not is_complete and not rules.final_request().is_empty()
+
+
+## True si hoy se puede aceptar el encargo final.
+func is_final_ready() -> bool:
+	return has_final() and streak == level_days() - 1
+
+
+## Un día cortado no suma, pero sin la fama pedida la cuenta se pierde igual.
+func _count_day(is_famous: bool, is_cut: bool) -> void:
+	if not is_famous:
+		streak = 0
+	elif not is_cut:
+		streak += 1
+
+
+func _try_level_up(grade: float, is_cut: bool) -> bool:
 	if is_top_level():
 		return false
 	if grade == NO_GRADE:
 		return false
-	streak = streak + 1 if roundi(reputation * 100.0) >= next_reputation() else 0
+	_count_day(roundi(reputation * 100.0) >= next_reputation(), is_cut)
 	if streak < level_days():
 		return false
 	streak = 0
@@ -130,9 +166,13 @@ func move() -> bool:
 func _find_offer(is_sure: bool) -> void:
 	offer = ""
 	is_accepted = false
+	if is_final_ready():
+		offer = rules.final_request()["id"]
+		return
 	if not has_unlocked("request") or (not is_sure and _rng.randf() >= rules.requests_chance):
 		return
-	var possible := rules.requests.filter(func(data: Dictionary) -> bool: return building.station_of(data["product"]) != null)
+	var possible := rules.requests.filter(func(data: Dictionary) -> bool:
+		return not data.get("final", false) and GameRules.goods_of(data).keys().all(func(id: String) -> bool: return building.station_of(id) != null))
 	if not possible.is_empty():
 		offer = possible[_rng.randi() % possible.size()]["id"]
 
@@ -150,7 +190,15 @@ func _find_guest(is_first: bool) -> void:
 
 ## El encargo aceptado para la próxima jornada, o vacío.
 func accepted_request() -> Dictionary:
-	return rules.request(offer) if is_accepted else {}
+	return offered_request() if is_accepted else {}
+
+
+## El encargo del tablón, o vacío. Donde se cobra más, también se paga más.
+func offered_request() -> Dictionary:
+	var data := rules.request(offer).duplicate()
+	if not data.is_empty():
+		data["reward"] = roundf(float(data["reward"]) * float(building.site.get("prices", 1.0)))
+	return data
 
 
 ## La despensa, o null mientras todo sea gratis y no se acabe.
@@ -440,7 +488,7 @@ func to_data() -> Dictionary:
 	for item in building.items:
 		items.append({"kind": item.kind, "position": [item.position.x, item.position.y], "turn": item.turn, "level": item.level, "left": item.servings_left})
 	var to_dictionary := func(e: Employee) -> Dictionary: return e.to_data()
-	return {"employees": employees.map(to_dictionary), "candidates": candidates.map(to_dictionary), "money": money, "reputation": reputation, "day": day_number, "level": level, "streak": streak, "can_move": can_move, "publicity": publicity, "guest": guest, "crowd_change": crowd_change, "offer": offer, "accepted": is_accepted, "last_day": last_day, "pantry": pantry.to_data(), "areas": building.areas, "items": items}
+	return {"employees": employees.map(to_dictionary), "candidates": candidates.map(to_dictionary), "money": money, "reputation": reputation, "day": day_number, "level": level, "streak": streak, "can_move": can_move, "complete": is_complete, "publicity": publicity, "guest": guest, "crowd_change": crowd_change, "offer": offer, "accepted": is_accepted, "last_day": last_day, "pantry": pantry.to_data(), "areas": building.areas, "items": items}
 
 
 ## Recupera una partida guardada. Si lo construido ya no vale con las reglas de ahora,
@@ -452,6 +500,7 @@ func restore(data: Dictionary) -> void:
 	level = clampi(int(_number(data.get("level"), level)), 1, rules.levels.size())
 	streak = clampi(int(_number(data.get("streak"), streak)), 0, level_days() - 1)
 	can_move = data.get("can_move") == true and not is_top_level() and rules.site_index(level + 1) != rules.site_index(level)
+	is_complete = data.get("complete") == true
 	var paid := _number(data.get("publicity"), 0.0)
 	publicity = paid if paid in rules.publicity["options"] else 0.0
 	guest = str(data.get("guest", ""))
@@ -459,7 +508,7 @@ func restore(data: Dictionary) -> void:
 		guest = ""
 	crowd_change = clampf(_number(data.get("crowd_change"), 0.0), -0.5, 0.5)
 	offer = str(data.get("offer", ""))
-	if rules.request(offer).is_empty():
+	if rules.request(offer).is_empty() or (rules.request(offer).get("final", false) and not is_final_ready()):
 		offer = ""
 	is_accepted = not offer.is_empty() and data.get("accepted") == true
 	var page: Variant = data.get("last_day")

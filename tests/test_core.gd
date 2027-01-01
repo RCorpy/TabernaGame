@@ -9,7 +9,7 @@ func _initialize() -> void:
 		_test_rules, _test_skins_are_complete, _test_same_rules_other_skin, _test_skin_per_export, _test_save,
 		_test_room, _test_building, _test_shopping, _test_kitchen, _test_queue, _test_opinion, _test_crowd, _test_stock, _test_decoration,
 		_test_levels, _test_employees, _test_orders, _test_world_without_models,
-		_test_counter, _test_cleaning, _test_help, _test_chosen_customer, _test_last_day, _test_two_stations, _test_close_early, _test_unlocks, _test_offers, _test_second_drink, _test_deliveries, _test_improvers, _test_quality_price, _test_big_team, _test_guests, _test_meat, _test_move, _test_forbidden, _test_pantry, _test_pantry_day, _test_gift, _test_bigger_kitchen, _test_staff_idle, _test_sell, _test_speed_skill, _test_waiting_spot, _test_no_seat, _test_skill_quality, _test_slots, _test_missing_product, _test_request, _test_publicity, _test_jobs, _test_day,
+		_test_counter, _test_cleaning, _test_help, _test_chosen_customer, _test_last_day, _test_two_stations, _test_close_early, _test_language, _test_unlocks, _test_offers, _test_second_drink, _test_deliveries, _test_improvers, _test_quality_price, _test_big_team, _test_guests, _test_meat, _test_move, _test_final, _test_forbidden, _test_pantry, _test_pantry_day, _test_gift, _test_bigger_kitchen, _test_staff_idle, _test_sell, _test_speed_skill, _test_waiting_spot, _test_no_seat, _test_skill_quality, _test_slots, _test_missing_product, _test_request, _test_many_goods, _test_publicity, _test_jobs, _test_day,
 	]
 	# Con «-- 0 4» hace solo la primera de cuatro partes, para lanzar las cuatro a la vez.
 	var args := OS.get_cmdline_user_args()
@@ -383,8 +383,8 @@ func _test_decoration() -> void:
 ## Se sube tras varios días buenos seguidos, y no se baja.
 func _test_levels() -> void:
 	var state := GameState.new(GameRules.from_file())
-	_check(state.rules.levels.all(func(l: Dictionary) -> bool: return not l.has("days")), "por ahora basta con llegar a la fama")
-	# Los niveles de más adelante podrán pedir mantenerla: se prueba con el cuarto.
+	_check(state.rules.levels.slice(0, -1).all(func(l: Dictionary) -> bool: return not l.has("days")), "para subir basta con llegar a la fama")
+	# Un nivel podría pedir mantenerla: se prueba con el cuarto.
 	state.rules.levels[3]["days"] = 3
 	while state.level_days() == 1:
 		var level := state.level
@@ -565,21 +565,44 @@ func _test_two_stations() -> void:
 
 ## Cerrar antes no deja entrar a nadie más. Terminar ya cobra a los servidos y pierde a los que esperan.
 func _test_close_early() -> void:
-	for is_now: bool in [false, true]:
-		var day := _day_with([], 2)
-		while not day.customers.any(func(c: Customer) -> bool: return c.state == Customer.State.WAITING):
-			day.step(0.02)
-		day.close_early()
-		var arrived := day.arrived
-		if is_now:
-			var before := day.reputation
-			day.finish_now()
-			_check(day.is_finished and day.lost > 0 and day.reputation < before, "terminar ya pierde a los que esperan")
-		else:
-			for i in 6000:
-				day.step(0.02)
-			_check(day.is_finished and day.arrived == arrived and day.remaining() == 0.0, "con la puerta cerrada no viene nadie más")
-		day.clear()
+	var day := _day_with([], 2)
+	while not day.customers.any(func(c: Customer) -> bool: return c.state == Customer.State.WAITING):
+		day.step(0.02)
+	day.close_early()
+	var arrived := day.arrived
+	for i in 6000:
+		day.step(0.02)
+	_check(day.is_finished and day.is_cut and day.arrived == arrived and day.remaining() == 0.0, "con la puerta cerrada no viene nadie más")
+	day.clear()
+	# Un día cortado no sube de nivel, ni trae la carta, ni vale para el encargo final.
+	var state := GameState.new(GameRules.from_file())
+	_check(not state.end_day(0.0, 1.0, 1.0, false, true) and state.level == 1, "cortando el día no se sube")
+	_check(state.end_day(0.0, 1.0, 1.0) and state.level == 2, "y al siguiente, sí")
+	state.level = FIRST_SITE_LEVELS
+	state.end_day(0.0, 1.0, 1.0, false, true)
+	_check(not state.can_move, "ni llega la carta")
+	state.level = state.rules.levels.size()
+	state.building = Building.new(state.rules, state.level)
+	state.end_day(0.0, 1.0, 1.0)
+	state.end_day(0.0, 1.0, 1.0, false, true)
+	_check(state.streak == 1, "ni suma ni corta la cuenta")
+	state.end_day(0.0, 1.0, 1.0)
+	state.is_accepted = true
+	state.end_day(0.0, 1.0, 1.0, true, true)
+	_check(not state.is_complete and state.streak == 0, "el encargo final pide el día entero")
+	state.end_day(0.0, 1.0, 1.0)
+	state.end_day(0.0, 0.0, 1.0, false, true)
+	_check(state.streak == 0, "cortar no salva la cuenta si falta fama")
+
+
+## Cambiar de idioma a mitad cambia los textos, y se puede volver.
+func _test_language() -> void:
+	var skin := GameSkin.from_folder("res://skins/tavern", "en")
+	_check(skin.text("pause") == "Paused", "empieza en inglés")
+	skin.set_language("es")
+	_check(skin.text("pause") == "Pausa" and skin.name_of("job_2") == "Bebidas", "pasa a español")
+	skin.set_language("en")
+	_check(skin.text("pause") == "Paused" and skin.languages.size() == 2, "y vuelve")
 
 
 ## Cada uno de los primeros niveles trae algo nuevo, y la skin lo explica.
@@ -640,20 +663,23 @@ func _test_request() -> void:
 	_check(day.earned == before + 50.0 and day.player.carrying.size() == 1, "no se cobra dos veces ni se tira lo que sobra")
 	day.clear()
 	day = Day.new(_with_kitchen(), rng, 0.5, 1, [], 0.0, data)
-	day.finish_now()
+	day.clear()
+	day._finish()
 	_check(is_equal_approx(day.reputation, 0.5 - rules.requests_fail), "sin acabarlo se pierde fama")
 	day.clear()
 	for request in rules.requests:
 		var team: Array[Employee] = [_employee("job_2", 5), _employee("job_3", 5)]
 		var building := _with_kitchen()
-		if building.station_of(request["product"]) == null:
-			building.place_new(rules.product(request["product"])["station"], Vector2(1, 17))
+		var goods := GameRules.goods_of(request)
+		for id in goods:
+			if building.station_of(id) == null:
+				building.place_new(rules.product(id)["station"], Vector2(1, 17))
 		day = Day.new(building, rng, 0.5, 1, team, 0.0, request)
 		for step in 9000:
 			day.step(0.02)
 			if day.is_finished:
 				break
-		_check(day.request_left < int(request["count"]) and day.served > 0, "%s: los empleados parados ayudan y se atiende a la gente" % request["id"])
+		_check(day.request_left < goods.values().reduce(func(a: int, b: int) -> int: return a + b) and day.served > 0, "%s: los empleados parados ayudan y se atiende a la gente" % request["id"])
 		day.clear()
 
 
@@ -992,14 +1018,16 @@ func _test_pantry_day() -> void:
 	_check(not day.player.fetching, "con ellos ya no vuelve a la despensa")
 	_step_until(day, func() -> bool: return day.stocks[pot].progress > 0.1)
 	_check(day.player.supply.is_empty() and day.stocks[pot].is_supplied, "los echa al caldero")
-	day.finish_now()
+	day.clear()
+	day._finish()
 	_check(pantry.units["supply_2"] == 1 and pantry.used["supply_2"] == 0, "lo que no se llegó a guisar vuelve")
 	# Dos empleados: solo uno va a por el barril, y el otro no se lleva una segunda unidad.
 	pantry.units["supply_1"] = 2
 	day = Day.new(building, rng, 1.0, 5, [_employee("job_2", 6), _employee("job_2", 6)], 0.0, {}, pantry)
 	_step_until(day, func() -> bool: return day.stocks[keg].left > 0)
 	_check(day.stocks[keg].left > 0 and pantry.units["supply_1"] == 1, "dos empleados no traen dos barriles")
-	day.finish_now()
+	day.clear()
+	day._finish()
 	_check(pantry.units["supply_1"] == 1 and pantry.used["supply_1"] == 1, "y no se pierde ninguno")
 	day = Day.new(building, rng, 1.0, 5)
 	_check(day.stocks[keg].left == day.stocks[keg].most, "sin despensa, el barril amanece lleno")
@@ -1064,7 +1092,8 @@ func _test_guests() -> void:
 				_check(is_equal_approx(day.crowd_change, 0.0 if has_tapped else -0.25), "sin pagarle, mañana viene menos gente")
 			if id == "guest_4":
 				_check(owed > 0.0 and (day.earned >= before + owed) == has_tapped, "paga solo si se le alcanza")
-			day.finish_now()
+			day.clear()
+			day._finish()
 	# El matón, sin dinero con que pagarle.
 	results.clear()
 	var poor := _guest_day("guest_3", [])
@@ -1173,11 +1202,66 @@ func _test_move() -> void:
 		_check(state.buy_area(state.building.available_areas()[0]), "se puede comprar")
 	_check(state.building.areas.size() == state.building.site["areas"].size() and state.building.is_usable(), "la parcela se compra entera")
 	_check(Room.new(state.building).cells.size() == Room.new(state.building).plot.get_area() - 2, "y no quedan huecos, salvo el rincón de detrás de la cocina")
-	for kind: String in ["station_3", "station_4", "improver_3", "decor_5"]:
+	state.level = state.rules.levels.size()
+	for kind: String in ["station_3", "station_4", "station_5", "station_6", "improver_3", "decor_5"]:
 		_check(state.buy_item(kind, Vector2(5, 3)) != null, "%s cabe en el local nuevo" % kind)
 	var loaded := GameState.new(state.rules)
 	loaded.restore(JSON.parse_string(JSON.stringify(state.to_data())))
 	_check(loaded.building.items.size() == state.building.items.size() and loaded.money == state.money and loaded.building.site == state.building.site, "el local nuevo se guarda")
+
+
+## En el último nivel: mantener la fama, aceptar el encargo final y entregarlo entero el mismo día.
+func _test_final() -> void:
+	var state := GameState.new(GameRules.from_file())
+	var goal := 0.0
+	var final_id: String = state.rules.final_request()["id"]
+	for level in range(1, state.rules.levels.size()):
+		state.level = level
+		state.streak = 0
+		state.end_day(0.0, 0.0, 0.5)
+		_check(state.offer != final_id, "antes del último nivel no sale")
+	state.level = state.rules.levels.size()
+	state.building = Building.new(state.rules, state.level)
+	goal = state.next_reputation() / 100.0
+	state.end_day(0.0, goal, 0.5)
+	_check(state.streak == 1 and state.offer != final_id, "un día no basta")
+	state.end_day(0.0, goal - 0.01, 0.5)
+	_check(state.streak == 0, "sin la fama se vuelve a empezar")
+	for i in 5:
+		state.end_day(0.0, goal, 0.5)
+	_check(state.is_final_ready() and state.offer == final_id and not state.is_complete, "espera en el tablón hasta que se acepte")
+	var loaded := GameState.new(state.rules)
+	loaded.restore(JSON.parse_string(JSON.stringify(state.to_data())))
+	_check(loaded.offer == final_id and loaded.is_final_ready(), "se guarda")
+	state.is_accepted = true
+	state.end_day(0.0, goal, 0.5, false)
+	_check(not state.is_complete and state.streak == 0 and state.offer != final_id, "sin entregarlo entero hay que volver a ganárselo")
+	for result: Array in [[goal - 0.01, true, false], [goal, true, true]]:
+		state.end_day(0.0, goal, 0.5)
+		state.end_day(0.0, goal, 0.5)
+		state.is_accepted = true
+		state.end_day(0.0, result[0], 0.5, result[1])
+		_check(state.is_complete == result[2], "hace falta la fama además del encargo")
+	for i in 5:
+		state.end_day(0.0, goal, 0.5)
+		_check(state.offer != final_id, "cumplido, no vuelve a salir")
+	loaded.restore(JSON.parse_string(JSON.stringify(state.to_data())))
+	_check(loaded.is_complete, "cumplirlo se guarda")
+	# Donde se cobra más, los encargos también se pagan más.
+	state.offer = "request_1"
+	_check(state.offered_request()["reward"] > state.rules.request("request_1")["reward"], "el encargo se paga según el local")
+
+
+## Un encargo de varias cosas: cada una se cuenta aparte, y lo que ya sobra no entra en la caja.
+func _test_many_goods() -> void:
+	var rng := RandomNumberGenerator.new()
+	var day := Day.new(_with_kitchen(), rng, 0.5, 1, [], 0.0, {"id": "x", "goods": {"product_1": 1, "product_2": 1}, "reward": 50, "reputation": 0.05})
+	for product: String in ["product_1", "product_1", "product_2"]:
+		_check(not day.request_left == 0, "falta algo")
+		day.player.carrying.assign([product])
+		day.fill_crate(day.player)
+	_check(day.request_left == 0 and day.earned == 50.0, "con todo dentro se cobra, una vez")
+	day.clear()
 
 
 ## Cada tarea pasa por tres estados, siempre hay una principal, y lo prohibido no se hace ni para ayudar.

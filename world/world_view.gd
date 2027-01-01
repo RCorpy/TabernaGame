@@ -28,6 +28,11 @@ const PICK_CRATE := 1.0
 const PICK_PERSON := 0.9
 ## Se mueve: hay que poder tocarlo sin apuntar mucho.
 const PICK_GUEST := 1.4
+## Cuando no se acierta en nada: cuánto crecen esos sitios y lo mínimo que miden, desde su centro, en la pantalla.
+const PICK_LOOSE := 1.5
+const PICK_FINGER := 64.0
+## Por cuánto se multiplica la distancia a lo que sirve de algo con lo que se lleva en las manos.
+const PICK_USEFUL := 0.6
 const MARK_TIME := 0.5
 ## Separación entre las zonas de la parcela.
 const AREA_GAP := 0.3
@@ -223,17 +228,26 @@ func ground_at(screen: Vector2) -> Vector2:
 
 
 ## Lo que se ha tocado durante la jornada: {"item": PlacedItem}, {"spot": Spot}, {"guest": Customer} o vacío si es el suelo.
+## Si el toque no acierta en nada, vale lo que haya cerca: el dedo es gordo y, de lejos, todo es pequeño.
 func pick(screen: Vector2) -> Dictionary:
-	return _pick(screen, _pick_options())
+	var options := _pick_options()
+	var exact := _pick(screen, options)
+	return exact if not exact.is_empty() else _pick(screen, options, PICK_LOOSE, PICK_FINGER)
 
 
-func _pick(screen: Vector2, options: Array[Dictionary]) -> Dictionary:
+## Lo más cercano al dedo, contando el tamaño de cada cosa. Lo que ahora sirve de algo ("useful") gana a lo que no, salvo que se toque justo en el centro.
+## loose agranda los sitios y finger es lo mínimo que miden, desde su centro, en la pantalla.
+func _pick(screen: Vector2, options: Array[Dictionary], loose := 1.0, finger := 0.0) -> Dictionary:
 	var best := {}
-	var best_distance := 1.0
+	var best_distance := INF
 	for option in options:
 		var center := camera.unproject_position(option["at"])
 		var edge := camera.unproject_position(option["at"] + camera.basis.x * float(option["radius"]))
-		var distance := screen.distance_to(center) / center.distance_to(edge)
+		var distance := screen.distance_to(center) / maxf(center.distance_to(edge) * loose, finger)
+		if distance >= 1.0:
+			continue
+		if option.get("useful", false):
+			distance *= PICK_USEFUL
 		if distance < best_distance:
 			best_distance = distance
 			best = option
@@ -242,15 +256,16 @@ func _pick(screen: Vector2, options: Array[Dictionary]) -> Dictionary:
 
 func _pick_options() -> Array[Dictionary]:
 	var options: Array[Dictionary] = []
+	var hands := _day.player.carrying
 	for item in _building.items:
 		if _building.is_workplace(item):
-			options.append({"item": item, "at": ModelBuilder.to_3d(item.position, 0.8), "radius": PICK_STATION})
+			options.append({"item": item, "at": ModelBuilder.to_3d(item.position, 0.8), "radius": PICK_STATION, "useful": hands.is_empty()})
 	for item in _building.items:
 		var waiting := _day.waiting_spot(item)
 		if waiting != null:
-			options.append({"spot": waiting, "at": ModelBuilder.to_3d(item.position, 0.8), "radius": PICK_TABLE})
+			options.append({"spot": waiting, "at": ModelBuilder.to_3d(item.position, 0.8), "radius": PICK_TABLE, "useful": hands.has(waiting.customer.product)})
 	if _day.crate != null:
-		options.append({"item": _day.crate, "at": ModelBuilder.to_3d(_day.crate.position, 0.5), "radius": PICK_CRATE})
+		options.append({"item": _day.crate, "at": ModelBuilder.to_3d(_day.crate.position, 0.5), "radius": PICK_CRATE, "useful": hands.any(func(p: String) -> bool: return _day.goods_left.get(p, 0) > 0)})
 	for customer in _day.customers:
 		if Guest.needs_player(customer):
 			for height: float in [1.0, ORDER_HEIGHT]:
@@ -258,7 +273,7 @@ func _pick_options() -> Array[Dictionary]:
 		if customer.state == Customer.State.WAITING:
 			var spot := customer.waiting_at()
 			for height: float in [1.0, ORDER_HEIGHT]:
-				options.append({"spot": spot, "at": ModelBuilder.to_3d(spot.position, height), "radius": PICK_PERSON})
+				options.append({"spot": spot, "at": ModelBuilder.to_3d(spot.position, height), "radius": PICK_PERSON, "useful": hands.has(customer.product)})
 	return options
 
 

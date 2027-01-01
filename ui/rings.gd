@@ -12,10 +12,14 @@ const WORKER_SCALE := 0.6
 const STOCK_SIZE := Vector2(64, 12)
 const STOCK_LOW := 0.25
 const COUNT_SIZE := 26
+## El hueco de cada cosa de un encargo con varias.
+const GOODS_CELL := Vector2(124, 38)
+const GOODS_COLUMNS := 2
 
 var day: Day
 var world: WorldView
 var skin: GameSkin
+var photos: Photos
 
 
 func _process(_delta: float) -> void:
@@ -42,7 +46,7 @@ func _draw() -> void:
 		if not day.stocks[station].is_empty() or not _is_busy(station):
 			_stock(world.station_position(station), day.stocks[station])
 	if day.crate != null:
-		_count(world.station_position(day.crate), int(day.request["count"]) - day.request_left, int(day.request["count"]))
+		_goods(world.station_position(day.crate), GameRules.goods_of(day.request))
 	for worker in day.workers:
 		if worker.working:
 			_ring(world.head_position(worker.position), worker.progress, _work_color(worker), WORKER_SCALE)
@@ -60,7 +64,24 @@ func _is_busy(station: PlacedItem) -> bool:
 	return (day.workers + [day.player]).any(func(w: Worker) -> bool: return w.working and w.task == station)
 
 
-## Lo que lleva la caja del encargo: «7/20».
+## Lo que lleva la caja del encargo. Si piden varias cosas, cada una con su foto.
+func _goods(center: Vector2, goods: Dictionary[String, int]) -> void:
+	if goods.size() == 1:
+		var id: String = goods.keys()[0]
+		_count(center, goods[id] - day.goods_left[id], goods[id])
+		return
+	var cell := GOODS_CELL * world.zoom_level()
+	var rows := ceili(goods.size() / float(GOODS_COLUMNS))
+	var corner := center - Vector2(cell.x * GOODS_COLUMNS / 2.0, cell.y * rows)
+	var i := 0
+	for id in goods:
+		var at := corner + cell * Vector2(i % GOODS_COLUMNS, i / GOODS_COLUMNS)
+		_count(at + Vector2(cell.x * 0.62, cell.y / 2.0), goods[id] - day.goods_left[id], goods[id])
+		draw_texture_rect(photos.thing(id), Rect2(at, Vector2.ONE * cell.y), false)
+		i += 1
+
+
+## «7/20».
 func _count(center: Vector2, amount: int, most: int) -> void:
 	var text := "%d/%d" % [amount, most]
 	var font := ThemeDB.fallback_font

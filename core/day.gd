@@ -69,7 +69,10 @@ var stocks: Dictionary[PlacedItem, Stock] = {}
 var pantry: Pantry
 ## El encargo de hoy, de las reglas, o vacío. Lo que se prepara se deja en su caja.
 var request: Dictionary = {}
-var request_left: int = 0
+var goods_left: Dictionary[String, int] = {}
+## Las unidades que faltan, entre todo.
+var request_left: int:
+	get: return goods_left.values().reduce(func(a: int, b: int) -> int: return a + b, 0)
 var crate: PlacedItem
 ## El cliente especial de hoy, de las reglas, o vacío. Cambia los clientes de mañana: 0.2 son un 20 % más.
 var guest: Dictionary = {}
@@ -80,6 +83,8 @@ var purse: float = INF
 var total_customers: int
 var arrived: int = 0
 var is_open := true
+## True si se ha cerrado la puerta antes de que vinieran todos.
+var is_cut := false
 var is_finished := false
 ## Lo ganado, propinas incluidas.
 var earned: float = 0.0
@@ -154,7 +159,7 @@ func _init(new_building: Building, rng: RandomNumberGenerator, start_reputation:
 	_decoration = building.decoration(level)
 	request = new_request
 	if not request.is_empty():
-		request_left = int(request["count"])
+		goods_left = GameRules.goods_of(request)
 		crate = PlacedItem.new("crate", GameRules.point(building.site["crate"]))
 	for employee in employees:
 		workers.append(_new_worker(employee))
@@ -630,7 +635,12 @@ func _free_counter(customer: Customer) -> void:
 
 ## De 0, sin manchas, a 1, con "limit" o más.
 func dirt() -> float:
-	return clampf(stains.size() / float(rules.stains["limit"]), 0.0, 1.0)
+	return clampf(stains.size() / stains_limit(), 0.0, 1.0)
+
+
+## Con cuántas manchas está todo sucio. En un local más grande caben más.
+func stains_limit() -> float:
+	return float(building.site.get("stains_limit", rules.stains["limit"]))
 
 
 ## Cuanta más gente anda por dentro, antes se ensucia el suelo.
@@ -644,7 +654,7 @@ func _step_stains(customer: Customer, delta: float) -> void:
 
 ## Mancha el suelo. False si ya hay demasiadas, o una al lado.
 func add_stain(at: Vector2) -> bool:
-	if stains.size() >= int(rules.stains["limit"]):
+	if stains.size() >= stains_limit():
 		return false
 	for stain in stains:
 		if stain.position.distance_to(at) < float(rules.stains["apart"]):
@@ -873,11 +883,12 @@ func leave(customer: Customer) -> void:
 
 ## Deja en la caja lo que lleve, si es del encargo. Con la última unidad se cobra.
 func fill_crate(person: Worker) -> void:
-	if request_left == 0 or not person.carrying.has(request["product"]):
+	var wanted := person.carrying.filter(func(p: String) -> bool: return goods_left.get(p, 0) > 0)
+	if wanted.is_empty():
 		return
-	person.carrying.erase(request["product"])
+	person.carrying.erase(wanted[0])
 	person.look = person.position.direction_to(crate.position)
-	request_left -= 1
+	goods_left[wanted[0]] -= 1
 	if request_left > 0:
 		return
 	earned += float(request["reward"])
@@ -886,32 +897,14 @@ func fill_crate(person: Worker) -> void:
 	request_done.emit()
 
 
-## Cierra la puerta antes de tiempo: no entra nadie más, pero se atiende a los de dentro.
+## Cierra la puerta antes de tiempo: no entra nadie más, pero se atiende a los de dentro. Ese día no se sube de nivel: ver GameState.
 func close_early() -> void:
 	if not is_open:
 		return
 	is_open = false
+	is_cut = true
 	total_customers = arrived
 	closed.emit()
-
-
-## Acaba ya. Quien tiene lo suyo paga y a quien se le debe algo se va enfadado.
-func finish_now() -> void:
-	close_early()
-	for customer in customers:
-		match customer.state:
-			Customer.State.CARRYING, Customer.State.CONSUMING:
-				if not customer.scores.has("ambience"):
-					customer.scores["ambience"] = Opinion.ambience(rules, _decoration, dirt())
-				_pay(customer)
-			Customer.State.QUEUING, Customer.State.ENTERING, Customer.State.WAITING:
-				lost += 1
-				reputation = Opinion.new_reputation(rules, reputation, 0.0)
-				Guest.opine(self, customer, 0.0)
-			Customer.State.VISITING:
-				Guest.give_up(self, customer)
-	clear()
-	_finish()
 
 
 ## Al cerrar vienen a por el encargo. Si falta algo, se pierde fama.

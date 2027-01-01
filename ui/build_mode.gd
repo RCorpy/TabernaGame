@@ -49,6 +49,8 @@ var _tags: Dictionary[String, Button] = {}
 var _area_photos: Dictionary[String, Texture2D] = {}
 ## Mueble en venta -> su botón.
 var _shop_buttons: Dictionary[String, Button] = {}
+## Las habitaciones que traen un puesto: también se venden con los puestos.
+var _room_buttons: Dictionary[String, Button] = {}
 ## Los puestos que se pueden mejorar: sus botones y sus fotos.
 var _upgrade_buttons: Array[Button] = []
 var _photos: Dictionary[String, Thumbnail] = {}
@@ -220,7 +222,7 @@ func _open_section(id: String) -> void:
 ## Sin nada elegido se ven las secciones, o lo que hay en la que esté abierta. Con algo elegido, lo que se puede hacer con ello.
 func _refresh(problem: String) -> void:
 	var can_buy := _is_upgrade() or not _area.is_empty()
-	_shop.visible = _selected == null and not _expanding
+	_shop.visible = _selected == null and not _expanding and _area.is_empty()
 	_done_button.icon = ICON_DONE if _section.is_empty() or _selected != null else ICON_BACK
 	_done_button.disabled = _is_bad
 	_buy_button.visible = can_buy
@@ -260,13 +262,21 @@ func _refresh_shop() -> void:
 	for kind in _shop_buttons:
 		var button := _shop_buttons[kind]
 		var section := _section_of(kind)
-		var can_have := _state.building.can_have_more(kind)
+		# Lo de un local que aún no se tiene no se enseña.
+		var can_have := _state.building.can_have_more(kind) and _state.rules.site_index(_state.level_of(kind)) <= _state.rules.site_index(_state.level)
 		is_full[section] = is_full[section] or can_have
 		button.visible = _section == section and can_have
 		var cost := float(_state.rules.kind(kind)["cost"])
 		button.disabled = not _state.is_for_sale(kind) or _state.money < cost
 		button.text = _price(cost) if _state.is_for_sale(kind) else _skin.text("build_needs_level", {"level": _state.level_of(kind)})
+	for id in _room_buttons:
+		var is_available := _state.building.available_areas().has(id)
+		is_full[STATIONS] = is_full[STATIONS] or is_available
+		_room_buttons[id].visible = _section == STATIONS and is_available
+		_room_buttons[id].disabled = not _state.is_unlocked(id) or _state.money < _state.building.area_cost(id)
+		_room_buttons[id].text = _area_price(id)
 	for id in _section_buttons:
+		_section_buttons[id].text = _skin.text("section_" + id)
 		_section_buttons[id].visible = _section.is_empty()
 		_section_buttons[id].disabled = not is_full[id]
 
@@ -357,13 +367,15 @@ func _buy() -> void:
 		_state.buy_upgrade(_selected)
 		_refresh("")
 	elif _state.buy_area(_area):
-		var center := _state.building.area_rect(_area).get_center()
+		var id := _area
 		_world.rebuild()
 		# Al terminar, a la vista cabe también lo nuevo. Ahora se mira lo que se acaba de comprar.
 		_old_view = Vector3(_world.room_center().x, _world.room_center().y, _old_view.z)
-		_stop_expanding()
-		_world.look_at_ground(center)
-		_world.drag(Vector2(0, BAR_HEIGHT / 2.0), Vector2.ZERO)
+		if _expanding:
+			_stop_expanding()
+		else:
+			_select(null)
+		_look_at_area(id)
 	bought.emit()
 
 
@@ -386,14 +398,29 @@ func _buy_item(kind: String) -> void:
 ## Cada cosa en venta: su foto y su precio.
 func _make_shop() -> void:
 	_make_sections()
+	for data: Dictionary in _state.building.site["areas"]:
+		for item: Dictionary in data.get("items", []):
+			_area_photos[data["id"]] = _photo(item["kind"])
+			if _state.rules.is_station(item["kind"]):
+				var room := _shop_button(_photo(item["kind"]), "")
+				room.pressed.connect(_show_room.bind(data["id"]))
+				_room_buttons[data["id"]] = room
 	for data in _state.rules.for_sale():
 		var kind: String = data["id"]
 		var button := _shop_button(_photo(kind), _price(data["cost"]))
 		button.pressed.connect(_buy_item.bind(kind))
 		_shop_buttons[kind] = button
-	for data: Dictionary in _state.building.site["areas"]:
-		for item: Dictionary in data.get("items", []):
-			_area_photos[data["id"]] = _photo(item["kind"])
+
+
+## Lleva la cámara a una habitación en venta, para ver dónde irá antes de pagarla.
+func _show_room(id: String) -> void:
+	_look_at_area(id)
+	_select_area(id)
+
+
+func _look_at_area(id: String) -> void:
+	_world.look_at_ground(_state.building.area_rect(id).get_center())
+	_world.drag(Vector2(0, BAR_HEIGHT / 2.0), Vector2.ZERO)
 
 
 ## Un botón por sección, con la foto de lo primero que hay en ella.
@@ -527,7 +554,7 @@ func _clear_tags() -> void:
 func _go_back() -> void:
 	if _expanding:
 		_stop_expanding()
-	elif _selected != null:
+	elif _selected != null or not _area.is_empty():
 		_select(null)
 	elif not _section.is_empty():
 		_open_section("")

@@ -4,6 +4,8 @@ extends RefCounted
 ## Lo que se hace en cada trabajo lo dice su "task", en las reglas.
 
 const STAIN_REACH := 0.9
+## Lo que cuenta de más, al llenar la caja del encargo, que algo sea de su trabajo.
+const OWN_JOB := 1000
 
 
 static func step(day: Day, worker: Worker, delta: float) -> void:
@@ -138,25 +140,32 @@ static func _go_to_station(day: Day, worker: Worker, station: PlacedItem) -> voi
 	day.go_to_station(worker, station)
 
 
-## Prepara una unidad del encargo, si no hay ya bastantes empleados con ello.
+## Prepara una unidad del encargo, si no hay ya bastantes empleados con ello. Mejor algo de su trabajo y, si no, lo que más falte.
 static func _choose_crate(day: Day, worker: Worker) -> bool:
-	var busy := day.workers.filter(func(w: Worker) -> bool: return w.for_crate).size()
-	if busy >= day.request_left:
-		return false
-	var product: String = day.request["product"]
-	if worker.employee.forbidden.any(func(id: String) -> bool: return day.rules.products_of(id).has(product)):
-		return false
-	if day.station_for(worker, product) == null and not worker.carrying.has(product):
+	var product := ""
+	var best := -1
+	for id in day.goods_left:
+		var busy := day.workers.filter(func(w: Worker) -> bool: return w.crate_product == id).size()
+		var left := day.goods_left[id] - busy
+		if left <= 0 or worker.employee.forbidden.any(func(j: String) -> bool: return day.rules.products_of(j).has(id)):
+			continue
+		if day.station_for(worker, id) == null and not worker.carrying.has(id):
+			continue
+		var value := left + (OWN_JOB if day.rules.products_of(worker.employee.job).has(id) else 0)
+		if value > best:
+			best = value
+			product = id
+	if product.is_empty():
 		return false
 	for job in day.rules.jobs:
 		if day.rules.products_of(job["id"]).has(product):
 			worker.use_job(day.rules, job["id"])
+	worker.crate_product = product
 	if worker.carrying.has(product):
 		_go_to_crate(day, worker)
 	else:
 		worker.carrying.clear()
 		_go_to_station(day, worker, day.station_for(worker, product))
-	worker.for_crate = true
 	return true
 
 
@@ -187,14 +196,14 @@ static func _serve(day: Day, worker: Worker, arrived: bool, delta: float) -> voi
 		return
 	if not arrived or worker.task == null:
 		return
-	if worker.for_crate and day.request_left == 0:
+	if not worker.crate_product.is_empty() and day.goods_left[worker.crate_product] == 0:
 		worker.drop_task()
 		return
 	if worker.task == day.crate:
 		day.fill_crate(worker)
 		worker.finish_task()
 		return
-	if worker.customer == null and not worker.for_crate and not day.needs_refill(worker.task):
+	if worker.customer == null and worker.crate_product.is_empty() and not day.needs_refill(worker.task):
 		worker.drop_task()
 		return
 	if not worker.fetching and not day.can_use(worker, worker.task):
@@ -208,7 +217,7 @@ static func _serve(day: Day, worker: Worker, arrived: bool, delta: float) -> voi
 	if day.prepare(worker, day.product_of(worker.task), delta):
 		worker.working = false
 		worker.task = null
-		if worker.for_crate:
+		if not worker.crate_product.is_empty():
 			_go_to_crate(day, worker)
 		else:
 			_go_to_customer(day, worker)

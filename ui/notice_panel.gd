@@ -15,6 +15,10 @@ const PHOTO := 130.0
 ## Las filas de la despensa.
 const SUPPLY_PHOTO := 66.0
 const SUPPLY_WIDTH := 250.0
+## Con más cosas que estas van en dos columnas, más estrechas.
+const ONE_COLUMN := 4
+const SHORT_WIDTH := 130.0
+const GOODS_PHOTO := 84.0
 const STEP_BUTTON := Vector2(76, 66)
 
 var _skin: GameSkin
@@ -57,27 +61,33 @@ func open_pantry() -> void:
 	_start(_skin.text("pantry"))
 	var most := _state.building.storage()
 	var supplies := _state.used_supplies()
+	var is_long := supplies.size() > ONE_COLUMN
+	var rows := GridContainer.new()
+	rows.columns = 2 if is_long else 1
+	rows.add_theme_constant_override("h_separation", 40)
+	rows.add_theme_constant_override("v_separation", 16)
+	_lines.add_child(rows)
 	for data in supplies:
-		_add_supply(data["id"], most)
+		_add_supply(rows, data["id"], most, SHORT_WIDTH if is_long else SUPPLY_WIDTH)
 	var cost := _state.restock_cost()
 	var button := _add_button(_skin.text("pantry_restock", {"cost": _money(cost)}), func() -> void:
 		_state.restock()
 		open_pantry()
 		changed.emit())
 	button.disabled = cost == 0.0 or _state.money < cost
-	# Con más filas no cabe todo.
-	if supplies.size() <= 3:
+	# Con cuatro filas no cabe todo.
+	if supplies.size() != ONE_COLUMN:
 		_add_label(_skin.text("pantry_info"), 22)
 
 
-func _add_supply(id: String, most: int) -> void:
+func _add_supply(rows: Control, id: String, most: int, width: float) -> void:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 14)
-	_lines.add_child(row)
+	rows.add_child(row)
 	row.add_child(Photos.frame(_photos.thing(id), Vector2(SUPPLY_PHOTO, SUPPLY_PHOTO)))
 	var about := _make_label("%s\n%s" % [_skin.name_of(id), _skin.text("pantry_used", {"count": _state.pantry.used[id]})], 23)
 	about.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-	about.custom_minimum_size.x = SUPPLY_WIDTH
+	about.custom_minimum_size.x = width
 	row.add_child(about)
 	var less := _step_button(row, "−", _state.return_supply.bind(id))
 	less.disabled = _state.pantry.bought[id] == 0
@@ -107,11 +117,22 @@ func _step_button(row: Control, text: String, action: Callable) -> Button:
 
 ## Un encargo: qué piden, qué dan y qué se pierde si no llega.
 func open_request() -> void:
-	var data := _state.rules.request(_state.offer)
-	_start(_skin.name_of(_state.offer), _photos.thing(data["product"]))
-	_add_label(_skin.text("request_goods", {"count": int(data["count"]), "product": _skin.name_of(data["product"])}))
+	var data := _state.offered_request()
+	var goods := GameRules.goods_of(data)
+	if goods.size() == 1:
+		var id: String = goods.keys()[0]
+		_start(_skin.name_of(_state.offer), _photos.thing(id))
+		_add_label(_skin.text("request_goods", {"count": goods[id], "product": _skin.name_of(id)}))
+	else:
+		_start(_skin.name_of(_state.offer))
+		_add_goods(goods)
+	if data.get("final", false):
+		_add_label(_skin.text("final_letter"), 24)
+		_add_label(_skin.text("final_rule", {"reputation": _state.next_reputation(), "fame": roundi(_state.rules.requests_fail * 100.0)}), 22)
 	_add_label(_skin.text("request_reward", {"money": _money(data["reward"]), "fame": roundi(data["reputation"] * 100.0)}))
-	_add_label(_skin.text("request_risk", {"fame": roundi(_state.rules.requests_fail * 100.0)}))
+	# En el final, lo que se arriesga ya está dicho, y no cabría.
+	if not data.get("final", false):
+		_add_label(_skin.text("request_risk", {"fame": roundi(_state.rules.requests_fail * 100.0)}))
 	if _state.is_accepted:
 		_add_label(_skin.text("request_accepted"))
 		return
@@ -119,6 +140,19 @@ func open_request() -> void:
 		_state.is_accepted = true
 		open_request()
 		changed.emit())
+
+
+## Todo lo que piden, en una fila.
+func _add_goods(goods: Dictionary[String, int]) -> void:
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 18)
+	_lines.add_child(row)
+	for id in goods:
+		var column := VBoxContainer.new()
+		row.add_child(column)
+		column.add_child(Photos.frame(_photos.thing(id), Vector2(GOODS_PHOTO, GOODS_PHOTO)))
+		column.add_child(_make_label("× %d" % goods[id], 28))
 
 
 ## La carta que ofrece un local mejor. Aceptar pide un segundo toque: se pierde lo de ahora.

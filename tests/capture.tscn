@@ -1,4 +1,4 @@
-[gd_scene load_steps=13 format=3]
+[gd_scene load_steps=14 format=3]
 
 [ext_resource type="Script" path="res://tests/auto_play.gd" id="1"]
 [ext_resource type="Script" path="res://world/world_view.gd" id="2"]
@@ -7,7 +7,8 @@
 [ext_resource type="Script" path="res://ui/safe_margin.gd" id="5"]
 [ext_resource type="Script" path="res://ui/build_mode.gd" id="6"]
 [ext_resource type="Script" path="res://ui/staff_panel.gd" id="7"]
-[ext_resource type="Texture2D" path="res://ui/icons/done.svg" id="8"]
+[ext_resource type="Texture2D" path="res://ui/icons/back.svg" id="8"]
+[ext_resource type="Texture2D" path="res://ui/icons/pause.svg" id="9"]
 [ext_resource type="Script" path="res://ui/board_panel.gd" id="10"]
 [ext_resource type="Script" path="res://ui/day_page.gd" id="11"]
 [ext_resource type="Script" path="res://ui/notice_panel.gd" id="12"]
@@ -173,14 +174,28 @@ theme_override_constants/icon_max_width = 60
 theme_override_font_sizes/font_size = 34
 icon_alignment = 1
 
-[node name="CloseButton" type="Button" parent="Margin"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(250, 80)
+[node name="DayButtons" type="HBoxContainer" parent="Margin"]
 layout_mode = 2
 size_flags_horizontal = 8
 size_flags_vertical = 8
+mouse_filter = 2
+theme_override_constants/separation = 16
+
+[node name="SpeedButton" type="Button" parent="Margin/DayButtons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(130, 96)
+layout_mode = 2
 theme_type_variation = &"SignButton"
-theme_override_font_sizes/font_size = 26
+theme_override_font_sizes/font_size = 36
+
+[node name="PauseButton" type="Button" parent="Margin/DayButtons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(130, 96)
+layout_mode = 2
+theme_type_variation = &"SignButton"
+theme_override_constants/icon_max_width = 56
+icon = ExtResource("9")
+icon_alignment = 1
 
 [node name="BoardPanel" type="VBoxContainer" parent="Margin"]
 unique_name_in_owner = true
@@ -195,6 +210,13 @@ layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 16
 alignment = 2
+
+[node name="BoardSettings" type="Button" parent="Margin/BoardPanel/Top"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(200, 88)
+theme_type_variation = &"SignButton"
+layout_mode = 2
+theme_override_font_sizes/font_size = 26
 
 [node name="BoardSlots" type="Button" parent="Margin/BoardPanel/Top"]
 unique_name_in_owner = true
@@ -287,9 +309,16 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 34
 horizontal_alignment = 1
 
-[node name="StaffCards" type="VBoxContainer" parent="Center/StaffPanel/Lines"]
+[node name="StaffScroll" type="ScrollContainer" parent="Center/StaffPanel/Lines"]
 unique_name_in_owner = true
 layout_mode = 2
+horizontal_scroll_mode = 0
+scroll_deadzone = 12
+
+[node name="StaffCards" type="VBoxContainer" parent="Center/StaffPanel/Lines/StaffScroll"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
 theme_override_constants/separation = 8
 alignment = 1
 

@@ -11,6 +11,8 @@ signal changed
 const RESUME_WIDTH := 380.0
 const PHOTO := 92.0
 const JOB_SIDE := 56.0
+## Con más empleados de los que caben, la lista se desliza.
+const LIST_HEIGHT := 450.0
 ## Anchos de una fila: el nombre y lo que hay a la derecha de cada número.
 const NAME_WIDTH := 110.0
 const TRAIN_WIDTH := 118.0
@@ -33,6 +35,7 @@ var _candidate: Employee
 var _dismissing: Employee
 
 @onready var _title: Label = %StaffTitle
+@onready var _scroll: ScrollContainer = %StaffScroll
 @onready var _cards: VBoxContainer = %StaffCards
 @onready var _info: Label = %StaffInfo
 @onready var _done_button: Button = %StaffDone
@@ -52,6 +55,7 @@ func open(candidate: Employee = null) -> void:
 	_candidate = candidate
 	_dismissing = null
 	_refresh()
+	_scroll.scroll_vertical = 0
 	show()
 
 
@@ -65,6 +69,7 @@ func _refresh() -> void:
 		_add_titles()
 		for employee in _state.employees:
 			_add_row(employee)
+	_fit_list()
 	var is_full := _state.employees.size() >= _state.max_employees()
 	_title.text = _skin.text("resume") if _candidate != null else _skin.text("staff_title", {
 		"count": _state.employees.size(), "max": _state.max_employees(), "gold": roundi(_state.money),
@@ -76,6 +81,15 @@ func _refresh() -> void:
 		var uncovered := _state.uncovered_jobs()
 		if not uncovered.is_empty():
 			_info.text = _skin.text("staff_uncovered", {"jobs": ", ".join(uncovered.map(_skin.name_of))})
+
+
+## La lista ocupa lo suyo, hasta donde cabe. Los botones dejan pasar el dedo que la desliza.
+func _fit_list() -> void:
+	for button: Button in _cards.find_children("*", "Button", true, false):
+		if button.mouse_filter == Control.MOUSE_FILTER_STOP:
+			button.mouse_filter = Control.MOUSE_FILTER_PASS
+	var needed := _cards.get_combined_minimum_size().y
+	_scroll.custom_minimum_size.y = needed if _candidate != null else minf(needed, LIST_HEIGHT)
 
 
 ## El currículum de quien se ofrece.

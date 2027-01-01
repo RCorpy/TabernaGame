@@ -23,8 +23,8 @@ var customer: Customer
 var guest: Customer
 ## Solo para empleados: quién es, su trabajo de ahora, su ritmo y dónde espera.
 var employee: Employee
-## True si prepara algo para la caja del encargo, no para un cliente.
-var for_crate := false
+## El producto que prepara para la caja del encargo, o "" si no es para ella.
+var crate_product := ""
 ## El trabajo que hace ahora. No siempre es el suyo: parado, ayuda en otros.
 var job := ""
 var pace: float = 1.0
@@ -77,7 +77,7 @@ func finish_task() -> void:
 
 func drop_task() -> void:
 	fetching = false
-	for_crate = false
+	crate_product = ""
 	task = null
 	stain = null
 	customer = null
