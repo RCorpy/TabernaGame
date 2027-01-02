@@ -175,7 +175,10 @@ Propuestas, sin decidir:
 - **Estilo:** la pausa, Ajustes y Partidas son tablas de madera que caen colgadas de dos cadenas, con un dibujo en cada una. Los idiomas llevan su bandera.
   Todos los botones y los cuadros del oro, «¡Última ronda!» y Reformas son también de madera; los que venden, despiden o borran, de madera roja. Las hojas siguen siendo de papel.
 - **Partidas:** tres huecos. Tocar uno es jugarlo. La X lo borra, y pide un segundo toque.
-- **Pantalla encendida:** solo mientras el local trabaja y en la fiesta del final. En el tablón, la tienda, la hoja del día y la pausa, el móvil descansa.
+- **El principio:** al empezar una partida, en cinco escenas y medio minuto: el jugador entra solo en una taberna cerrada desde hace años; ve un barril,
+  dos mesas y telarañas; arregla un taburete; se la imagina llena, y vuelve a la realidad para servir la primera jarra. Enlaza con la última frase del
+  final. Un toque pasa de escena y «Saltar» la quita. Cada partida la enseña una vez.
+- **Pantalla encendida:** solo mientras el local trabaja y mientras se cuentan el principio y el final. En el tablón, la tienda, la hoja del día y la pausa, el móvil descansa.
 - **Volver al menú:** desde Ajustes, en el tablón, y desde la pausa. A mitad del día se pierde lo de hoy, y pide un segundo toque.
 - **Durante la jornada:** el oro arriba a la izquierda; velocidad y pausa arriba a la derecha. Ni la fama, ni el día, ni el nivel: salen en la hoja del día.
 - **El reloj,** abajo a la derecha, es un disco de madera que gira, con el sol en una mitad y la luna en la otra. Una flecha fija señala el momento:

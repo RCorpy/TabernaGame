@@ -83,7 +83,6 @@
 		"upgrade_servings": "Raciones",
 		"upgrade_quality": "Calidad",
 		"upgrade_price": "Se cobra a",
-		"upgrade_decoration": "Decoración",
 		"upgrade_count": "{name} ×{count}",
 		"build_max": "Máx.",
 		"gain": "+{price}",
@@ -202,6 +201,13 @@
 		"final_complete": "Esta noche, el rey cena en tu taberna.",
 		"final_done_title": "Un trono en el salón",
 		"final_done": "Tras la cena del rey, todos quieren uno.\nYa lo tienes a la venta en Reformas, en Salón.\nDe vez en cuando lo usará un noble, que paga el triple.\nSi está libre, tócalo durante la jornada y siéntate tú.",
+		"intro_1": "Una taberna cerrada desde hace años. Desde hoy, es tuya.",
+		"intro_2": "Un barril, dos mesas… y telarañas en cada rincón.",
+		"intro_3": "No es gran cosa. Pero con unos arreglos, mejoras y un poco de ayuda…",
+		"intro_4": "…será el sitio más popular de la comarca.",
+		"intro_5": "Eso sí: todo empieza por servir la primera jarra.",
+		"story_skip": "Saltar",
+		"intro_try": "Ver el principio (prueba)",
 		"ending_1": "Esa noche, el rey en persona cruza tu puerta.",
 		"ending_2": "Ha traído hasta su trono. La comida se la sirves tú.",
 		"ending_3": "El rey prueba tu estofado… y no se oye ni una mosca.",
@@ -1750,7 +1756,154 @@
 			}
 		}
 	},
+	"intro": {
+		"pieces": [
+			{"file": "floor_tile_large.gltf", "position": [-8, 0, -4]},
+			{"file": "floor_tile_large.gltf", "position": [-8, 0, 0]},
+			{"file": "floor_tile_large.gltf", "position": [-8, 0, 4]},
+			{"file": "floor_tile_large.gltf", "position": [-8, 0, 8]},
+			{"file": "floor_tile_large.gltf", "position": [-4, 0, -4]},
+			{"file": "floor_tile_large.gltf", "position": [-4, 0, 0]},
+			{"file": "floor_tile_large.gltf", "position": [-4, 0, 4]},
+			{"file": "floor_tile_large.gltf", "position": [-4, 0, 8]},
+			{"file": "floor_tile_large.gltf", "position": [0, 0, -4]},
+			{"file": "floor_tile_large.gltf", "position": [0, 0, 0]},
+			{"file": "floor_tile_large.gltf", "position": [0, 0, 4]},
+			{"file": "floor_tile_large.gltf", "position": [0, 0, 8]},
+			{"file": "floor_tile_large.gltf", "position": [4, 0, -4]},
+			{"file": "floor_tile_large.gltf", "position": [4, 0, 0]},
+			{"file": "floor_tile_large.gltf", "position": [4, 0, 4]},
+			{"file": "floor_tile_large.gltf", "position": [4, 0, 8]},
+			{"file": "floor_tile_large.gltf", "position": [8, 0, -4]},
+			{"file": "floor_tile_large.gltf", "position": [8, 0, 0]},
+			{"file": "floor_tile_large.gltf", "position": [8, 0, 4]},
+			{"file": "floor_tile_large.gltf", "position": [8, 0, 8]},
+			{"file": "floor_tile_large.gltf", "position": [0, 0, -8]},
+			{"file": "wall.gltf", "position": [-8, 0, -6.2]},
+			{"file": "wall_window.gltf", "position": [-4, 0, -6.2]},
+			{"file": "wall_window.gltf", "position": [4, 0, -6.2]},
+			{"file": "wall.gltf", "position": [8, 0, -6.2]},
+			{"file": "window_small.gltf", "position": [-4, 0, -6.2]},
+			{"file": "window_small.gltf", "position": [4, 0, -6.2]},
+			{"file": "wall_doorway.gltf", "position": [0, 0, -6.2], "node_turns": {"wall_doorway_door": -105}},
+			{"file": "daylight.gltf", "position": [0, 0, -11.5]},
+			{"file": "bush_1.gltf", "position": [-1.5, 0, -9.6]},
+			{"file": "tree_1.gltf", "position": [1.6, 0, -10.4]},
+			{"file": "wall.gltf", "position": [-10.2, 0, -4], "turn": 90},
+			{"file": "wall.gltf", "position": [-10.2, 0, 0], "turn": 90},
+			{"file": "wall.gltf", "position": [-10.2, 0, 4], "turn": 90},
+			{"file": "wall.gltf", "position": [-10.2, 0, 8], "turn": 90},
+			{"file": "wall.gltf", "position": [10.2, 0, -4], "turn": -90},
+			{"file": "wall.gltf", "position": [10.2, 0, 0], "turn": -90},
+			{"file": "wall.gltf", "position": [10.2, 0, 4], "turn": -90},
+			{"file": "wall.gltf", "position": [10.2, 0, 8], "turn": -90},
+			{"file": "bar.gltf", "position": [5, 0, -2.6], "turn": -90},
+			{"file": "keg.gltf", "position": [6.2, 1, -2.6], "scale": 0.52, "turn": 180},
+			{"file": "table_medium.gltf", "position": [-5.4, 0, -2.6]},
+			{"file": "table_medium.gltf", "position": [-4.2, 0, 1.2]}
+		],
+		"sets": {
+			"messy": [
+				{"file": "stool.gltf", "position": [-6.9, 0, -2.6]},
+				{"file": "stool.gltf", "position": [-3.7, 0.34, -2.1], "turn": 40, "tilt": 90},
+				{"file": "stool.gltf", "position": [-5.7, 0, 1.2]},
+				{"file": "stool.gltf", "position": [-2.35, 0.34, 0.9], "turn": -30, "tilt": 90}
+			],
+			"fixing": [
+				{"file": "stool.gltf", "position": [-6.9, 0, -2.6]},
+				{"file": "stool.gltf", "position": [-3.9, 0, -2.6]},
+				{"file": "stool.gltf", "position": [-5.7, 0, 1.2]},
+				{"file": "stool.gltf", "position": [-3.9, 1.38, 1.2], "turn": 25, "tilt": 90}
+			],
+			"neat": [
+				{"file": "stool.gltf", "position": [-6.9, 0, -2.6]},
+				{"file": "stool.gltf", "position": [-3.9, 0, -2.6]},
+				{"file": "stool.gltf", "position": [-5.7, 0, 1.2]},
+				{"file": "stool.gltf", "position": [-2.7, 0, 1.2]}
+			],
+			"dust": [
+				{"file": "dust_1.gltf", "position": [-2.2, 0, -3.6]},
+				{"file": "dust_2.gltf", "position": [2.0, 0, 0.6], "turn": 50},
+				{"file": "dust_1.gltf", "position": [-7.6, 0, -0.4], "turn": 90},
+				{"file": "dust_2.gltf", "position": [7.2, 0, -0.2]},
+				{"file": "dust_2.gltf", "position": [-1.4, 0, 2.6], "turn": 20},
+				{"file": "dust_1.gltf", "position": [-5.2, 1.01, -2.5], "scale": 0.42},
+				{"file": "dust_2.gltf", "position": [-4.3, 1.01, 1.3], "scale": 0.42},
+				{"file": "crates_stacked.gltf", "position": [8.3, 0, -4.6], "turn": 15},
+				{"file": "box_small.gltf", "position": [6.6, 0, 0.4], "turn": 30}
+			],
+			"webs": [
+				{"file": "cobweb.gltf", "position": [-9.6, 3.9, -5.6]},
+				{"file": "cobweb.gltf", "position": [-1.75, 3.9, -5.62], "turn": 180},
+				{"file": "cobweb.gltf", "position": [2.0, 3.9, -5.62]},
+				{"file": "cobweb.gltf", "position": [9.6, 3.9, -5.6], "turn": 180}
+			],
+			"dream": [
+				{"file": "banner_patternA_red.gltf", "position": [-7.8, 0.6, -5.6], "scale": 0.75},
+				{"file": "banner_patternA_red.gltf", "position": [7.8, 0.6, -5.6], "scale": 0.75},
+				{"file": "rug_round.gltf", "position": [0, 0.01, 1.4], "scale": 1.3},
+				{"file": "pot_plant.gltf", "position": [-2.6, 0, -5.1], "scale": 1},
+				{"file": "bush_1.gltf", "position": [-2.63, 0.46, -5.1], "scale": 0.5},
+				{"file": "flowers_1.gltf", "position": [-2.58, 0.72, -5.06], "scale": 0.95},
+				{"file": "pot_plant.gltf", "position": [2.6, 0, -5.1], "scale": 1},
+				{"file": "bush_1.gltf", "position": [2.57, 0.46, -5.1], "scale": 0.5},
+				{"file": "flowers_1.gltf", "position": [2.62, 0.72, -5.06], "scale": 0.95},
+				{"file": "keg_decorated.gltf", "position": [8.4, 0, -4.7], "scale": 0.6},
+				{"file": "table_cloth.gltf", "position": [-5.4, 0, -2.6]},
+				{"file": "table_candle.gltf", "position": [-5.4, 1.03, -3.02], "scale": 1.5},
+				{"file": "food_stew.gltf", "position": [-4.9, 1.02, -2.5], "scale": 0.85},
+				{"file": "table_cloth.gltf", "position": [-4.2, 0, 1.2]},
+				{"file": "table_candle.gltf", "position": [-4.2, 1.03, 0.78], "scale": 1.5},
+				{"file": "food_stew.gltf", "position": [-3.7, 1.02, 1.3], "scale": 0.85}
+			]
+		},
+		"people": [
+			{"id": "player", "position": [0, 0, -9.4], "turn": 0},
+			{"id": "guest_1", "file": "Mage.glb", "position": [-6.9, 0, -2.6], "turn": 90, "gone": true},
+			{"id": "guest_2", "file": "Knight.glb", "position": [-3.9, 0, -2.6], "turn": -90, "gone": true},
+			{"id": "guest_3", "file": "Barbarian.glb", "position": [-5.7, 0, 1.2], "turn": 90, "gone": true},
+			{"id": "guest_4", "file": "Rogue_Hooded.glb", "position": [-2.7, 0, 1.2], "turn": -90, "gone": true},
+			{"id": "guest_5", "file": "Ranger.glb", "position": [3.3, 0, -1.0], "turn": 150, "gone": true},
+			{"id": "guest_6", "file": "Barbarian.glb", "position": [6.9, 0, -1.0], "turn": 205, "gone": true},
+			{"id": "guest_7", "file": "Knight.glb", "position": [0, 0, -8.2], "gone": true},
+			{"id": "helper", "file": "waitress_1.gltf", "position": [-0.6, 0, -2.6], "gone": true}
+		],
+		"scenes": [
+			{"text": "intro_1", "seconds": 6, "sound": "open", "light": 0.5, "sets": ["messy", "dust", "webs"], "camera": {"from": [1.2, 3.1, 7.6], "to": [0.4, 2.7, 5.6], "look_from": [0, 1.5, -6], "look_to": [0, 1.3, -4]}, "people": {
+				"player": {"to": [0, 0, -2.2], "turn": 0}
+			}},
+			{"text": "intro_2", "seconds": 7, "light": 0.5, "sets": ["messy", "dust", "webs"], "camera": {"from": [-1.5, 3.3, 8.0], "to": [2.6, 3.3, 8.0], "look_from": [-4.2, 1.2, -1.5], "look_to": [5.4, 1.2, -2.5]}, "people": {
+				"player": {"position": [-0.6, 0, -2.0], "to": [1.5, 0, -1.3], "turn": 120}
+			}},
+			{"text": "intro_3", "seconds": 7, "sound": "place", "light": 0.62, "sets": ["fixing", "dust", "webs"], "camera": {"from": [-5.9, 3.2, 7.0], "to": [-5.0, 2.9, 5.4], "look_from": [-2.9, 1.2, 0.6], "look_to": [-2.9, 1.3, 0.8]}, "people": {
+				"player": {"position": [-2.5, 0, 1.2], "turn": -82, "animation": "work"}
+			}},
+			{"text": "intro_4", "seconds": 8, "sound": "good", "sets": ["neat", "dream"], "camera": {"from": [0, 3.6, 10.4], "to": [0, 4.3, 13.2], "look_from": [0, 1.2, -2], "look_to": [0, 1.2, -2]}, "people": {
+				"player": {"position": [5.0, 0, -4.0], "turn": -10, "animation": "wave"},
+				"guest_1": {"position": [-6.9, 0, -2.6], "turn": 90, "hold": ["product_1"], "grip": "hand", "animation": "drink"},
+				"guest_2": {"position": [-3.9, 0, -2.6], "turn": -90, "hold": ["spoon"], "grip": "hand", "animation": "eat"},
+				"guest_3": {"position": [-5.7, 0, 1.2], "turn": 90, "hold": ["product_1"], "grip": "hand", "animation": "drink"},
+				"guest_4": {"position": [-2.7, 0, 1.2], "turn": -90, "hold": ["spoon"], "grip": "hand", "animation": "eat"},
+				"guest_5": {"position": [3.3, 0, -1.1], "turn": 120, "hold": ["product_1"], "grip": "hand", "animation": "cheer"},
+				"guest_6": {"position": [7.0, 0, -1.1], "turn": 215, "hold": ["product_1"], "grip": "hand", "animation": "idle"},
+				"guest_7": {"position": [0, 0, -8.6], "to": [0, 0, -3.4], "turn": 20, "animation": "wave"},
+				"helper": {"position": [2.2, 0, 0.9], "to": [-1.3, 0, 0.9], "turn": -80, "hold": ["product_2", "product_1"], "grip": "tray"}
+			}},
+			{"text": "intro_5", "seconds": 6, "light": 0.5, "sets": ["neat", "dust"], "camera": {"from": [4.0, 2.9, 5.4], "to": [4.9, 2.5, 3.2], "look_from": [5.1, 1.2, -3], "look_to": [5.3, 1.35, -3.4]}, "people": {
+				"player": {"position": [4.8, 0, -4.0], "turn": 0, "hold": ["product_1"], "grip": "hand", "animation": "idle"},
+				"guest_1": {"gone": true},
+				"guest_2": {"gone": true},
+				"guest_3": {"gone": true},
+				"guest_4": {"gone": true},
+				"guest_5": {"gone": true},
+				"guest_6": {"gone": true},
+				"guest_7": {"gone": true},
+				"helper": {"gone": true}
+			}}
+		]
+	},
 	"ending": {
+		"card": true,
 		"pieces": [
 			{"file": "floor_wood_large_dark.gltf", "position": [-12, 0, -12]},
 			{"file": "floor_wood_large_dark.gltf", "position": [-12, 0, -8]},

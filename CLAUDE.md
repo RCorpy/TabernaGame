@@ -59,8 +59,8 @@ Qué está decidido y qué no: `docs/DISENO.md`. No programar mecánicas que sig
 - `ui/board_panel.gd` es el tablón: cada papel lleva a una pantalla. Su sitio en el local, en `board`, en `sites`.
 - `ui/fame_sign.gd` es la tabla del tablón con el nivel y la barra de fama. `ui/guide_arrow.gd`, la flecha que enseña qué tocar, y `ui/first_steps.gd`, la que enseña a servir: qué señala lo dice `goal()`.
   Lo que se enseña lleva `guide` en `rules.json` (un producto o un puesto), y `GameState.learned` guarda lo que el jugador ya ha servido.
-- `ui/ending.gd` es el final: una fiesta en escenas. La monta `world/ending_stage.gd` con `ending`, de `skin.json`: `pieces`, `sets` (grupos de piezas que solo salen en las escenas que los piden), `people` (`player` y los que llevan `worker` son los de la partida) y `scenes`, con su cámara, su luz y lo que hace cada uno.
-  El botón «Ver el final» del menú es temporal: `_try_ending`, en `ui/menu_screen.gd`. Solo sale en las versiones de prueba. `GameState.is_ending_seen` es que ya se ha visto.
+- `ui/story.gd` cuenta el principio y el final, en escenas. Las monta `world/story_stage.gd` con `intro` y `ending`, de `skin.json`: `pieces`, `sets` (grupos de piezas que solo salen en las escenas que los piden), `people` (`player` y los que llevan `worker` son los de la partida) y `scenes`, con su cámara, su luz y lo que hace cada uno. Con `card`, acaba con el «Fin». `GameState.is_intro_seen` e `is_ending_seen` son que ya se han visto.
+  Los botones «Ver el principio» y «Ver el final» del menú son temporales: `_try_story`, en `ui/menu_screen.gd`. Solo salen en las versiones de prueba.
 - Un mueble con `final` es un premio: solo está en la tienda tras el encargo final (`GameState.is_earned`). Con `noble`, sus asientos son para un noble (`nobles`, en `rules.json`) o para el jugador (`Day.send_to_seat`), y no cuentan en `seat_count`.
 - Si la skin tiene el modelo `<mueble>_spot`, es el de los asientos de ese mueble.
 - La pantalla solo se queda encendida durante la jornada: `_keep_awake`, en `ui/main.gd`. `keep_screen_on`, en `project.godot`, va quitado.

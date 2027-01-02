@@ -261,9 +261,8 @@ func upgrade_level(item: PlacedItem) -> int:
 
 
 ## Lo decorado que está para lo que se espera en ese nivel, de 0 a 1. Se puede repetir el mismo adorno: cada uno suma lo suyo.
-## more son puntos de más, para saber cómo quedaría.
-func decoration(level: int, more := 0.0) -> float:
-	var total := more
+func decoration(level: int) -> float:
+	var total := 0.0
 	for item in items:
 		total += float(rules.kind(item.kind).get("decor", 0.0)) + float(level_data(item).get("decor", 0.0))
 	return clampf(total / float(rules.levels[level - 1].get("decor", 1.0)), 0.0, 1.0)

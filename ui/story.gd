@@ -1,6 +1,7 @@
-class_name Ending
+class_name Story
 extends Control
-## El final del juego: una fiesta contada en varias escenas. Un toque pasa a la siguiente, y la última espera al jugador.
+## El principio o el final del juego, contados en varias escenas. Un toque pasa a la siguiente.
+## Con "card", en la skin, la última espera al jugador con el «Fin». Si no, se puede saltar entero y, al acabar, sigue el juego.
 
 signal finished
 
@@ -14,20 +15,23 @@ const END_SIZE := 84
 
 var _skin: GameSkin
 var _values: Dictionary
-var _stage := EndingStage.new()
+var _stage := StoryStage.new()
 var _view := SubViewport.new()
 var _picture := TextureRect.new()
 var _caption := PanelContainer.new()
 var _caption_label := Label.new()
 var _curtain := ColorRect.new()
 var _card := VBoxContainer.new()
+var _has_card := false
 var _scene := -1
 var _shown := 0.0
 var _is_changing := false
+var _is_finished := false
 
 
-func _init(skin: GameSkin, state: GameState) -> void:
+func _init(skin: GameSkin, state: GameState, id: String) -> void:
 	_skin = skin
+	_has_card = skin.story(id).get("card", false)
 	_values = {"days": state.day_number - 1}
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
@@ -36,7 +40,7 @@ func _init(skin: GameSkin, state: GameState) -> void:
 	_view.msaa_3d = Viewport.MSAA_2X
 	_view.add_child(_stage)
 	add_child(_view)
-	_stage.setup(skin, state)
+	_stage.setup(skin, state, id)
 	_picture.texture = _view.get_texture()
 	_picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_fill_screen(_picture)
@@ -52,6 +56,8 @@ func _init(skin: GameSkin, state: GameState) -> void:
 	_add_card()
 	_curtain.color = Color.BLACK
 	_fill_screen(_curtain)
+	if not _has_card:
+		_add_skip_button()
 
 
 func _ready() -> void:
@@ -90,6 +96,16 @@ func _add_centered(node: Control, preset: LayoutPreset) -> void:
 	row.grow_vertical = Control.GROW_DIRECTION_BEGIN if preset == Control.PRESET_BOTTOM_WIDE else Control.GROW_DIRECTION_END
 	row.offset_bottom = -MARGIN if preset == Control.PRESET_BOTTOM_WIDE else MARGIN
 	row.offset_top = row.offset_bottom
+
+
+func _add_skip_button() -> void:
+	var button := Button.new()
+	button.text = _skin.text("story_skip")
+	button.custom_minimum_size = Vector2(150, 64)
+	button.pressed.connect(_finish)
+	add_child(button)
+	button.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT, Control.PRESET_MODE_MINSIZE, MARGIN)
+	button.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 
 
 ## Lo que sale al acabar, sobre la fiesta.
@@ -136,7 +152,10 @@ func skip() -> void:
 ## Entre escena y escena, un fundido.
 func _go_on() -> void:
 	if _scene + 1 >= _stage.scene_count():
-		_show_end()
+		if _has_card:
+			_show_end()
+		else:
+			_finish()
 		return
 	_is_changing = true
 	var tween := create_tween()
@@ -146,7 +165,20 @@ func _go_on() -> void:
 	tween.tween_property(_curtain, "modulate:a", 0.0, FADE)
 
 
+## Se acaba con un fundido, y una sola vez.
+func _finish() -> void:
+	if _is_finished:
+		return
+	_is_finished = true
+	_is_changing = true
+	var tween := create_tween()
+	tween.tween_property(_curtain, "modulate:a", 1.0, FADE)
+	tween.tween_callback(func() -> void: finished.emit())
+
+
 func _open_scene() -> void:
+	if _is_finished:
+		return
 	_scene += 1
 	_shown = 0.0
 	_is_changing = false

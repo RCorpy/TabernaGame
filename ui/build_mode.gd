@@ -334,7 +334,7 @@ func _is_upgrade() -> bool:
 	return _selected != null and _selected != _new_item and _state.can_upgrade(_selected)
 
 
-## Cómo es lo elegido y cómo sería un nivel más arriba. Un puesto gana raciones, calidad y precio; una mesa, decoración.
+## Cómo es lo elegido y cómo sería un nivel más arriba. Un puesto gana raciones, calidad y precio. De una mesa, solo las fotos.
 func _open_upgrade_paper() -> void:
 	var levels := _state.building.levels(_selected)
 	if not _state.rules.is_station(_selected.kind):
@@ -356,12 +356,9 @@ func _open_upgrade_paper() -> void:
 
 func _open_table_paper(levels: Array) -> void:
 	var pictures: Array[Texture2D] = []
-	var row: Array = [_skin.text("upgrade_decoration")]
-	var now := float(levels[_selected.level - 1]["decor"])
 	for level in range(_selected.level, mini(_selected.level + 1, levels.size()) + 1):
 		pictures.append(_photo(_selected.kind, level))
-		row.append("%d %%" % roundi(_state.building.decoration(_state.level, float(levels[level - 1]["decor"]) - now) * 100.0))
-	_upgrade_paper.open(_skin.name_of(_selected.kind), _selected.level, pictures, [row] as Array[Array], true)
+	_upgrade_paper.open(_skin.name_of(_selected.kind), _selected.level, pictures, [], true)
 
 
 ## El botón de comprar la zona elegida o mejorar el puesto elegido.

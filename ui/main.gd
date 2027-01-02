@@ -26,8 +26,8 @@ var _unlock := ""
 var _guest_note: GuestNote
 var _pause: PausePanel
 var _colors: ColorsPanel
-## La fiesta del final, mientras se ve.
-var _ending: Ending
+## El principio o el final del juego, mientras se ve.
+var _story: Story
 ## El oro que había, para que suene al gastarlo.
 var _last_money := 0.0
 var _next_step := 0.0
@@ -150,7 +150,9 @@ func _ready() -> void:
 	_notice.changed.connect(_update_labels)
 	_notice.finished.connect(_open_board)
 	# Las instrucciones, solo el primer día.
-	if _state.day_number == 1:
+	if _state.day_number == 1 and not _state.is_intro_seen:
+		_tell("intro", _close_intro)
+	elif _state.day_number == 1:
 		_show_start()
 	elif _state.last_day.is_empty():
 		# Recién mudado, hasta que abra por primera vez.
@@ -188,7 +190,7 @@ func _apply_speed() -> void:
 	_speed_button.text = _skin.text("speed", {"speed": String.num(speed).trim_suffix(".0")})
 
 
-## La pantalla solo se queda encendida mientras el local trabaja solo, o en la fiesta del final. En el tablón, las compras o la pausa, el móvil descansa.
+## La pantalla solo se queda encendida mientras el local trabaja solo, o mientras se cuenta el principio o el final. En el tablón, las compras o la pausa, el móvil descansa.
 func _keep_awake(is_awake: bool) -> void:
 	if DisplayServer.screen_is_kept_on() != is_awake:
 		DisplayServer.screen_set_keep_on(is_awake)
@@ -227,23 +229,36 @@ func _open_board() -> void:
 
 ## La fiesta y, al volver, el papel que explica el trono. Si se cierra el juego a medias, sale otra vez.
 func _show_ending() -> void:
-	_page.hide()
-	_money_panel.hide()
-	if _skin.ending().is_empty():
-		_close_ending()
-		return
 	GameAudio.music("final")
-	_ending = Ending.new(_skin, _state)
-	_ending.finished.connect(_close_ending)
+	_tell("ending", _close_ending)
+
+
+## Cuenta el principio o el final y luego llama a next. Si la skin no lo trae, sigue sin más.
+func _tell(id: String, next: Callable) -> void:
+	_page.hide()
+	if _skin.story(id).is_empty():
+		next.call()
+		return
+	_money_panel.hide()
+	_story = Story.new(_skin, _state, id)
+	_story.finished.connect(func() -> void:
+		_story.queue_free()
+		_story = null
+		_world.show()
+		next.call())
 	_world.hide()
-	add_child(_ending)
+	add_child(_story)
+
+
+func _close_intro() -> void:
+	_state.is_intro_seen = true
+	_save()
+	_money_panel.show()
+	_show_start()
 
 
 func _close_ending() -> void:
-	if _ending != null:
-		_ending.queue_free()
-		_ending = null
-	_world.show()
+	_money_panel.hide()
 	_state.is_ending_seen = true
 	_save()
 	_page.show_text(_skin.text("final_done_title"), _skin.text("final_done"), _skin.text("to_board"), _trophy())
@@ -330,7 +345,7 @@ func _show_day_signs(is_shown: bool) -> void:
 
 func _process(delta: float) -> void:
 	# En pausa no se pasa por aquí: al volver de ella se enciende otra vez.
-	_keep_awake(_is_playing() or (_ending != null and _ending.is_telling()))
+	_keep_awake(_is_playing() or (_story != null and _story.is_telling()))
 	if not _is_playing():
 		return
 	# Si el móvil se atasca un momento, la jornada va más lenta en vez de dar un salto.
@@ -641,8 +656,8 @@ func _notification(what: int) -> void:
 	if what != NOTIFICATION_WM_GO_BACK_REQUEST:
 		return
 	# El botón «atrás» de Android: un paso atrás, hasta el menú.
-	if _ending != null:
-		_ending.skip()
+	if _story != null:
+		_story.skip()
 	elif _colors.visible:
 		_colors.close()
 	elif _pause.visible:

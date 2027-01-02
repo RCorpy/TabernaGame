@@ -255,6 +255,16 @@ def walls():
     for y in (2.12, 2.72): m.box((0, y, 0), (1.56, .06, .53), 'beam', .01)
     m.box((0, 1.66, .22), (2, .12, .4), 'beam2', .03); m.save('wall_timber_window')
     m = M(); m.box((0, 1.9, 0), (.62, 3.8, .62), 'beam', .06); m.box((0, .12, 0), (.78, .24, .78), 'beam2', .04); m.box((0, 1.27, 0), (.74, .2, .74), 'beam2', .04); m.box((0, 3.5, 0), (.74, .2, .74), 'beam2', .04); m.box((0, 3.84, 0), (.9, .46, .9), 'beam2', .07); m.save('wall_timber_corner')
+    # Lo de la taberna cerrada: la telaraña de un rincón (hacia +x y hacia abajo), el polvo del suelo y el día que entra por la puerta.
+    m = M(); ends = [(1.25 * np.cos(a), -1.25 * np.sin(a)) for a in np.linspace(0, np.pi / 2, 5)]
+    for x, y in ends: m.box((x / 2, y / 2, 0), (1.25, .022, .022), 'petal_w', .004, 0, np.degrees(np.arctan2(y, x)))
+    for r in (.35, .62, .92):
+        for (x0, y0), (x1, y1) in zip(ends, ends[1:]):
+            p, q = np.array((x0, y0)) * r, np.array((x1, y1)) * r; d = q - p; c = (p + q) / 2 * .95
+            m.box((c[0], c[1], 0), (np.hypot(*d) * 1.03, .018, .018), 'petal_w', .004, 0, np.degrees(np.arctan2(d[1], d[0])))
+    m.save('cobweb')
+    for k in (1, 2): m = M(); m.flat(blot(.8, 30 + k, sx=1.5), .012, 'stone'); m.flat(blot(.35, 40 + k), .016, 'stone2'); m.save('dust_%d' % k)
+    m = M(); m.box((0, 1.5, 0), (7, 4, .1), 'glass', .001); m.save('daylight')
     # El portón de la fiesta: un arco de piedra por el que caben dos personas, y una de sus hojas, que gira por la bisagra (x = 0).
     m = M(); m.box((0, 3.81, 0), (4, .38, .74), 'cap', .05); m.box((0, 3.42, 0), (4, .44, .6), 'body', .03)
     for s in (-1, 1):

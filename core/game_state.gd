@@ -22,6 +22,8 @@ var streak: int = 0
 var can_move := false
 ## True si ya se ha cumplido el encargo final, el del último nivel. Se puede seguir jugando.
 var is_complete := false
+## True si ya ha visto el principio, al empezar la partida.
+var is_intro_seen := false
 ## True si ya ha visto la fiesta del final.
 var is_ending_seen := false
 ## La gente de más que traerá la publicidad en la próxima jornada. 0.5 es la mitad más.
@@ -551,7 +553,7 @@ func to_data() -> Dictionary:
 	for item in building.items:
 		items.append({"kind": item.kind, "position": [item.position.x, item.position.y], "turn": item.turn, "level": item.level, "left": item.servings_left})
 	var to_dictionary := func(e: Employee) -> Dictionary: return e.to_data()
-	return {"manager": manager.to_data(), "manager_color": manager_color, "learned": learned, "employees": employees.map(to_dictionary), "candidates": candidates.map(to_dictionary), "money": money, "reputation": reputation, "day": day_number, "level": level, "streak": streak, "can_move": can_move, "complete": is_complete, "ending_seen": is_ending_seen, "publicity": publicity, "guest": guest, "crowd_change": crowd_change, "offer": offer, "accepted": is_accepted, "last_day": last_day, "pantry": pantry.to_data(), "areas": building.areas, "items": items}
+	return {"manager": manager.to_data(), "manager_color": manager_color, "learned": learned, "employees": employees.map(to_dictionary), "candidates": candidates.map(to_dictionary), "money": money, "reputation": reputation, "day": day_number, "level": level, "streak": streak, "can_move": can_move, "complete": is_complete, "intro_seen": is_intro_seen, "ending_seen": is_ending_seen, "publicity": publicity, "guest": guest, "crowd_change": crowd_change, "offer": offer, "accepted": is_accepted, "last_day": last_day, "pantry": pantry.to_data(), "areas": building.areas, "items": items}
 
 
 ## Recupera una partida guardada. Si lo construido ya no vale con las reglas de ahora,
@@ -564,6 +566,7 @@ func restore(data: Dictionary) -> void:
 	streak = clampi(int(_number(data.get("streak"), streak)), 0, level_days() - 1)
 	can_move = data.get("can_move") == true and not is_top_level() and rules.site_index(level + 1) != rules.site_index(level)
 	is_complete = data.get("complete") == true
+	is_intro_seen = data.get("intro_seen") == true
 	is_ending_seen = data.get("ending_seen") == true
 	var paid := _number(data.get("publicity"), 0.0)
 	publicity = paid if paid in rules.publicity["options"] else 0.0

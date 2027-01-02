@@ -15,6 +15,7 @@ func _ready() -> void:
 ## Con «-- big» enseña la taberna ampliada.
 func _load_state() -> GameState:
 	var state := GameState.new(_rules)
+	state.is_intro_seen = true
 	if "big" in OS.get_cmdline_user_args():
 		for id: String in ["area_3", "area_4"]:
 			state.building.add_area(id)

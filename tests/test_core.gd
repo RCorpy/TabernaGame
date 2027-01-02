@@ -9,7 +9,7 @@ func _initialize() -> void:
 		_test_rules, _test_skins_are_complete, _test_characters, _test_same_rules_other_skin, _test_skin_per_export, _test_save,
 		_test_room, _test_building, _test_shopping, _test_kitchen, _test_queue, _test_opinion, _test_crowd, _test_stock, _test_decoration,
 		_test_levels, _test_employees, _test_orders, _test_world_without_models,
-		_test_manager, _test_room_behind_seats, _test_counter, _test_cleaning, _test_help, _test_chosen_customer, _test_last_day, _test_two_stations, _test_close_early, _test_language, _test_sounds, _test_menu, _test_scenery, _test_unlocks, _test_offers, _test_second_drink, _test_deliveries, _test_improvers, _test_quality_price, _test_big_team, _test_guests, _test_meat, _test_move, _test_final, _test_throne, _test_ending, _test_forbidden, _test_pantry, _test_pantry_day, _test_kept_stew, _test_front, _test_gift, _test_bigger_kitchen, _test_staff_idle, _test_sell, _test_speed_skill, _test_waiting_spot, _test_no_seat, _test_skill_quality, _test_slots, _test_missing_product, _test_request, _test_many_goods, _test_publicity, _test_jobs, _test_day, _test_first_steps, _test_teach_food, _test_title_font, _test_vibration, _test_wider_stations, _test_rugs, _test_crate_waits, _test_better_tables, _test_station_looks, _test_free_pantry, _test_credits,
+		_test_manager, _test_room_behind_seats, _test_counter, _test_cleaning, _test_help, _test_chosen_customer, _test_last_day, _test_two_stations, _test_close_early, _test_language, _test_sounds, _test_menu, _test_scenery, _test_unlocks, _test_offers, _test_second_drink, _test_deliveries, _test_improvers, _test_quality_price, _test_big_team, _test_guests, _test_meat, _test_move, _test_final, _test_throne, _test_stories, _test_forbidden, _test_pantry, _test_pantry_day, _test_kept_stew, _test_front, _test_gift, _test_bigger_kitchen, _test_staff_idle, _test_sell, _test_speed_skill, _test_waiting_spot, _test_no_seat, _test_skill_quality, _test_slots, _test_missing_product, _test_request, _test_many_goods, _test_publicity, _test_jobs, _test_day, _test_first_steps, _test_teach_food, _test_title_font, _test_vibration, _test_wider_stations, _test_rugs, _test_crate_waits, _test_better_tables, _test_station_looks, _test_free_pantry, _test_credits,
 	]
 	# Con «-- 0 4» hace solo la primera de cuatro partes, para lanzar las cuatro a la vez.
 	var args := OS.get_cmdline_user_args()
@@ -990,9 +990,9 @@ func _test_better_tables() -> void:
 	var before := state.building.decoration(4)
 	var price := state.sell_price(table)
 	var cost := state.building.upgrade_cost(table)
-	var expected := state.building.decoration(4, 1.2)
+	var expected := before + 1.2 / float(state.rules.levels[3]["decor"])
 	_check(state.buy_upgrade(table) and state.money == 1000.0 - cost, "cuesta lo que pone")
-	_check(state.building.decoration(4) > before and is_equal_approx(state.building.decoration(4), expected), "decora lo que se enseña antes")
+	_check(state.building.decoration(4) > before and is_equal_approx(state.building.decoration(4), expected), "decora lo que dicen las reglas")
 	_check(state.building.seats(table).size() == 2 and state.sell_price(table) > price, "los asientos son los mismos y se vende por más")
 	_check(not state.buy_upgrade(table), "solo hay una mejora")
 	var loaded := GameState.new(state.rules)
@@ -1753,11 +1753,27 @@ func _test_throne() -> void:
 	_check(is_equal_approx(paid[1], paid[0] * float(state.rules.nobles["pays"])), "un noble paga más: %s" % [paid])
 
 
-## La fiesta del final no nombra a nadie ni nada que no exista, y sale entera con los empleados que haya.
-func _test_ending() -> void:
+## El principio y el final no nombran a nadie ni nada que no exista, y salen enteros con los empleados que haya.
+func _test_stories() -> void:
 	var skin := GameSkin.from_folder("res://skins/tavern")
-	var data := skin.ending()
-	_check(skin.ending_parts().size() == data["pieces"].size(), "no falta ninguna pieza")
+	for id: String in ["intro", "ending"]:
+		_check_story(skin, id)
+	_check(skin.story("ending").get("card", false) and not skin.story("intro").get("card", false), "solo el final acaba con el «Fin»")
+	_check(skin.story("ending")["people"].filter(func(p: Dictionary) -> bool: return p.get("file", "") == "king.gltf").size() == 1, "solo hay un rey")
+	for file: String in skin.characters()["nobles"]:
+		_check(file != "king.gltf" and file != "queen.gltf", "los reyes no vienen de clientes")
+	var state := GameState.new(GameRules.from_file())
+	_check(not state.is_intro_seen and not state.is_ending_seen, "una partida nueva no ha visto nada")
+	state.is_intro_seen = true
+	state.is_ending_seen = true
+	var loaded := GameState.new(state.rules)
+	loaded.restore(JSON.parse_string(JSON.stringify(state.to_data())))
+	_check(loaded.is_intro_seen and loaded.is_ending_seen, "haberlos visto se guarda")
+
+
+func _check_story(skin: GameSkin, story: String) -> void:
+	var data := skin.story(story)
+	_check(skin.story_parts(story).size() == data["pieces"].size(), "no falta ninguna pieza")
 	var ids: Array = data["people"].map(func(p: Dictionary) -> String: return "worker_%d" % p["worker"] if p.has("worker") else p.get("id", ""))
 	for person: Dictionary in data["people"]:
 		_check(not person.has("file") or skin.scene(person["file"]) != null, "existe %s" % person.get("file"))
@@ -1765,36 +1781,29 @@ func _test_ending() -> void:
 		var translated := GameSkin.from_folder("res://skins/tavern", language)
 		for scene: Dictionary in data["scenes"]:
 			_check(translated.text(scene["text"]) != scene["text"], "%s tiene texto en %s" % [scene["text"], language])
-	_check(data["people"].filter(func(p: Dictionary) -> bool: return p.get("file", "") == "king.gltf").size() == 1, "solo hay un rey")
-	for file: String in skin.characters()["nobles"]:
-		_check(file != "king.gltf" and file != "queen.gltf", "los reyes no vienen de clientes")
 	var used: Dictionary[String, bool] = {}
 	for scene: Dictionary in data["scenes"]:
 		for id: String in scene["sets"]:
 			used[id] = true
-			_check(data["sets"].has(id) and skin.ending_set(id).size() == data["sets"][id].size(), "está entero el grupo %s" % id)
+			_check(data["sets"].has(id) and skin.story_set(story, id).size() == data["sets"][id].size(), "está entero el grupo %s" % id)
 		for id: String in scene["people"]:
-			_check(ids.has(id), "%s está en la fiesta" % id)
+			_check(ids.has(id), "%s está en la escena" % id)
+	_check(used.size() == data["sets"].size(), "no sobra ningún grupo")
 	var state := GameState.new(GameRules.from_file())
 	for count: int in [0, 3]:
 		while state.employees.size() < count:
 			state.employees.append(_employee("job_1", 3))
-		var stage := EndingStage.new()
+		var stage := StoryStage.new()
 		root.add_child(stage)
-		stage.setup(skin, state)
-		_check(stage._people.has("worker_3") == (count == 3) and not stage._people.has("worker_4"), "salen los contratados")
+		stage.setup(skin, state, story)
+		_check(stage._people.has("worker_3") == (count == 3 and ids.has("worker_3")) and not stage._people.has("worker_4"), "salen los contratados")
 		for i in stage.scene_count():
 			stage.play(i)
 			for step in 200:
 				stage._process(0.05)
 		_check(stage._walks.is_empty(), "todos llegan a su sitio")
 		stage.free()
-	_check(used.size() == data["sets"].size(), "no sobra ningún grupo")
-	_check(GameSkin.from_folder("res://tests/skins/other").ending().is_empty(), "una skin puede no traer fiesta")
-	state.is_ending_seen = true
-	var loaded := GameState.new(state.rules)
-	loaded.restore(JSON.parse_string(JSON.stringify(state.to_data())))
-	_check(loaded.is_ending_seen, "haberla visto se guarda")
+	_check(GameSkin.from_folder("res://tests/skins/other").story(story).is_empty(), "una skin puede no traerlo")
 
 
 ## Un encargo de varias cosas: cada una se cuenta aparte, y lo que ya sobra no entra en la caja.

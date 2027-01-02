@@ -120,6 +120,7 @@ const DEFAULT_TEXTS: Dictionary[String, String] = {
 	"final_complete": "",
 	"final_done_title": "!",
 	"final_done": "",
+	"story_skip": ">",
 	"ending_end": "!",
 	"ending_thanks": "",
 	"ending_go": ">",
@@ -218,7 +219,6 @@ const DEFAULT_TEXTS: Dictionary[String, String] = {
 	"upgrade_servings": "#",
 	"upgrade_quality": "%",
 	"upgrade_price": "$",
-	"upgrade_decoration": "+",
 	"upgrade_count": "{name} ×{count}",
 	"build_max": "OK",
 	"gain": "+{price}",
@@ -379,18 +379,18 @@ func customer_file(variant: int, is_noble := false) -> String:
 	return _choose("customers", variant) if noble.is_empty() else noble
 
 
-## La fiesta del final. Ver world/ending_stage.gd.
-func ending() -> Dictionary:
-	return _section(_data, "ending")
+## Las escenas de "intro" o "ending". Vacío si la skin no las trae. Ver world/story_stage.gd.
+func story(id: String) -> Dictionary:
+	return _section(_data, id)
 
 
-func ending_parts() -> Array[Dictionary]:
-	return _parts(ending().get("pieces", []))
+func story_parts(id: String) -> Array[Dictionary]:
+	return _parts(story(id).get("pieces", []))
 
 
 ## Lo que solo sale en algunas escenas, por grupos: "food", "throne"...
-func ending_set(id: String) -> Array[Dictionary]:
-	return _parts(_section(ending(), "sets").get(id, []))
+func story_set(id: String, group: String) -> Array[Dictionary]:
+	return _parts(_section(story(id), "sets").get(group, []))
 
 
 ## El jugador. Puede vestir distinto en cada local: "player_2" es el del segundo.

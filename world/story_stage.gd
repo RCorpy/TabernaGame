@@ -1,7 +1,7 @@
-class_name EndingStage
+class_name StoryStage
 extends Node3D
-## La fiesta del final. Todo lo dice "ending", en skin.json: las piezas, los grupos de piezas ("sets") que salen en cada escena,
-## quién hay y lo que hace.
+## Lo que se ve al empezar y al acabar el juego. Todo lo dicen "intro" y "ending", en skin.json: las piezas, los grupos de piezas
+## ("sets") que salen en cada escena, quién hay y lo que hace.
 ## El jugador y sus empleados son los de la partida.
 
 const CAMERA_FOV := 30.0
@@ -15,6 +15,8 @@ const CONFETTI_AREA := Vector3(8, 0.5, 4)
 const CONFETTI_AT := Vector3(0, 6.5, -4.5)
 
 var _skin: GameSkin
+## Cuál se cuenta: "intro" o "ending".
+var _id := ""
 var _scenes: Array = []
 var _people: Dictionary[String, CharacterView] = {}
 ## A dónde va cada uno de los que andan, y lo que hará al llegar.
@@ -30,9 +32,10 @@ var _lights: Dictionary[Node, float] = {}
 var _confetti := CPUParticles3D.new()
 
 
-func setup(skin: GameSkin, state: GameState) -> void:
+func setup(skin: GameSkin, state: GameState, id: String) -> void:
 	_skin = skin
-	var data := skin.ending()
+	_id = id
+	var data := skin.story(id)
 	_scenes = data.get("scenes", [])
 	ModelBuilder.add_light(self, skin)
 	for node in get_children():
@@ -43,11 +46,11 @@ func setup(skin: GameSkin, state: GameState) -> void:
 	_camera.fov = CAMERA_FOV
 	add_child(_camera)
 	_camera.make_current()
-	add_child(ModelBuilder.build_parts(skin.ending_parts()))
+	add_child(ModelBuilder.build_parts(skin.story_parts(id)))
 	for person: Dictionary in data.get("people", []):
-		var id := str(person.get("id", "person_%d" % _people.size()))
+		var who := str(person.get("id", "person_%d" % _people.size()))
 		var file := str(person.get("file", ""))
-		if id == PLAYER:
+		if who == PLAYER:
 			file = skin.player_file(state.building.site_number())
 		elif person.has("worker"):
 			# Salen los que haya contratados.
@@ -55,13 +58,13 @@ func setup(skin: GameSkin, state: GameState) -> void:
 			if number > state.employees.size():
 				continue
 			file = skin.worker_file(state.employees[number - 1].variant)
-			id = WORKER % number
+			who = WORKER % number
 		var view := CharacterView.new(skin, file)
 		add_child(view)
-		if id == PLAYER:
+		if who == PLAYER:
 			view.dye(state.manager_color)
-		_people[id] = view
-		_act(id, person)
+		_people[who] = view
+		_act(who, person)
 	_add_confetti()
 
 
@@ -96,7 +99,7 @@ func play(number: int) -> void:
 func _show_sets(ids: Array) -> void:
 	for id: String in ids:
 		if not _sets.has(id):
-			_sets[id] = ModelBuilder.build_parts(_skin.ending_set(id))
+			_sets[id] = ModelBuilder.build_parts(_skin.story_set(_id, id))
 			add_child(_sets[id])
 	for id in _sets:
 		_sets[id].visible = ids.has(id)
