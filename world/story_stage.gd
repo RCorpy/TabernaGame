@@ -1,6 +1,6 @@
 class_name StoryStage
 extends Node3D
-## Lo que se ve al empezar y al acabar el juego. Todo lo dicen "intro" y "ending", en skin.json: las piezas, los grupos de piezas
+## Lo que se ve al empezar el juego, al mudarse y al acabar. Todo lo dicen "intro", "move" y "ending", en skin.json: las piezas, los grupos de piezas
 ## ("sets") que salen en cada escena, quién hay y lo que hace.
 ## El jugador y sus empleados son los de la partida.
 
@@ -15,7 +15,7 @@ const CONFETTI_AREA := Vector3(8, 0.5, 4)
 const CONFETTI_AT := Vector3(0, 6.5, -4.5)
 
 var _skin: GameSkin
-## Cuál se cuenta: "intro" o "ending".
+## Cuál se cuenta: "intro", "move" o "ending".
 var _id := ""
 var _scenes: Array = []
 var _people: Dictionary[String, CharacterView] = {}
@@ -29,6 +29,7 @@ var _seconds := 1.0
 var _sets: Dictionary[String, Node3D] = {}
 ## Las luces y su fuerza normal. Con "light", una escena las baja.
 var _lights: Dictionary[Node, float] = {}
+var _environment: Environment
 var _confetti := CPUParticles3D.new()
 
 
@@ -42,7 +43,8 @@ func setup(skin: GameSkin, state: GameState, id: String) -> void:
 		if node is DirectionalLight3D:
 			_lights[node] = node.light_energy
 		elif node is WorldEnvironment:
-			_lights[node] = node.environment.ambient_light_energy
+			_environment = node.environment
+			_lights[node] = _environment.ambient_light_energy
 	_camera.fov = CAMERA_FOV
 	add_child(_camera)
 	_camera.make_current()
@@ -52,6 +54,9 @@ func setup(skin: GameSkin, state: GameState, id: String) -> void:
 		var file := str(person.get("file", ""))
 		if who == PLAYER:
 			file = skin.player_file(state.building.site_number())
+		elif person.has("site"):
+			# El jugador, como vestía en otro local.
+			file = skin.player_file(int(person["site"]))
 		elif person.has("worker"):
 			# Salen los que haya contratados.
 			var number := int(person["worker"])
@@ -61,7 +66,7 @@ func setup(skin: GameSkin, state: GameState, id: String) -> void:
 			who = WORKER % number
 		var view := CharacterView.new(skin, file)
 		add_child(view)
-		if who == PLAYER:
+		if who == PLAYER or person.has("site"):
 			view.dye(state.manager_color)
 		_people[who] = view
 		_act(who, person)
@@ -90,6 +95,8 @@ func play(number: int) -> void:
 			_act(id, acts[id])
 	_show_sets(data.get("sets", []))
 	_dim(float(data.get("light", 1.0)))
+	# Fuera se ve el cielo. Dentro, lo oscuro.
+	_environment.background_color = _skin.color(str(data.get("background", "background")))
 	_confetti.visible = data.get("confetti", false)
 	_confetti.emitting = _confetti.visible
 	_move_camera()

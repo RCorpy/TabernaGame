@@ -379,7 +379,7 @@ func customer_file(variant: int, is_noble := false) -> String:
 	return _choose("customers", variant) if noble.is_empty() else noble
 
 
-## Las escenas de "intro" o "ending". Vacío si la skin no las trae. Ver world/story_stage.gd.
+## Las escenas de "intro", "move" o "ending". Vacío si la skin no las trae. Ver world/story_stage.gd.
 func story(id: String) -> Dictionary:
 	return _section(_data, id)
 

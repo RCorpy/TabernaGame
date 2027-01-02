@@ -1,6 +1,6 @@
 class_name Story
 extends Control
-## El principio o el final del juego, contados en varias escenas. Un toque pasa a la siguiente.
+## El principio, la mudanza o el final del juego, contados en varias escenas. Un toque pasa a la siguiente.
 ## Con "card", en la skin, la última espera al jugador con el «Fin». Si no, se puede saltar entero y, al acabar, sigue el juego.
 
 signal finished

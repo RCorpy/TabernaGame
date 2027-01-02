@@ -1753,22 +1753,23 @@ func _test_throne() -> void:
 	_check(is_equal_approx(paid[1], paid[0] * float(state.rules.nobles["pays"])), "un noble paga más: %s" % [paid])
 
 
-## El principio y el final no nombran a nadie ni nada que no exista, y salen enteros con los empleados que haya.
+## El principio, la mudanza y el final no nombran a nadie ni nada que no exista, y salen enteros con los empleados que haya.
 func _test_stories() -> void:
 	var skin := GameSkin.from_folder("res://skins/tavern")
-	for id: String in ["intro", "ending"]:
+	for id: String in ["intro", "move", "ending"]:
 		_check_story(skin, id)
 	_check(skin.story("ending").get("card", false) and not skin.story("intro").get("card", false), "solo el final acaba con el «Fin»")
 	_check(skin.story("ending")["people"].filter(func(p: Dictionary) -> bool: return p.get("file", "") == "king.gltf").size() == 1, "solo hay un rey")
 	for file: String in skin.characters()["nobles"]:
 		_check(file != "king.gltf" and file != "queen.gltf", "los reyes no vienen de clientes")
 	var state := GameState.new(GameRules.from_file())
-	_check(not state.is_intro_seen and not state.is_ending_seen, "una partida nueva no ha visto nada")
+	_check(not state.is_intro_seen and not state.is_move_seen and not state.is_ending_seen, "una partida nueva no ha visto nada")
 	state.is_intro_seen = true
+	state.is_move_seen = true
 	state.is_ending_seen = true
 	var loaded := GameState.new(state.rules)
 	loaded.restore(JSON.parse_string(JSON.stringify(state.to_data())))
-	_check(loaded.is_intro_seen and loaded.is_ending_seen, "haberlos visto se guarda")
+	_check(loaded.is_intro_seen and loaded.is_move_seen and loaded.is_ending_seen, "haberlos visto se guarda")
 
 
 func _check_story(skin: GameSkin, story: String) -> void:
@@ -1802,6 +1803,9 @@ func _check_story(skin: GameSkin, story: String) -> void:
 			for step in 200:
 				stage._process(0.05)
 		_check(stage._walks.is_empty(), "todos llegan a su sitio")
+		if story != "ending":
+			var left := stage._people.keys().filter(func(id: String) -> bool: return stage._people[id].visible)
+			_check(left == ["player"], "%s acaba con el jugador a solas: %s" % [story, left])
 		stage.free()
 	_check(GameSkin.from_folder("res://tests/skins/other").story(story).is_empty(), "una skin puede no traerlo")
 

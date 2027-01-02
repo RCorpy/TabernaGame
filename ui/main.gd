@@ -26,7 +26,7 @@ var _unlock := ""
 var _guest_note: GuestNote
 var _pause: PausePanel
 var _colors: ColorsPanel
-## El principio o el final del juego, mientras se ve.
+## El principio, la mudanza o el final, mientras se ven.
 var _story: Story
 ## El oro que había, para que suene al gastarlo.
 var _last_money := 0.0
@@ -154,9 +154,10 @@ func _ready() -> void:
 		_tell("intro", _close_intro)
 	elif _state.day_number == 1:
 		_show_start()
+	elif _state.last_day.is_empty() and not _state.is_move_seen:
+		_tell("move", _close_move)
 	elif _state.last_day.is_empty():
-		# Recién mudado, hasta que abra por primera vez.
-		_page.show_text(_skin.text("move_done_title"), _skin.text("move_done", {"money": _money_text(_state.money)}), _skin.text("to_board"), _photos.thing("move"))
+		_show_moved()
 	else:
 		_open_board()
 	_update_labels()
@@ -190,7 +191,7 @@ func _apply_speed() -> void:
 	_speed_button.text = _skin.text("speed", {"speed": String.num(speed).trim_suffix(".0")})
 
 
-## La pantalla solo se queda encendida mientras el local trabaja solo, o mientras se cuenta el principio o el final. En el tablón, las compras o la pausa, el móvil descansa.
+## La pantalla solo se queda encendida mientras el local trabaja solo, o mientras se cuenta una historia. En el tablón, las compras o la pausa, el móvil descansa.
 func _keep_awake(is_awake: bool) -> void:
 	if DisplayServer.screen_is_kept_on() != is_awake:
 		DisplayServer.screen_set_keep_on(is_awake)
@@ -233,7 +234,7 @@ func _show_ending() -> void:
 	_tell("ending", _close_ending)
 
 
-## Cuenta el principio o el final y luego llama a next. Si la skin no lo trae, sigue sin más.
+## Cuenta el principio, la mudanza o el final y luego llama a next. Si la skin no lo trae, sigue sin más.
 func _tell(id: String, next: Callable) -> void:
 	_page.hide()
 	if _skin.story(id).is_empty():
@@ -255,6 +256,18 @@ func _close_intro() -> void:
 	_save()
 	_money_panel.show()
 	_show_start()
+
+
+func _close_move() -> void:
+	_state.is_move_seen = true
+	_save()
+	_money_panel.show()
+	_show_moved()
+
+
+## Recién mudado, hasta que abra por primera vez.
+func _show_moved() -> void:
+	_page.show_text(_skin.text("move_done_title"), _skin.text("move_done", {"money": _money_text(_state.money)}), _skin.text("to_board"), _photos.thing("move"))
 
 
 func _close_ending() -> void:

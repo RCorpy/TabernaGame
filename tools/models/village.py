@@ -265,6 +265,22 @@ def walls():
     m.save('cobweb')
     for k in (1, 2): m = M(); m.flat(blot(.8, 30 + k, sx=1.5), .012, 'stone'); m.flat(blot(.35, 40 + k), .016, 'stone2'); m.save('dust_%d' % k)
     m = M(); m.box((0, 1.5, 0), (7, 4, .1), 'glass', .001); m.save('daylight')
+    # La mudanza: el prado, el solar con sus estacas y su cuerda, y la carretilla. Quien la empuja está en el origen y mira hacia +z.
+    m = M(); m.box((0, -.06, 0), (160, .1, 110), 'dark', .001); m.save('meadow')
+    m = M(); g = np.random.default_rng(6); edge = [(x, -6) for x in range(-12, 12, 2)] + [(12, z) for z in range(-6, 6, 2)] + [(x, 6) for x in range(12, -12, -2)] + [(-12, z) for z in range(6, -6, -2)]
+    m.flat([(x + g.uniform(-.35, .35), z + g.uniform(-.35, .35)) for x, z in edge], .012, 'earth')
+    for k in range(9): px, pz = g.uniform(-9.5, 9.5), g.uniform(-4.5, 4.5); m.flat([(a + px, b + pz) for a, b in blot(.9, 60 + k)], .016, 'rut')
+    posts = [(-11.5, -5.5), (-4, -5.5), (4, -5.5), (11.5, -5.5), (11.5, 0), (11.5, 5.5), (-11.5, 5.5), (-11.5, 0)]
+    for x, z in posts: m.box((x, .5, z), (.16, 1.1, .16), 'plank', .03); m.box((x, .98, z), (.2, .16, .2), 'petal_r', .02)
+    for (xa, za), (xb, zb) in list(zip(posts, posts[1:]))[:5] + [(posts[6], posts[7]), (posts[7], posts[0])]: m.box(((xa + xb) / 2, .78, (za + zb) / 2), (abs(xb - xa) + .04, .05, abs(zb - za) + .04), 'petal_w', .01)
+    m.save('lot')
+    m = M(); m.box((0, .62, 2.0), (1.25, .1, 1.7), 'plank', .02)
+    for s in (-1, 1):
+        m.box((s * .6, .82, 2.0), (.08, .34, 1.7), 'plank2', .02); m.box((s * .44, .8, .95), (.09, .09, 1.0), 'beam2', .02); m.box((s * .5, .3, 1.3), (.11, .6, .11), 'beam', .02)
+        ring = lambda r, x: [(x, .48 + r * np.cos(a), 2.15 + r * np.sin(a)) for a in np.arange(16) * np.pi / 8]
+        m.hull(ring(.48, s * .69) + ring(.48, s * .8), 'plank2'); m.hull(ring(.36, s * .795) + ring(.36, s * .82), 'plank'); m.hull(ring(.1, s * .8) + ring(.1, s * .88), 'iron')
+    for z in (1.17, 2.83): m.box((0, .82, z), (1.25, .34, .08), 'plank2', .02)
+    m.save('handcart')
     # El portón de la fiesta: un arco de piedra por el que caben dos personas, y una de sus hojas, que gira por la bisagra (x = 0).
     m = M(); m.box((0, 3.81, 0), (4, .38, .74), 'cap', .05); m.box((0, 3.42, 0), (4, .44, .6), 'body', .03)
     for s in (-1, 1):

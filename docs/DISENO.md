@@ -178,7 +178,7 @@ Propuestas, sin decidir:
 - **El principio:** al empezar una partida, en cinco escenas y medio minuto: el jugador entra solo en una taberna cerrada desde hace años; ve un barril,
   dos mesas y telarañas; arregla un taburete; se la imagina llena, y vuelve a la realidad para servir la primera jarra. Enlaza con la última frase del
   final. Un toque pasa de escena y «Saltar» la quita. Cada partida la enseña una vez.
-- **Pantalla encendida:** solo mientras el local trabaja y mientras se cuentan el principio y el final. En el tablón, la tienda, la hoja del día y la pausa, el móvil descansa.
+- **Pantalla encendida:** solo mientras el local trabaja y mientras se cuentan el principio, la mudanza y el final. En el tablón, la tienda, la hoja del día y la pausa, el móvil descansa.
 - **Volver al menú:** desde Ajustes, en el tablón, y desde la pausa. A mitad del día se pierde lo de hoy, y pide un segundo toque.
 - **Durante la jornada:** el oro arriba a la izquierda; velocidad y pausa arriba a la derecha. Ni la fama, ni el día, ni el nivel: salen en la hoja del día.
 - **El reloj,** abajo a la derecha, es un disco de madera que gira, con el sol en una mitad y la luna en la otra. Una flecha fija señala el momento:
@@ -278,6 +278,8 @@ Desde el nivel 9. Como mucho uno al día, y no todos los días (`guests_chance`,
 - Los niveles 1 a 10 enseñan. Desde el 11 es la segunda parte, más difícil: solo trae empleados, bebidas y comidas.
 - Con 80 de fama en el nivel 10 llega una carta. No caduca: sale al cerrar cada día y se queda en el tablón. Sin aceptarla no se pasa del 10.
 - Al aceptar se pierden la taberna, el oro, los empleados y la despensa. No da oro cada día. Se empieza con 900 de oro y 30 de fama.
+- **Cómo se cuenta:** al aceptar la carta, en cinco escenas: la taberna llena, que se ha quedado pequeña; la despedida, con todo en una carretilla; el solar,
+  junto a la calzada real; cómo se la imagina, con nobles; y otra vez un barril y dos mesas. Se ve una vez y se puede saltar.
 - Todo está desbloqueado y la gente pide de todo desde el primer día. Quien no encuentra lo suyo se va y baja la fama.
 - **Otra forma:** la parcela es de 11 × 8 casillas, 44 × 32 m (la primera, 6 × 6). La barra está de frente, en el centro, y es más larga: 16 m, con un paso de 2 m en cada punta. El barril va en el centro y los cuatro huecos para pedir,
   a sus dos lados: se sirve casi sin andar. La cola, también de cuatro, queda entre ellos. El hidromiel y el vino, detrás, uno a cada lado. Detrás van la cocina y la despensa, y el salón las rodea en U según se compra.
