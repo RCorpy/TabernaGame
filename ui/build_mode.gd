@@ -57,6 +57,8 @@ var _shop_buttons: Dictionary[String, ShopCard] = {}
 var _room_buttons: Dictionary[String, ShopCard] = {}
 ## Los puestos que se pueden mejorar: sus botones y sus fotos.
 var _upgrade_buttons: Array[ShopCard] = []
+## Lo que se gana al mejorar el puesto elegido.
+var _upgrade_paper: UpgradePaper
 var _photos: Dictionary[String, Thumbnail] = {}
 ## La vista de antes de reformar.
 var _old_view := Vector3.ZERO
@@ -92,6 +94,8 @@ func setup(skin: GameSkin, world: WorldView, state: GameState) -> void:
 	_done_button.pressed.connect(go_back)
 	_buy_button.pressed.connect(_buy)
 	_shop.custom_minimum_size.y = ShopCard.HEIGHT
+	_upgrade_paper = UpgradePaper.new(skin)
+	_label.add_sibling(_upgrade_paper)
 	_make_shop()
 
 
@@ -258,16 +262,15 @@ func _refresh(problem: String) -> void:
 		_show_place(_is_bad)
 		text = _skin.name_of(_selected.kind)
 		if _is_upgrade():
-			var data := _state.building.level_data(_selected)
-			var quality := _state.building.quality(_selected, _state.level)
-			var product := _state.rules.product_of(_selected.kind)
-			text = _skin.text("build_level", {"name": text, "level": _selected.level, "servings": int(data.get("servings", 0)),
-				"quality": roundi(quality * 100.0), "price": roundi(Opinion.price(_state.rules, _state.building.base_price(product["id"]), quality))})
+			_open_upgrade_paper()
 		elif _state.rules.kind(_selected.kind).has("improves"):
 			text = _improver_text()
 	else:
 		_world.highlight([])
 	_label.text = text if problem.is_empty() else problem
+	# El papel deja su sitio a lo que impide colocar el puesto.
+	_upgrade_paper.visible = _is_upgrade() and problem.is_empty()
+	_label.visible = not _upgrade_paper.visible
 	_refresh_shop()
 	if can_buy:
 		_refresh_price()
@@ -341,6 +344,23 @@ func _is_upgrade() -> bool:
 	return _selected != null and not _state.building.levels(_selected).is_empty()
 
 
+## Cómo es el puesto elegido y cómo sería un nivel más arriba.
+func _open_upgrade_paper() -> void:
+	var levels := _state.building.levels(_selected)
+	var base_price := _state.building.base_price(_state.rules.product_of(_selected.kind)["id"])
+	var ornaments := _state.building.improvement(_state.rules.job_of_station(_selected.kind), _state.level)
+	var pictures: Array[Texture2D] = []
+	var rows: Array[Array] = [[_skin.text("upgrade_servings")], [_skin.text("upgrade_quality")], [_skin.text("upgrade_price")]]
+	for level in range(_selected.level, mini(_selected.level + 1, levels.size()) + 1):
+		var data: Dictionary = levels[level - 1]
+		var quality := float(data["quality"]) + ornaments
+		pictures.append(_photo(_selected.kind, level))
+		rows[0].append(str(int(data["servings"])))
+		rows[1].append("%d %%" % roundi(quality * 100.0))
+		rows[2].append(str(roundi(Opinion.price(_state.rules, base_price, quality))))
+	_upgrade_paper.open(_skin.name_of(_selected.kind), _selected.level, pictures, rows)
+
+
 ## El botón de comprar la zona elegida o mejorar el puesto elegido.
 func _refresh_price() -> void:
 	if not _is_upgrade():
@@ -384,7 +404,9 @@ func _buy() -> void:
 		# Lo mejorado ya es definitivo.
 		_new_item = null
 		_selling = false
-		_state.buy_upgrade(_selected)
+		if _state.buy_upgrade(_selected):
+			_world.redraw_item(_selected)
+			_world.bounce(_selected)
 		_refresh("")
 	elif _state.buy_area(_area):
 		var id := _area
@@ -454,7 +476,7 @@ func _make_sections() -> void:
 		else:
 			piece = data["id"] if piece.is_empty() else piece
 	var pictures := {STATIONS: _photo(station), FURNITURE: _photo(piece), LAND: _land_photo(),
-		UPGRADES: _photo(_state.rules.stations[0]["id"])}
+		UPGRADES: _photo(_state.rules.stations[0]["id"], _state.rules.stations[0]["levels"].size())}
 	for id: String in pictures:
 		var button := _add_card(pictures[id], _skin.text("section_" + id), false)
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -464,12 +486,13 @@ func _make_sections() -> void:
 	_section_buttons[UPGRADES].add_badge(ICON_UPGRADE)
 
 
-## La foto de algo que se coloca. Se hace una sola vez.
-func _photo(kind: String) -> Texture2D:
-	if not _photos.has(kind):
-		_photos[kind] = Thumbnail.new(ModelBuilder.build_item(_skin, _state.rules.kind(kind)))
-		add_child(_photos[kind])
-	return _photos[kind].image()
+## La foto de algo que se coloca, tal como es en un nivel. Se hace una sola vez.
+func _photo(kind: String, level := 1) -> Texture2D:
+	var id := "%s:%d" % [kind, level]
+	if not _photos.has(id):
+		_photos[id] = Thumbnail.new(ModelBuilder.build_item(_skin, _state.rules.kind(kind), {}, level))
+		add_child(_photos[id])
+	return _photos[id].image()
 
 
 ## La foto del terreno en venta.
@@ -489,7 +512,7 @@ func _make_upgrades() -> void:
 		var cost := _state.building.upgrade_cost(item)
 		if cost == INF:
 			continue
-		var button := _add_card(_photo(item.kind), _skin.name_of(item.kind))
+		var button := _add_card(_photo(item.kind, item.level + 1), _skin.name_of(item.kind))
 		# Se puede tocar sin dinero, para ver lo que se gana.
 		button.set_price(_price(cost), true, _state.money < cost)
 		button.visible = _section == UPGRADES

@@ -205,13 +205,17 @@ Propuestas, sin decidir:
 
 | Encargo | Piden | Oro | Fama |
 |---|---|---|---|
-| Boda | 20 cervezas | 160 | +6 |
-| Banquete del gremio | 10 estofados | 200 | +6 |
-| Cumpleaños | 10 cervezas | 75 | +3 |
-| Fiesta de la cosecha | 12 hidromieles | 220 | +6 |
+| Boda | 20 cervezas | 185 | +6 |
+| Banquete del gremio | 10 estofados | 230 | +6 |
+| Cumpleaños | 10 cervezas | 90 | +3 |
+| Fiesta de la cosecha | 12 hidromieles | 255 | +6 |
 
 Los números, en `requests`, `requests_chance` y `requests_fail`, en `rules.json`. En la simulación se completan todos: la boda, casi
 al cerrar con tres empleados y hacia el minuto 1 con cuatro. Al usuario le parece bien la dificultad.
+
+- **Antes los clientes que la caja:** con alguien en la cola, un empleado no sale a llenarla; se queda con una ya lista en las manos.
+  Y a quien va hacia el mostrador ya se le prepara lo suyo. Simulado: la espera por una bebida baja de 7 a menos de 4 segundos;
+  la caja se llena algo más despacio en los niveles altos (del 89 al 67 % sin ayuda del jugador, en el nivel 9).
 
 ## Cocina
 
@@ -335,11 +339,11 @@ Suben la calidad de lo que se prepara. Solo caben en la zona de empleados, y se 
 - Los puestos se llenan y se gastan. Una barra encima enseña lo que queda; en rojo, si es poco. Siempre continua, sin divisiones.
 - **Caldero:** 12 segundos para guisar 5 raciones (7 y 9 al mejorarlo). Después solo hay que llenar el plato. El primer día está vacío; luego guarda lo que sobró ayer, también antes de tener despensa.
 - **Hidromiel:** 10 botellas (14 y 18). Cambiar el barril son 5 segundos.
-- **Barril:** 12 cervezas (16 y 20 al mejorarlo). Cambiarlo son 4 segundos, sin coste. Antes de tener despensa empieza cada día lleno; después, con lo que quedó.
+- **Barril:** 12 cervezas (16 y 20 al mejorarlo). Cambiarlo son 2 segundos, más ir a por otro. Solo amanece lleno el primer día; luego, con lo que quedó.
 - Si se deja a medias, se sigue luego por donde iba, y puede seguir otro. Mientras tanto se ve vacío.
 - Al llenarlos, el círculo es blanco y enseña el caldero o el barril; al servir, es dorado y enseña el plato o la jarra.
 - El trabajo de cocina guisa y también lleva los platos. No hace falta separarlos: quien esté parado ayuda.
-- Hasta el nivel 7 los puestos se llenan gratis y el barril amanece lleno. Después, ver «Despensa».
+- Hasta el nivel 7 los puestos se llenan gratis, pero también hay que ir a la despensa a por ello. Después, ver «Despensa».
 
 ## Construcción con imágenes
 
@@ -356,7 +360,7 @@ elige desde cualquier sitio, menos en Terreno. Una sección sin nada que ofrecer
 | Cocina y barra | La cocina, hasta que se compra (también sale en Terreno). El barril de hidromiel y los adornos de cocina. Antes de su nivel, se ven con el nivel que piden |
 | Salón | Mesas y adornos |
 | Terreno | Zonas, con su precio sobre la parcela. También la cocina, que es una habitación |
-| Mejorar | Barril y calderos, con una flecha. Dan más raciones, calidad y rapidez |
+| Mejorar | Barril, calderos, bebidas y horno, con una flecha. Dan más raciones y calidad, y se ve: cada nivel añade cosas al puesto. También van más rápido, pero no se dice |
 
 Cada cosa en venta enseña su modelo y su precio, sin nombre. Las fotos salen solas de los modelos de la skin
 (`ui/thumbnail.gd`). Los iconos de `ui/icons` son propios y valen para cualquier skin.
@@ -389,7 +393,7 @@ Propuesta, por confirmar:
 
 ## Despensa
 
-Se abre en el nivel 7. Hasta entonces es gratis e infinita, y solo se ve.
+Se compra desde el nivel 7. Hasta entonces es gratis e infinita, pero se va igual a por las cosas (`GameState.day_pantry`).
 
 | Se compra | Precio | Llena |
 |---|---|---|

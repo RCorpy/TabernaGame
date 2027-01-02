@@ -70,6 +70,8 @@ Qué está decidido y qué no: `docs/DISENO.md`. No programar mecánicas que sig
 - `ui/shop_card.gd` son las tarjetas de Reformas. El dibujo de Terreno es `section_land`, en `models`.
 - `dungeon_texture` y `restaurantbits_texture` se importan sin pérdida: con compresión de vídeo, los grises salen verdosos.
 - Al colocar un mueble, `WorldView.show_front` pinta una flecha hacia su frente (`Building.front`): el frente de un modelo es su +z.
+- En `models`, una pieza con `levels` solo sale en esos niveles del puesto: así cambia al mejorarlo, también en `station_2_empty`. `WorldView.redraw_item` lo vuelve a dibujar.
+  `ui/upgrade_paper.gd` es el papel de mejorar: la foto de ahora, la de después y lo que se gana.
 - En `models`, `turn` gira una pieza en el suelo y `tilt` la tumba.
 - `core/building.gd` es lo que ha construido el jugador (zonas y muebles). `core/room.gd` calcula por dónde se anda y se rehace si cambia.
 - En una zona, `walls` son los lados que llevan pared (`walled` es por todos) y `needs`, otra zona que hay que tener antes.
@@ -79,7 +81,7 @@ Qué está decidido y qué no: `docs/DISENO.md`. No programar mecánicas que sig
 - `GameState.move` es la mudanza. `tests/try_move.tscn` es el juego empezando con la carta, con su propio archivo de partida. Con `-- 15` o `-- 20` empieza en ese nivel, con el local montado.
 - Lo nuevo de cada nivel va en `unlock`, en `levels`, y se explica con los textos `unlock_<id>_title` y `unlock_<id>` de la skin.
 - Puede haber varios puestos iguales: usar `Day.station_for`, no `Building.station_of`, para saber a cuál ir.
-- `core/pantry.gd` es la despensa: las unidades de `supplies` que llenan los puestos. `Day.pantry` es null mientras sea gratis. Para saber si algo se puede preparar, `Day.can_make`, no `station_of`; y si puede una persona concreta, `Day.can_use`. Lo que trae de ella va en `Worker.supply`.
+- `core/pantry.gd` es la despensa: las unidades de `supplies` que llenan los puestos. Mientras es gratis, `GameState.day_pantry()` da una que no se acaba (`is_free`) y `active_pantry()`, null. Para saber si algo se puede preparar, `Day.can_make`, no `station_of`; y si puede una persona concreta, `Day.can_use`. Lo que trae de ella va en `Worker.supply`.
 - En `models`, una pieza con `supply` es lo que queda en la despensa: se ve con `from` unidades o más, y antes de `until`.
 - `core/guest.gd` son los clientes especiales: lo que hacen lo dice `task`, en `guests`. Los textos de sus avisos son `<id>_info` y `<id>_<resultado>`; su aspecto, en `characters.guests` de la skin, y lo que llevan en las manos, en `models`.
 - `core/stock.gd` son las raciones que quedan en un puesto, si tiene `batch` en las reglas. La skin puede traer su modelo vacío: `station_2_empty`.

@@ -4,6 +4,8 @@ extends RefCounted
 ## Lo que sobra queda para el día siguiente.
 
 var rules: GameRules
+## True mientras no hay que comprar nada: se va igual a por ello, pero no se acaba.
+var is_free := false
 ## id de "supplies" -> lo que queda, lo que se gastó en la última jornada y lo que se ha comprado desde entonces.
 var units: Dictionary[String, int] = {}
 var used: Dictionary[String, int] = {}
@@ -34,7 +36,7 @@ func start_day() -> void:
 ## True si queda con qué llenar ese puesto. Lo que no gasta nada se llena siempre.
 func can_fill(station: String) -> bool:
 	var id := rules.supply_of(station)
-	return id.is_empty() or units[id] > 0
+	return is_free or id.is_empty() or units[id] > 0
 
 
 func take(station: String) -> void:
@@ -48,7 +50,7 @@ func give_back(station: String) -> void:
 
 func _add(station: String, amount: int) -> void:
 	var id := rules.supply_of(station)
-	if not id.is_empty():
+	if not is_free and not id.is_empty():
 		units[id] += amount
 		used[id] -= amount
 

@@ -364,7 +364,7 @@ func _on_tapped(at: Vector2) -> void:
 func _open_day() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.randomize()
-	_day = Day.new(_state.building, rng, _state.reputation, _state.level, _state.employees, _state.publicity, _state.accepted_request(), _state.active_pantry(), _rules.guest(_state.guest), _state.crowd_change, _state.manager)
+	_day = Day.new(_state.building, rng, _state.reputation, _state.level, _state.employees, _state.publicity, _state.accepted_request(), _state.day_pantry(), _rules.guest(_state.guest), _state.crowd_change, _state.manager)
 	_day.purse = _state.money
 	_day.guest_came.connect(func(customer: Customer) -> void: _guest_note.open(customer.guest, "info"))
 	_day.guest_done.connect(func(customer: Customer, result: String) -> void: _guest_note.open(customer.guest, result))
@@ -530,7 +530,8 @@ func _update_labels() -> void:
 	_money_label.text = _skin.text("hud_money", {"amount": amount, "money": _money_text(amount)})
 	var closing := playing and not _day.is_open
 	_closing_label.text = _skin.text("closing")
-	_closing_label.visible = closing
+	# Su sitio se guarda siempre: así el reloj no se mueve cuando sale.
+	_closing_label.self_modulate.a = 1.0 if closing else 0.0
 	_clock.progress = 1.0 - _day.remaining() if playing else 0.0
 	_clock.is_night = closing
 

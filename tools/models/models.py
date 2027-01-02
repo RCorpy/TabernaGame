@@ -362,3 +362,71 @@ pipe(m,.58,.05,[(.1,1.435),(.03,1.5),(.03,1.58),(.12,1.66),(.13,1.8)],GOLD,10,PO
 m.save('bookcase')
 # Tiesto
 m=M(); pipe(m,0,0,[(.24,0),(.33,.38),(.37,.38),(.37,.5)],'b5604a',12,'5e3a2c'); m.save('pot_plant')
+
+# ---- Lo que ganan los puestos al mejorarlos. El frente es +z
+def jar(m,x,y,z,c,s=1):
+    """Un tarro de especias: se ve lo que lleva, y su corcho."""
+    pipe(m,x,z,[(.085*s,y),(.1*s,y+.03*s),(.1*s,y+.17*s),(.07*s,y+.21*s)],c,9,'d3a26f'); pipe(m,x,z,[(.065*s,y+.2*s),(.065*s,y+.26*s)],'d3a26f',7,'f0b27a')
+    m.box((x,y+.1*s,z+.095*s),(.1*s,.07*s,.02),'f5ead0',.003)
+def shelf(m,x,y,z,w,cols):
+    m.box((x,y,z),(w,.06,.28),C,.015)
+    for s in(-1,1): m.box((x+s*(w/2-.1),y-.1,z-.04),(.06,.16,.16),POST,.012)
+    for i,c in enumerate(cols): jar(m,x+(i-(len(cols)-1)/2)*.235,y+.03,z+.01,c,1.05)
+def hang(m,x,y,z,l): m.rod((x,y,z),(x,y-l,z),.016,MID,MID,5)
+def herbs(m,x,y,z,c,c2,l=.34):
+    m.rod((x,y+.02,z),(x,y-.12,z),.035,GOLD,GOLD,6)
+    for i,(dx,dz) in enumerate(((0,.03),(.08,-.02),(-.08,0),(.03,.08),(-.03,-.07))): m.box((x+dx,y-.12-l/2,z+dz),(.11,l*(1-.12*(i%2)),.11),c if i%2 else c2,.03)
+# Dos baldas de especias y cosas colgadas del travesaño del caldero. Con carne, embutidos en vez de guindillas
+def spices(name,meat):
+    m=M(); z=-.72; y=2.2
+    for s in(-1,1): m.box((s*1.88,1.42,-.74),(.16,.1,.16),POST,.015)
+    shelf(m,-1.42,1.44,z,.92,(GOLD,RED,LEAF)); shelf(m,1.42,1.44,z,.92,('f06521',LEAF,'8a4fb0') if not meat else (RED,GOLD,'5aa84a'))
+    herbs(m,-.56,y,z+.06,LEAF,'2f7d4a'); herbs(m,-.26,y,z+.06,'602888','8a4fb0',.3)
+    if meat:
+        for i in range(4): m.box((.12+(.04 if i%2 else -.04),y-.14-i*.13,z+.07),(.12,.15,.12),('a83a34','8b4a38')[i%2],.045)
+        hang(m,.5,y,z+.07,.1); m.box((.5,y-.3,z+.07),(.26,.36,.22),'a9533f',.09); m.box((.5,y-.1,z+.07),(.07,.1,.07),'f0dcc0',.02)
+    else:
+        for i in range(7): a=i*2.1; m.box((.14+.06*math.cos(a),y-.12-i*.075,z+.07+.06*math.sin(a)),(.09,.16,.09),RED,.03)
+        hang(m,.52,y,z+.07,.3); disc(m,.52,y-.44,z+.05,.2,.06,MID,12); disc(m,.52,y-.44,z+.1,.15,.03,DARK,12)
+    m.save(name)
+spices('stove_spices',False); spices('stove_spices_meat',True)
+# Balda alta para las bebidas: va encima de un mueble de 2 m, por detrás
+m=M(); z=-.33
+for s in(-1,1): m.box((s*.92,.4,z),(.1,.8,.12),POST,.02); m.box((s*.92,.62,z+.13),(.07,.1,.2),B,.015)
+for i,c in enumerate((A,C)): m.box((0,.18+i*.3,z-.05),(1.78,.28,.04),c,.01)
+m.box((0,.76,z+.07),(2.04,.08,.36),C,.02); m.box((0,.84,z-.1),(2.04,.1,.04),A,.012)
+m.save('drink_shelf')
+# Botellas para el botellero a medio llenar
+m=M()
+for i,j in((0,0),(1,0),(2,0),(4,0),(1,1),(3,1),(4,1),(2,2)):
+    x,y=(i-2)*.37,.08+j*.4+.035+.14; g=('2f9c7c','24876c')[(i+j)%2]
+    m.rod((x,y,-.38),(x,y,.2),.135,g,g,8); m.rod((x,y,.2),(x,y,.44),.062,g,g,7); m.rod((x,y,.42),(x,y,.52),.05,'f0b27a','f6c592',7); m.rod((x,y,.3),(x,y,.35),.078,'1f7860','1f7860',7)
+m.save('wine_bottles_few')
+# Copas de estaño
+m=M()
+for x,z in((-.2,0),(.04,.13),(.22,-.06)): pipe(m,x,z,[(.085,0),(.085,.025),(.025,.05),(.025,.14),(.09,.2),(.1,.33)],PALE,10,'602888')
+m.save('goblets')
+# Grifo de madera, hacia +x
+m=M(); m.rod((-.05,0,0),(.24,0,0),.055,'d3a26f','d3a26f',8); m.rod((.17,0,0),(.17,-.13,0),.04,'d3a26f',POST,8); m.rod((.15,.02,0),(.15,.17,0),.028,POST,POST,7); m.box((.15,.19,0),(.05,.06,.17),POST,.015); m.save('keg_tap')
+# Guirnalda de lúpulo: un arco de radio 1 alrededor del barril, tumbado en x
+m=M(); n=17
+for i in range(n):
+    a=-.35+i*(math.pi+.7)/(n-1); dx=.07*(-1)**i
+    m.box((dx,.98*math.sin(a),.98*math.cos(a)),(.3,.13,.27),(LEAF,'2f7d4a')[i%2],.03,lambda p,a=a:(p[0],p[1]*math.cos(a-math.pi/2)-p[2]*math.sin(a-math.pi/2)*-1,p[2]*math.cos(a-math.pi/2)-p[1]*math.sin(a-math.pi/2)))
+    if i%2: m.box((-dx*1.6,1.07*math.sin(a),1.07*math.cos(a)),(.15,.19,.15),('a5c85a','8fb84a')[i%4//2],.05)
+m.save('hops')
+# Pala de panadero, apoyada hacia atrás
+m=M(); R=lambda p:(p[0],p[1]*.975+p[2]*.22,p[2]*.975-p[1]*.22)
+P=lambda x,y,z:(lambda q:(q[0],q[1]+.86,q[2]))(R((x,y,z)))
+m.box(P(0,-.3,0),(.07,1.1,.06),'d3a26f',.015,R); m.box(P(0,.5,0),(.42,.52,.05),'d3a26f',.02,R); m.save('bread_peel')
+# Cesta con barras de pan
+m=M(); pipe(m,0,0,[(.27,0),(.34,.26),(.37,.26),(.37,.33)],'d3a26f',12,POST); pipe(m,0,0,[(.31,.1),(.325,.16)],'a9674d',12)
+for i,(x,z,t) in enumerate(((-.17,.0,-.3),(.02,-.13,.04),(.18,.0,.34),(.02,.13,.06))):
+    f=lambda p,t=t:(p[0]*math.cos(t)+p[1]*math.sin(t),p[1]*math.cos(t)-p[0]*math.sin(t),p[2])
+    m.box((x+t*.25,.44,z),(.21,.5,.21),('d98a45','c97838')[i%2],.06,f)
+    for k in(-.14,.02,.18): q=f((0,k,.1)); m.box((x+t*.25+q[0],.44+q[1],z+q[2]),(.12,.04,.03),'f0c98a',.008,f)
+m.save('bread_basket')
+# Balda de especias con sus dos postes, para detrás de una encimera
+m=M()
+for s in(-1,1): m.box((s*.46,.33,-.06),(.08,.66,.08),POST,.015)
+shelf(m,0,.5,0,1.04,(GOLD,'8a4fb0',LEAF,'f06521')); m.save('spice_shelf')

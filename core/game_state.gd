@@ -213,6 +213,15 @@ func active_pantry() -> Pantry:
 	return pantry if has_unlocked("pantry") else null
 
 
+## De donde salen las cosas en la jornada: la despensa o, antes de tenerla que llenar, una que no se acaba.
+func day_pantry() -> Pantry:
+	if active_pantry() != null:
+		return pantry
+	var free := Pantry.new(rules)
+	free.is_free = true
+	return free
+
+
 ## Lo que se gasta en los puestos que ya se tienen.
 func used_supplies() -> Array[Dictionary]:
 	return rules.supplies.filter(func(data: Dictionary) -> bool:

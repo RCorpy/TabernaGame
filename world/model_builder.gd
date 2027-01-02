@@ -4,11 +4,11 @@ class_name ModelBuilder
 const TABLE_HEIGHT := 1.0
 
 
-## Junta las piezas de un modelo. Si la skin no lo trae, una caja: se puede jugar igual.
-static func build(skin: GameSkin, id: String, box := Vector3(0.4, 0.4, 0.4), units: Dictionary = {}) -> Node3D:
+## Junta las piezas de un modelo. level es lo mejorado que está, si es un puesto. Si la skin no lo trae, una caja: se puede jugar igual.
+static func build(skin: GameSkin, id: String, box := Vector3(0.4, 0.4, 0.4), units: Dictionary = {}, level := 1) -> Node3D:
 	var parts := skin.model(id)
 	if not parts.is_empty():
-		return build_parts(parts.filter(_is_part_visible.bind(units)))
+		return build_parts(parts.filter(_is_part_visible.bind(units, level)))
 	var root := Node3D.new()
 	var mesh := MeshInstance3D.new()
 	mesh.mesh = BoxMesh.new()
@@ -19,8 +19,10 @@ static func build(skin: GameSkin, id: String, box := Vector3(0.4, 0.4, 0.4), uni
 
 
 ## Las piezas con "supply" son lo que hay en la despensa: se ven con "from" unidades o más, y antes de llegar a "until".
-## Sin saber cuántas hay, está llena.
-static func _is_part_visible(part: Dictionary, units: Dictionary) -> bool:
+## Sin saber cuántas hay, está llena. Las que tienen "levels" solo salen en esos niveles del puesto.
+static func _is_part_visible(part: Dictionary, units: Dictionary, level: int) -> bool:
+	if not part["levels"].is_empty() and not part["levels"].has(level):
+		return false
 	if part["supply"].is_empty():
 		return true
 	var amount: float = units.get(part["supply"], INF)
@@ -28,9 +30,9 @@ static func _is_part_visible(part: Dictionary, units: Dictionary) -> bool:
 
 
 ## Un mueble de las reglas y sus asientos, sin girar y alrededor del centro.
-static func build_item(skin: GameSkin, data: Dictionary, units: Dictionary = {}) -> Node3D:
+static func build_item(skin: GameSkin, data: Dictionary, units: Dictionary = {}, level := 1) -> Node3D:
 	var size := GameRules.point(data["size"])
-	var root := build(skin, data["id"], Vector3(size.x, TABLE_HEIGHT, size.y), units)
+	var root := build(skin, data["id"], Vector3(size.x, TABLE_HEIGHT, size.y), units, level)
 	for seat: Dictionary in data.get("spots", []):
 		var node := build(skin, "spot", Vector3(0.6, 0.5, 0.6))
 		node.position = to_3d(GameRules.point(seat["position"]))

@@ -19,6 +19,8 @@ const CAMERA_ANGLES := Vector3(-35, 45, 0)
 const CAMERA_FOV := 22.0
 const CAMERA_HEIGHT := 17.0
 const CLOSEST := 8.0
+## Con la que se empieza: algo más cerca que la normal.
+const START_HEIGHT := 13.0
 ## Lo que se aleja, por cada metro de ancho y fondo de la parcela.
 const FARTHEST := 0.585
 ## Lo cerca que hay que tocar de algo para elegirlo, en metros.
@@ -57,7 +59,7 @@ var camera := Camera3D.new()
 var _skin: GameSkin
 var _building: Building
 var _room: Room
-var _height := CAMERA_HEIGHT
+var _height := START_HEIGHT
 var _items: Dictionary[PlacedItem, Node3D] = {}
 ## Los puestos que ahora se ven vacíos.
 var _empty_items: Array[PlacedItem] = []
@@ -135,12 +137,26 @@ func add_item(item: PlacedItem) -> void:
 	update_item(item)
 
 
-## Pone un mueble donde diga la reforma.
+## Vuelve a dibujar un mueble que ha cambiado, como un puesto mejorado.
+func redraw_item(item: PlacedItem) -> void:
+	_items[item].queue_free()
+	add_item(item)
+
+
+## Un botecito, para que se vea que ha cambiado.
+func bounce(item: PlacedItem) -> void:
+	var node := _items[item]
+	node.scale = Vector3.ONE * 0.8
+	node.create_tween().tween_property(node, "scale", Vector3.ONE, 0.45).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+
+## Quita un mueble que se ha vendido.
 func remove_item(item: PlacedItem) -> void:
 	_items[item].queue_free()
 	_items.erase(item)
 
 
+## Pone un mueble donde diga la reforma.
 func update_item(item: PlacedItem) -> void:
 	_items[item].position = ModelBuilder.to_3d(item.position)
 	_items[item].rotation.y = -item.turn * PI / 2.0
@@ -470,8 +486,7 @@ func _update_stocks() -> void:
 			_empty_items.append(item)
 		else:
 			_empty_items.erase(item)
-		_items[item].queue_free()
-		add_item(item)
+		redraw_item(item)
 
 
 ## Enseña lo que queda en la despensa. Con null, llena.
@@ -482,8 +497,7 @@ func show_pantry(pantry: Pantry) -> void:
 	_units = units.duplicate()
 	for item in _building.storages():
 		if _items.has(item):
-			_items[item].queue_free()
-			add_item(item)
+			redraw_item(item)
 
 
 func _update_making() -> void:
@@ -631,9 +645,9 @@ func _add_plane(at: Vector2, size: Vector2, height: float, color: Color) -> Mesh
 func _build_item(item: PlacedItem) -> Node3D:
 	var root: Node3D
 	if _empty_items.has(item):
-		root = ModelBuilder.build(_skin, item.kind + EMPTY)
+		root = ModelBuilder.build(_skin, item.kind + EMPTY, Vector3.ONE, {}, item.level)
 	else:
-		root = ModelBuilder.build_item(_skin, _building.rules.kind(item.kind), _units)
+		root = ModelBuilder.build_item(_skin, _building.rules.kind(item.kind), _units, item.level)
 	_room_root.add_child(root)
 	return root
 

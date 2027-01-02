@@ -119,12 +119,17 @@ static func _choose_customer(day: Day, worker: Worker, job: String) -> bool:
 ## Los que esperan un producto y no tienen quien se lo lleve, del más urgente al menos.
 static func _waiting_for(day: Day, product: String) -> Array[Customer]:
 	var result: Array[Customer] = day.customers.filter(func(c: Customer) -> bool:
-		return c.state == Customer.State.WAITING and c.product == product and not day.is_players(c) \
+		return is_servable(c) and c.product == product and not day.is_players(c) \
 				and not day.workers.any(func(w: Worker) -> bool: return w.customer == c))
 	result.sort_custom(_is_more_urgent)
 	if day.is_player_busy_with(product):
 		result.pop_front()
 	return result
+
+
+## True si espera lo suyo, o ya va hacia el mostrador a por ello: se le puede ir preparando.
+static func is_servable(customer: Customer) -> bool:
+	return customer.state == Customer.State.WAITING or (customer.state == Customer.State.ENTERING and customer.counter != null)
 
 
 static func _is_more_urgent(a: Customer, b: Customer) -> bool:
@@ -140,8 +145,18 @@ static func _go_to_station(day: Day, worker: Worker, station: PlacedItem) -> voi
 	day.go_to_station(worker, station)
 
 
+## True si en la cola, o de camino a su mesa, hay alguien que querrá algo de ese trabajo y a quien aún no se le prepara.
+static func _is_someone_coming(day: Day, job: String) -> bool:
+	var products: Array = day.rules.products_of(job)
+	return day.customers.any(func(c: Customer) -> bool:
+		return products.has(c.product) and (c.state == Customer.State.QUEUING or (c.state == Customer.State.ENTERING and c.counter == null)))
+
+
 ## Prepara una unidad del encargo, si no hay ya bastantes empleados con ello. Mejor algo de su trabajo y, si no, lo que más falte.
+## Antes que la caja van los clientes: si viene alguien para él, se queda en su puesto con una ya lista en las manos.
 static func _choose_crate(day: Day, worker: Worker) -> bool:
+	if not worker.carrying.is_empty() and _is_someone_coming(day, worker.employee.job):
+		return false
 	var product := ""
 	var best := -1
 	for id in day.goods_left:
@@ -190,7 +205,7 @@ static func _refill(day: Day, worker: Worker, job: String) -> bool:
 
 ## Prepara lo que le han pedido y lo lleva. Entregarlo es cosa de Day.
 static func _serve(day: Day, worker: Worker, arrived: bool, delta: float) -> void:
-	if worker.customer != null and worker.customer.state != Customer.State.WAITING:
+	if worker.customer != null and not is_servable(worker.customer):
 		# Se ha ido, o le ha servido otro.
 		worker.drop_task()
 		return
@@ -218,9 +233,18 @@ static func _serve(day: Day, worker: Worker, arrived: bool, delta: float) -> voi
 		worker.working = false
 		worker.task = null
 		if not worker.crate_product.is_empty():
-			_go_to_crate(day, worker)
+			if _is_wanted(day, worker):
+				# Se queda con ello en las manos, y en seguida elige a quién dárselo.
+				worker.drop_task()
+			else:
+				_go_to_crate(day, worker)
 		else:
 			_go_to_customer(day, worker)
+
+
+## True si lo que iba para la caja lo quiere ahora un cliente, o alguien que viene para él.
+static func _is_wanted(day: Day, worker: Worker) -> bool:
+	return not _waiting_for(day, worker.crate_product).is_empty() or _is_someone_coming(day, worker.employee.job)
 
 
 ## Quien sirve espera junto a su puesto, si no hay ya otro esperando. El resto, en la zona de empleados.

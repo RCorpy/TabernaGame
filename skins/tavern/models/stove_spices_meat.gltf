@@ -1,0 +1,129 @@
+{
+ "asset": {
+  "version": "2.0",
+  "generator": "TabernaGame",
+  "extras": {
+   "bin": "dfbcbb42b17c02113d8dbf21d700879e"
+  }
+ },
+ "scene": 0,
+ "scenes": [
+  {
+   "nodes": [
+    0
+   ]
+  }
+ ],
+ "nodes": [
+  {
+   "mesh": 0,
+   "name": "stove_spices_meat"
+  }
+ ],
+ "meshes": [
+  {
+   "name": "stove_spices_meat",
+   "primitives": [
+    {
+     "attributes": {
+      "POSITION": 0,
+      "NORMAL": 1,
+      "TEXCOORD_0": 2
+     },
+     "indices": 3,
+     "material": 0
+    }
+   ]
+  }
+ ],
+ "materials": [
+  {
+   "name": "texture",
+   "pbrMetallicRoughness": {
+    "baseColorTexture": {
+     "index": 0
+    },
+    "metallicFactor": 0,
+    "roughnessFactor": 1
+   }
+  }
+ ],
+ "textures": [
+  {
+   "source": 0
+  }
+ ],
+ "images": [
+  {
+   "uri": "dungeon_texture.png"
+  }
+ ],
+ "buffers": [
+  {
+   "uri": "stove_spices_meat.bin",
+   "byteLength": 135744
+  }
+ ],
+ "bufferViews": [
+  {
+   "buffer": 0,
+   "byteOffset": 0,
+   "byteLength": 46728,
+   "target": 34962
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 46728,
+   "byteLength": 46728,
+   "target": 34962
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 93456,
+   "byteLength": 31152,
+   "target": 34962
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 124608,
+   "byteLength": 11136,
+   "target": 34963
+  }
+ ],
+ "accessors": [
+  {
+   "bufferView": 0,
+   "componentType": 5126,
+   "count": 3894,
+   "type": "VEC3",
+   "min": [
+    -1.96,
+    1.2599999999999998,
+    -0.86
+   ],
+   "max": [
+    1.96,
+    2.22,
+    -0.5249999999999999
+   ]
+  },
+  {
+   "bufferView": 1,
+   "componentType": 5126,
+   "count": 3894,
+   "type": "VEC3"
+  },
+  {
+   "bufferView": 2,
+   "componentType": 5126,
+   "count": 3894,
+   "type": "VEC2"
+  },
+  {
+   "bufferView": 3,
+   "componentType": 5123,
+   "count": 5568,
+   "type": "SCALAR"
+  }
+ ]
+}

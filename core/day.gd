@@ -68,7 +68,7 @@ var customers: Array[Customer] = []
 var stains: Array[Stain] = []
 ## Lo que queda en cada puesto que se gasta.
 var stocks: Dictionary[PlacedItem, Stock] = {}
-## De donde sale lo que los llena. null si aún no hay que comprarlo.
+## De donde sale lo que los llena. Sin ella (null), se llenan en el sitio: solo en las pruebas.
 var pantry: Pantry
 ## El encargo de hoy, de las reglas, o vacío. Lo que se prepara se deja en su caja.
 var request: Dictionary = {}
@@ -171,19 +171,14 @@ func _init(new_building: Building, rng: RandomNumberGenerator, start_reputation:
 		workers.append(_new_worker(employee))
 
 
-## Empieza con lo que quedó ayer. Con la despensa abierta, llenar cuesta menos: ya se ha andado para traerlo.
+## Empieza con lo que quedó ayer. Si hay despensa, llenar cuesta menos: ya se ha andado para traerlo.
 func _new_stock(station: PlacedItem) -> Stock:
 	var data: Dictionary = rules.kind(station.kind)["batch"]
 	var servings := int(building.level_data(station)["servings"])
-	var stock := Stock.new(data, servings, -1 if _is_renewed(station) else station.servings_left)
+	var stock := Stock.new(data, servings, station.servings_left)
 	if pantry != null:
 		stock.seconds = data.get("supplied_seconds", stock.seconds)
 	return stock
-
-
-## Mientras la despensa es gratis, los que amanecen llenos se cambian por la noche.
-func _is_renewed(station: PlacedItem) -> bool:
-	return pantry == null and rules.kind(station.kind)["batch"].get("starts_full", false)
 
 
 ## El jugador va a un punto del suelo. False si no se puede.
@@ -946,8 +941,6 @@ func _keep_stocks() -> void:
 	for person in workers + [player]:
 		put_back(person)
 	for station in stocks:
-		if _is_renewed(station):
-			continue
 		station.servings_left = stocks[station].left
 		if stocks[station].is_supplied:
 			pantry.give_back(station.kind)

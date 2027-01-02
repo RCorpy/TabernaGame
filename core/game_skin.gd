@@ -210,7 +210,10 @@ const DEFAULT_TEXTS: Dictionary[String, String] = {
 	"section_land": "3",
 	"section_upgrades": "4",
 	"build_full": "X",
-	"build_level": "{name} {level}",
+	"upgrade_level": "{level}",
+	"upgrade_servings": "#",
+	"upgrade_quality": "%",
+	"upgrade_price": "$",
 	"build_max": "OK",
 	"gain": "+{price}",
 	"gain_tip": "+{price} +{tip}",
@@ -534,6 +537,7 @@ func _parts(list: Variant) -> Array[Dictionary]:
 			"supply": str(part.get("supply", "")),
 			"from": int(part.get("from", 0)),
 			"until": int(part.get("until", 0)),
+			"levels": Array(part.get("levels", [])).map(func(level: Variant) -> int: return int(level)),
 		})
 	return result
 

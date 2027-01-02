@@ -9,7 +9,7 @@ func _initialize() -> void:
 		_test_rules, _test_skins_are_complete, _test_characters, _test_same_rules_other_skin, _test_skin_per_export, _test_save,
 		_test_room, _test_building, _test_shopping, _test_kitchen, _test_queue, _test_opinion, _test_crowd, _test_stock, _test_decoration,
 		_test_levels, _test_employees, _test_orders, _test_world_without_models,
-		_test_manager, _test_room_behind_seats, _test_counter, _test_cleaning, _test_help, _test_chosen_customer, _test_last_day, _test_two_stations, _test_close_early, _test_language, _test_sounds, _test_menu, _test_scenery, _test_unlocks, _test_offers, _test_second_drink, _test_deliveries, _test_improvers, _test_quality_price, _test_big_team, _test_guests, _test_meat, _test_move, _test_final, _test_forbidden, _test_pantry, _test_pantry_day, _test_kept_stew, _test_front, _test_gift, _test_bigger_kitchen, _test_staff_idle, _test_sell, _test_speed_skill, _test_waiting_spot, _test_no_seat, _test_skill_quality, _test_slots, _test_missing_product, _test_request, _test_many_goods, _test_publicity, _test_jobs, _test_day, _test_first_steps, _test_teach_food, _test_title_font, _test_vibration, _test_wider_stations, _test_rugs, _test_credits,
+		_test_manager, _test_room_behind_seats, _test_counter, _test_cleaning, _test_help, _test_chosen_customer, _test_last_day, _test_two_stations, _test_close_early, _test_language, _test_sounds, _test_menu, _test_scenery, _test_unlocks, _test_offers, _test_second_drink, _test_deliveries, _test_improvers, _test_quality_price, _test_big_team, _test_guests, _test_meat, _test_move, _test_final, _test_forbidden, _test_pantry, _test_pantry_day, _test_kept_stew, _test_front, _test_gift, _test_bigger_kitchen, _test_staff_idle, _test_sell, _test_speed_skill, _test_waiting_spot, _test_no_seat, _test_skill_quality, _test_slots, _test_missing_product, _test_request, _test_many_goods, _test_publicity, _test_jobs, _test_day, _test_first_steps, _test_teach_food, _test_title_font, _test_vibration, _test_wider_stations, _test_rugs, _test_crate_waits, _test_station_looks, _test_free_pantry, _test_credits,
 	]
 	# Con «-- 0 4» hace solo la primera de cuatro partes, para lanzar las cuatro a la vez.
 	var args := OS.get_cmdline_user_args()
@@ -967,6 +967,59 @@ func _test_request() -> void:
 		day.clear()
 
 
+## Cada mejora de un puesto se ve: cambian sus piezas, esté lleno o vacío, y nunca se queda sin ninguna.
+func _test_station_looks() -> void:
+	var skin := GameSkin.from_folder("res://skins/tavern")
+	for station in GameRules.from_file().stations:
+		for id: String in [station["id"], station["id"] + "_empty"]:
+			var seen: Array[int] = []
+			for level in range(1, station["levels"].size() + 1):
+				var model := ModelBuilder.build(skin, id, Vector3.ONE, {}, level)
+				seen.append(model.get_child_count())
+				model.free()
+			_check(seen[0] > 0 and seen[0] <= seen[1] and seen[1] <= seen[2] and (seen[0] < seen[2]), "%s gana cosas al mejorar: %s" % [id, seen])
+
+
+## Con gente esperando no se sale a llenar la caja, y a quien va hacia el mostrador ya se le prepara lo suyo.
+func _test_crate_waits() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 3
+	var day := Day.new(_with_kitchen(), rng, 0.5, 5, [_employee("job_2", 5)], 0.0, {"id": "x", "product": "product_1", "count": 50, "reward": 50, "reputation": 0.05})
+	var worker := day.workers[0]
+	var was_early := false
+	for i in 6000:
+		var was_going := worker.task == day.crate
+		day.step(0.02)
+		if worker.task == day.crate and not was_going:
+			_check(not day.queue.any(func(c: Customer) -> bool: return c.product == "product_1"), "con cola no se va a la caja")
+		was_early = was_early or (worker.customer != null and worker.customer.state == Customer.State.ENTERING)
+		if day.is_finished:
+			break
+	_check(was_early and day.request_left < 50, "se adelanta al que llega, y en los ratos libres llena la caja")
+	day.clear()
+
+
+## Antes del nivel de la despensa también se va a ella, pero no se acaba ni se gasta. Lo que sobra, para mañana.
+func _test_free_pantry() -> void:
+	var state := GameState.new(GameRules.from_file())
+	var keg := state.building.station_of("product_1")
+	var day := Day.new(state.building, RandomNumberGenerator.new(), 0.5, 1, [], 0.0, {}, state.day_pantry())
+	_check(state.active_pantry() == null and day.stocks[keg].left == day.stocks[keg].most, "el primer día el barril está lleno")
+	day.stocks[keg].left = 0
+	_check(not day.is_useless(keg) and day.send_to_item(keg) and day.player.fetching, "para cambiarlo se pasa por la despensa")
+	for i in 1500:
+		day._step_player(0.02)
+		if not day.needs_refill(keg):
+			break
+	_check(not day.needs_refill(keg) and day.pantry.can_fill("station_1"), "se cambia, y sigue habiendo")
+	day.stocks[keg].left = 5
+	day._finish()
+	day.clear()
+	day = Day.new(state.building, RandomNumberGenerator.new(), 0.5, 1, [], 0.0, {}, state.day_pantry())
+	_check(day.stocks[keg].left == 5, "mañana queda lo de hoy")
+	day.clear()
+
+
 ## Desde que un producto se puede desbloquear, lo piden: sin su puesto, se van. Antes, no.
 func _test_missing_product() -> void:
 	var rules := GameRules.from_file()
@@ -1334,7 +1387,7 @@ func _test_kept_stew() -> void:
 	day.clear()
 	day = Day.new(building, RandomNumberGenerator.new(), 1.0, 4)
 	_check(day.stocks[pot].left == 3, "el caldero guarda lo de ayer")
-	_check(day.stocks[keg].left == day.stocks[keg].most, "el barril amanece lleno")
+	_check(day.stocks[keg].left == 2, "y el barril también")
 	day.clear()
 
 
@@ -1392,9 +1445,6 @@ func _test_pantry_day() -> void:
 	day.clear()
 	day._finish()
 	_check(pantry.units["supply_1"] == 1 and pantry.used["supply_1"] == 1, "y no se pierde ninguno")
-	day = Day.new(building, rng, 1.0, 5)
-	_check(day.stocks[keg].left == day.stocks[keg].most, "sin despensa, el barril amanece lleno")
-	day.clear()
 
 
 func _step_until(day: Day, is_done: Callable) -> void:
@@ -1454,7 +1504,7 @@ func _test_guests() -> void:
 			if id == "guest_3":
 				_check(is_equal_approx(day.crowd_change, 0.0 if has_tapped else -0.25), "sin pagarle, mañana viene menos gente")
 			if id == "guest_4":
-				_check(owed > 0.0 and (day.earned >= before + owed) == has_tapped, "paga solo si se le alcanza")
+				_check(owed > 0.0 and (customer.owes == 0.0) == has_tapped and (not has_tapped or day.earned >= before + owed), "paga solo si se le alcanza")
 			day.clear()
 			day._finish()
 	# El matón, sin dinero con que pagarle.
@@ -1678,6 +1728,7 @@ func _test_big_team() -> void:
 	var day := _day_with(team, 1, 8)
 	var still: Dictionary[Worker, float] = {}
 	var worst := 0.0
+	var busy: Dictionary[Worker, bool] = {}
 	while not day.is_finished:
 		day.step(0.02)
 		var is_needed := day.customers.any(func(c: Customer) -> bool:
@@ -1685,7 +1736,9 @@ func _test_big_team() -> void:
 		for worker in day.workers:
 			still[worker] = still.get(worker, 0.0) + 0.02 if is_needed and not worker.is_walking() and not worker.working else 0.0
 			worst = maxf(worst, still[worker])
-	_check(day.workers.all(func(w: Worker) -> bool: return w.employee.experience.values().any(func(e: int) -> bool: return e > 0)), "los seis hacen algo")
+			if worker.working:
+				busy[worker] = true
+	_check(busy.size() == 6, "los seis hacen algo")
 	_check(worst < 4.0, "nadie se queda parado con gente esperando: %.1f s" % worst)
 	day.clear()
 
@@ -1847,6 +1900,7 @@ func _test_help() -> void:
 		day.step(0.02)
 	for other in day.workers:
 		other.drop_task()
+		other.carrying.clear()
 	day.stains.append(Stain.new(Vector2(10, 14), 0))
 	day.step(0.02)
 	_check(day.workers[0].stain != null and day.workers[1].customer != null, "lo suyo va primero")

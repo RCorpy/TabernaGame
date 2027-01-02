@@ -12,7 +12,8 @@ config_version=5
 
 config/name="TabernaGame"
 config/name_localized={
-"es": "Última Ronda"
+"es": "Última Ronda",
+"es_ES": "Última Ronda"
 }
 config/version="0.0.1"
 run/main_scene="res://ui/studio_screen.tscn"

@@ -86,7 +86,7 @@ static func opine(day: Day, customer: Customer, value: float) -> void:
 
 ## Una unidad de lo que menos quede, si cabe.
 static func _leave_gift(day: Day) -> bool:
-	if day.pantry == null:
+	if day.pantry == null or day.pantry.is_free:
 		return false
 	var best := ""
 	for id in day.pantry.units:
