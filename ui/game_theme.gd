@@ -11,6 +11,7 @@ const KNOB := preload("res://ui/icons/knob.svg")
 static func screen(skin: GameSkin) -> Theme:
 	var theme := Theme.new()
 	theme.set_type_variation("SmallButton", "Button")
+	theme.set_type_variation("DarkButton", "Button")
 	theme.set_type_variation("DangerButton", "Button")
 	theme.set_type_variation("DangerSmall", "Button")
 	theme.set_type_variation("PhotoButton", "Button")
@@ -27,6 +28,7 @@ static func screen(skin: GameSkin) -> Theme:
 		var wood := skin.color("board").darkened(0.5 if state == "disabled" else dark)
 		var red := skin.color("danger").darkened(0.6 if state == "disabled" else 0.35 + dark)
 		theme.set_stylebox(state, "Button", PlanksBox.new(wood, 1, 0.0, Vector2(46, 14)))
+		theme.set_stylebox(state, "DarkButton", PlanksBox.new(wood.darkened(0.38), 1, 0.0, Vector2(46, 14)))
 		theme.set_stylebox(state, "SmallButton", PlanksBox.new(wood, 1, 0.0, Vector2(10, 10)))
 		theme.set_stylebox(state, "DangerButton", PlanksBox.new(red, 1, 0.0, Vector2(46, 14)))
 		theme.set_stylebox(state, "DangerSmall", PlanksBox.new(red, 1, 0.0, Vector2(10, 10)))
@@ -64,7 +66,7 @@ static func paper(skin: GameSkin) -> Theme:
 	return theme
 
 
-## Una tabla oscura donde se lee algo: el oro, los avisos y la barra de reformar.
+## Una tabla oscura donde se lee algo: el oro y los avisos.
 static func plank(skin: GameSkin, planks: int, margin: Vector2) -> PlanksBox:
 	return PlanksBox.new(skin.color("board").darkened(0.38), planks, 0.0, margin)
 

@@ -72,6 +72,19 @@ func walls() -> Array[Dictionary]:
 	return result
 
 
+## Las esquinas que sobresalen y tocan alguna pared baja: {"point", "out"}. Llevan un poste, para que no quede un hueco.
+func low_corners() -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	var all := walls()
+	for a in all:
+		for b in all:
+			if a["cell"] != b["cell"] or a["side"].x == 0 or b["side"].y == 0 or not (a["low"] or b["low"]):
+				continue
+			var out: Vector2i = a["side"] + b["side"]
+			result.append({"point": cell_center(a["cell"]) + Vector2(out) * cell_size / 2.0, "out": out})
+	return result
+
+
 ## El centro de un borde.
 func wall_center(wall: Dictionary) -> Vector2:
 	return cell_center(wall["cell"]) + Vector2(wall["side"]) * cell_size / 2.0

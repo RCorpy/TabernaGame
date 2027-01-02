@@ -29,7 +29,7 @@ func _ready() -> void:
 	GameAudio.music("menu")
 	_sign.add_theme_stylebox_override("panel", PlanksBox.new(_skin.color("board"), 2, 0.0, Vector2(40, 14)))
 	_slot_panel.add_theme_stylebox_override("panel", GameTheme.plank(_skin, 1, Vector2(36, 8)))
-	_stage.setup(_skin)
+	_stage.setup(_skin, _site())
 	add_child(_photos)
 	_photos.setup(_skin, _rules)
 	_play_button.setup(_skin, _photos.thing(_skin.sign_model()))
@@ -58,6 +58,13 @@ func _update_texts() -> void:
 	_slots_button.text = _skin.text("slots")
 	_settings_button.text = _skin.text("settings")
 	_slot_label.text = SlotsPanel.describe(_skin, _rules, _slots, _slots.current)
+
+
+## En qué local va la partida elegida.
+func _site() -> int:
+	var saved := GameState.new(_rules)
+	saved.restore(_slots.read(_slots.current))
+	return saved.building.site_number()
 
 
 func _play() -> void:

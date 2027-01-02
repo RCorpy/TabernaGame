@@ -2,19 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c7buw46clacir"
-path="res://.godot/imported/Rogue_rogue_texture.png-1f3e35e493cc7e9e9cbfbefcbe7841a1.ctex"
+uid="uid://dv81s52e8eom1"
+path="res://.godot/imported/people_texture.png-b30e4bebeee72327040bc9fe8f844cbc.ctex"
 metadata={
 "vram_texture": false
-}
-generator_parameters={
-"md5": "e24a3d2f6e39f79ab8c3dab2f3ab950f"
 }
 
 [deps]
 
-source_file="res://skins/tavern/models/Rogue_rogue_texture.png"
-dest_files=["res://.godot/imported/Rogue_rogue_texture.png-1f3e35e493cc7e9e9cbfbefcbe7841a1.ctex"]
+source_file="res://skins/tavern/models/people_texture.png"
+dest_files=["res://.godot/imported/people_texture.png-b30e4bebeee72327040bc9fe8f844cbc.ctex"]
 
 [params]
 
@@ -26,7 +23,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=true
+mipmaps/generate=false
 mipmaps/limit=-1
 roughness/mode=0
 roughness/src_normal=""
@@ -40,4 +37,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

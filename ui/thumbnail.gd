@@ -7,7 +7,8 @@ const WARM_UP := 3
 
 
 ## image() da la foto. El nodo tiene que seguir en la escena mientras se use.
-func _init(model: Node3D) -> void:
+## distance mayor que 1 la hace desde más lejos: lo ancho y plano no cabría.
+func _init(model: Node3D, distance := 1.0) -> void:
 	size = Vector2i(SIZE, SIZE)
 	own_world_3d = true
 	transparent_bg = true
@@ -26,7 +27,7 @@ func _init(model: Node3D) -> void:
 	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
 	camera.rotation_degrees = WorldView.CAMERA_ANGLES
 	var box := _box(model, Transform3D.IDENTITY)
-	camera.size = box.size.length() * 0.78
+	camera.size = box.size.length() * 0.78 * distance
 	camera.position = box.get_center() + camera.basis.z * 20.0
 	add_child(camera)
 

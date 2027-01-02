@@ -21,6 +21,8 @@ Investigación del 30-12-2026. Lo que no está en «Decidido» son propuestas.
 - **El jugador es el arquitecto:** entre jornadas coloca y gira mesas y puestos. La distribución importa,
   porque decide cuánto se anda. Los asientos van con su mesa y nadie los pisa.
 - 3D low poly con personaje. Es el encargado: hace el trabajo de los empleados para acelerar la taberna.
+- El encargado va de azul y con bigote: nadie más viste así. En la primera taberna lleva gorra, mandil de cuero y un trapo al hombro; en la segunda, sombrero de pluma y botones dorados. Los empleados, de granate y delantal blanco. El bárbaro es un cliente.
+- Empleados y clientes llevan las cosas en bandeja. En la mesa se les ve beber y comer.
 - Mecánicas aceptadas: servir clientes, mejoras, empleados, ampliar, limpieza, paciencia y horas punta.
 
 ## Día y noche
@@ -258,7 +260,7 @@ Desde el nivel 9. Como mucho uno al día, y no todos los días (`guests_chance`,
 - Todo está desbloqueado y la gente pide de todo desde el primer día. Quien no encuentra lo suyo se va y baja la fama.
 - **Otra forma:** la parcela es de 11 × 8 casillas, 44 × 32 m (la primera, 6 × 6). La barra está de frente, en el centro, y es más larga: cuatro huecos para pedir
   y cuatro de cola. Detrás van la cocina y la despensa, y el salón las rodea en U según se compra.
-  A la barra se entra solo por delante, por sus dos extremos. La despensa es una fila pegada a la pared derecha, y crece hacia el fondo. Otro suelo y paredes con ventanas: en la skin, `floor_2`, `wall_2`...
+  A la barra se entra solo por delante, por sus dos extremos. La despensa es una fila pegada a la pared derecha, y crece hacia el fondo. Otro suelo en la cocina y paredes con ventanas: en la skin, `floor_staff_2`, `wall_2`...
 - Se empieza con 22 casillas y se llega a 88, la parcela entera. La primera llega a 36.
 -  Por la calzada pasa gente con dinero: se cobra la mitad más (`prices`).
   Sin eso, con tan poca gente, la despensa y los sueldos se llevaban casi todo.

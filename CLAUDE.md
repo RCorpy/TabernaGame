@@ -35,6 +35,10 @@ Qué está decidido y qué no: `docs/DISENO.md`. No programar mecánicas que sig
 - La skin puede traer imágenes y modelos. Nunca scripts.
 - Lo que falte en la skin se ve como una caja: se puede jugar con una skin a medias.
 - En `models`, de `skin.json`, cada cosa es una lista de piezas. Los personajes de una skin comparten esqueleto y animaciones.
+- En `characters`, `grips` es cómo se lleva algo (`tray`, `arms`, `hand`): la postura y el hueso al que va pegado. Si hace falta colocarlo distinto, un modelo solo para eso: `product_1_hand`, `supply_3_arms`.
+  `consuming` es cómo se toma cada producto: uno nuevo necesita su línea. `workers` alterna hombre y mujer, igual que `worker_names`.
+- `player` es el jugador y `player_2`, cómo viste en el segundo local (`GameSkin.player_file`). Un producto puede verse distinto en la mesa: `product_3_table`.
+- `innkeeper`, `boss`, `waiter_*`, `waitress_*` y `moves.gltf` (llevar, sentarse, beber y comer) son propios, con piezas de KayKit y los colores de `people_texture`.
 - Los modelos salen de los zip de KayKit. Copiar solo los que se usan, con su `.bin` y su textura, y apuntarlos en `skins/tavern/CREDITS.md`.
 - `core/game_state.gd` es la partida: dinero, día y edificio. Compra y se guarda. Al cargar se valida todo.
 - `Employee.SPEED` es una habilidad, pero no un trabajo: para recorrer trabajos, `employee.jobs()`, no `skills.keys()`. En `employee.forbidden` están los que no puede hacer; se cambian con `cycle_job`.
@@ -52,10 +56,14 @@ Qué está decidido y qué no: `docs/DISENO.md`. No programar mecánicas que sig
 - `ui/board_panel.gd` es el tablón: cada papel lleva a una pantalla. Su sitio en el local, en `board`, en `sites`.
 - Colores y cajas de la interfaz, en `ui/game_theme.gd`: `screen` para lo oscuro y `paper` para los papeles. Las hojas viejas y las
   tablas se dibujan solas en `paper_box.gd` y `planks_box.gd`, con los colores `paper` y `board` de la skin.
+- Las paredes cercanas a la cámara son `wall_low`, con un `wall_low_corner` en cada esquina (`Room.low_corners`).
+- `ui/shop_card.gd` son las tarjetas de Reformas. El dibujo de Terreno es `section_land`, en `models`.
+- `dungeon_texture` y `restaurantbits_texture` se importan sin pérdida: con compresión de vídeo, los grises salen verdosos.
+- Al colocar un mueble, `WorldView.show_front` pinta una flecha hacia su frente (`Building.front`): el frente de un modelo es su +z.
 - En `models`, `turn` gira una pieza en el suelo y `tilt` la tumba.
 - `core/building.gd` es lo que ha construido el jugador (zonas y muebles). `core/room.gd` calcula por dónde se anda y se rehace si cambia.
 - En una zona, `walls` son los lados que llevan pared (`walled` es por todos) y `needs`, otra zona que hay que tener antes.
-- Un local puede traer lo suyo: `spots` (huecos y cola de un puesto), `places` (dónde cae lo comprado) y, en la skin, `floor_2`, `wall_2`... y adornos con `site`.
+- Un local puede traer lo suyo: `spots` (huecos y cola de un puesto), `places` (dónde cae lo comprado) y, en la skin, `floor_staff_2`, `wall_2`... y adornos con `site`.
 - `GameState.manager` son las habilidades del jugador: un `Employee` que no está en `employees`. En la jornada, `Day.manager`.
 - Los locales van en `sites`, en `rules.json`: el nivel dice en cuál se está. Usar `building.site`, nunca `rules.sites[0]`. Las zonas con el mismo papel llevan el mismo id en todos. Lo que vale un producto, `building.base_price`.
 - `GameState.move` es la mudanza. `tests/try_move.tscn` es el juego empezando con la carta, con su propio archivo de partida. Con `-- 15` o `-- 20` empieza en ese nivel, con el local montado.

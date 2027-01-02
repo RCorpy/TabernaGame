@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://orah6ncy4vg0"
-path="res://.godot/imported/barrier.gltf-adb943e56a880fbdf481f52d3207cbd4.scn"
+uid="uid://by6bp6d34bhus"
+path="res://.godot/imported/wall_low_corner.gltf-3c42d5fd51b9da0a372d5868b3320f3e.scn"
 
 [deps]
 
-source_file="res://skins/tavern/models/barrier.gltf"
-dest_files=["res://.godot/imported/barrier.gltf-adb943e56a880fbdf481f52d3207cbd4.scn"]
+source_file="res://skins/tavern/models/wall_low_corner.gltf"
+dest_files=["res://.godot/imported/wall_low_corner.gltf-3c42d5fd51b9da0a372d5868b3320f3e.scn"]
 
 [params]
 

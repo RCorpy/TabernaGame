@@ -12,7 +12,8 @@ var _next: int = 0
 var _wait := 0.0
 
 
-func setup(skin: GameSkin) -> void:
+## site es el local de la partida elegida: el que corre es el jugador, vestido como allí.
+func setup(skin: GameSkin, site: int) -> void:
 	var data := skin.menu()
 	ModelBuilder.add_light(self, skin)
 	_add_camera(data.get("camera", {}))
@@ -24,7 +25,7 @@ func setup(skin: GameSkin) -> void:
 	_stops = runner.get("stops", [])
 	if not _stops.is_empty():
 		_speed = float(runner.get("speed", _speed))
-		_runner = _add_person(skin, runner)
+		_runner = _add_person(skin, runner.merged({"file": skin.player_file(site)}))
 		_runner.position = _place(_stops[0])
 		_arrive()
 

@@ -285,6 +285,11 @@ func menu_parts() -> Array[Dictionary]:
 	return _parts(menu().get("pieces", []))
 
 
+## El jugador. Puede vestir distinto en cada local: "player_2" es el del segundo.
+func player_file(site: int) -> String:
+	return str(characters().get("player_%d" % site, characters().get("player", "")))
+
+
 ## El personaje y el nombre propio de un empleado, según su número.
 func worker_file(variant: int) -> String:
 	return _choose("workers", variant)
@@ -298,6 +303,22 @@ func guest_file(id: String) -> String:
 ## Transparente si no lo tiñe.
 func guest_tint(id: String) -> Color:
 	return Color.from_string(str(_section(_section(characters(), "guests"), id).get("tint", "")), Color.TRANSPARENT)
+
+
+## Cómo lleva lo suyo un cliente especial: uno de "grips".
+func guest_grip(id: String) -> String:
+	return str(_section(_section(characters(), "guests"), id).get("grip", "hand"))
+
+
+## Cómo se lleva algo: {"animation": la postura, "bones": los que se quedan en ella, "bone": a qué va pegado, "position", "scale", "model": lo que va debajo, como una bandeja}.
+func grip(id: String) -> Dictionary:
+	return _section(_section(characters(), "grips"), id)
+
+
+## Cómo se toma un producto: {"animation", "hold": lo que tiene en la mano, o nada}. Si "hold" es el producto, ya no está en la mesa.
+func consuming(product: String) -> Dictionary:
+	var data := _section(_section(characters(), "consuming"), product)
+	return {"animation": str(data.get("animation", "sit")), "hold": str(data.get("hold", ""))}
 
 
 ## Quien anuncia el local. Si la skin no lo dice, el primer cliente.

@@ -4,7 +4,7 @@ extends Node3D
 
 const TABLE_HEIGHT := ModelBuilder.TABLE_HEIGHT
 ## Lo que se aleja del cliente su plato, hacia la mesa.
-const PLATE_DISTANCE := 0.85
+const PLATE_DISTANCE := 1.0
 const ORDER_SCALE := 1.7
 const ORDER_WIDTH := 0.9
 const ORDER_HEIGHT := 3.1
@@ -34,6 +34,14 @@ const PICK_FINGER := 64.0
 ## Por cuánto se multiplica la distancia a lo que sirve de algo con lo que se lleva en las manos.
 const PICK_USEFUL := 0.6
 const MARK_TIME := 0.5
+## La flecha que dice cuál es el frente de un mueble: un palo y una punta, en triángulos. Lo que se separa de él y su altura.
+const ARROW: Array[Vector2] = [
+	Vector2(-0.22, 0), Vector2(0.22, 0), Vector2(0.22, 0.6),
+	Vector2(-0.22, 0), Vector2(0.22, 0.6), Vector2(-0.22, 0.6),
+	Vector2(-0.6, 0.6), Vector2(0.6, 0.6), Vector2(0, 1.3),
+]
+const ARROW_GAP := 0.35
+const ARROW_HEIGHT := 0.12
 ## Separación entre las zonas de la parcela.
 const AREA_GAP := 0.3
 ## Lo que sobresale una pared hacia fuera de su borde. Con menos de medio grosor, las esquinas cierran.
@@ -78,7 +86,7 @@ func setup(skin: GameSkin, building: Building) -> void:
 	rebuild()
 	_looking_at = _room.center()
 	_add_camera()
-	_player = CharacterView.new(skin, skin.characters().get("player", ""))
+	_player = CharacterView.new(skin, skin.player_file(building.site_number()))
 	add_child(_player)
 	_player.position = ModelBuilder.to_3d(_room.entrance())
 	_player.play("idle")
@@ -142,6 +150,29 @@ func highlight(blocks: Array[Rect2], is_good := true, height := 0.08) -> void:
 		var plane := _add_plane(block.get_center(), block.size + Vector2.ONE * 0.4, height, color)
 		plane.reparent(_highlight)
 		plane.material_override.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+
+
+## Una flecha en el suelo, delante del mueble que se está colocando. Se quita con la marca de highlight.
+func show_front(item: PlacedItem, is_good := true) -> void:
+	var front := _building.front(item)
+	if front == Vector2.ZERO or _highlight == null:
+		return
+	var tool := SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for point: Vector2 in ARROW:
+		tool.add_vertex(ModelBuilder.to_3d(point))
+	var arrow := MeshInstance3D.new()
+	arrow.mesh = tool.commit()
+	var material := StandardMaterial3D.new()
+	material.albedo_color = _skin.color("good" if is_good else "danger")
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	material.cull_mode = BaseMaterial3D.CULL_DISABLED
+	arrow.material_override = material
+	arrow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var size := _building.body(item).size
+	arrow.position = ModelBuilder.to_3d(item.position + front * (absf(size.dot(front)) / 2.0 + ARROW_GAP), ARROW_HEIGHT)
+	arrow.rotation.y = ModelBuilder.angle(front)
+	_highlight.add_child(arrow)
 
 
 ## El mueble que se ha tocado, o null.
@@ -332,7 +363,11 @@ func head_position(point: Vector2) -> Vector2:
 func _update_worker(view: CharacterView, worker: Worker, delta: float) -> void:
 	view.position = ModelBuilder.to_3d(worker.position)
 	view.turn_to(worker.look, delta)
-	view.hold(worker.carrying, worker.supply)
+	# Lo de la despensa ocupa las dos manos: tapa lo demás.
+	if worker.supply.is_empty():
+		view.hold(worker.carrying, "tray")
+	else:
+		view.hold([worker.supply] as Array[String], "arms")
 	view.play("walk" if worker.is_walking() else "work" if worker.working else "idle")
 
 
@@ -346,15 +381,23 @@ func _update_customer(customer: Customer, delta: float) -> void:
 	var is_calling := Guest.needs_player(customer)
 	var waiting := customer.state == Customer.State.WAITING or is_missing_order(customer) or is_calling
 	var carried: Array[String] = []
-	if customer.state == Customer.State.CARRYING:
+	var grip := "hand"
+	var consuming := _skin.consuming(customer.product) if customer.state == Customer.State.CONSUMING else {}
+	if not consuming.is_empty():
+		# Su jarra o su cubierto.
+		if not consuming["hold"].is_empty():
+			carried.append(consuming["hold"])
+	elif customer.state == Customer.State.CARRYING:
 		carried.append(customer.product)
+		grip = "tray"
 	elif not customer.guest.is_empty() and not customer.is_seated():
 		# Lo que lleva en las manos dice quién es.
 		carried.append(customer.guest["id"])
-	view.hold(carried)
+		grip = _skin.guest_grip(customer.guest["id"])
+	view.hold(carried, grip)
 	view.position = ModelBuilder.to_3d(customer.position)
 	view.turn_to(customer.look, delta)
-	view.play("sit" if customer.is_seated() else "customer_walk" if customer.is_walking() else "idle")
+	view.play(consuming["animation"] if not consuming.is_empty() else "sit" if customer.is_seated() else "customer_walk" if customer.is_walking() else "idle")
 	if waiting and not _orders.has(customer):
 		_orders[customer] = _show_above(str(customer.guest["id"]) if is_calling else customer.missing if is_missing_order(customer) else customer.product, customer.position)
 	elif waiting and customer.is_walking():
@@ -434,6 +477,9 @@ func _update_plate(spot: Spot) -> void:
 	var id := ""
 	if spot.customer != null and spot.customer.state == Customer.State.CONSUMING:
 		id = spot.customer.product
+		# Una jarra no está en la mesa: la tiene en la mano.
+		if _skin.consuming(id)["hold"] == id:
+			id = ""
 	if _plate_ids.get(spot, "") == id:
 		return
 	_plate_ids[spot] = id
@@ -442,8 +488,11 @@ func _update_plate(spot: Spot) -> void:
 		_plates.erase(spot)
 	if id.is_empty():
 		return
-	var plate := ModelBuilder.build(_skin, id)
+	# Como con lo que se lleva: la skin puede traer uno solo para la mesa, "product_3_table", ya en su sitio.
+	var plate := ModelBuilder.build(_skin, id if _skin.model(id + "_table").is_empty() else id + "_table")
 	plate.position = ModelBuilder.to_3d(spot.position + spot.look * PLATE_DISTANCE, TABLE_HEIGHT)
+	# Cada uno lo tiene de cara.
+	plate.rotation.y = ModelBuilder.angle(-spot.look)
 	add_child(plate)
 	_plates[spot] = plate
 
@@ -482,6 +531,8 @@ func rebuild() -> void:
 		var box := Vector3(cell, 1.0 if is_low else 4.0, 0.3)
 		var node := _place(_look(id), room.wall_center(wall) + Vector2(side) * WALL_OUT, box)
 		node.rotation.y = ModelBuilder.angle(-Vector2(side))
+	for corner in room.low_corners():
+		_place(_look("wall_low_corner"), corner["point"] + Vector2(corner["out"]) * WALL_OUT, Vector3(0.6, 1.0, 0.6))
 	for item in _building.items:
 		add_item(item)
 	_place("board", _board_position(), Vector3(2, 2, 0.3))

@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://ci3c0vpeadrdh"
-path="res://.godot/imported/Rogue.glb-c836db0015573d385c793752bbe93959.scn"
+uid="uid://dd12vwtf731yw"
+path="res://.godot/imported/hearth.gltf-241e660413caa19419fb0976f40e850e.scn"
 
 [deps]
 
-source_file="res://skins/tavern/models/Rogue.glb"
-dest_files=["res://.godot/imported/Rogue.glb-c836db0015573d385c793752bbe93959.scn"]
+source_file="res://skins/tavern/models/hearth.gltf"
+dest_files=["res://.godot/imported/hearth.gltf-241e660413caa19419fb0976f40e850e.scn"]
 
 [params]
 

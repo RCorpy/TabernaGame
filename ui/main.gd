@@ -534,7 +534,6 @@ func _apply_colors() -> void:
 	_clock.skin = _skin
 	_money_panel.add_theme_stylebox_override("panel", GameTheme.plank(_skin, 2, Vector2(40, 16)))
 	_closing_label.add_theme_stylebox_override("normal", GameTheme.plank(_skin, 1, Vector2(36, 10)))
-	_build.add_theme_stylebox_override("panel", GameTheme.plank(_skin, 1, Vector2(48, 20)))
 	for paper: PanelContainer in [_page, _staff, _notice]:
 		paper.theme = GameTheme.paper(_skin)
 		paper.add_theme_stylebox_override("panel", GameTheme.paper_box(_skin, 38))

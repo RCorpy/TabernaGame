@@ -137,7 +137,7 @@ func _add_titles() -> void:
 func _add_row(employee: Employee) -> void:
 	var row := _add_line(_cards, COLUMN_GAP)
 	var is_manager := employee == _state.manager
-	var photo := _photos.character(_skin.characters().get("player", "")) if is_manager else _photos.person(employee)
+	var photo := _photos.character(_skin.player_file(_state.building.site_number())) if is_manager else _photos.person(employee)
 	row.add_child(Photos.frame(photo, Vector2(JOB_SIDE, JOB_SIDE)))
 	var who := VBoxContainer.new()
 	who.custom_minimum_size.x = NAME_WIDTH

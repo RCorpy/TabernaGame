@@ -305,6 +305,13 @@ func work_area(item: PlacedItem) -> Rect2:
 	return body(item)
 
 
+## Hacia dónde mira un mueble, o cero si da igual: lo fijo no se gira, y en una mesa ya lo dicen los asientos.
+func front(item: PlacedItem) -> Vector2:
+	if is_fixed(item) or not seats(item).is_empty():
+		return Vector2.ZERO
+	return (item.to_room(Vector2.DOWN) - item.position).round()
+
+
 ## El hueco del mueble, sin contar los asientos.
 func body(item: PlacedItem) -> Rect2:
 	var size := GameRules.point(rules.kind(item.kind)["size"])

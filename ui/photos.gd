@@ -29,7 +29,7 @@ func character(file: String) -> Texture2D:
 func guest(id: String) -> Texture2D:
 	if not _made.has(id):
 		var view := CharacterView.new(_skin, _skin.guest_file(id), _skin.guest_tint(id))
-		view.hold([id] as Array[String])
+		view.hold([id] as Array[String], _skin.guest_grip(id))
 		view.play("idle")
 		view.rotation.y = PI / 4.0
 		_add(id, view)

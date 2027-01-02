@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://nn1dax4vo2fn"
-path="res://.godot/imported/torch_lit.gltf-66202feb9b3fb3742b47666f90b49982.scn"
+uid="uid://wiijlhso2bq6"
+path="res://.godot/imported/bar.gltf-faa409d1a0b949ce439ea4823f7211a7.scn"
 
 [deps]
 
-source_file="res://skins/tavern/models/torch_lit.gltf"
-dest_files=["res://.godot/imported/torch_lit.gltf-66202feb9b3fb3742b47666f90b49982.scn"]
+source_file="res://skins/tavern/models/bar.gltf"
+dest_files=["res://.godot/imported/bar.gltf-faa409d1a0b949ce439ea4823f7211a7.scn"]
 
 [params]
 

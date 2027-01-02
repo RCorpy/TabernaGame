@@ -6,10 +6,10 @@ var _failed := 0
 
 func _initialize() -> void:
 	var tests: Array[Callable] = [
-		_test_rules, _test_skins_are_complete, _test_same_rules_other_skin, _test_skin_per_export, _test_save,
+		_test_rules, _test_skins_are_complete, _test_characters, _test_same_rules_other_skin, _test_skin_per_export, _test_save,
 		_test_room, _test_building, _test_shopping, _test_kitchen, _test_queue, _test_opinion, _test_crowd, _test_stock, _test_decoration,
 		_test_levels, _test_employees, _test_orders, _test_world_without_models,
-		_test_manager, _test_room_behind_seats, _test_counter, _test_cleaning, _test_help, _test_chosen_customer, _test_last_day, _test_two_stations, _test_close_early, _test_language, _test_sounds, _test_menu, _test_unlocks, _test_offers, _test_second_drink, _test_deliveries, _test_improvers, _test_quality_price, _test_big_team, _test_guests, _test_meat, _test_move, _test_final, _test_forbidden, _test_pantry, _test_pantry_day, _test_kept_stew, _test_gift, _test_bigger_kitchen, _test_staff_idle, _test_sell, _test_speed_skill, _test_waiting_spot, _test_no_seat, _test_skill_quality, _test_slots, _test_missing_product, _test_request, _test_many_goods, _test_publicity, _test_jobs, _test_day,
+		_test_manager, _test_room_behind_seats, _test_counter, _test_cleaning, _test_help, _test_chosen_customer, _test_last_day, _test_two_stations, _test_close_early, _test_language, _test_sounds, _test_menu, _test_unlocks, _test_offers, _test_second_drink, _test_deliveries, _test_improvers, _test_quality_price, _test_big_team, _test_guests, _test_meat, _test_move, _test_final, _test_forbidden, _test_pantry, _test_pantry_day, _test_kept_stew, _test_front, _test_gift, _test_bigger_kitchen, _test_staff_idle, _test_sell, _test_speed_skill, _test_waiting_spot, _test_no_seat, _test_skill_quality, _test_slots, _test_missing_product, _test_request, _test_many_goods, _test_publicity, _test_jobs, _test_day,
 	]
 	# Con «-- 0 4» hace solo la primera de cuatro partes, para lanzar las cuatro a la vez.
 	var args := OS.get_cmdline_user_args()
@@ -68,6 +68,53 @@ func _test_same_rules_other_skin() -> void:
 	_check(other.name_of("worker_1") == "worker_1", "sin nombre usa el id")
 	_check(other.color("text") == GameSkin.DEFAULT_COLORS["text"], "color no válido usa el normal")
 	_check(other.image("product_1") == null, "sin imagen no falla")
+
+
+## Nadie se queda sin animación ni con algo invisible en las manos. Hombres y mujeres se turnan, como sus nombres.
+func _test_characters() -> void:
+	var skin := GameSkin.from_folder("res://skins/tavern")
+	var rules := GameRules.from_file()
+	var data := skin.characters()
+	var players := range(1, rules.sites.size() + 1).map(func(site: int) -> String: return skin.player_file(site))
+	var files: Array = players + [data["crier"]] + data["customers"] + data["workers"]
+	for guest: Dictionary in rules.guests:
+		files.append(skin.guest_file(guest["id"]))
+		_check(not skin.grip(skin.guest_grip(guest["id"])).is_empty(), "%s lleva lo suyo de alguna manera" % guest["id"])
+	for file: String in files:
+		_check(skin.scene(file) != null, "está el personaje %s" % file)
+	_check(data["workers"].size() % 2 == 0 and data["worker_names"].size() % 2 == 0, "las caras van con los nombres")
+	for player: String in players:
+		_check(not data["customers"].has(player) and not data["workers"].has(player), "nadie se parece al jugador")
+	_check(players[0] != players[1], "al mudarse viste mejor")
+	_check(GameSkin.from_folder("res://tests/skins/other").player_file(2) == "", "sin modelo, una caja")
+	var library := CharacterView._library(skin)
+	for id: String in data["animations"]:
+		_check(library.has_animation(id), "animación %s" % id)
+	for grip: String in data["grips"]:
+		for move in CharacterView.MOVES:
+			_check(library.has_animation("%s_%s" % [move, grip]), "%s llevando algo: %s" % [move, grip])
+	var legs := NodePath("Rig_Medium/Skeleton3D:upperleg.l")
+	var walk := library.get_animation("walk_tray")
+	var steps := walk.find_track(legs, Animation.TYPE_ROTATION_3D)
+	_check(steps >= 0 and walk.track_get_key_count(steps) > 2, "con la bandeja se siguen moviendo las piernas")
+	# Quien llega andando bebe igual que quien ya estaba sentado: la jarra no se le mete en la cara.
+	var hands: Array[Quaternion] = []
+	for before: String in ["drink", "customer_walk"]:
+		var view := CharacterView.new(skin, data["customers"][0])
+		root.add_child(view)
+		view.play(before)
+		view._player.advance(0.4)
+		view.play("drink")
+		view._player.advance(1.0)
+		view._player.seek(2.0, true)
+		hands.append(view._skeleton.get_bone_pose_rotation(view._skeleton.find_bone("hand.r")))
+		view.free()
+	_check(hands[0].is_equal_approx(hands[1]), "la mano no se queda como al andar")
+	for product: Dictionary in rules.products:
+		var consuming := skin.consuming(product["id"])
+		_check(library.has_animation(consuming["animation"]), "%s se toma" % product["id"])
+		_check(not skin.model(consuming["hold"] + "_hand").is_empty(), "%s se toma con algo en la mano" % product["id"])
+	_check(GameSkin.from_folder("res://tests/skins/other").consuming("product_1") == {"animation": "sit", "hold": ""}, "sin decirlo, solo se sienta")
 
 
 ## Un juego exportado con la etiqueta «spa» usa su propia skin.
@@ -656,7 +703,8 @@ func _test_menu() -> void:
 	var skin := GameSkin.from_folder("res://skins/tavern")
 	var menu := skin.menu()
 	_check(skin.menu_parts().size() == menu["pieces"].size(), "no falta ninguna pieza")
-	for person: Dictionary in menu["people"] + [menu["runner"]]:
+	# El que corre es el jugador: no dice quién es.
+	for person: Dictionary in menu["people"]:
 		_check(skin.scene(person["file"]) != null, "existe %s" % person["file"])
 	_check(menu["runner"]["stops"].size() > 1, "el tabernero tiene a dónde ir")
 	_check(GameSkin.from_folder("res://tests/skins/other").menu_parts().is_empty(), "sin portada no falla")
@@ -1068,6 +1116,28 @@ func _test_gift() -> void:
 	state.pantry.fill(0)
 	state.level = 6
 	_check(not state.is_ruined(), "antes de la despensa no hace falta")
+
+
+## La flecha del frente gira con el mueble, y las paredes bajas llevan un poste en cada esquina que sobresale.
+func _test_front() -> void:
+	var building := _with_kitchen()
+	var pot := building.station_of("product_2")
+	pot.turn = 0
+	_check(building.front(pot) == Vector2.DOWN, "sin girar mira hacia abajo")
+	var seen := [building.front(pot)]
+	for i in 3:
+		pot.turn += 1
+		if not seen.has(building.front(pot)):
+			seen.append(building.front(pot))
+	_check(seen.size() == 4, "al girarlo cambia de frente")
+	_check(building.front(building.station_of("product_1")) == Vector2.ZERO, "lo fijo no lleva flecha")
+	_check(building.front(building.items.filter(func(i: PlacedItem) -> bool: return i.kind == "furniture_1")[0]) == Vector2.ZERO, "las mesas tampoco")
+	var room := Room.new(building)
+	var corners := room.low_corners()
+	_check(not corners.is_empty(), "hay esquinas bajas")
+	for corner in corners:
+		_check(not room.is_inside(corner["point"] + Vector2(corner["out"]) * 0.1) or room.is_inside(corner["point"] - Vector2(corner["out"]) * 0.1), "el poste va por fuera")
+		_check(corners.count(corner) == 1, "un poste por esquina")
 
 
 ## Sin despensa, lo guisado también queda para mañana, y el barril amanece lleno.

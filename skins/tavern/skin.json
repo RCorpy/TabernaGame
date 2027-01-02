@@ -59,7 +59,7 @@
 		"final_delivered": "{name}: entregado. ¡Toda la comarca habla de ti!",
 		"request_missed": "{name}: {made} de {count}. No dio tiempo.",
 		"build": "Reformas",
-		"build_info": "Asientos: {seats} · Decoración: {decoration} %. Arrastra para mover; toca para girar, mejorar o vender.",
+		"build_info": "Arrastra un mueble para moverlo. Tócalo para girarlo, mejorarlo o venderlo.",
 		"build_no_room": "Ahí no cabe.",
 		"build_blocked": "Así no se podría llegar a todo.",
 		"build_area": "Zona nueva. Se compra entera.",
@@ -110,7 +110,7 @@
 		"section_furniture": "Salón",
 		"section_land": "Terreno",
 		"section_upgrades": "Mejorar",
-		"build_stations": "Los adornos suben la calidad: {quality}.\nCada nivel espera más.",
+		"build_stations": "Calidad por los adornos: {quality}. Cada nivel espera más.",
 		"build_furniture": "Asientos: {seats} · Decoración: {decoration} % de lo que se espera en el nivel {level}.",
 		"build_land": "Elige una zona. Cada una cuesta más que la anterior.",
 		"build_upgrades": "Más raciones, más calidad y más rapidez.",
@@ -245,6 +245,205 @@
 		"request_7": "Banquete de la nobleza"
 	},
 	"models": {
+		"tray": [
+			{
+				"file": "tray.gltf",
+				"position": [
+					0,
+					-0.13,
+					0.62
+				],
+				"scale": 1
+			}
+		],
+		"product_1_hand": [
+			{
+				"file": "mug_full.gltf",
+				"position": [
+					0.2,
+					-0.02,
+					-0.19
+				],
+				"scale": 0.9,
+				"turn": -136.5
+			}
+		],
+		"product_3_table": [
+			{
+				"file": "bottle_A_labeled_brown.gltf",
+				"position": [
+					-0.62,
+					0,
+					0.25
+				],
+				"scale": 1.2
+			}
+		],
+		"product_5_table": [
+			{
+				"file": "bottle_A_labeled_green.gltf",
+				"position": [
+					-0.62,
+					0,
+					0.25
+				],
+				"scale": 1.2
+			}
+		],
+		"cup_hand": [
+			{
+				"file": "mug_empty.gltf",
+				"position": [
+					0.2,
+					-0.02,
+					-0.19
+				],
+				"scale": 0.9,
+				"turn": -136.5
+			}
+		],
+		"guest_2_hand": [
+			{
+				"file": "mug_full.gltf",
+				"position": [
+					0.2,
+					-0.02,
+					-0.19
+				],
+				"scale": 0.9,
+				"turn": -136.5
+			}
+		],
+		"guest_4_hand": [
+			{
+				"file": "mug_empty.gltf",
+				"position": [
+					0.2,
+					-0.02,
+					-0.19
+				],
+				"scale": 0.9,
+				"turn": -136.5
+			}
+		],
+		"spoon_hand": [
+			{
+				"file": "spoon.gltf",
+				"position": [
+					0,
+					0,
+					0
+				],
+				"scale": 1.6
+			}
+		],
+		"fork_hand": [
+			{
+				"file": "fork.gltf",
+				"position": [
+					0,
+					0,
+					0
+				],
+				"scale": 1.6
+			}
+		],
+		"bite_hand": [
+			{
+				"file": "food_ingredient_bun_top.gltf",
+				"position": [
+					0,
+					0.22,
+					0.02
+				],
+				"scale": 0.42
+			}
+		],
+		"guest_1_arms": [
+			{
+				"file": "spellbook_open.gltf",
+				"position": [
+					0,
+					-0.1,
+					0.6
+				],
+				"scale": 0.95,
+				"tilt": -55
+			}
+		],
+		"guest_5_arms": [
+			{
+				"file": "crate_carrots.gltf",
+				"position": [
+					0,
+					-0.36,
+					0.68
+				],
+				"scale": 0.36
+			}
+		],
+		"guest_3_hand": [
+			{
+				"file": "sword_1handed.gltf",
+				"position": [
+					0,
+					0,
+					0
+				],
+				"scale": 0.9
+			}
+		],
+		"supply_3_arms": [
+			{
+				"file": "barrel_large.gltf",
+				"position": [
+					0,
+					-0.45,
+					0.68
+				],
+				"scale": 0.39
+			},
+			{
+				"file": "bottle_A_labeled_brown.gltf",
+				"position": [
+					0,
+					0.33,
+					0.68
+				],
+				"scale": 0.4
+			}
+		],
+		"supply_5_arms": [
+			{
+				"file": "box_small.gltf",
+				"position": [
+					0,
+					-0.36,
+					0.68
+				],
+				"scale": 0.5
+			},
+			{
+				"file": "bottle_A_labeled_green.gltf",
+				"position": [
+					0,
+					0.14,
+					0.68
+				],
+				"scale": 0.5
+			}
+		],
+		"supply_6_arms": [
+			{
+				"file": "jar_A_large.gltf",
+				"position": [
+					0,
+					-0.4,
+					0.66
+				],
+				"scale": 0.9
+			}
+		],
 		"floor": [
 			{
 				"file": "floor_tile_large.gltf"
@@ -295,65 +494,9 @@
 			}
 		],
 		"station_2": [
-			{
-				"file": "torch_lit.gltf",
-				"position": [
-					-0.65,
-					0.0,
-					-0.3
-				],
-				"scale": 1.1,
-				"turn": 0
-			},
-			{
-				"file": "torch_lit.gltf",
-				"position": [
-					0.65,
-					0.0,
-					-0.3
-				],
-				"scale": 1.1,
-				"turn": 40
-			},
-			{
-				"file": "torch_lit.gltf",
-				"position": [
-					-0.65,
-					0.0,
-					0.5
-				],
-				"scale": 1.1,
-				"turn": 80
-			},
-			{
-				"file": "torch_lit.gltf",
-				"position": [
-					0.65,
-					0.0,
-					0.5
-				],
-				"scale": 1.1,
-				"turn": 20
-			},
-			{
-				"file": "torch_lit.gltf",
-				"position": [
-					0,
-					0.0,
-					0.65
-				],
-				"scale": 1.1,
-				"turn": 60
-			},
-			{
-				"file": "pot_B_stew.gltf",
-				"position": [
-					0,
-					0.75,
-					0
-				],
-				"scale": 1.8
-			}
+			{"file": "hearth.gltf", "position": [0, 0, 0], "scale": 1},
+			{"file": "fire.gltf", "position": [0, 0.05, 0.3], "scale": 1},
+			{"file": "pot_B_stew.gltf", "position": [0, 0.74, -0.02], "scale": 1.65}
 		],
 		"furniture_1": [
 			{
@@ -403,11 +546,6 @@
 				"scale": 1
 			}
 		],
-		"floor_2": [
-			{
-				"file": "floor_wood_large_dark.gltf"
-			}
-		],
 		"floor_staff_2": [
 			{
 				"file": "floor_diamonds.gltf"
@@ -418,21 +556,15 @@
 				"file": "wall_window_closed.gltf"
 			}
 		],
-		"wall_low": [
-			{
-				"file": "barrier.gltf"
-			}
-		],
+		"wall_low_corner": [{"file": "wall_low_corner.gltf", "position": [0, 0, 0], "scale": 1}],
+		"wall_low": [{"file": "wall_low.gltf", "position": [0, 0, 0], "scale": 1}],
 		"floor_staff": [
 			{
 				"file": "floor_wood_large_dark.gltf"
 			}
 		],
-		"counter_1": [
-			{
-				"file": "table_long.gltf"
-			}
-		],
+		"section_land": [{"file": "land.gltf"}],
+		"counter_1": [{"file": "bar.gltf"}],
 		"decor_1": [
 			{
 				"file": "table_small.gltf"
@@ -470,65 +602,9 @@
 			}
 		],
 		"station_2_empty": [
-			{
-				"file": "torch_lit.gltf",
-				"position": [
-					-0.65,
-					0.0,
-					-0.3
-				],
-				"scale": 1.1,
-				"turn": 0
-			},
-			{
-				"file": "torch_lit.gltf",
-				"position": [
-					0.65,
-					0.0,
-					-0.3
-				],
-				"scale": 1.1,
-				"turn": 40
-			},
-			{
-				"file": "torch_lit.gltf",
-				"position": [
-					-0.65,
-					0.0,
-					0.5
-				],
-				"scale": 1.1,
-				"turn": 80
-			},
-			{
-				"file": "torch_lit.gltf",
-				"position": [
-					0.65,
-					0.0,
-					0.5
-				],
-				"scale": 1.1,
-				"turn": 20
-			},
-			{
-				"file": "torch_lit.gltf",
-				"position": [
-					0,
-					0.0,
-					0.65
-				],
-				"scale": 1.1,
-				"turn": 60
-			},
-			{
-				"file": "pot_B.gltf",
-				"position": [
-					0,
-					0.75,
-					0
-				],
-				"scale": 1.8
-			}
+			{"file": "hearth.gltf", "position": [0, 0, 0], "scale": 1},
+			{"file": "fire.gltf", "position": [0, 0.05, 0.3], "scale": 1},
+			{"file": "pot_B.gltf", "position": [0, 0.74, -0.02], "scale": 1.65}
 		],
 		"board": [
 			{
@@ -648,314 +724,39 @@
 			}
 		],
 		"storage_1": [
-			{
-				"file": "barrel_large.gltf",
-				"position": [
-					-0.5,
-					0,
-					-2.55
-				],
-				"scale": 0.38,
-				"supply": "supply_1",
-				"from": 1
-			},
-			{
-				"file": "barrel_large.gltf",
-				"position": [
-					0.3,
-					0,
-					-2.55
-				],
-				"scale": 0.38,
-				"supply": "supply_1",
-				"from": 2
-			},
-			{
-				"file": "barrel_large.gltf",
-				"position": [
-					-0.5,
-					0,
-					-1.83
-				],
-				"scale": 0.38,
-				"supply": "supply_1",
-				"from": 3
-			},
-			{
-				"file": "barrel_large.gltf",
-				"position": [
-					0.3,
-					0,
-					-1.83
-				],
-				"scale": 0.38,
-				"supply": "supply_1",
-				"from": 4
-			},
-			{
-				"file": "barrel_large.gltf",
-				"position": [
-					-0.5,
-					0,
-					-1.05
-				],
-				"scale": 0.38,
-				"supply": "supply_3",
-				"from": 1
-			},
-			{
-				"file": "bottle_A_labeled_brown.gltf",
-				"position": [
-					-0.5,
-					0.76,
-					-1.05
-				],
-				"scale": 0.8,
-				"supply": "supply_3",
-				"from": 1
-			},
-			{
-				"file": "barrel_large.gltf",
-				"position": [
-					0.3,
-					0,
-					-1.05
-				],
-				"scale": 0.38,
-				"supply": "supply_3",
-				"from": 2
-			},
-			{
-				"file": "bottle_A_labeled_brown.gltf",
-				"position": [
-					0.3,
-					0.76,
-					-1.05
-				],
-				"scale": 0.8,
-				"supply": "supply_3",
-				"from": 2
-			},
-			{
-				"file": "barrel_large.gltf",
-				"position": [
-					-0.5,
-					0,
-					-0.33
-				],
-				"scale": 0.38,
-				"supply": "supply_3",
-				"from": 3
-			},
-			{
-				"file": "bottle_A_labeled_brown.gltf",
-				"position": [
-					-0.5,
-					0.76,
-					-0.33
-				],
-				"scale": 0.8,
-				"supply": "supply_3",
-				"from": 3
-			},
-			{
-				"file": "barrel_large.gltf",
-				"position": [
-					0.3,
-					0,
-					-0.33
-				],
-				"scale": 0.38,
-				"supply": "supply_3",
-				"from": 4
-			},
-			{
-				"file": "bottle_A_labeled_brown.gltf",
-				"position": [
-					0.3,
-					0.76,
-					-0.33
-				],
-				"scale": 0.8,
-				"supply": "supply_3",
-				"from": 4
-			},
-			{
-				"file": "crate_carrots.gltf",
-				"position": [
-					-0.5,
-					0,
-					0.45
-				],
-				"scale": 0.36,
-				"supply": "supply_2",
-				"from": 1
-			},
-			{
-				"file": "crate.gltf",
-				"position": [
-					-0.5,
-					0,
-					0.45
-				],
-				"scale": 0.36,
-				"supply": "supply_2",
-				"until": 1
-			},
-			{
-				"file": "crate_potatoes.gltf",
-				"position": [
-					0.3,
-					0,
-					0.45
-				],
-				"scale": 0.36,
-				"supply": "supply_2",
-				"from": 2
-			},
-			{
-				"file": "crate.gltf",
-				"position": [
-					0.3,
-					0,
-					0.45
-				],
-				"scale": 0.36,
-				"supply": "supply_2",
-				"until": 2
-			},
-			{
-				"file": "crate_onions.gltf",
-				"position": [
-					-0.5,
-					0,
-					1.17
-				],
-				"scale": 0.36,
-				"supply": "supply_2",
-				"from": 3
-			},
-			{
-				"file": "crate.gltf",
-				"position": [
-					-0.5,
-					0,
-					1.17
-				],
-				"scale": 0.36,
-				"supply": "supply_2",
-				"until": 3
-			},
-			{
-				"file": "crate_carrots.gltf",
-				"position": [
-					0.3,
-					0,
-					1.17
-				],
-				"scale": 0.36,
-				"supply": "supply_2",
-				"from": 4
-			},
-			{
-				"file": "crate.gltf",
-				"position": [
-					0.3,
-					0,
-					1.17
-				],
-				"scale": 0.36,
-				"supply": "supply_2",
-				"until": 4
-			},
-			{
-				"file": "crate_steak.gltf",
-				"position": [
-					-0.5,
-					0,
-					1.9
-				],
-				"scale": 0.36,
-				"supply": "supply_4",
-				"from": 1
-			},
-			{
-				"file": "crate.gltf",
-				"position": [
-					-0.5,
-					0,
-					1.9
-				],
-				"scale": 0.36,
-				"supply": "supply_4",
-				"until": 1
-			},
-			{
-				"file": "crate_steak.gltf",
-				"position": [
-					0.3,
-					0,
-					1.9
-				],
-				"scale": 0.36,
-				"supply": "supply_4",
-				"from": 2
-			},
-			{
-				"file": "crate.gltf",
-				"position": [
-					0.3,
-					0,
-					1.9
-				],
-				"scale": 0.36,
-				"supply": "supply_4",
-				"until": 2
-			},
-			{
-				"file": "crate_steak.gltf",
-				"position": [
-					-0.5,
-					0,
-					2.62
-				],
-				"scale": 0.36,
-				"supply": "supply_4",
-				"from": 3
-			},
-			{
-				"file": "crate.gltf",
-				"position": [
-					-0.5,
-					0,
-					2.62
-				],
-				"scale": 0.36,
-				"supply": "supply_4",
-				"until": 3
-			},
-			{
-				"file": "crate_steak.gltf",
-				"position": [
-					0.3,
-					0,
-					2.62
-				],
-				"scale": 0.36,
-				"supply": "supply_4",
-				"from": 4
-			},
-			{
-				"file": "crate.gltf",
-				"position": [
-					0.3,
-					0,
-					2.62
-				],
-				"scale": 0.36,
-				"supply": "supply_4",
-				"until": 4
-			}
+			{"file": "rack_long.gltf", "position": [-0.25, 0, 0], "scale": 1},
+			{"file": "keg.gltf", "position": [-0.25, 0.24, -2.55], "scale": 0.33, "turn": 90, "supply": "supply_1", "from": 1},
+			{"file": "keg.gltf", "position": [-0.25, 0.24, -1.85], "scale": 0.33, "turn": 90, "supply": "supply_1", "from": 2},
+			{"file": "keg.gltf", "position": [-0.25, 1.1, -2.55], "scale": 0.33, "turn": 90, "supply": "supply_1", "from": 3},
+			{"file": "keg.gltf", "position": [-0.25, 1.1, -1.85], "scale": 0.33, "turn": 90, "supply": "supply_1", "from": 4},
+			{"file": "bottle_A_labeled_brown.gltf", "position": [-0.336, 0.24, -1.257], "scale": 0.726, "supply": "supply_3", "from": 1},
+			{"file": "bottle_A_labeled_brown.gltf", "position": [-0.336, 0.24, -0.913], "scale": 0.726, "supply": "supply_3", "from": 1},
+			{"file": "bottle_A_labeled_brown.gltf", "position": [-0.078, 0.24, -1.085], "scale": 0.726, "supply": "supply_3", "from": 1},
+			{"file": "bottle_A_labeled_brown.gltf", "position": [-0.336, 0.24, -0.557], "scale": 0.726, "supply": "supply_3", "from": 2},
+			{"file": "bottle_A_labeled_brown.gltf", "position": [-0.336, 0.24, -0.213], "scale": 0.726, "supply": "supply_3", "from": 2},
+			{"file": "bottle_A_labeled_brown.gltf", "position": [-0.078, 0.24, -0.385], "scale": 0.726, "supply": "supply_3", "from": 2},
+			{"file": "bottle_A_labeled_brown.gltf", "position": [-0.336, 1.1, -1.257], "scale": 0.726, "supply": "supply_3", "from": 3},
+			{"file": "bottle_A_labeled_brown.gltf", "position": [-0.336, 1.1, -0.913], "scale": 0.726, "supply": "supply_3", "from": 3},
+			{"file": "bottle_A_labeled_brown.gltf", "position": [-0.078, 1.1, -1.085], "scale": 0.726, "supply": "supply_3", "from": 3},
+			{"file": "bottle_A_labeled_brown.gltf", "position": [-0.336, 1.1, -0.557], "scale": 0.726, "supply": "supply_3", "from": 4},
+			{"file": "bottle_A_labeled_brown.gltf", "position": [-0.336, 1.1, -0.213], "scale": 0.726, "supply": "supply_3", "from": 4},
+			{"file": "bottle_A_labeled_brown.gltf", "position": [-0.078, 1.1, -0.385], "scale": 0.726, "supply": "supply_3", "from": 4},
+			{"file": "crate_carrots.gltf", "position": [-0.25, 0.339, 0.38], "scale": 0.33, "turn": 90, "tilt": 18, "supply": "supply_2", "from": 1},
+			{"file": "crate.gltf", "position": [-0.25, 0.339, 0.38], "scale": 0.33, "until": 1, "turn": 90, "tilt": 18, "supply": "supply_2"},
+			{"file": "crate_potatoes.gltf", "position": [-0.25, 0.339, 1.08], "scale": 0.33, "turn": 90, "tilt": 18, "supply": "supply_2", "from": 2},
+			{"file": "crate.gltf", "position": [-0.25, 0.339, 1.08], "scale": 0.33, "until": 2, "turn": 90, "tilt": 18, "supply": "supply_2"},
+			{"file": "crate_onions.gltf", "position": [-0.25, 1.199, 0.38], "scale": 0.33, "turn": 90, "tilt": 18, "supply": "supply_2", "from": 3},
+			{"file": "crate.gltf", "position": [-0.25, 1.199, 0.38], "scale": 0.33, "until": 3, "turn": 90, "tilt": 18, "supply": "supply_2"},
+			{"file": "crate_carrots.gltf", "position": [-0.25, 1.199, 1.08], "scale": 0.33, "turn": 90, "tilt": 18, "supply": "supply_2", "from": 4},
+			{"file": "crate.gltf", "position": [-0.25, 1.199, 1.08], "scale": 0.33, "until": 4, "turn": 90, "tilt": 18, "supply": "supply_2"},
+			{"file": "crate_steak.gltf", "position": [-0.25, 0.339, 1.845], "scale": 0.33, "turn": 90, "tilt": 18, "supply": "supply_4", "from": 1},
+			{"file": "crate.gltf", "position": [-0.25, 0.339, 1.845], "scale": 0.33, "until": 1, "turn": 90, "tilt": 18, "supply": "supply_4"},
+			{"file": "crate_steak.gltf", "position": [-0.25, 0.339, 2.545], "scale": 0.33, "turn": 90, "tilt": 18, "supply": "supply_4", "from": 2},
+			{"file": "crate.gltf", "position": [-0.25, 0.339, 2.545], "scale": 0.33, "until": 2, "turn": 90, "tilt": 18, "supply": "supply_4"},
+			{"file": "crate_steak.gltf", "position": [-0.25, 1.199, 1.845], "scale": 0.33, "turn": 90, "tilt": 18, "supply": "supply_4", "from": 3},
+			{"file": "crate.gltf", "position": [-0.25, 1.199, 1.845], "scale": 0.33, "until": 3, "turn": 90, "tilt": 18, "supply": "supply_4"},
+			{"file": "crate_steak.gltf", "position": [-0.25, 1.199, 2.545], "scale": 0.33, "turn": 90, "tilt": 18, "supply": "supply_4", "from": 4},
+			{"file": "crate.gltf", "position": [-0.25, 1.199, 2.545], "scale": 0.33, "until": 4, "turn": 90, "tilt": 18, "supply": "supply_4"}
 		],
 		"job_2": [
 			{
@@ -1146,160 +947,23 @@
 			}
 		],
 		"storage_2": [
-			{
-				"file": "barrel_large.gltf",
-				"position": [
-					-0.45,
-					0,
-					-0.72
-				],
-				"scale": 0.25,
-				"supply": "supply_1",
-				"from": 5
-			},
-			{
-				"file": "barrel_large.gltf",
-				"position": [
-					0.2,
-					0,
-					-0.72
-				],
-				"scale": 0.25,
-				"supply": "supply_1",
-				"from": 7
-			},
-			{
-				"file": "barrel_large.gltf",
-				"position": [
-					-0.45,
-					0,
-					-0.24
-				],
-				"scale": 0.25,
-				"supply": "supply_3",
-				"from": 5
-			},
-			{
-				"file": "bottle_A_labeled_brown.gltf",
-				"position": [
-					-0.45,
-					0.5,
-					-0.24
-				],
-				"scale": 0.8,
-				"supply": "supply_3",
-				"from": 5
-			},
-			{
-				"file": "barrel_large.gltf",
-				"position": [
-					0.2,
-					0,
-					-0.24
-				],
-				"scale": 0.25,
-				"supply": "supply_3",
-				"from": 7
-			},
-			{
-				"file": "bottle_A_labeled_brown.gltf",
-				"position": [
-					0.2,
-					0.5,
-					-0.24
-				],
-				"scale": 0.8,
-				"supply": "supply_3",
-				"from": 7
-			},
-			{
-				"file": "crate_carrots.gltf",
-				"position": [
-					-0.45,
-					0,
-					0.24
-				],
-				"scale": 0.23,
-				"supply": "supply_2",
-				"from": 5
-			},
-			{
-				"file": "crate.gltf",
-				"position": [
-					-0.45,
-					0,
-					0.24
-				],
-				"scale": 0.23,
-				"supply": "supply_2",
-				"until": 5
-			},
-			{
-				"file": "crate_potatoes.gltf",
-				"position": [
-					0.2,
-					0,
-					0.24
-				],
-				"scale": 0.23,
-				"supply": "supply_2",
-				"from": 7
-			},
-			{
-				"file": "crate.gltf",
-				"position": [
-					0.2,
-					0,
-					0.24
-				],
-				"scale": 0.23,
-				"supply": "supply_2",
-				"until": 7
-			},
-			{
-				"file": "crate_steak.gltf",
-				"position": [
-					-0.45,
-					0,
-					0.72
-				],
-				"scale": 0.23,
-				"supply": "supply_4",
-				"from": 5
-			},
-			{
-				"file": "crate.gltf",
-				"position": [
-					-0.45,
-					0,
-					0.72
-				],
-				"scale": 0.23,
-				"supply": "supply_4",
-				"until": 5
-			},
-			{
-				"file": "crate_steak.gltf",
-				"position": [
-					0.2,
-					0,
-					0.72
-				],
-				"scale": 0.23,
-				"supply": "supply_4",
-				"from": 7
-			},
-			{
-				"file": "crate.gltf",
-				"position": [
-					0.2,
-					0,
-					0.72
-				],
-				"scale": 0.23,
-				"supply": "supply_4",
-				"until": 7
-			}
+			{"file": "rack_medium.gltf", "position": [-0.25, 0, 0], "scale": 1},
+			{"file": "keg.gltf", "position": [-0.25, 0.24, -0.68], "scale": 0.22, "turn": 90, "supply": "supply_1", "from": 5},
+			{"file": "keg.gltf", "position": [-0.25, 1.1, -0.68], "scale": 0.22, "turn": 90, "supply": "supply_1", "from": 7},
+			{"file": "bottle_A_labeled_brown.gltf", "position": [-0.307, 0.24, -0.354], "scale": 0.484, "supply": "supply_3", "from": 5},
+			{"file": "bottle_A_labeled_brown.gltf", "position": [-0.307, 0.24, -0.126], "scale": 0.484, "supply": "supply_3", "from": 5},
+			{"file": "bottle_A_labeled_brown.gltf", "position": [-0.136, 0.24, -0.24], "scale": 0.484, "supply": "supply_3", "from": 5},
+			{"file": "bottle_A_labeled_brown.gltf", "position": [-0.307, 1.1, -0.354], "scale": 0.484, "supply": "supply_3", "from": 7},
+			{"file": "bottle_A_labeled_brown.gltf", "position": [-0.307, 1.1, -0.126], "scale": 0.484, "supply": "supply_3", "from": 7},
+			{"file": "bottle_A_labeled_brown.gltf", "position": [-0.136, 1.1, -0.24], "scale": 0.484, "supply": "supply_3", "from": 7},
+			{"file": "crate_onions.gltf", "position": [-0.25, 0.306, 0.24], "scale": 0.22, "turn": 90, "tilt": 18, "supply": "supply_2", "from": 5},
+			{"file": "crate.gltf", "position": [-0.25, 0.306, 0.24], "scale": 0.22, "until": 5, "turn": 90, "tilt": 18, "supply": "supply_2"},
+			{"file": "crate_carrots.gltf", "position": [-0.25, 1.166, 0.24], "scale": 0.22, "turn": 90, "tilt": 18, "supply": "supply_2", "from": 7},
+			{"file": "crate.gltf", "position": [-0.25, 1.166, 0.24], "scale": 0.22, "until": 7, "turn": 90, "tilt": 18, "supply": "supply_2"},
+			{"file": "crate_steak.gltf", "position": [-0.25, 0.306, 0.68], "scale": 0.22, "turn": 90, "tilt": 18, "supply": "supply_4", "from": 5},
+			{"file": "crate.gltf", "position": [-0.25, 0.306, 0.68], "scale": 0.22, "until": 5, "turn": 90, "tilt": 18, "supply": "supply_4"},
+			{"file": "crate_steak.gltf", "position": [-0.25, 1.166, 0.68], "scale": 0.22, "turn": 90, "tilt": 18, "supply": "supply_4", "from": 7},
+			{"file": "crate.gltf", "position": [-0.25, 1.166, 0.68], "scale": 0.22, "until": 7, "turn": 90, "tilt": 18, "supply": "supply_4"}
 		],
 		"supply_1": [
 			{
@@ -1399,126 +1063,14 @@
 			}
 		],
 		"station_4": [
-			{
-				"file": "torch_lit.gltf",
-				"position": [
-					-0.65,
-					0.0,
-					-0.3
-				],
-				"scale": 1.1,
-				"turn": 0
-			},
-			{
-				"file": "torch_lit.gltf",
-				"position": [
-					0.65,
-					0.0,
-					-0.3
-				],
-				"scale": 1.1,
-				"turn": 40
-			},
-			{
-				"file": "torch_lit.gltf",
-				"position": [
-					-0.65,
-					0.0,
-					0.5
-				],
-				"scale": 1.1,
-				"turn": 80
-			},
-			{
-				"file": "torch_lit.gltf",
-				"position": [
-					0.65,
-					0.0,
-					0.5
-				],
-				"scale": 1.1,
-				"turn": 20
-			},
-			{
-				"file": "torch_lit.gltf",
-				"position": [
-					0,
-					0.0,
-					0.65
-				],
-				"scale": 1.1,
-				"turn": 60
-			},
-			{
-				"file": "pot_A_stew.gltf",
-				"position": [
-					0,
-					0.75,
-					0
-				],
-				"scale": 1.7
-			}
+			{"file": "hearth.gltf", "position": [0, 0, 0], "scale": 1},
+			{"file": "fire.gltf", "position": [0, 0.05, 0.3], "scale": 1},
+			{"file": "pot_A_stew.gltf", "position": [0, 0.74, -0.02], "scale": 1.65}
 		],
 		"station_4_empty": [
-			{
-				"file": "torch_lit.gltf",
-				"position": [
-					-0.65,
-					0.0,
-					-0.3
-				],
-				"scale": 1.1,
-				"turn": 0
-			},
-			{
-				"file": "torch_lit.gltf",
-				"position": [
-					0.65,
-					0.0,
-					-0.3
-				],
-				"scale": 1.1,
-				"turn": 40
-			},
-			{
-				"file": "torch_lit.gltf",
-				"position": [
-					-0.65,
-					0.0,
-					0.5
-				],
-				"scale": 1.1,
-				"turn": 80
-			},
-			{
-				"file": "torch_lit.gltf",
-				"position": [
-					0.65,
-					0.0,
-					0.5
-				],
-				"scale": 1.1,
-				"turn": 20
-			},
-			{
-				"file": "torch_lit.gltf",
-				"position": [
-					0,
-					0.0,
-					0.65
-				],
-				"scale": 1.1,
-				"turn": 60
-			},
-			{
-				"file": "pot_A.gltf",
-				"position": [
-					0,
-					0.75,
-					0
-				],
-				"scale": 1.7
-			}
+			{"file": "hearth.gltf", "position": [0, 0, 0], "scale": 1},
+			{"file": "fire.gltf", "position": [0, 0.05, 0.3], "scale": 1},
+			{"file": "pot_A.gltf", "position": [0, 0.74, -0.02], "scale": 1.65}
 		],
 		"product_4": [
 			{
@@ -1643,185 +1195,25 @@
 			}
 		],
 		"station_6_empty": [
-			{
-				"file": "wall_archedwindow_open.gltf",
-				"position": [
-					0,
-					0,
-					0.7
-				],
-				"scale": 0.45
-			},
-			{
-				"file": "wall.gltf",
-				"position": [
-					0,
-					0,
-					-0.75
-				],
-				"scale": 0.45
-			},
-			{
-				"file": "wall.gltf",
-				"position": [
-					-0.72,
-					0,
-					0
-				],
-				"scale": 0.4,
-				"turn": 90
-			},
-			{
-				"file": "wall.gltf",
-				"position": [
-					0.72,
-					0,
-					0
-				],
-				"scale": 0.4,
-				"turn": 90
-			},
-			{
-				"file": "floor_tile_large.gltf",
-				"position": [
-					0,
-					1.72,
-					0
-				],
-				"scale": 0.45
-			},
-			{
-				"file": "pillar.gltf",
-				"position": [
-					-0.5,
-					1.7,
-					-0.5
-				],
-				"scale": 0.25
-			},
-			{
-				"file": "torch_lit.gltf",
-				"position": [
-					-0.3,
-					0.1,
-					0.35
-				],
-				"scale": 0.8
-			},
-			{
-				"file": "torch_lit.gltf",
-				"position": [
-					0.3,
-					0.1,
-					0.35
-				],
-				"scale": 0.8,
-				"turn": 40
-			}
+			{"file": "wall_archedwindow_open.gltf", "position": [0, 0, 0.7], "scale": 0.45},
+			{"file": "wall.gltf", "position": [0, 0, -0.75], "scale": 0.45},
+			{"file": "wall.gltf", "position": [-0.72, 0, 0], "scale": 0.4, "turn": 90},
+			{"file": "wall.gltf", "position": [0.72, 0, 0], "scale": 0.4, "turn": 90},
+			{"file": "floor_tile_large.gltf", "position": [0, 1.72, 0], "scale": 0.45},
+			{"file": "pillar.gltf", "position": [-0.5, 1.7, -0.5], "scale": 0.25},
+			{"file": "fire.gltf", "position": [0, 0.12, 0.25], "scale": 0.8}
 		],
 		"station_6": [
-			{
-				"file": "wall_archedwindow_open.gltf",
-				"position": [
-					0,
-					0,
-					0.7
-				],
-				"scale": 0.45
-			},
-			{
-				"file": "wall.gltf",
-				"position": [
-					0,
-					0,
-					-0.75
-				],
-				"scale": 0.45
-			},
-			{
-				"file": "wall.gltf",
-				"position": [
-					-0.72,
-					0,
-					0
-				],
-				"scale": 0.4,
-				"turn": 90
-			},
-			{
-				"file": "wall.gltf",
-				"position": [
-					0.72,
-					0,
-					0
-				],
-				"scale": 0.4,
-				"turn": 90
-			},
-			{
-				"file": "floor_tile_large.gltf",
-				"position": [
-					0,
-					1.72,
-					0
-				],
-				"scale": 0.45
-			},
-			{
-				"file": "pillar.gltf",
-				"position": [
-					-0.5,
-					1.7,
-					-0.5
-				],
-				"scale": 0.25
-			},
-			{
-				"file": "torch_lit.gltf",
-				"position": [
-					-0.3,
-					0.1,
-					0.35
-				],
-				"scale": 0.8
-			},
-			{
-				"file": "torch_lit.gltf",
-				"position": [
-					0.3,
-					0.1,
-					0.35
-				],
-				"scale": 0.8,
-				"turn": 40
-			},
-			{
-				"file": "food_ingredient_bun_top.gltf",
-				"position": [
-					0.1,
-					1.78,
-					0.35
-				],
-				"scale": 0.8
-			},
-			{
-				"file": "food_ingredient_bun_top.gltf",
-				"position": [
-					0.6,
-					1.78,
-					0.35
-				],
-				"scale": 0.8
-			},
-			{
-				"file": "food_ingredient_bun_top.gltf",
-				"position": [
-					0.35,
-					1.78,
-					-0.15
-				],
-				"scale": 0.8
-			}
+			{"file": "wall_archedwindow_open.gltf", "position": [0, 0, 0.7], "scale": 0.45},
+			{"file": "wall.gltf", "position": [0, 0, -0.75], "scale": 0.45},
+			{"file": "wall.gltf", "position": [-0.72, 0, 0], "scale": 0.4, "turn": 90},
+			{"file": "wall.gltf", "position": [0.72, 0, 0], "scale": 0.4, "turn": 90},
+			{"file": "floor_tile_large.gltf", "position": [0, 1.72, 0], "scale": 0.45},
+			{"file": "pillar.gltf", "position": [-0.5, 1.7, -0.5], "scale": 0.25},
+			{"file": "food_ingredient_bun_top.gltf", "position": [0.1, 1.78, 0.35], "scale": 0.8},
+			{"file": "food_ingredient_bun_top.gltf", "position": [0.6, 1.78, 0.35], "scale": 0.8},
+			{"file": "food_ingredient_bun_top.gltf", "position": [0.35, 1.78, -0.15], "scale": 0.8},
+			{"file": "fire.gltf", "position": [0, 0.12, 0.25], "scale": 0.8}
 		],
 		"supply_5": [
 			{
@@ -1866,340 +1258,28 @@
 			}
 		],
 		"storage_3": [
-			{
-				"file": "box_small.gltf",
-				"position": [
-					-0.72,
-					0,
-					0.22
-				],
-				"scale": 0.42
-			},
-			{
-				"file": "bottle_A_labeled_green.gltf",
-				"position": [
-					-0.72,
-					0.42,
-					0.22
-				],
-				"scale": 0.8,
-				"supply": "supply_5",
-				"from": 1
-			},
-			{
-				"file": "box_small.gltf",
-				"position": [
-					-0.24,
-					0,
-					0.22
-				],
-				"scale": 0.42
-			},
-			{
-				"file": "bottle_A_labeled_green.gltf",
-				"position": [
-					-0.24,
-					0.42,
-					0.22
-				],
-				"scale": 0.8,
-				"supply": "supply_5",
-				"from": 2
-			},
-			{
-				"file": "box_small.gltf",
-				"position": [
-					0.24,
-					0,
-					0.22
-				],
-				"scale": 0.42
-			},
-			{
-				"file": "bottle_A_labeled_green.gltf",
-				"position": [
-					0.24,
-					0.42,
-					0.22
-				],
-				"scale": 0.8,
-				"supply": "supply_5",
-				"from": 3
-			},
-			{
-				"file": "box_small.gltf",
-				"position": [
-					0.72,
-					0,
-					0.22
-				],
-				"scale": 0.42
-			},
-			{
-				"file": "bottle_A_labeled_green.gltf",
-				"position": [
-					0.72,
-					0.42,
-					0.22
-				],
-				"scale": 0.8,
-				"supply": "supply_5",
-				"from": 4
-			},
-			{
-				"file": "box_small.gltf",
-				"position": [
-					-0.72,
-					0,
-					-0.24
-				],
-				"scale": 0.42
-			},
-			{
-				"file": "bottle_A_labeled_green.gltf",
-				"position": [
-					-0.72,
-					0.42,
-					-0.24
-				],
-				"scale": 0.8,
-				"supply": "supply_5",
-				"from": 5
-			},
-			{
-				"file": "box_small.gltf",
-				"position": [
-					-0.24,
-					0,
-					-0.24
-				],
-				"scale": 0.42
-			},
-			{
-				"file": "bottle_A_labeled_green.gltf",
-				"position": [
-					-0.24,
-					0.42,
-					-0.24
-				],
-				"scale": 0.8,
-				"supply": "supply_5",
-				"from": 6
-			},
-			{
-				"file": "box_small.gltf",
-				"position": [
-					0.24,
-					0,
-					-0.24
-				],
-				"scale": 0.42
-			},
-			{
-				"file": "bottle_A_labeled_green.gltf",
-				"position": [
-					0.24,
-					0.42,
-					-0.24
-				],
-				"scale": 0.8,
-				"supply": "supply_5",
-				"from": 7
-			},
-			{
-				"file": "box_small.gltf",
-				"position": [
-					0.72,
-					0,
-					-0.24
-				],
-				"scale": 0.42
-			},
-			{
-				"file": "bottle_A_labeled_green.gltf",
-				"position": [
-					0.72,
-					0.42,
-					-0.24
-				],
-				"scale": 0.8,
-				"supply": "supply_5",
-				"from": 8
-			}
+			{"file": "rack_small.gltf", "position": [-0.25, 0, 0], "scale": 1},
+			{"file": "bottle_A_labeled_green.gltf", "position": [-0.05, 0.24, -0.2], "scale": 0.78, "supply": "supply_5", "from": 1},
+			{"file": "bottle_A_labeled_green.gltf", "position": [-0.05, 0.24, 0.2], "scale": 0.78, "supply": "supply_5", "from": 2},
+			{"file": "bottle_A_labeled_green.gltf", "position": [-0.45, 0.24, -0.2], "scale": 0.78, "supply": "supply_5", "from": 3},
+			{"file": "bottle_A_labeled_green.gltf", "position": [-0.45, 0.24, 0.2], "scale": 0.78, "supply": "supply_5", "from": 4},
+			{"file": "bottle_A_labeled_green.gltf", "position": [-0.05, 1.1, -0.2], "scale": 0.78, "supply": "supply_5", "from": 5},
+			{"file": "bottle_A_labeled_green.gltf", "position": [-0.05, 1.1, 0.2], "scale": 0.78, "supply": "supply_5", "from": 6},
+			{"file": "bottle_A_labeled_green.gltf", "position": [-0.45, 1.1, -0.2], "scale": 0.78, "supply": "supply_5", "from": 7},
+			{"file": "bottle_A_labeled_green.gltf", "position": [-0.45, 1.1, 0.2], "scale": 0.78, "supply": "supply_5", "from": 8}
 		],
 		"storage_4": [
-			{
-				"file": "box_small.gltf",
-				"position": [
-					-0.72,
-					0,
-					0.22
-				],
-				"scale": 0.42
-			},
-			{
-				"file": "jar_A_large.gltf",
-				"position": [
-					-0.72,
-					0.42,
-					0.22
-				],
-				"scale": 0.75,
-				"supply": "supply_6",
-				"from": 1
-			},
-			{
-				"file": "box_small.gltf",
-				"position": [
-					-0.24,
-					0,
-					0.22
-				],
-				"scale": 0.42
-			},
-			{
-				"file": "jar_A_large.gltf",
-				"position": [
-					-0.24,
-					0.42,
-					0.22
-				],
-				"scale": 0.75,
-				"supply": "supply_6",
-				"from": 2
-			},
-			{
-				"file": "box_small.gltf",
-				"position": [
-					0.24,
-					0,
-					0.22
-				],
-				"scale": 0.42
-			},
-			{
-				"file": "jar_A_large.gltf",
-				"position": [
-					0.24,
-					0.42,
-					0.22
-				],
-				"scale": 0.75,
-				"supply": "supply_6",
-				"from": 3
-			},
-			{
-				"file": "box_small.gltf",
-				"position": [
-					0.72,
-					0,
-					0.22
-				],
-				"scale": 0.42
-			},
-			{
-				"file": "jar_A_large.gltf",
-				"position": [
-					0.72,
-					0.42,
-					0.22
-				],
-				"scale": 0.75,
-				"supply": "supply_6",
-				"from": 4
-			},
-			{
-				"file": "box_small.gltf",
-				"position": [
-					-0.72,
-					0,
-					-0.24
-				],
-				"scale": 0.42
-			},
-			{
-				"file": "jar_A_large.gltf",
-				"position": [
-					-0.72,
-					0.42,
-					-0.24
-				],
-				"scale": 0.75,
-				"supply": "supply_6",
-				"from": 5
-			},
-			{
-				"file": "box_small.gltf",
-				"position": [
-					-0.24,
-					0,
-					-0.24
-				],
-				"scale": 0.42
-			},
-			{
-				"file": "jar_A_large.gltf",
-				"position": [
-					-0.24,
-					0.42,
-					-0.24
-				],
-				"scale": 0.75,
-				"supply": "supply_6",
-				"from": 6
-			},
-			{
-				"file": "box_small.gltf",
-				"position": [
-					0.24,
-					0,
-					-0.24
-				],
-				"scale": 0.42
-			},
-			{
-				"file": "jar_A_large.gltf",
-				"position": [
-					0.24,
-					0.42,
-					-0.24
-				],
-				"scale": 0.75,
-				"supply": "supply_6",
-				"from": 7
-			},
-			{
-				"file": "box_small.gltf",
-				"position": [
-					0.72,
-					0,
-					-0.24
-				],
-				"scale": 0.42
-			},
-			{
-				"file": "jar_A_large.gltf",
-				"position": [
-					0.72,
-					0.42,
-					-0.24
-				],
-				"scale": 0.75,
-				"supply": "supply_6",
-				"from": 8
-			}
+			{"file": "rack_small.gltf", "position": [-0.25, 0, 0], "scale": 1},
+			{"file": "jar_A_large.gltf", "position": [-0.05, 0.24, -0.2], "scale": 0.72, "supply": "supply_6", "from": 1},
+			{"file": "jar_A_large.gltf", "position": [-0.05, 0.24, 0.2], "scale": 0.72, "supply": "supply_6", "from": 2},
+			{"file": "jar_A_large.gltf", "position": [-0.45, 0.24, -0.2], "scale": 0.72, "supply": "supply_6", "from": 3},
+			{"file": "jar_A_large.gltf", "position": [-0.45, 0.24, 0.2], "scale": 0.72, "supply": "supply_6", "from": 4},
+			{"file": "jar_A_large.gltf", "position": [-0.05, 1.1, -0.2], "scale": 0.72, "supply": "supply_6", "from": 5},
+			{"file": "jar_A_large.gltf", "position": [-0.05, 1.1, 0.2], "scale": 0.72, "supply": "supply_6", "from": 6},
+			{"file": "jar_A_large.gltf", "position": [-0.45, 1.1, -0.2], "scale": 0.72, "supply": "supply_6", "from": 7},
+			{"file": "jar_A_large.gltf", "position": [-0.45, 1.1, 0.2], "scale": 0.72, "supply": "supply_6", "from": 8}
 		],
 		"menu_tray": [
-			{
-				"file": "plate.gltf",
-				"position": [
-					0,
-					-0.1,
-					0
-				],
-				"scale": 1.5,
-				"turn": 0
-			},
 			{
 				"file": "mug_full.gltf",
 				"position": [
@@ -2361,41 +1441,130 @@
 		}
 	],
 	"characters": {
-		"player": "Barbarian.glb",
+		"player": "innkeeper.gltf",
+		"player_2": "boss.gltf",
 		"customers": [
 			"Knight.glb",
 			"Mage.glb",
+			"Barbarian.glb",
 			"Rogue_Hooded.glb"
 		],
 		"animation_files": [
 			"Rig_Medium_General.glb",
 			"Rig_Medium_MovementBasic.glb",
 			"Rig_Medium_Simulation.glb",
-			"Rig_Medium_Tools.glb"
+			"Rig_Medium_Tools.glb",
+			"moves.gltf"
 		],
 		"animations": {
 			"idle": "Idle_A",
 			"walk": "Running_A",
 			"customer_walk": "Walking_A",
-			"sit": "Sit_Chair_Idle",
+			"sit": "Sit_Table",
+			"drink": "Drink",
+			"eat": "Eat",
 			"work": "Working_A",
-			"carry": "Holding_A",
 			"wave": "Waving",
 			"cheer": "Cheering"
 		},
-		"arm_bones": [
-			"upperarm.l",
-			"lowerarm.l",
-			"wrist.l",
-			"hand.l",
-			"upperarm.r",
-			"lowerarm.r",
-			"wrist.r",
-			"hand.r"
-		],
+		"grips": {
+			"tray": {
+				"animation": "Hold_Tray",
+				"bones": [
+					"hips",
+					"spine",
+					"chest",
+					"upperarm.r",
+					"lowerarm.r",
+					"wrist.r",
+					"hand.r",
+					"upperarm.l",
+					"lowerarm.l",
+					"wrist.l",
+					"hand.l"
+				],
+				"bone": "chest",
+				"model": "tray",
+				"position": [
+					0,
+					-0.09,
+					0.64
+				],
+				"scale": 0.85
+			},
+			"arms": {
+				"animation": "Hold_Arms",
+				"bones": [
+					"hips",
+					"spine",
+					"chest",
+					"upperarm.r",
+					"lowerarm.r",
+					"wrist.r",
+					"hand.r",
+					"upperarm.l",
+					"lowerarm.l",
+					"wrist.l",
+					"hand.l"
+				],
+				"bone": "chest",
+				"position": [
+					0,
+					-0.36,
+					0.68
+				],
+				"scale": 0.36
+			},
+			"hand": {
+				"animation": "Hold_Hand",
+				"bones": [
+					"upperarm.r",
+					"lowerarm.r",
+					"wrist.r",
+					"hand.r"
+				],
+				"bone": "handslot.r",
+				"position": [
+					0,
+					-0.2,
+					-0.25
+				],
+				"scale": 0.8
+			}
+		},
+		"consuming": {
+			"product_1": {
+				"animation": "drink",
+				"hold": "product_1"
+			},
+			"product_2": {
+				"animation": "eat",
+				"hold": "spoon"
+			},
+			"product_3": {
+				"animation": "drink",
+				"hold": "cup"
+			},
+			"product_4": {
+				"animation": "eat",
+				"hold": "fork"
+			},
+			"product_5": {
+				"animation": "drink",
+				"hold": "cup"
+			},
+			"product_6": {
+				"animation": "eat",
+				"hold": "bite"
+			}
+		},
 		"workers": [
-			"Rogue.glb",
-			"Ranger.glb"
+			"waiter_1.gltf",
+			"waitress_1.gltf",
+			"waiter_2.gltf",
+			"waitress_2.gltf",
+			"waiter_3.gltf",
+			"waitress_3.gltf"
 		],
 		"worker_names": [
 			"Lope",
@@ -2427,7 +1596,8 @@
 		"guests": {
 			"guest_1": {
 				"file": "Mage.glb",
-				"tint": "#ffd24a66"
+				"tint": "#ffd24a66",
+				"grip": "arms"
 			},
 			"guest_2": {
 				"file": "Barbarian.glb",
@@ -2443,7 +1613,8 @@
 			},
 			"guest_5": {
 				"file": "Ranger.glb",
-				"tint": "#e0904066"
+				"tint": "#e0904066",
+				"grip": "arms"
 			}
 		}
 	},
@@ -2885,7 +2056,6 @@
 			}
 		],
 		"runner": {
-			"file": "Barbarian.glb",
 			"speed": 3.0,
 			"stops": [
 				{

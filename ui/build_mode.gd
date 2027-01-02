@@ -14,10 +14,17 @@ const UPGRADES := "upgrades"
 ## Margen de los carteles de precio con los marcadores de arriba y la barra de abajo.
 const TAG_MARGIN := Vector2(20, 20)
 const BAR_HEIGHT := 246.0
-## Metros de alto que se ven al elegir una zona: la parcela entera.
+## Las tablas de la barra, como las del tablón, y lo que dejan alrededor.
+const PLANKS := 3
+const PADDING := Vector2(48, 20)
+## Lo que sube el local para verse por encima de la barra.
+const LIFT := 170.0
 ## Ancho de la foto en el cartel de una zona que trae algo.
 const TAG_PHOTO := 72
-const SECTION_WIDTH := 200.0
+## El dibujo de Terreno, en "models" de la skin.
+const LAND_MODEL := "section_land"
+## Su foto se hace de más lejos, para que quepan las esquinas.
+const LAND_DISTANCE := 1.2
 ## Lo que se oscurece el cartel de una zona que pide más nivel.
 const LOCKED := Color(0.72, 0.72, 0.72)
 const ICON_TURN := preload("res://ui/icons/turn.svg")
@@ -26,7 +33,6 @@ const ICON_BACK := preload("res://ui/icons/back.svg")
 const ICON_UPGRADE := preload("res://ui/icons/upgrade.svg")
 const ICON_SELL := preload("res://ui/icons/sell.svg")
 const ICON_CANCEL := preload("res://ui/icons/dismiss.svg")
-const ICON_EXPAND := preload("res://ui/icons/expand.svg")
 
 var _skin: GameSkin
 var _world: WorldView
@@ -40,7 +46,7 @@ var _selling := false
 var _expanding := false
 ## La sección abierta, o "" si se está eligiendo.
 var _section := ""
-var _section_buttons: Dictionary[String, Button] = {}
+var _section_buttons: Dictionary[String, ShopCard] = {}
 ## Zona elegida para comprar, o "".
 var _area := ""
 ## Zona -> su cartel con el precio.
@@ -48,11 +54,11 @@ var _tags: Dictionary[String, Button] = {}
 ## Zona -> la foto de lo que trae puesto.
 var _area_photos: Dictionary[String, Texture2D] = {}
 ## Mueble en venta -> su botón.
-var _shop_buttons: Dictionary[String, Button] = {}
+var _shop_buttons: Dictionary[String, ShopCard] = {}
 ## Las habitaciones que traen un puesto: también se venden con los puestos.
-var _room_buttons: Dictionary[String, Button] = {}
+var _room_buttons: Dictionary[String, ShopCard] = {}
 ## Los puestos que se pueden mejorar: sus botones y sus fotos.
-var _upgrade_buttons: Array[Button] = []
+var _upgrade_buttons: Array[ShopCard] = []
 var _photos: Dictionary[String, Thumbnail] = {}
 ## La vista de antes de reformar.
 var _old_view := Vector3.ZERO
@@ -78,11 +84,16 @@ func setup(skin: GameSkin, world: WorldView, state: GameState) -> void:
 	_skin = skin
 	_world = world
 	_state = state
+	add_theme_stylebox_override("panel", PlanksBox.new(skin.color("board"), PLANKS, 0.0, PADDING))
+	# Sobre la madera clara, los botones van en oscuro.
+	for button: Button in [_turn_button, _buy_button, _done_button]:
+		button.theme_type_variation = "DarkButton"
 	_turn_button.icon = ICON_TURN
 	_turn_button.pressed.connect(_turn)
 	_sell_button.pressed.connect(_sell)
 	_done_button.pressed.connect(go_back)
 	_buy_button.pressed.connect(_buy)
+	_shop.custom_minimum_size.y = ShopCard.HEIGHT
 	_make_shop()
 
 
@@ -90,10 +101,15 @@ func open() -> void:
 	_expanding = false
 	_section = ""
 	_select(null)
-	# Sube el local para que la barra no lo tape.
 	_old_view = _world.view()
-	_world.drag(Vector2(0, BAR_HEIGHT / 2.0), Vector2.ZERO)
+	_lift_view()
 	show()
+
+
+## Sube lo que se ve, para que la barra de abajo no lo tape. Desde el centro: en un borde, la perspectiva lo ladearía.
+func _lift_view() -> void:
+	var middle := get_viewport_rect().size / 2.0
+	_world.drag(middle + Vector2(0, LIFT), middle)
 
 
 func _process(_delta: float) -> void:
@@ -180,6 +196,7 @@ func _show_place(is_bad: bool) -> void:
 	# Lo fijo está encima del mostrador: en el suelo no se vería la marca.
 	var height := WorldView.TABLE_HEIGHT + 0.05 if _state.building.is_fixed(_selected) else 0.08
 	_world.highlight(_state.building.blocks(_selected), not is_bad, height)
+	_world.show_front(_selected, not is_bad)
 	_world.mark_bad(_selected, is_bad)
 
 
@@ -270,18 +287,19 @@ func _refresh_shop() -> void:
 		is_full[section] = is_full[section] or can_have
 		button.visible = _section == section and can_have
 		var cost := float(_state.rules.kind(kind)["cost"])
-		button.disabled = not _state.is_for_sale(kind) or _state.money < cost
-		button.text = _price(cost) if _state.is_for_sale(kind) else _skin.text("build_needs_level", {"level": _state.level_of(kind)})
+		var is_open := _state.is_for_sale(kind)
+		button.set_price(_price(cost) if is_open else _skin.text("build_needs_level", {"level": _state.level_of(kind)}),
+			is_open and _state.money >= cost, is_open and _state.money < cost)
 	for id in _room_buttons:
 		var is_available := _state.building.available_areas().has(id)
 		is_full[STATIONS] = is_full[STATIONS] or is_available
 		_room_buttons[id].visible = _section == STATIONS and is_available
-		_room_buttons[id].disabled = not _state.is_unlocked(id) or _state.money < _state.building.area_cost(id)
-		_room_buttons[id].text = _area_price(id)
+		var is_open := _state.is_unlocked(id)
+		var is_expensive := is_open and _state.money < _state.building.area_cost(id)
+		_room_buttons[id].set_price(_area_price(id), is_open and not is_expensive, is_expensive)
 	for id in _section_buttons:
-		_section_buttons[id].text = _skin.text("section_" + id)
 		_section_buttons[id].visible = _section.is_empty()
-		_section_buttons[id].disabled = not is_full[id]
+		_section_buttons[id].set_available(is_full[id])
 
 
 ## Lo que va en la zona de empleados se vende con los puestos. Lo demás, con las mesas.
@@ -328,7 +346,7 @@ func _is_upgrade() -> bool:
 ## El botón de comprar la zona elegida o mejorar el puesto elegido.
 func _refresh_price() -> void:
 	if not _is_upgrade():
-		_buy_button.icon = ICON_EXPAND
+		_buy_button.icon = _land_photo()
 		_buy_button.disabled = not _state.is_unlocked(_area) or _state.money < _state.building.area_cost(_area)
 		_buy_button.text = _area_price(_area)
 		return
@@ -405,13 +423,13 @@ func _make_shop() -> void:
 		for item: Dictionary in data.get("items", []):
 			_area_photos[data["id"]] = _photo(item["kind"])
 			if _state.rules.is_station(item["kind"]):
-				var room := _shop_button(_photo(item["kind"]), "")
-				room.pressed.connect(_show_room.bind(data["id"]))
+				var room := _add_card(_photo(item["kind"]), _skin.name_of(item["kind"]))
+				room.pressed.connect(_show_room.bind(data["id"]), CONNECT_DEFERRED)
 				_room_buttons[data["id"]] = room
 	for data in _state.rules.for_sale():
 		var kind: String = data["id"]
-		var button := _shop_button(_photo(kind), _price(data["cost"]))
-		button.pressed.connect(_buy_item.bind(kind))
+		var button := _add_card(_photo(kind), _skin.name_of(kind))
+		button.pressed.connect(_buy_item.bind(kind), CONNECT_DEFERRED)
 		_shop_buttons[kind] = button
 
 
@@ -423,10 +441,10 @@ func _show_room(id: String) -> void:
 
 func _look_at_area(id: String) -> void:
 	_world.look_at_ground(_state.building.area_rect(id).get_center())
-	_world.drag(Vector2(0, BAR_HEIGHT / 2.0), Vector2.ZERO)
+	_lift_view()
 
 
-## Un botón por sección, con la foto de lo primero que hay en ella.
+## Una tarjeta por sección, con la foto de lo primero que hay en ella. Entre todas llenan la tabla.
 func _make_sections() -> void:
 	var station := ""
 	var piece := ""
@@ -435,16 +453,15 @@ func _make_sections() -> void:
 			station = data["id"] if station.is_empty() else station
 		else:
 			piece = data["id"] if piece.is_empty() else piece
-	var pictures := {STATIONS: _photo(station), FURNITURE: _photo(piece), LAND: ICON_EXPAND, UPGRADES: _photo(_state.rules.stations[0]["id"])}
+	var pictures := {STATIONS: _photo(station), FURNITURE: _photo(piece), LAND: _land_photo(),
+		UPGRADES: _photo(_state.rules.stations[0]["id"])}
 	for id: String in pictures:
-		var button := _shop_button(pictures[id], _skin.text("section_" + id))
+		var button := _add_card(pictures[id], _skin.text("section_" + id), false)
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		button.custom_minimum_size.x = SECTION_WIDTH
-		button.pressed.connect(_open_section.bind(id))
+		button.pressed.connect(_open_section.bind(id), CONNECT_DEFERRED)
 		_section_buttons[id] = button
-	for state: String in ["normal", "hover", "pressed", "focus"]:
-		_section_buttons[LAND].add_theme_color_override("icon_%s_color" % state, _skin.color("background"))
-	_add_arrow(_section_buttons[UPGRADES])
+	_shop_items.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_section_buttons[UPGRADES].add_badge(ICON_UPGRADE)
 
 
 ## La foto de algo que se coloca. Se hace una sola vez.
@@ -455,10 +472,12 @@ func _photo(kind: String) -> Texture2D:
 	return _photos[kind].image()
 
 
-func _add_arrow(button: Button) -> void:
-	var arrow := Photos.frame(ICON_UPGRADE, Vector2(40, 40))
-	arrow.modulate = _skin.color("accent").darkened(0.25)
-	button.add_child(arrow)
+## La foto del terreno en venta.
+func _land_photo() -> Texture2D:
+	if not _photos.has(LAND_MODEL):
+		_photos[LAND_MODEL] = Thumbnail.new(ModelBuilder.build(_skin, LAND_MODEL), LAND_DISTANCE)
+		add_child(_photos[LAND_MODEL])
+	return _photos[LAND_MODEL].image()
 
 
 ## Las mejoras de los puestos, con una flecha.
@@ -470,34 +489,26 @@ func _make_upgrades() -> void:
 		var cost := _state.building.upgrade_cost(item)
 		if cost == INF:
 			continue
-		var button := _shop_button(_photo(item.kind), _price(cost))
+		var button := _add_card(_photo(item.kind), _skin.name_of(item.kind))
+		# Se puede tocar sin dinero, para ver lo que se gana.
+		button.set_price(_price(cost), true, _state.money < cost)
 		button.visible = _section == UPGRADES
-		button.pressed.connect(_show_station.bind(item))
-		_add_arrow(button)
+		button.pressed.connect(_show_station.bind(item), CONNECT_DEFERRED)
+		button.add_badge(ICON_UPGRADE)
 		_upgrade_buttons.append(button)
 
 
 ## Lleva la cámara a un puesto y lo deja elegido, para ver qué se gana al mejorarlo.
 func _show_station(item: PlacedItem) -> void:
 	_world.look_at_ground(item.position)
-	_world.drag(Vector2(0, BAR_HEIGHT / 2.0), Vector2.ZERO)
+	_lift_view()
 	_select(item)
 
 
-func _shop_button(picture: Texture2D, text: String) -> Button:
-	var button := Button.new()
-	button.icon = picture
-	button.text = text
-	button.expand_icon = true
-	button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	button.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
-	button.custom_minimum_size = Vector2(124, 124)
-	button.add_theme_font_size_override("font_size", 26)
-	button.theme_type_variation = "PhotoButton"
-	# Deja que al deslizar sobre los botones se mueva la lista.
-	button.mouse_filter = Control.MOUSE_FILTER_PASS
-	_shop_items.add_child(button)
-	return button
+func _add_card(picture: Texture2D, title: String, has_price := true) -> ShopCard:
+	var card := ShopCard.new(_skin, picture, title, has_price, _shop_items.get_child_count())
+	_shop_items.add_child(card)
+	return card
 
 
 ## Enseña la parcela entera, con el precio de cada zona.
@@ -505,7 +516,7 @@ func _start_expanding() -> void:
 	_expanding = true
 	var center := _world.plot_center()
 	_world.set_view(Vector3(center.x, center.y, _world.farthest()))
-	_world.drag(Vector2(0, BAR_HEIGHT / 2.0), Vector2.ZERO)
+	_lift_view()
 	_make_tags()
 	_select(null)
 
@@ -515,7 +526,7 @@ func _stop_expanding() -> void:
 	_section = ""
 	_clear_tags()
 	_world.set_view(_old_view)
-	_world.drag(Vector2(0, BAR_HEIGHT / 2.0), Vector2.ZERO)
+	_lift_view()
 	_select(null)
 
 
@@ -528,6 +539,8 @@ func _make_tags() -> void:
 		if _area_photos.has(id):
 			tag.icon = _area_photos[id]
 			tag.add_theme_constant_override("icon_max_width", TAG_PHOTO)
+			for state in GameTheme.STATES:
+				tag.add_theme_stylebox_override(state, GameTheme.paper_box(_skin, 12, 1, 0.12 if state == "pressed" else 0.0))
 		tag.add_theme_font_size_override("font_size", 30)
 		tag.theme_type_variation = "PhotoButton" if _area_photos.has(id) else "SmallButton"
 		tag.pressed.connect(_select_area.bind(id))
