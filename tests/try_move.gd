@@ -3,7 +3,7 @@ extends "res://ui/main.gd"
 ## Con «-- 15», en ese nivel del segundo local, ya montado. Con «-- 20», con el encargo final en el tablón.
 ## Guarda en su propio archivo, uno por nivel: no toca las partidas del jugador.
 
-const ZONES: Array[String] = ["area_5", "area_8", "area_9", "area_10", "area_3", "area_4", "area_6"]
+const ZONES: Array[String] = ["area_8", "area_9", "area_10", "area_3", "area_4", "area_6"]
 const TABLES := 6
 const MONEY := 3000.0
 const SKILL := 6
@@ -26,7 +26,7 @@ func _load_state() -> GameState:
 	state.reputation = 0.8
 	state.can_move = true
 	if _level() == 10:
-		state.building.add_area("area_5")
+		state.building.place_new("station_2", Vector2(3, 1.5))
 		state.pantry.fill(state.building.storage())
 	else:
 		state.move()

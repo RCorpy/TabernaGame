@@ -13,7 +13,8 @@ var products: Array[Dictionary] = []
 ## Puestos. "batch" son los segundos que cuesta llenarlo (ver Stock) y "servings", en cada nivel, las raciones
 ## que caben. Sin "batch" no se acaba nunca. Con "cost" se puede comprar otro, hasta "most", desde el nivel "level". "place" es dónde se pone al comprarlo.
 var stations: Array[Dictionary] = []
-## Muebles. "spots" son sus asientos, contados desde su centro.
+## Muebles. "spots" son sus asientos, contados desde su centro. Con "noble" no son para cualquiera, y con "final"
+## solo se consigue tras cumplir el encargo final.
 var furniture: Array[Dictionary] = []
 ## Trabajos que se pueden asignar a un empleado. "task" dice lo que hacen (ver Job).
 var jobs: Array[Dictionary] = []
@@ -26,6 +27,9 @@ var requests_fail: float = 0.0
 ## Clientes especiales, y lo a menudo que viene uno. "task" dice lo que hacen: ver Guest.
 var guests: Array[Dictionary] = []
 var guests_chance: float = 0.0
+## Los nobles: solo se sientan en un asiento con "noble". "chance" es lo a menudo que un cliente lo es, si está libre,
+## y "pays", por cuánto multiplica lo que paga.
+var nobles: Dictionary = {}
 ## Lo común a todos los empleados: lo que cuestan y cuánto influyen sus habilidades.
 var staff: Dictionary = {}
 ## "crowd": por cuánto se multiplican los clientes sin fama y con toda.
@@ -44,7 +48,7 @@ var ambience: Dictionary = {}
 ## Para subir, "next_reputation" es la fama con la que hay que acabar "days" días seguidos (uno, si no lo dice).
 ## En el último nivel son lo que hace falta para el encargo final: ver GameState.
 ## "seat_wait" son los segundos que espera el siguiente cliente si no quedan asientos, antes de irse.
-## "unlock" es lo nuevo que se explica al llegar: una zona, un puesto, "staff", "publicity", "request", "pantry", "team" (más empleados) o "guests".
+## "unlock" es lo nuevo que se explica al llegar: un puesto, "staff", "publicity", "request", "pantry", "team" (más empleados) o "guests".
 var levels: Array = []
 ## La parte de lo pagado que se recupera al vender.
 var resale: float = 0.5
@@ -75,7 +79,7 @@ static func from_file(path: String = PATH) -> GameRules:
 static func from_data(data: Dictionary) -> GameRules:
 	var rules := GameRules.new()
 	rules.start_money = float(data.get("start_money", 0.0))
-	for section: String in ["day", "customer", "opinion", "publicity", "ambience", "stains", "staff", "player"]:
+	for section: String in ["day", "customer", "opinion", "publicity", "ambience", "stains", "staff", "player", "nobles"]:
 		rules.set(section, data.get(section, {}))
 	rules.levels = data.get("levels", [{"customers": 10, "arrival": 5.0, "stains": 1.0, "workers": 0}])
 	rules.sites = data.get("sites", [{}])

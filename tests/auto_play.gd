@@ -16,8 +16,9 @@ func _ready() -> void:
 func _load_state() -> GameState:
 	var state := GameState.new(_rules)
 	if "big" in OS.get_cmdline_user_args():
-		for id: String in ["area_3", "area_4", "area_5"]:
+		for id: String in ["area_3", "area_4"]:
 			state.building.add_area(id)
+		state.building.place_new("station_2", Vector2(3, 1.5))
 		for i in 2:
 			state.building.place_new("furniture_1", Vector2(14, 6))
 	return state

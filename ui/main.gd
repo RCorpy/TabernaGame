@@ -26,6 +26,8 @@ var _unlock := ""
 var _guest_note: GuestNote
 var _pause: PausePanel
 var _colors: ColorsPanel
+## La fiesta del final, mientras se ve.
+var _ending: Ending
 ## El oro que había, para que suene al gastarlo.
 var _last_money := 0.0
 var _next_step := 0.0
@@ -186,7 +188,14 @@ func _apply_speed() -> void:
 	_speed_button.text = _skin.text("speed", {"speed": String.num(speed).trim_suffix(".0")})
 
 
+## La pantalla solo se queda encendida mientras el local trabaja solo, o en la fiesta del final. En el tablón, las compras o la pausa, el móvil descansa.
+func _keep_awake(is_awake: bool) -> void:
+	if DisplayServer.screen_is_kept_on() != is_awake:
+		DisplayServer.screen_set_keep_on(is_awake)
+
+
 func _open_pause() -> void:
+	_keep_awake(false)
 	_pause.open(_is_playing(), _is_playing() and _day.is_open)
 
 
@@ -204,6 +213,9 @@ func _change_language(id: String) -> void:
 
 ## El dinero se sigue viendo, porque aquí se gasta.
 func _open_board() -> void:
+	if _state.is_complete and not _state.is_ending_seen:
+		_show_ending()
+		return
 	if _state.is_ruined():
 		_show_gift()
 		return
@@ -211,6 +223,38 @@ func _open_board() -> void:
 	_money_panel.show()
 	_board.open()
 	GameAudio.music("board")
+
+
+## La fiesta y, al volver, el papel que explica el trono. Si se cierra el juego a medias, sale otra vez.
+func _show_ending() -> void:
+	_page.hide()
+	_money_panel.hide()
+	if _skin.ending().is_empty():
+		_close_ending()
+		return
+	GameAudio.music("final")
+	_ending = Ending.new(_skin, _state)
+	_ending.finished.connect(_close_ending)
+	_world.hide()
+	add_child(_ending)
+
+
+func _close_ending() -> void:
+	if _ending != null:
+		_ending.queue_free()
+		_ending = null
+	_world.show()
+	_state.is_ending_seen = true
+	_save()
+	_page.show_text(_skin.text("final_done_title"), _skin.text("final_done"), _skin.text("to_board"), _trophy())
+
+
+## Lo que se consigue al acabar.
+func _trophy() -> Texture2D:
+	for data in _rules.furniture:
+		if data.get("final", false):
+			return _photos.model(data["id"])
+	return _photos.thing("final")
 
 
 ## Quien se queda sin oro y sin nada que servir recibe algo para volver a empezar.
@@ -244,7 +288,8 @@ func _page_title() -> String:
 
 
 func _show_page(title: String, note: String) -> void:
-	_page.show_day(title, _state.last_day, note, _skin.text("to_board" if _unlock.is_empty() else "to_unlock"))
+	var button: String = {"": "to_board", "move": "to_move", "final": "to_ending"}.get(_unlock, "to_unlock")
+	_page.show_day(title, _state.last_day, note, _skin.text(button))
 
 
 ## Un papiro que explica lo nuevo del nivel.
@@ -256,7 +301,7 @@ func _show_unlock() -> void:
 		_notice.open_move()
 		return
 	if id == "final":
-		_page.show_text(_skin.text("final_done_title"), _skin.text("final_done"), _skin.text("to_board"), _photos.thing("final"))
+		_show_ending()
 		return
 	var picture: Texture2D
 	match id:
@@ -271,8 +316,8 @@ func _show_unlock() -> void:
 		"publicity":
 			picture = _photos.crier()
 		_:
-			# Un puesto, o la zona que trae uno.
-			picture = _photos.thing(id if _rules.is_station(id) else str(_state.building.area(id)["items"][0]["kind"]))
+			# Un puesto.
+			picture = _photos.thing(id)
 	_page.show_text(_skin.text("unlock_%s_title" % id), _skin.text("unlock_" + id), _skin.text("to_board"), picture)
 
 
@@ -284,7 +329,9 @@ func _show_day_signs(is_shown: bool) -> void:
 
 
 func _process(delta: float) -> void:
-	if _day == null or _day.is_finished:
+	# En pausa no se pasa por aquí: al volver de ella se enciende otra vez.
+	_keep_awake(_is_playing() or (_ending != null and _ending.is_telling()))
+	if not _is_playing():
 		return
 	# Si el móvil se atasca un momento, la jornada va más lenta en vez de dar un salto.
 	# A más velocidad, varios pasos cortos en vez de uno largo.
@@ -352,6 +399,9 @@ func _on_tapped(at: Vector2) -> void:
 		_day.send_to_guest(target["guest"])
 		point = target["guest"].position
 		sent = true
+	elif target.has("seat"):
+		sent = _day.send_to_seat(target["seat"])
+		point = target["seat"].position
 	elif target.has("spot"):
 		sent = _day.send_to_spot(target["spot"])
 		point = target["spot"].position
@@ -406,23 +456,23 @@ func _show_first_steps() -> void:
 	steps.set_anchors_preset(Control.PRESET_FULL_RECT)
 
 
-## Lo siguiente que hay que tocar para comprar la zona que se enseña, o null.
+## Lo siguiente que hay que tocar para comprar el puesto que se enseña, o null.
 func _shop_target() -> Control:
-	var area := _state.area_to_teach() if _board.visible or _build.visible else ""
-	if area.is_empty() or _pause.visible or _notice.visible or _staff.visible:
+	var station := _state.station_to_teach() if _board.visible or _build.visible else ""
+	if station.is_empty() or _pause.visible or _notice.visible or _staff.visible:
 		return null
-	return _board.build_paper if _board.visible else _build.step_to(area)
+	return _board.build_paper if _board.visible else _build.step_to(station)
 
 
 func _close_day() -> void:
 	Engine.time_scale = 1.0
 	_show_day_signs(false)
 	_guest_note.hide()
-	var could_move := _state.can_move
 	var was_complete := _state.is_complete
 	var is_level_up := _state.close_day(_day)
 	_unlock = _state.new_unlock() if is_level_up else ""
-	if _state.can_move and not could_move:
+	# La carta se enseña cada día, hasta que se acepte.
+	if _state.can_move:
 		_unlock = "move"
 	if _state.is_complete and not was_complete:
 		_unlock = "final"
@@ -578,6 +628,7 @@ func _apply_colors() -> void:
 
 func _exit_tree() -> void:
 	GameAudio.loops({})
+	_keep_awake(false)
 	Engine.time_scale = 1.0
 	if _day != null:
 		_day.clear()
@@ -590,7 +641,9 @@ func _notification(what: int) -> void:
 	if what != NOTIFICATION_WM_GO_BACK_REQUEST:
 		return
 	# El botón «atrás» de Android: un paso atrás, hasta el menú.
-	if _colors.visible:
+	if _ending != null:
+		_ending.skip()
+	elif _colors.visible:
 		_colors.close()
 	elif _pause.visible:
 		_pause.close()

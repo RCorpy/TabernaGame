@@ -319,6 +319,127 @@ def waitress(name, file, hair, skin='skin', style='bun'):
     if style == 'flower': h += [ball((.47 + .085 * np.cos(a), 1.93 + .085 * np.sin(a), .2), .06, 'lips') for a in np.arange(5) * 2 * np.pi / 5] + [ball((.5, 1.93, .22), .055, 'gold')]
     write(name, ps + h)
 
+def crown(r=.47, y=1.93, points=8, high=.3):
+    """Un aro de oro con puntas y una piedra en cada una."""
+    a = np.arange(points * 2) * np.pi / points; pos, tri = [], []; n = len(a)
+    for k, (rr, lo) in enumerate(((r, 0), (r + .035, 0))):
+        pos += [(rr * np.sin(t), lo, rr * np.cos(t)) for t in a] + [((rr + .05) * np.sin(t), high if i % 2 == 0 else high * .42, (rr + .05) * np.cos(t)) for i, t in enumerate(a)]
+        for i in range(n): j = (i + 1) % n; b = k * 2 * n; tri += [(b + i, b + i + n, b + j), (b + j, b + i + n, b + j + n)]
+    out = [rigid(pos, tri, 'gold', 'head', False), lathe([(r + .03, -.02), (r + .075, .0), (r + .075, .07), (r + .03, .09)], 'gold', n=20)]
+    for i, t in enumerate(a[::2]): out += [ball(((r + .05) * np.sin(t), high + .02, (r + .05) * np.cos(t)), .045, 'white', n=8, m=5), ball(((r + .08) * np.sin(t + np.pi / points), .035, (r + .08) * np.cos(t + np.pi / points)), (.045, .04, .045), ('red', 'green')[i % 2], n=8, m=5)]
+    for p in out: turn(p, -5, (1, 0, 0), (0, 0, 0)); p.move((0, y, -.02))
+    return out
+def cape(col, low=.14):
+    """Una capa que cae de los hombros por detrás, con su vuelta de armiño."""
+    rows, cols = 7, 11; pos, tri = [], []
+    for r in range(rows):
+        t = r / (rows - 1); y = 1.2 - (1.2 - low) * t; w = .36 + .2 * t; d = .27 + .15 * t
+        for c in range(cols): u = np.radians(78) * (c / (cols - 1) * 2 - 1); pos.append((w * np.sin(u), y, -d * np.cos(u) * (1 + .05 * np.cos(u * 9) * t) - .02))
+    for r in range(rows - 1):
+        for c in range(cols - 1): a = r * cols + c; tri += [(a, a + 1, a + cols), (a + 1, a + cols + 1, a + cols)]
+    edge = [ball(pos[(rows - 1) * cols + c], (.085, .06, .07), 'white', 'chest', 7, 5) for c in range(cols)]
+    fur = lathe([(.25, 1.12), (.41, 1.1), (.43, 1.17), (.36, 1.25), (.25, 1.27)], 'white', 'chest', n=16, squash=(1, .84))
+    spots = [ball((.42 * np.sin(t), 1.175, .355 * np.cos(t)), (.018, .034, .018), 'black', 'chest', 6, 4) for t in np.arange(9) * 2 * np.pi / 9 + .2]
+    return [rigid(pos, tri, col, 'chest')] + edge + [fur] + spots
+
+def king():
+    '''El rey: casaca roja, capa con armiño, bigote, perilla blanca y corona.'''
+    c = {(0, 1): 'red', (3, 0): 'gold', (4, 0): 'gold', (5, 0): 'leather_dark', (7, 1): 'felt', (0, 2): 'red', (2, 2): 'red'}
+    body = dress(pieces('Mage', 'Body'), c)
+    for p in body: p.without({(0, 2), (2, 2)})
+    ps = body + arms('Mage', {(0, 1): 'red', (4, 0): 'white', (7, 2): 'white'}) + legs('Mage', {(3, 2): 'leather_dark', (7, 1): 'cream'})
+    h = head('Knight', 'hair_gray')
+    for p in h:
+        if is_brow(p): turn(p, -np.sign(p.mid[0]) * 22, (0, 0, 1), p.mid).move((0, .03, 0)); continue
+        up = p.pos[:, 1] > 1.95; p.pos[up, 1] = 1.95 + (p.pos[up, 1] - 1.95) * .45
+    for p in dress(pieces('Ranger', 'Head'), {(0, 0): 'skin', (1, 0): 'hair_gray', (2, 0): 'black'}):
+        if is_beard(p): h.append(p.scale((1.55, 1.45, 1.5), (0, 1.47, .42)).move((0, -.012, .03)))
+    write('king', ps + cape('red') + h + crown())
+
+def noble_1():
+    '''Un noble: casaca granate, cuello de encaje y boina con pluma. Sin corona: esa es del rey.'''
+    c = {(0, 1): 'wine', (3, 0): 'gold', (4, 0): 'gold', (5, 0): 'leather_dark', (7, 1): 'felt', (0, 2): 'wine', (2, 2): 'wine'}
+    body = dress(pieces('Mage', 'Body'), c)
+    for p in body: p.without({(0, 2), (2, 2)})
+    ps = body + arms('Mage', {(0, 1): 'wine', (4, 0): 'cream', (7, 2): 'skin'}) + legs('Mage', {(3, 2): 'leather_dark', (7, 1): 'cream'})
+    ps.append(lathe([(.24, 1.13), (.4, 1.12), (.42, 1.17), (.36, 1.22), (.24, 1.24)], 'cream', 'chest', n=16, squash=(1, .84)))
+    h = head('Knight', 'hair_black')
+    for p in h:
+        if not is_brow(p): up = p.pos[:, 1] > 1.9; p.pos[up, 1] = 1.9 + (p.pos[up, 1] - 1.9) * .3
+    for p in dress(pieces('Ranger', 'Head'), {(0, 0): 'skin', (1, 0): 'hair_black', (2, 0): 'black'}):
+        if is_beard(p) and p.lo[1] > 1.4: h.append(p.scale((1.5, 1.4, 1.5), (0, 1.47, .42)).move((0, -.012, .03)))
+    hat = [lathe([(.47, .0), (.52, .03), (.5, .09)], 'gold', n=18), lathe([(.5, .06), (.66, .12), (.68, .2), (.5, .3), (.2, .34), (.001, .345)], 'wine', n=18), ball((.5, .1, .2), .07, 'gold')]
+    hat.append(turn(ball((.5, .42, -.02), (.05, .34, .13), 'white', n=10, m=8), 28, (1, 0, 0), (.5, .1, .1)))
+    for p in hat: turn(p, 9, (0, 0, 1), (0, 0, 0)); turn(p, -6, (1, 0, 0), (0, 0, 0)); p.move((0, 1.88, -.01))
+    write('noble_1', ps + h + hat)
+
+def queen(): lady('queen', 'green', 'hair_black', 'skin_tan', [p.move((0, .05, .0)) for p in crown(.5, 1.9, 6, .2)])
+def noble_2(): lady('noble_2', 'blue_dark', 'hair_blond', 'skin', [])
+def lady(name, col, hair, skin, on_head):
+    '''Una dama: vestido largo con oro, moño y collar. La reina, además, con corona.'''
+    c = {(0, 1): col, (3, 0): 'gold', (4, 0): 'gold', (5, 0): 'gold', (7, 1): col, (0, 2): col, (2, 2): col}
+    body = [p for p in dress(pieces('Mage', 'Body'), c) if p.cells != {(3, 0)}]
+    for p in body:
+        p.without({(0, 2), (2, 2)}); t = np.clip((.66 - p.pos[:, 1]) / .31, 0, 1)
+        # El vestido, hasta casi el suelo y con vuelo.
+        p.pos[:, 0] *= 1 + .34 * t; p.pos[:, 2] *= 1 + .34 * t; p.pos[:, 1] -= .2 * t
+        waist = np.exp(-((p.pos[:, 1] - .74) / .1) ** 2); p.pos[:, 0] *= 1 - .12 * waist; p.pos[:, 2] *= 1 - .1 * waist
+    ps = body + arms('Mage', {(0, 1): col, (4, 0): 'gold', (7, 2): skin}) + legs('Mage', {(3, 2): 'gold', (7, 1): 'cream'})
+    ps += [cloth(body, 'feather', 1.0, .2, 30, half=lambda t: .55 + .45 * t)]
+    ps += [ball((.3 * np.sin(t), 1.17 - .07 * np.cos(t), hit(body, 1.1, 0) * np.cos(t) + .0), .038, 'white', 'chest', 7, 5) for t in np.linspace(-1.1, 1.1, 9)]
+    h = head('Mage', hair, skin, True) + [ball((0, 2.27, -.2), (.25, .25, .25), hair), lathe([(.17, 2.1), (.24, 2.12), (.17, 2.2)], 'gold', at=(0, 0, -.18))]
+    write(name, ps + h + on_head)
+
+def regalia():
+    """Lo del rey: el trono, su mesa, el banquete y la alfombra."""
+    # El trono: el cojín, a la altura de los taburetes. Mira hacia +z
+    t = [box((0, .05, .02), (1.3, .1, 1.3), 'wine_dark'), box((0, .105, .02), (1.18, .02, 1.18), 'gold'), box((0, .34, .0), (.86, .24, .8), 'wood'), box((0, .24, .41), (.86, .07, .03), 'gold')]
+    t += [box((0, .49, .02), (.74, .09, .72), 'red'), box((0, 1.25, -.38), (.92, 1.7, .14), 'wood'), box((0, 1.24, -.3), (.66, 1.3, .06), 'red')]
+    for s in (-1, 1):
+        t += [box((s * .44, .28, .37), (.13, .38, .13), 'wood_dark'), box((s * .45, 1.12, -.38), (.13, 2.1, .18), 'gold'), ball((s * .45, 2.25, -.38), .1, 'gold'), box((s * .47, .82, .02), (.14, .09, .78), 'gold'), box((s * .47, .64, .34), (.11, .32, .11), 'wood'), ball((s * .47, .83, .43), (.095, .085, .085), 'gold')]
+        for y in (.95, 1.55): t.append(ball((s * .17, y, -.265), (.03, .03, .02), 'gold', n=8, m=5))
+    for y in (.8, 1.25, 1.7): t.append(ball((0, y, -.265), (.03, .03, .02), 'gold', n=8, m=5))
+    # Lo alto del respaldo: una corona en relieve.
+    t.append(rigid(*_plate([(-.45, 2.05), (.45, 2.05), (.5, 2.5), (.24, 2.3), (0, 2.66), (-.24, 2.3), (-.5, 2.5)], -.45, -.31), 'gold', 'head', False))
+    t += [ball((0, 2.25, -.3), (.075, .09, .05), 'red'), ball((0, 2.7, -.38), .06, 'white'), ball((.5, 2.53, -.38), .05, 'white'), ball((-.5, 2.53, -.38), .05, 'white')]
+    static('throne', t)
+    m = [box((0, .95, 0), (2.0, .1, 1.0), 'wood_dark'), box((0, 1.005, 0), (1.9, .012, .94), 'gold'), box((0, 1.012, 0), (1.78, .012, .84), 'red'), box((0, .78, .505), (1.9, .34, .012), 'red'), box((0, .63, .512), (1.9, .05, .012), 'gold'), box((0, .78, -.505), (1.9, .3, .012), 'red')]
+    for x in (-.86, .86):
+        m += [lathe([(.11, 0), (.07, .1), (.1, .4), (.06, .62), (.1, .9)], 'gold', at=(x, 0, z), n=8) for z in (-.36, .36)]
+    m += candles(.72, .06, 1.02) + [lathe([(.07, 0), (.08, .02), (.025, .05), (.025, .13), (.085, .18), (.1, .31), (.085, .31), (.07, .2), (.001, .19)], 'gold', at=(-.62, 1.02, .1), n=10)]
+    static('throne_table', m)
+    # La mesa larga del rey, con el mantel hasta casi el suelo.
+    r = [box((0, .95, 0), (6.2, .1, 1.2), 'wood_dark'), box((0, 1.005, 0), (6.1, .012, 1.14), 'gold'), box((0, 1.012, 0), (5.96, .012, 1.02), 'cream'), box((0, .58, .605), (6.1, .74, .012), 'red'), box((0, .25, .612), (6.1, .06, .012), 'gold')]
+    for x in (-2.95, 2.95): r += [box((x, .45, z), (.14, .9, .14), 'wood_dark') for z in (-.45, .45)]
+    for x in (-2, 0, 2): r.append(rigid(*_plate([(x - .38, .92), (x + .38, .92), (x + .38, .55), (x, .3), (x - .38, .55)], .61, .625), 'gold', 'head', False))
+    static('royal_table', r)
+    # El banquete: un asado enorme en su fuente, con copas, pan y velas
+    f = [lathe([(.001, .0), (.95, .0), (1.12, .07), (1.14, .1), (1.08, .1), (.94, .04), (.001, .04)], 'gold', n=26, squash=(1, .74))]
+    for i in range(16): a = i * np.pi / 8; f.append(ball((.84 * np.cos(a), .1, .6 * np.sin(a)), (.17, .07, .13), 'green', n=7, m=4))
+    f += [ball((0, .44, 0), (.56, .38, .42), 'bread', n=18, m=10), ball((.34, .5, 0), (.34, .31, .33), 'bread', n=14, m=8)]
+    for s in (-1, 1):
+        leg = [ball((0, 0, 0), (.3, .2, .19), 'bread', n=12, m=7), lathe([(.07, 0), (.05, .12), (.05, .26)], 'cream', n=8), ball((-.04, .3, 0), .07, 'white', n=8), ball((.04, .3, 0), .07, 'white', n=8)]
+        for p in leg[1:]: turn(p, 90, (0, 0, 1), (0, 0, 0)); p.move((-.26, 0, 0))
+        for p in leg: turn(p, -28, (0, 0, 1), (0, 0, 0)); turn(p, s * 16, (0, 1, 0), (0, 0, 0)); p.move((-.42, .42, s * .3))
+        f += leg + [turn(ball((.12, .47, s * .41), (.27, .15, .09), 'bread', n=10, m=6), 14, (0, 0, 1), (.12, .47, s * .41))]
+    f += [ball((.7, .2, .22), .14, 'red', n=12), ball((.72, .2, -.2), .13, 'red', n=12), ball((.05, .17, .55), .12, 'red', n=12), ball((-.28, .17, .56), .11, 'feather', n=10)]
+    for x, z in ((.34, .62), (.43, .54), (.4, .66), (.49, .62), (.42, .6)): f.append(ball((x, .2 + .06 * (x == .42), z), .075, 'wine', n=8, m=5))
+    static('feast', f)
+    static('feast_goblet', [lathe([(.11, 0), (.12, .03), (.035, .07), (.035, .2), (.13, .28), (.15, .48), (.13, .48), (.11, .31), (.001, .3)], 'gold', n=12), lathe([(.001, .42), (.135, .42), (.135, .425), (.001, .425)], 'wine', n=12)])
+    static('feast_candles', candles(0, 0, 0))
+    static('carpet', [box((0, .012, 0), (2.4, .024, 4), 'red'), box((1.08, .026, 0), (.12, .012, 4), 'gold'), box((-1.08, .026, 0), (.12, .012, 4), 'gold')])
+def candles(x, z, y):
+    """Un candelabro de tres velas."""
+    out = [lathe([(.13, 0), (.14, .03), (.03, .07), (.03, .42), (.05, .45)], 'gold', at=(x, y, z), n=10), box((x, y + .3, z), (.38, .035, .035), 'gold')]
+    for s, h in ((-1, .32), (0, .45), (1, .32)):
+        c = (x + s * .19, y + h, z); out += [lathe([(.05, 0), (.06, .03)], 'gold', at=c, n=8), lathe([(.035, .02), (.032, .2), (.001, .2)], 'cream', at=c, n=8), lathe([(.001, .2), (.035, .25), (.02, .31), (.001, .36)], 'feather', at=c, n=7)]
+    return out
+def _plate(pts, z0, z1):
+    """Un contorno con grueso, en estrella desde su centro."""
+    n = len(pts); cx = sum(p[0] for p in pts) / n; cy = min(p[1] for p in pts) + .08; pos = [(x, y, z) for z in (z0, z1) for x, y in pts] + [(cx, cy, z0), (cx, cy, z1)]; tri = []
+    for i in range(n): j = (i + 1) % n; tri += [(i, 2 * n, j), (i + n, j + n, 2 * n + 1), (i, j, i + n), (j, j + n, i + n)]
+    return pos, tri
+
 def front(ps, x, y):
     """Dónde está la cara en ese punto, mirándola de frente."""
     best = 0.
@@ -378,7 +499,8 @@ if __name__ == '__main__':
     waiter('waiter_1', 'Knight', 'hair_brown'); waitress('waitress_1', 'Rogue', 'hair_red', style='bun')
     waiter('waiter_2', 'Ranger', 'hair_black', 'skin_tan', beard=True); waitress('waitress_2', 'Mage', 'hair_blond', style='scarf')
     waiter('waiter_3', 'Knight', 'hair_black', 'skin_dark'); waitress('waitress_3', 'Mage', 'hair_black', 'skin_tan', style='flower')
+    king(); queen(); noble_1(); noble_2()
     happy('Mage', 'mage_happy', 'mage_texture.png')
-    things()
+    things(); regalia()
     if len(sys.argv) < 2:
         import moves; moves.main()

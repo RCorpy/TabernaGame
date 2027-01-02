@@ -9,7 +9,7 @@ func _initialize() -> void:
 		_test_rules, _test_skins_are_complete, _test_characters, _test_same_rules_other_skin, _test_skin_per_export, _test_save,
 		_test_room, _test_building, _test_shopping, _test_kitchen, _test_queue, _test_opinion, _test_crowd, _test_stock, _test_decoration,
 		_test_levels, _test_employees, _test_orders, _test_world_without_models,
-		_test_manager, _test_room_behind_seats, _test_counter, _test_cleaning, _test_help, _test_chosen_customer, _test_last_day, _test_two_stations, _test_close_early, _test_language, _test_sounds, _test_menu, _test_scenery, _test_unlocks, _test_offers, _test_second_drink, _test_deliveries, _test_improvers, _test_quality_price, _test_big_team, _test_guests, _test_meat, _test_move, _test_final, _test_forbidden, _test_pantry, _test_pantry_day, _test_kept_stew, _test_front, _test_gift, _test_bigger_kitchen, _test_staff_idle, _test_sell, _test_speed_skill, _test_waiting_spot, _test_no_seat, _test_skill_quality, _test_slots, _test_missing_product, _test_request, _test_many_goods, _test_publicity, _test_jobs, _test_day, _test_first_steps, _test_teach_food, _test_title_font, _test_vibration, _test_wider_stations, _test_rugs, _test_crate_waits, _test_station_looks, _test_free_pantry, _test_credits,
+		_test_manager, _test_room_behind_seats, _test_counter, _test_cleaning, _test_help, _test_chosen_customer, _test_last_day, _test_two_stations, _test_close_early, _test_language, _test_sounds, _test_menu, _test_scenery, _test_unlocks, _test_offers, _test_second_drink, _test_deliveries, _test_improvers, _test_quality_price, _test_big_team, _test_guests, _test_meat, _test_move, _test_final, _test_throne, _test_ending, _test_forbidden, _test_pantry, _test_pantry_day, _test_kept_stew, _test_front, _test_gift, _test_bigger_kitchen, _test_staff_idle, _test_sell, _test_speed_skill, _test_waiting_spot, _test_no_seat, _test_skill_quality, _test_slots, _test_missing_product, _test_request, _test_many_goods, _test_publicity, _test_jobs, _test_day, _test_first_steps, _test_teach_food, _test_title_font, _test_vibration, _test_wider_stations, _test_rugs, _test_crate_waits, _test_better_tables, _test_station_looks, _test_free_pantry, _test_credits,
 	]
 	# Con «-- 0 4» hace solo la primera de cuatro partes, para lanzar las cuatro a la vez.
 	var args := OS.get_cmdline_user_args()
@@ -22,15 +22,19 @@ func _initialize() -> void:
 	quit(1 if _failed > 0 else 0)
 
 
-## Un local con la cocina ya comprada.
 ## El último nivel de la primera taberna: después hay que mudarse.
 const FIRST_SITE_LEVELS := 10
 
 
+## Un local con el caldero ya comprado.
 func _with_kitchen() -> Building:
 	var building := Building.new(GameRules.from_file())
-	building.add_area("area_5")
+	_add_pot(building)
 	return building
+
+
+func _add_pot(building: Building) -> void:
+	building.place_new("station_2", Vector2(3, 1.5))
 
 
 func _test_rules() -> void:
@@ -76,7 +80,7 @@ func _test_characters() -> void:
 	var rules := GameRules.from_file()
 	var data := skin.characters()
 	var players := range(1, rules.sites.size() + 1).map(func(site: int) -> String: return skin.player_file(site))
-	var files: Array = players + [data["crier"]] + data["customers"] + data["workers"]
+	var files: Array = players + [data["crier"]] + data["customers"] + data["nobles"] + data["workers"]
 	for guest: Dictionary in rules.guests:
 		files.append(skin.guest_file(guest["id"]))
 		_check(not skin.grip(skin.guest_grip(guest["id"])).is_empty(), "%s lleva lo suyo de alguna manera" % guest["id"])
@@ -171,14 +175,14 @@ func _test_save() -> void:
 
 func _test_room() -> void:
 	var building := Building.new(GameRules.from_file())
-	_check(building.available_areas() == ["area_3", "area_4", "area_5", "area_10"], "solo se ofrecen zonas pegadas al local")
+	_check(building.available_areas() == ["area_3", "area_4", "area_8", "area_9", "area_10"], "solo se ofrecen zonas pegadas al local")
 	_check_room(building, "al empezar")
 	_check_room(_with_kitchen(), "con cocina")
 	building.add_area("area_4")
 	_check_room(building, "ampliado al fondo")
-	_check(building.available_areas().size() == 4, "ampliar ofrece zonas nuevas")
+	_check(building.available_areas().size() == 5, "ampliar ofrece zonas nuevas")
 	_check(not Room.new(building).path(Vector2(10, 12), Vector2(13, 5)).is_empty(), "se entra en la ampliación")
-	building.add_area("area_5")
+	_add_pot(building)
 	_check_room(building, "con cocina y ampliado")
 	building.add_area("area_3")
 	var hidden := Room.new(building).walls().filter(func(w: Dictionary) -> bool:
@@ -290,10 +294,11 @@ func _test_kitchen() -> void:
 	state.level = 3
 	_check(state.hire(candidate) and candidate.job != "job_3", "a quien cocina se le da otro trabajo si no hay cocina")
 	state.level = 1
-	_check(not state.buy_area("area_5"), "la cocina pide más nivel")
+	_check(state.buy_item("station_2", Vector2(14, 14)) == null, "el caldero pide más nivel")
 	_check(_orders(state.building).keys() == ["product_1"], "sin cocina nadie pide comida")
 	state.level = 2
-	_check(state.buy_area("area_5") and state.building.can_do("job_3") and state.building.is_usable(), "la cocina trae el fogón y se llega")
+	var new_pot := state.buy_item("station_2", Vector2(14, 14))
+	_check(new_pot != null and new_pot.position == Vector2(3, 1.5) and state.building.can_do("job_3") and state.building.is_usable(), "el caldero va a la cocina y se llega")
 	_check(_orders(state.building).size() == 2, "con cocina se pide de todo")
 	var room := Room.new(state.building)
 	_check(not room.is_free(Vector2(6, 8)) and not room.is_free(Vector2(8, 4)) and room.is_free(Vector2(2, 8)), "la cocina solo se abre a la barra")
@@ -306,10 +311,6 @@ func _test_kitchen() -> void:
 	# También de cuando había papelera.
 	old["items"].append({"kind": "bin", "position": [0.5, 19.5], "turn": 0.0, "level": 1.0})
 	old["items"].insert(3, {"kind": "station_2", "position": [1.0, 11.0], "turn": 0.0, "level": 2.0})
-	loaded = GameState.new(state.rules)
-	loaded.restore(old)
-	_check(not loaded.building.can_do("job_3") and loaded.money == 180.0 and loaded.building.items.size() == 6, "la olla antigua se retira y se devuelve su mejora")
-	old["areas"].append("area_5")
 	loaded = GameState.new(state.rules)
 	loaded.restore(old)
 	_check(loaded.building.can_do("job_3") and loaded.building.station_of("product_2").level == 2 and loaded.building.is_usable(), "la olla antigua pasa a la cocina")
@@ -386,12 +387,12 @@ func _test_shopping() -> void:
 	state.money = 1000.0
 	_check(not state.buy_area("area_9"), "no se compra una zona que no existe")
 	var lands: Array = state.building.site["land_costs"]
-	var kitchen := state.building.area_cost("area_5")
+	var kitchen := state.building.area_cost("area_8")
 	_check(state.buy_area("area_3") and state.money == 1000.0 - lands[0], "comprar una zona cuesta")
 	_check(state.building.area_cost("area_6") == lands[1] and lands[1] > lands[0] and lands[2] > lands[1], "la siguiente es más cara")
-	_check(state.building.area_cost("area_5") == kitchen, "la cocina tiene su precio")
+	_check(state.building.area_cost("area_8") == kitchen, "ampliar la cocina tiene su precio")
 	_check(state.buy_area("area_6") and state.money == 1000.0 - lands[0] - lands[1], "ahora la esquina ya toca")
-	_check(Building.new(state.rules).refund(["area_3", "area_5", "area_6"], []) == lands[0] + lands[1] + kitchen, "se devuelve lo que costaron")
+	_check(Building.new(state.rules).refund(["area_3", "area_8", "area_6"], []) == lands[0] + lands[1] + kitchen, "se devuelve lo que costaron")
 	_check(not state.buy_area("area_6"), "no se compra dos veces")
 	var item := state.buy_item("furniture_1", Vector2(10, 12))
 	_check(item != null and state.building.fits(item) and state.building.is_usable(), "la mesa nueva cae en un sitio válido")
@@ -411,7 +412,7 @@ func _test_shopping() -> void:
 	saved["items"][3]["position"] = [99, 99]
 	loaded = GameState.new(state.rules)
 	loaded.restore(saved)
-	_check(is_equal_approx(loaded.money, 1000.0) and ",".join(loaded.building.areas) == "area_1,area_2,area_7", "un local imposible vuelve al del principio y devuelve lo gastado")
+	_check(is_equal_approx(loaded.money, 1000.0) and ",".join(loaded.building.areas) == "area_1,area_2,area_5,area_7", "un local imposible vuelve al del principio y devuelve lo gastado")
 	loaded.restore({"money": "x", "day": null, "areas": 3})
 	_check(loaded.money == 1000.0 and loaded.day_number == 1, "datos rotos no rompen nada")
 	state.money = 0.0
@@ -666,8 +667,7 @@ func _test_two_stations() -> void:
 	state.level = FIRST_SITE_LEVELS
 	# Esta taberna solo deja uno, pero el motor sirve para más.
 	state.rules.kind("station_2")["most"] = 5
-	_check(state.buy_item("station_2", Vector2(3, 5)) == null, "sin cocina no se compra otro caldero")
-	state.buy_area("area_5")
+	state.buy_item("station_2", Vector2(3, 5))
 	var second := state.buy_item("station_2", Vector2(3, 5))
 	_check(second != null and state.building.is_usable(), "en la cocina cabe otro caldero")
 	state.level = 1
@@ -767,9 +767,9 @@ func _test_teach_food() -> void:
 	state.level = 2
 	state.building = Building.new(state.rules, 2)
 	state.money = 29.0
-	_check(state.area_to_teach() == "", "sin oro no se señala la cocina")
+	_check(state.station_to_teach() == "", "sin oro no se señala el caldero")
 	state.money = 30.0
-	_check(state.area_to_teach() == "area_5" and state.buy_area("area_5") and state.area_to_teach() == "", "se señala hasta comprarla")
+	_check(state.station_to_teach() == "station_2" and state.buy_item("station_2", Vector2(3, 5)) != null and state.station_to_teach() == "", "se señala hasta comprarla")
 	var loaded := GameState.new(state.rules)
 	loaded.restore(JSON.parse_string(JSON.stringify(state.to_data())))
 	_check(loaded.products_to_teach() == ["product_2"], "se recuerda lo aprendido")
@@ -898,9 +898,9 @@ func _test_unlocks() -> void:
 		var id: String = data.get("unlock", "")
 		if not id.is_empty():
 			_check(not skin.text("unlock_" + id).is_empty() and skin.text("unlock_%s_title" % id) != "!", "la skin explica %s" % id)
-			_check(id in ["staff", "publicity", "request", "team", "pantry", "guests"] or not state.building.area(id).is_empty() or state.rules.is_station(id), "%s existe" % id)
+			_check(id in ["staff", "publicity", "request", "team", "pantry", "guests"] or state.rules.is_station(id), "%s existe" % id)
 	state.level = 3
-	_check(state.has_unlocked("staff") and state.has_unlocked("area_5") and not state.has_unlocked("publicity"), "se abre por orden")
+	_check(state.has_unlocked("staff") and state.has_unlocked("station_2") and not state.has_unlocked("publicity"), "se abre por orden")
 
 
 ## Los encargos salen a partir de su nivel, se aceptan, se guardan y duran una jornada.
@@ -978,6 +978,29 @@ func _test_station_looks() -> void:
 				seen.append(model.get_child_count())
 				model.free()
 			_check(seen[0] > 0 and seen[0] <= seen[1] and seen[1] <= seen[2] and (seen[0] < seen[2]), "%s gana cosas al mejorar: %s" % [id, seen])
+
+
+## Mejorar una mesa da decoración, pide nivel y se recupera una parte al venderla.
+func _test_better_tables() -> void:
+	var state := GameState.new(GameRules.from_file())
+	state.money = 1000.0
+	var table := state.building.items.filter(func(i: PlacedItem) -> bool: return i.kind == "furniture_1")[0] as PlacedItem
+	_check(not state.can_upgrade(table) and not state.buy_upgrade(table) and state.money == 1000.0, "al empezar no se puede")
+	state.level = 4
+	var before := state.building.decoration(4)
+	var price := state.sell_price(table)
+	var cost := state.building.upgrade_cost(table)
+	var expected := state.building.decoration(4, 1.2)
+	_check(state.buy_upgrade(table) and state.money == 1000.0 - cost, "cuesta lo que pone")
+	_check(state.building.decoration(4) > before and is_equal_approx(state.building.decoration(4), expected), "decora lo que se enseña antes")
+	_check(state.building.seats(table).size() == 2 and state.sell_price(table) > price, "los asientos son los mismos y se vende por más")
+	_check(not state.buy_upgrade(table), "solo hay una mejora")
+	var loaded := GameState.new(state.rules)
+	loaded.restore(JSON.parse_string(JSON.stringify(state.to_data())))
+	_check(is_equal_approx(loaded.building.decoration(4), expected), "se guarda")
+	for data: Dictionary in state.rules.levels.slice(3):
+		# Una mesa por cada diez clientes, más o menos.
+		_check(float(data["decor"]) > 1.2 * float(data["customers"]) / 10.0, "con las mesas solo no basta")
 
 
 ## Con gente esperando no se sale a llenar la caja, y a quien va hacia el mostrador ya se le prepara lo suyo.
@@ -1123,14 +1146,14 @@ func _test_sell() -> void:
 	_check(not state.sell(state.building.station_of("product_1")), "el barril no se vende")
 	var tables := state.building.items.filter(func(i: PlacedItem) -> bool: return i.kind == "furniture_1")
 	_check(state.sell(tables[0]) and not state.sell(tables[1]), "se queda la última mesa")
-	state.buy_area("area_5")
+	state.buy_item("station_2", Vector2(3, 5))
 	var first := state.building.station_of("product_2")
 	_check(not state.sell(first), "el único caldero no se vende")
 	_check(not state.is_for_sale("station_2"), "solo hay un caldero por plato")
 	state.rules.kind("station_2")["most"] = 2
 	var second := state.buy_item("station_2", Vector2(3, 5))
 	state.buy_upgrade(second)
-	_check(state.sell_price(second) == roundf((150.0 + 80.0) * state.rules.resale) and state.sell(first), "con dos, sí, y las mejoras cuentan")
+	_check(state.sell_price(second) == roundf((30.0 + 80.0) * state.rules.resale) and state.sell(first), "con dos, sí, y las mejoras cuentan")
 	var loaded := GameState.new(state.rules)
 	loaded.restore(JSON.parse_string(JSON.stringify(state.to_data())))
 	_check(JSON.stringify(loaded.to_data()) == JSON.stringify(state.to_data()), "sin una de las mesas del principio, se carga igual")
@@ -1159,8 +1182,7 @@ func _test_bigger_kitchen() -> void:
 	state.money = 5000.0
 	state.level = 6
 	_check(state.building.items.any(func(i: PlacedItem) -> bool: return i.kind == "storage_1") and state.building.is_usable(), "la despensa está desde el principio")
-	_check(not state.building.available_areas().has("area_8"), "sin cocina no se amplía")
-	state.buy_area("area_5")
+	state.buy_item("station_2", Vector2(3, 5))
 	var old: Dictionary = JSON.parse_string(JSON.stringify(state.to_data()))
 	old["areas"].erase("area_7")
 	old["items"] = old["items"].filter(func(i: Dictionary) -> bool: return i["kind"] != "storage_1")
@@ -1226,7 +1248,7 @@ func _test_improvers() -> void:
 	var drinks := state.building.station_of("product_1")
 	var base := state.building.quality(drinks, 6)
 	_check(not state.is_for_sale("improver_1") and state.is_for_sale("improver_2"), "sin cocina no se venden los de comidas")
-	state.buy_area("area_5")
+	state.buy_item("station_2", Vector2(3, 5))
 	var food := state.building.station_of("product_2")
 	var food_base := state.building.quality(food, 6)
 	var item := state.buy_item("improver_2", Vector2(10, 14))
@@ -1273,7 +1295,7 @@ func _test_pantry() -> void:
 	_check(state.pantry.units["supply_1"] == most and state.fill_cost() == 0.0 and state.fill_order().is_empty(), "se llena entera")
 	_check(state.money == 5000.0 - cost * most, "y se paga lo justo")
 	# Con cocina y poco dinero, se reparte: primero lo que menos queda.
-	state.buy_area("area_5")
+	state.buy_item("station_2", Vector2(3, 5))
 	state.pantry.units["supply_1"] = 2
 	state.pantry.units["supply_2"] = 0
 	state.money = float(state.rules.supply("supply_2")["cost"]) * 2.0
@@ -1297,7 +1319,7 @@ func _test_gift() -> void:
 	var state := GameState.new(GameRules.from_file())
 	state.money = 5000.0
 	state.level = 7
-	state.buy_area("area_5")
+	state.buy_item("station_2", Vector2(3, 5))
 	var stations: Array = state.rules.supplies.map(func(s: Dictionary) -> PlacedItem: return state.building.items.filter(func(i: PlacedItem) -> bool: return i.kind == s["station"]).pop_back())
 	state.money = 0.0
 	state.pantry.fill(0)
@@ -1567,7 +1589,7 @@ func _test_meat() -> void:
 	var state := GameState.new(GameRules.from_file())
 	state.money = 5000.0
 	state.level = 9
-	state.buy_area("area_5")
+	state.buy_item("station_2", Vector2(3, 5))
 	_check(state.buy_item("station_4", Vector2(5, 5)) == null, "pide su nivel")
 	state.level = 10
 	_check(state.used_supplies().size() == 2, "la despensa solo enseña lo que se usa")
@@ -1590,7 +1612,7 @@ func _test_move() -> void:
 	_check(not state.move() and state.level == 1, "sin la carta nadie se muda")
 	state.level = FIRST_SITE_LEVELS
 	state.money = 9000.0
-	state.buy_area("area_5")
+	state.buy_item("station_2", Vector2(3, 5))
 	state.hire(state.candidates[0])
 	state.pantry.fill(3)
 	state.is_accepted = true
@@ -1600,7 +1622,7 @@ func _test_move() -> void:
 	var first_plot := Room.new(state.building).plot.get_area()
 	var stayed := GameState.new(state.rules)
 	stayed.restore(JSON.parse_string(JSON.stringify(state.to_data())))
-	_check(stayed.can_move and stayed.employees.size() == 1 and stayed.building.areas.has("area_5"), "la carta se guarda, y quien se queda no pierde nada")
+	_check(stayed.can_move and stayed.employees.size() == 1 and stayed.building.can_do("job_3"), "la carta se guarda, y quien se queda no pierde nada")
 	_check(state.move() and state.level == 11 and not state.can_move, "al aceptar se pasa al 11")
 	_check(state.money == float(state.building.site["money"]) and state.employees.is_empty() and state.last_day.is_empty() and not state.is_accepted, "no se lleva nada")
 	_check(state.pantry.units.values().all(func(n: int) -> bool: return n == 0), "la despensa está vacía")
@@ -1626,6 +1648,18 @@ func _test_move() -> void:
 	# La barra está cerrada por los lados y abierta por delante.
 	var bar := Room.new(state.building).walls().filter(func(w: Dictionary) -> bool: return state.building.area_rect("area_2").has_point(Vector2(w["cell"]) * 4.0))
 	_check(bar.size() == 2 and bar.all(func(w: Dictionary) -> bool: return w["side"].y == 0), "a la barra se entra de frente")
+	# El barril, en medio: desde él se alcanza a casi todos los que piden.
+	var keg := state.building.station_of("product_1")
+	var near := state.building.counter_spots(keg).filter(func(spot: Dictionary) -> bool: return spot["position"].distance_to(keg.to_room(Vector2(-1.5, 0))) <= Day.COUNTER_REACH)
+	_check(near.size() >= 3 and state.building.counter_spots(keg).size() == 4, "se sirve sin andar: %d" % near.size())
+	# Una partida de cuando la barra era más corta: se alarga, y lo que estorba se aparta.
+	var short: Dictionary = JSON.parse_string(JSON.stringify(state.to_data()))
+	var bars: Array = short["items"].filter(func(i: Dictionary) -> bool: return i["kind"] == "counter_1")
+	short["items"].erase(bars[0])
+	short["items"].append({"kind": "decor_1", "position": [14.5, 12.5], "turn": 0.0, "level": 1.0})
+	loaded = GameState.new(state.rules)
+	loaded.restore(short)
+	_check(loaded.building.items.size() == state.building.items.size() + 1 and loaded.money == state.money, "se conserva todo")
 
 
 ## En el último nivel: mantener la fama, aceptar el encargo final y entregarlo entero el mismo día.
@@ -1668,6 +1702,99 @@ func _test_final() -> void:
 	# Donde se cobra más, los encargos también se pagan más.
 	state.offer = "request_1"
 	_check(state.offered_request()["reward"] > state.rules.request("request_1")["reward"], "el encargo se paga según el local")
+
+
+## El trono se puede comprar tras el final: para un noble, que paga más, o para que descanse el jugador.
+func _test_throne() -> void:
+	var state := GameState.new(GameRules.from_file())
+	state.level = state.rules.levels.size()
+	state.building = Building.new(state.rules, state.level)
+	var building := state.building
+	_check(not state.is_for_sale("seat_1"), "antes del final no se ofrece")
+	state.is_complete = true
+	_check(state.is_for_sale("seat_1") and building.can_have_more("seat_1"), "después, sí")
+	var seats := building.seat_count()
+	var throne := building.place_new("seat_1", Vector2(8, 8))
+	_check(throne != null and building.is_noble(throne) and not building.can_have_more("seat_1"), "cabe, y solo hay uno")
+	_check(building.seat_count() == seats and building.is_usable(), "no cuenta como asiento para los demás")
+	_check(building.can_sell(throne), "se puede vender")
+	building.place_new("station_2", Vector2(15, 1.5))
+	state.rules.nobles["chance"] = 1.0
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 3
+	var day := Day.new(building, rng, 1.0)
+	var spot := day.free_noble_spot(throne)
+	_check(day.send_to_seat(spot), "el jugador puede ir")
+	_step_until(day, func() -> bool: return day.player.is_seated)
+	_check(day.player.is_seated and day.player.position == spot.position, "se sienta")
+	for i in 400:
+		day.step(0.05)
+	_check(not day.customers.any(func(c: Customer) -> bool: return c.is_noble), "mientras descansa no viene ningún noble")
+	day.send_to_point(spot.position + Vector2(4, 3))
+	for i in 60:
+		day.step(0.05)
+	_check(not day.player.is_seated and day.player.position.distance_to(spot.position) > 2.0, "con cualquier orden se levanta")
+	var nobles := func() -> Array: return day.customers.filter(func(c: Customer) -> bool: return c.is_noble)
+	_step_until(day, func() -> bool: return not nobles.call().is_empty())
+	_check(nobles.call().size() == 1 and day.free_noble_spot(throne) == null, "viene uno y el trono es suyo")
+	day.clear()
+	# Paga el triple que otro al que se le sirva lo mismo.
+	var paid: Array[float] = []
+	for is_noble: bool in [false, true]:
+		var other := Day.new(building, rng, 1.0)
+		var customer := Customer.new()
+		customer.product = "product_2"
+		customer.is_noble = is_noble
+		for id: String in ["quality", "speed", "ambience"]:
+			customer.scores[id] = 1.0
+		other.money_earned.connect(func(price: float, _tip: float, _satisfaction: float, _at: Vector2) -> void: paid.append(price))
+		other._pay(customer)
+		other.clear()
+	_check(is_equal_approx(paid[1], paid[0] * float(state.rules.nobles["pays"])), "un noble paga más: %s" % [paid])
+
+
+## La fiesta del final no nombra a nadie ni nada que no exista, y sale entera con los empleados que haya.
+func _test_ending() -> void:
+	var skin := GameSkin.from_folder("res://skins/tavern")
+	var data := skin.ending()
+	_check(skin.ending_parts().size() == data["pieces"].size(), "no falta ninguna pieza")
+	var ids: Array = data["people"].map(func(p: Dictionary) -> String: return "worker_%d" % p["worker"] if p.has("worker") else p.get("id", ""))
+	for person: Dictionary in data["people"]:
+		_check(not person.has("file") or skin.scene(person["file"]) != null, "existe %s" % person.get("file"))
+	for language: String in ["", "en"]:
+		var translated := GameSkin.from_folder("res://skins/tavern", language)
+		for scene: Dictionary in data["scenes"]:
+			_check(translated.text(scene["text"]) != scene["text"], "%s tiene texto en %s" % [scene["text"], language])
+	_check(data["people"].filter(func(p: Dictionary) -> bool: return p.get("file", "") == "king.gltf").size() == 1, "solo hay un rey")
+	for file: String in skin.characters()["nobles"]:
+		_check(file != "king.gltf" and file != "queen.gltf", "los reyes no vienen de clientes")
+	var used: Dictionary[String, bool] = {}
+	for scene: Dictionary in data["scenes"]:
+		for id: String in scene["sets"]:
+			used[id] = true
+			_check(data["sets"].has(id) and skin.ending_set(id).size() == data["sets"][id].size(), "está entero el grupo %s" % id)
+		for id: String in scene["people"]:
+			_check(ids.has(id), "%s está en la fiesta" % id)
+	var state := GameState.new(GameRules.from_file())
+	for count: int in [0, 3]:
+		while state.employees.size() < count:
+			state.employees.append(_employee("job_1", 3))
+		var stage := EndingStage.new()
+		root.add_child(stage)
+		stage.setup(skin, state)
+		_check(stage._people.has("worker_3") == (count == 3) and not stage._people.has("worker_4"), "salen los contratados")
+		for i in stage.scene_count():
+			stage.play(i)
+			for step in 200:
+				stage._process(0.05)
+		_check(stage._walks.is_empty(), "todos llegan a su sitio")
+		stage.free()
+	_check(used.size() == data["sets"].size(), "no sobra ningún grupo")
+	_check(GameSkin.from_folder("res://tests/skins/other").ending().is_empty(), "una skin puede no traer fiesta")
+	state.is_ending_seen = true
+	var loaded := GameState.new(state.rules)
+	loaded.restore(JSON.parse_string(JSON.stringify(state.to_data())))
+	_check(loaded.is_ending_seen, "haberla visto se guarda")
 
 
 ## Un encargo de varias cosas: cada una se cuenta aparte, y lo que ya sobra no entra en la caja.
@@ -1748,7 +1875,7 @@ func _test_wider_stations() -> void:
 	var state := GameState.new(GameRules.from_file())
 	state.level = FIRST_SITE_LEVELS
 	state.money = 5000.0
-	state.building.add_area("area_5")
+	_add_pot(state.building)
 	var old: Dictionary = JSON.parse_string(JSON.stringify(state.to_data()))
 	# Dos calderos pegados, como cabían antes, con adornos alrededor.
 	for data: Array in [["station_4", 5.5, 1.5], ["improver_3", 3.0, 3.5], ["improver_3", 5.5, 3.5], ["improver_1", 1.0, 1.0]]:
@@ -1787,7 +1914,7 @@ func _test_rugs() -> void:
 func _test_second_drink() -> void:
 	var state := GameState.new(GameRules.from_file())
 	state.money = 1000.0
-	state.building.add_area("area_5")
+	_add_pot(state.building)
 	_check(state.buy_item("station_3", Vector2(10, 14)) == null, "pide su nivel")
 	state.level = 6
 	var station := state.buy_item("station_3", Vector2(10, 14))

@@ -29,13 +29,15 @@ static func _is_part_visible(part: Dictionary, units: Dictionary, level: int) ->
 	return amount >= part["from"] and (part["until"] == 0 or amount < part["until"])
 
 
-## Un mueble de las reglas y sus asientos, sin girar y alrededor del centro.
+## Un mueble de las reglas y sus asientos, sin girar y alrededor del centro. La skin puede traer un asiento solo para él: "seat_1_spot".
 static func build_item(skin: GameSkin, data: Dictionary, units: Dictionary = {}, level := 1) -> Node3D:
 	var size := GameRules.point(data["size"])
 	var root := build(skin, data["id"], Vector3(size.x, TABLE_HEIGHT, size.y), units, level)
 	for seat: Dictionary in data.get("spots", []):
-		var node := build(skin, "spot", Vector3(0.6, 0.5, 0.6))
+		var own := str(data["id"]) + "_spot"
+		var node := build(skin, "spot" if skin.model(own).is_empty() else own, Vector3(0.6, 0.5, 0.6), {}, level)
 		node.position = to_3d(GameRules.point(seat["position"]))
+		node.rotation.y = angle(GameRules.point(seat["look"]))
 		root.add_child(node)
 	return root
 

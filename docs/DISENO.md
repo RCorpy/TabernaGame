@@ -26,8 +26,8 @@ Investigación del 30-12-2026. Lo que no está en «Decidido» son propuestas.
 - La primera taberna es de piedra, en un camino de tierra, con huerto y leña. La segunda, de entramado de madera con ventanas y estandartes, en una calle empedrada con farolas.
 - El jugador puede cambiar ese azul por otro color tocando su foto en Empleados, o desde el menú principal. También puede ir de verde. Granate y morado no se ofrecen, porque ya los lleva otra gente. Los empleados, de granate y delantal blanco. El bárbaro es un cliente.
 - Empleados y clientes llevan las cosas en bandeja. En la mesa se les ve beber y comer.
-- El primer día es corto: unos 5 clientes. Se empieza con 15 de oro, para poder pagar la cocina (30) al acabarlo, y basta con 33 de fama para el nivel 2.
-- Una flecha enseña lo básico: el primer día, el barril y el cliente; el segundo, cómo comprar la cocina y, con ella, el caldero y la mesa. Se va al servir la primera cerveza y el primer plato.
+- El primer día es corto: unos 5 clientes. Se empieza con 15 de oro, para poder pagar el caldero (30) al acabarlo, y basta con 33 de fama para el nivel 2.
+- Una flecha enseña lo básico: el primer día, el barril y el cliente; el segundo, cómo comprar el caldero y, con él, guisar y servir en la mesa. Se va al servir la primera cerveza y el primer plato.
 - El tablón enseña el nivel y una barra con la fama que falta para el siguiente. En el último, también los días seguidos.
 - Mecánicas aceptadas: servir clientes, mejoras, empleados, ampliar, limpieza, paciencia y horas punta.
 
@@ -50,11 +50,11 @@ Propuestas, sin decidir:
 ## La parcela
 
 - Se compran zonas enteras (`areas`, en `rules.json`), nunca casillas sueltas, y solo si tocan lo que ya se tiene.
-- **Precio:** cada zona cuesta más que la anterior, sea cual sea: 120, 220 y 360 (`land_costs`). La cocina tiene su propio precio.
+- **Precio:** cada zona cuesta más que la anterior, sea cual sea: 120, 220 y 360 (`land_costs`). Las ampliaciones de la cocina y la despensa tienen su propio precio.
 - La parcela mide 6×6 casillas de 4 metros. Se empieza con la sala de 3×3 y, a su izquierda, la zona de empleados y la despensa.
   Al fondo y a la izquierda crece la cocina; a la derecha y al fondo, la sala. Las casillas añadidas a la izquierda y arriba
   tienen números negativos, para no mover las partidas guardadas (`plot_from`).
-  Se pueden comprar otras cuatro: derecha, fondo y dos esquinas. Una es la cocina, que luego tiene dos ampliaciones.
+  Se pueden comprar otras tres: derecha, fondo y una esquina. La otra esquina es la cocina: se tiene desde el principio, y se puede ampliar dos veces.
 - Las paredes salen solas en los bordes. Son bajas las del lado de la cámara y las que taparían otra sala.
 - La calle va por delante. La puerta da a ella y no se mueve.
 - Al reformar no se admite nada que se solape, se salga o deje algún sitio sin acceso desde la puerta. Lo que no cabe se
@@ -83,6 +83,9 @@ Propuestas, sin decidir:
     hasta el 70 % de lo que haya. Se puede repetir adorno: suma igual. Los caros decoran más.
 - Los adornos se compran y se colocan al reformar. Ocupan suelo, así que compiten con las mesas.
 - Tiesto, diana, laúd, librería y chimenea van apareciendo del nivel 2 al 6. Cada punto cuesta más o menos lo mismo que en los demás.
+- **Mesas mejoradas:** desde el nivel 4, cada mesa se puede mejorar una vez, por 70: mantel, vela, flores y cojines. Suma 1,2 de decoración
+  sin ocupar suelo. Solo eso: ni más asientos ni más precio. A cambio, desde el nivel 5 se espera algo más de decoración, para que los adornos sigan
+  haciendo falta. Sin sillas con respaldo: taparían a los clientes.
 - Las alfombras no estorban: se pisan y pueden ir bajo las mesas. Por eso solo hay tres de cada una. No caben en la cocina.
 - Los clientes dejan manchas por donde pasan, como mucho seis. Cada día empieza limpio. El jugador no limpia: hace
   falta un empleado. Las mesas se recogen solas.
@@ -109,7 +112,7 @@ Propuestas, sin decidir:
 | Nivel | Novedad |
 |---|---|
 | 1 | Servir cerveza y cambiar el barril |
-| 2 | Comida: se puede comprar la cocina |
+| 2 | Comida: se puede comprar el caldero |
 | 3 | Empleados |
 | 4 | Pregonero |
 | 5 | Encargos |
@@ -131,7 +134,7 @@ Propuestas, sin decidir:
 - **Velocidad:** un botón junto a la pausa: ×1, ×1.5 y ×2. Acelera todo por igual, así que no cambia lo que se gana ni la fama, pero deja
   menos tiempo para pensar. Se recuerda para las siguientes jornadas.
 - **Cerrar antes:** desde la pausa. No entra nadie más y se atiende a los de dentro. Ese día no se sube de nivel ni cuenta para el
-  Banquete de la nobleza, aunque si falta fama la cuenta se pierde igual. No se puede acabar al instante: castigaba por gente que ya estaba dentro.
+  Banquete real, aunque si falta fama la cuenta se pierde igual. No se puede acabar al instante: castigaba por gente que ya estaba dentro.
 - **Toques:** si el dedo no acierta en nada, vale lo que haya cerca, con un mínimo en la pantalla para cuando se ve de lejos.
   Entre dos cosas juntas gana la que sirve de algo: con una cerveza en la mano, el cliente que la pide.
 - **Mesas:** si no queda ningún asiento, el siguiente espera un poco, se asoma y se va enfadado, con una mesa sobre la cabeza.
@@ -172,6 +175,7 @@ Propuestas, sin decidir:
 - **Estilo:** la pausa, Ajustes y Partidas son tablas de madera que caen colgadas de dos cadenas, con un dibujo en cada una. Los idiomas llevan su bandera.
   Todos los botones y los cuadros del oro, «¡Última ronda!» y Reformas son también de madera; los que venden, despiden o borran, de madera roja. Las hojas siguen siendo de papel.
 - **Partidas:** tres huecos. Tocar uno es jugarlo. La X lo borra, y pide un segundo toque.
+- **Pantalla encendida:** solo mientras el local trabaja y en la fiesta del final. En el tablón, la tienda, la hoja del día y la pausa, el móvil descansa.
 - **Volver al menú:** desde Ajustes, en el tablón, y desde la pausa. A mitad del día se pierde lo de hoy, y pide un segundo toque.
 - **Durante la jornada:** el oro arriba a la izquierda; velocidad y pausa arriba a la derecha. Ni la fama, ni el día, ni el nivel: salen en la hoja del día.
 - **El reloj,** abajo a la derecha, es un disco de madera que gira, con el sol en una mitad y la luna en la otra. Una flecha fija señala el momento:
@@ -197,7 +201,7 @@ Propuestas, sin decidir:
 ## Encargos
 
 - Desde el nivel 5 sale uno la mitad de las noches, y seguro al llegar a ese nivel. Solo piden lo que ya se puede preparar,
-  por si acaso: al nivel 5 no se debería llegar sin cocina.
+  por si acaso: al nivel 5 no se debería llegar sin caldero.
 - Valen para la jornada que se va a abrir. Se aceptan o se ignoran; ignorarlos no cuesta nada, y aceptados no se pueden quitar.
 - Hay una caja en la calle, junto a la puerta, con un marcador («7/20»). Está lejos del barril: llenarla cuesta paseos. Se toca llevando lo que piden y se deja una unidad.
 - Los empleados parados también la llenan, después de atender, limpiar y rellenar.
@@ -223,8 +227,7 @@ al cerrar con tres empleados y hacia el minuto 1 con cuatro. Al usuario le parec
 - **Variedad:** nadie pide algo antes de poder desbloquearlo. Desde ese nivel (`level`, en `products`) sí lo piden, y quien
   no lo encuentra se da la vuelta en la puerta: cuenta como perdido y baja la fama. La hoja del día dice cuántos fueron.
   Valdrá igual para lo que venga, como la hidromiel.
-- Es una habitación de empleados de 8 x 8 m, arriba del todo. Cuesta 30, para poder comprarla tras el primer día, trae el caldero y pide nivel 2.
-  Con menos nivel se ve su cartel, pero no se puede comprar.
+- Es una habitación de empleados de 8 x 8 m, arriba del todo. El caldero cuesta 30, para poder comprarlo tras el primer día, y pide nivel 2.
 - Solo se abre a la barra: la comida da la vuelta hasta la mesa. Por eso vale 12 y la cerveza, 5.
 - **Ampliaciones:** 4 x 8 m a la izquierda, desde el nivel 5, por 250; y 8 x 4 m arriba, desde el nivel 6, por 500. Están en
   Terreno. Dejan sitio para lo que venga: adornos que suban la calidad.
@@ -232,7 +235,8 @@ al cerrar con tres empleados y hacia el minuto 1 con cuatro. Al usuario le parec
 - **Tamaño de los puestos:** los calderos, 4 x 2 m, con una encimera a cada lado; el horno, 3 x 2, con mesa para el pan; hidromiel y vino, 2 x 1.
   Al cargar una partida de cuando eran más pequeños, se apartan solos. Si no caben, se quitan adornos de cocina y se devuelve lo que costaron.
 - **Un caldero por plato** (`most`). El usuario va por el nivel 8 con uno y le sobra. El motor admite más, y quien ya tuviera otro lo conserva o lo vende.
-- Sin cocina, el trabajo de cocinar sale apagado.
+- **La cocina está abierta desde el principio, vacía**, en las dos tabernas. Lo que se compra es el caldero, en Cocina y barra: cuesta 30 y va en ella.
+- Sin caldero, el trabajo de cocinar sale apagado.
 
 ## Hidromiel
 
@@ -269,11 +273,11 @@ Desde el nivel 9. Como mucho uno al día, y no todos los días (`guests_chance`,
 ## La mudanza
 
 - Los niveles 1 a 10 enseñan. Desde el 11 es la segunda parte, más difícil: solo trae empleados, bebidas y comidas.
-- Con 80 de fama en el nivel 10 llega una carta. Se queda en el tablón y no caduca: sin aceptarla no se pasa del 10.
-- Al aceptar se pierden la taberna, el oro, los empleados y la despensa. No da oro cada día. Se empieza con 1.000 de oro y 30 de fama.
+- Con 80 de fama en el nivel 10 llega una carta. No caduca: sale al cerrar cada día y se queda en el tablón. Sin aceptarla no se pasa del 10.
+- Al aceptar se pierden la taberna, el oro, los empleados y la despensa. No da oro cada día. Se empieza con 900 de oro y 30 de fama.
 - Todo está desbloqueado y la gente pide de todo desde el primer día. Quien no encuentra lo suyo se va y baja la fama.
-- **Otra forma:** la parcela es de 11 × 8 casillas, 44 × 32 m (la primera, 6 × 6). La barra está de frente, en el centro, y es más larga: cuatro huecos para pedir
-  y cuatro de cola. Detrás van la cocina y la despensa, y el salón las rodea en U según se compra.
+- **Otra forma:** la parcela es de 11 × 8 casillas, 44 × 32 m (la primera, 6 × 6). La barra está de frente, en el centro, y es más larga: 16 m, con un paso de 2 m en cada punta. El barril va en el centro y los cuatro huecos para pedir,
+  a sus dos lados: se sirve casi sin andar. La cola, también de cuatro, queda entre ellos. El hidromiel y el vino, detrás, uno a cada lado. Detrás van la cocina y la despensa, y el salón las rodea en U según se compra.
   A la barra se entra solo por delante, por sus dos extremos. La despensa es una fila pegada a la pared derecha, y crece hacia el fondo. Otro suelo en la cocina y paredes con ventanas: en la skin, `floor_staff_2`, `wall_2`...
 - Se empieza con 22 casillas y se llega a 88, la parcela entera. La primera llega a 36.
 -  Por la calzada pasa gente con dinero: se cobra la mitad más (`prices`).
@@ -291,7 +295,7 @@ Desde el nivel 9. Como mucho uno al día, y no todos los días (`guests_chance`,
 | 17 | 68 | 6 | 76 |
 | 18 | 75 | 7 | 80 |
 | 19 | 82 | 7 | 84 |
-| 20 (Banquete de la nobleza) | 90 | 8 | 88, y ver abajo |
+| 20 (Banquete real) | 90 | 8 | 88, y ver abajo |
 
 - En un salón tan grande se anda más y se ensucia más. Por eso aquí caben 10 manchas antes de estar todo sucio (`stains_limit`), y no 6,
   y los niveles multiplican menos las manchas. Sin eso el ambiente no pasaba de 34 y era imposible llegar a la fama pedida.
@@ -300,17 +304,23 @@ Desde el nivel 9. Como mucho uno al día, y no todos los días (`guests_chance`,
   con el local ya montado: jornadas de 3 minutos y cuarto a 4 y pico, y de 1.600 a 3.400 de oro al día. Por ajustar jugando.
 - Los locales van en `sites`, en `rules.json`. Se prueba sin jugar diez niveles con `tests/try_move.tscn`.
 
-## Vino, pan y Banquete de la nobleza
+## Vino, pan y Banquete real
 
 - **Vino (nivel 15):** 700 el botellero, detrás de la barra. Se vende a 20, lo más caro, pero solo da 8 botellas por caja de 110.
 - **Pan (nivel 16):** 900 el horno, en la cocina. Tarda mucho en cocer, pero salen 10 panes de una vez. Se vende a 14 y se lleva a la mesa.
 - La despensa del segundo local tiene ya su sitio para el vino y la harina, junto a lo demás.
-- **Banquete de la nobleza (nivel 20):** es el final de este local. Tras acabar dos días seguidos con 88 de fama, aparece en el tablón y espera
+- **Banquete real (nivel 20):** es el final de este local. Tras acabar dos días seguidos con 88 de fama, aparece en el tablón y espera
   hasta que se acepte, mientras no baje la fama. El tercer día hay que entregarlo entero; si falta algo, se vuelve a contar desde cero.
 - Pide de todo a la vez: 24 cervezas, 14 estofados, 16 hidromieles, 14 guisos, 16 vinos y 20 panes. No paga oro: al entregarlo, la fama sube a 100.
-- El usuario lo ha completado con 8 empleados y la dificultad le parece perfecta. Se llama así, y no «real», por si algún día hay un tercer local más grande y difícil.
+- El usuario lo ha completado con 8 empleados y la dificultad le parece perfecta. Si algún día hay un tercer local más grande y difícil, el suyo será el banquete imperial.
 - Simulado con 8 empleados de 9, la fama ronda 90 en el nivel 20, y con empleados de 7, 88.
-- Al cumplirlo sale una hoja de enhorabuena y se puede seguir jugando.
+- **El final:** al cumplirlo se ve la cena, en seis escenas: entra el rey; se sienta en su propio trono y el jugador le sirve el asado; lo prueba
+  en silencio; brinda y todos lo celebran; cuando se van, la última ronda es para el jugador y su equipo de verdad; y los días que han pasado.
+  Un toque pasa de escena. Después se sigue jugando.
+- Solo hay un rey y una reina, y son los únicos con corona: salen en el final y en ningún otro sitio.
+- **El trono:** un adorno de 400, en Reformas, solo tras el final. No lo regala nadie: se pone de moda porque cenó allí el rey. Decora 12. Con un 8 %
+  por cliente, si está libre, viene un noble (sin corona), pide plato de mesa y paga el triple. Si no hay ninguno, se toca y se sienta el jugador;
+  mientras, no viene ningún noble. Con cualquier orden se levanta.
 
 ## Adornos de cocina
 
@@ -357,9 +367,9 @@ elige desde cualquier sitio, menos en Terreno. Una sección sin nada que ofrecer
 
 | Sección | Qué tiene |
 |---|---|
-| Cocina y barra | La cocina, hasta que se compra (también sale en Terreno). El barril de hidromiel y los adornos de cocina. Antes de su nivel, se ven con el nivel que piden |
+| Cocina y barra | Los calderos. El barril de hidromiel y los adornos de cocina. Antes de su nivel, se ven con el nivel que piden |
 | Salón | Mesas y adornos |
-| Terreno | Zonas, con su precio sobre la parcela. También la cocina, que es una habitación |
+| Terreno | Zonas, con su precio sobre la parcela. También las ampliaciones de la cocina y la despensa |
 | Mejorar | Barril, calderos, bebidas y horno, con una flecha. Dan más raciones y calidad, y se ve: cada nivel añade cosas al puesto. También van más rápido, pero no se dice |
 
 Cada cosa en venta enseña su modelo y su precio, sin nombre. Las fotos salen solas de los modelos de la skin
@@ -426,7 +436,7 @@ Simulado con un jugador que tarda segundo y medio en decidir cada cosa. Los minu
 
 | Momento | Cuándo |
 |---|---|
-| Nivel 2, y cocina comprada | Día 1, minuto 1 |
+| Nivel 2, y caldero comprado | Día 1, minuto 1 |
 | Nivel 3 | Día 4, minuto 5 |
 | Nivel 4 | Día 7 a 9, minuto 11 a 15 |
 | Nivel 5 | Día 16, minuto 35, en una de las dos partidas. La otra no puso más mesas y no llegó en 24 días |

@@ -5,6 +5,8 @@ extends PanelContainer
 const HEIGHT := 172.0
 const MARGIN := 12
 const PHOTO := Vector2(106, 106)
+## Con el botón de vender al lado hay menos sitio.
+const SMALL_PHOTO := Vector2(84, 84)
 const ARROW := Vector2(26, 26)
 const SMALL_ARROW := Vector2(18, 18)
 const TITLE_SIZE := 26
@@ -29,24 +31,25 @@ func _init(skin: GameSkin) -> void:
 
 
 ## pictures son las fotos de ahora y de después, y rows, lo que cambia: [nombre, ahora, después]. En el último nivel no hay después.
-func open(title: String, level: int, pictures: Array[Texture2D], rows: Array[Array]) -> void:
+## Estrecho, el nombre de cada cosa va encima de sus números.
+func open(title: String, level: int, pictures: Array[Texture2D], rows: Array[Array], is_narrow := false) -> void:
 	for child in _line.get_children():
 		_line.remove_child(child)
 		child.queue_free()
 	for i in pictures.size():
 		if i > 0:
 			_line.add_child(_arrow(ARROW))
-		_line.add_child(_picture(pictures[i], level + i, i > 0))
+		_line.add_child(_picture(pictures[i], level + i, i > 0, SMALL_PHOTO if is_narrow else PHOTO))
 	var column := VBoxContainer.new()
 	column.alignment = BoxContainer.ALIGNMENT_CENTER
 	column.add_child(GameTheme.make_title(_label(title, TITLE_SIZE)))
 	var grid := GridContainer.new()
-	grid.columns = 4
+	grid.columns = 3 if is_narrow else 4
 	grid.add_theme_constant_override("h_separation", 7)
 	grid.add_theme_constant_override("v_separation", 0)
 	for row in rows:
 		var is_better: bool = row.size() > 2 and row[1] != row[2]
-		grid.add_child(_label(row[0], TEXT_SIZE))
+		(column if is_narrow else grid).add_child(_label(row[0], TEXT_SIZE))
 		grid.add_child(_label(row[1], TEXT_SIZE))
 		grid.add_child(_arrow(SMALL_ARROW) if is_better else Control.new())
 		grid.add_child(_label(row[2] if is_better else "", TEXT_SIZE, true))
@@ -54,11 +57,11 @@ func open(title: String, level: int, pictures: Array[Texture2D], rows: Array[Arr
 	_line.add_child(column)
 
 
-func _picture(picture: Texture2D, level: int, is_next: bool) -> Control:
+func _picture(picture: Texture2D, level: int, is_next: bool, size_wanted: Vector2) -> Control:
 	var box := VBoxContainer.new()
 	box.alignment = BoxContainer.ALIGNMENT_CENTER
 	box.add_theme_constant_override("separation", -4)
-	box.add_child(Photos.frame(picture, PHOTO))
+	box.add_child(Photos.frame(picture, size_wanted))
 	var label := _label(_skin.text("upgrade_level", {"level": level}), TEXT_SIZE, is_next)
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(label)

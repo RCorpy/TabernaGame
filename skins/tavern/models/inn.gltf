@@ -1,0 +1,129 @@
+{
+ "asset": {
+  "version": "2.0",
+  "generator": "TabernaGame",
+  "extras": {
+   "bin": "44a32559eb1b7f6ba8a1fb7c875a6d52"
+  }
+ },
+ "scene": 0,
+ "scenes": [
+  {
+   "nodes": [
+    0
+   ]
+  }
+ ],
+ "nodes": [
+  {
+   "mesh": 0,
+   "name": "inn"
+  }
+ ],
+ "meshes": [
+  {
+   "name": "inn",
+   "primitives": [
+    {
+     "attributes": {
+      "POSITION": 0,
+      "NORMAL": 1,
+      "TEXCOORD_0": 2
+     },
+     "indices": 3,
+     "material": 0
+    }
+   ]
+  }
+ ],
+ "materials": [
+  {
+   "name": "village",
+   "pbrMetallicRoughness": {
+    "baseColorTexture": {
+     "index": 0
+    },
+    "metallicFactor": 0,
+    "roughnessFactor": 1
+   }
+  }
+ ],
+ "textures": [
+  {
+   "source": 0
+  }
+ ],
+ "images": [
+  {
+   "uri": "village_texture.png"
+  }
+ ],
+ "buffers": [
+  {
+   "uri": "inn.bin",
+   "byteLength": 457344
+  }
+ ],
+ "bufferViews": [
+  {
+   "buffer": 0,
+   "byteOffset": 0,
+   "byteLength": 161136,
+   "target": 34962
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 161136,
+   "byteLength": 161136,
+   "target": 34962
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 322272,
+   "byteLength": 107424,
+   "target": 34962
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 429696,
+   "byteLength": 27648,
+   "target": 34963
+  }
+ ],
+ "accessors": [
+  {
+   "bufferView": 0,
+   "componentType": 5126,
+   "count": 13428,
+   "type": "VEC3",
+   "min": [
+    -10.0,
+    -0.10000000000000003,
+    -4.2
+   ],
+   "max": [
+    6.5,
+    13.461621725515197,
+    6.300000000000001
+   ]
+  },
+  {
+   "bufferView": 1,
+   "componentType": 5126,
+   "count": 13428,
+   "type": "VEC3"
+  },
+  {
+   "bufferView": 2,
+   "componentType": 5126,
+   "count": 13428,
+   "type": "VEC2"
+  },
+  {
+   "bufferView": 3,
+   "componentType": 5123,
+   "count": 13824,
+   "type": "SCALAR"
+  }
+ ]
+}

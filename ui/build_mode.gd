@@ -16,6 +16,9 @@ const TAG_MARGIN := Vector2(20, 20)
 const BAR_HEIGHT := 246.0
 ## Las tablas de la barra, como las del tablón, y lo que dejan alrededor.
 const PLANKS := 3
+## Ancho del botón de comprar, y cuando tiene al lado el de vender.
+const BUY_WIDTH := 230.0
+const BUY_NARROW := 190.0
 const PADDING := Vector2(48, 20)
 ## Lo que sube el local para verse por encima de la barra.
 const LIFT := 170.0
@@ -53,8 +56,6 @@ var _tags: Dictionary[String, Button] = {}
 var _area_photos: Dictionary[String, Texture2D] = {}
 ## Mueble en venta -> su botón.
 var _shop_buttons: Dictionary[String, ShopCard] = {}
-## Las habitaciones que traen un puesto: también se venden con los puestos.
-var _room_buttons: Dictionary[String, ShopCard] = {}
 ## Los puestos que se pueden mejorar: sus botones y sus fotos.
 var _upgrade_buttons: Array[ShopCard] = []
 ## Lo que se gana al mejorar el puesto elegido.
@@ -284,20 +285,13 @@ func _refresh_shop() -> void:
 		var button := _shop_buttons[kind]
 		var section := _section_of(kind)
 		# Lo de un local que aún no se tiene no se enseña.
-		var can_have := _state.building.can_have_more(kind) and _state.rules.site_index(_state.level_of(kind)) <= _state.rules.site_index(_state.level)
+		var can_have := _state.building.can_have_more(kind) and _state.is_earned(kind) and _state.rules.site_index(_state.level_of(kind)) <= _state.rules.site_index(_state.level)
 		is_full[section] = is_full[section] or can_have
 		button.visible = _section == section and can_have
 		var cost := float(_state.rules.kind(kind)["cost"])
 		var is_open := _state.is_for_sale(kind)
 		button.set_price(_price(cost) if is_open else _skin.text("build_needs_level", {"level": _state.level_of(kind)}),
 			is_open and _state.money >= cost, is_open and _state.money < cost)
-	for id in _room_buttons:
-		var is_available := _state.building.available_areas().has(id)
-		is_full[STATIONS] = is_full[STATIONS] or is_available
-		_room_buttons[id].visible = _section == STATIONS and is_available
-		var is_open := _state.is_unlocked(id)
-		var is_expensive := is_open and _state.money < _state.building.area_cost(id)
-		_room_buttons[id].set_price(_area_price(id), is_open and not is_expensive, is_expensive)
 	for id in _section_buttons:
 		_section_buttons[id].visible = _section.is_empty()
 		_section_buttons[id].set_available(is_full[id])
@@ -324,29 +318,28 @@ func _improver_text() -> String:
 		"amount": roundi(_state.building.improvement(job, _state.level) * 100.0)})
 
 
-## Una zona vacía, o una habitación con su puesto y lo que se podrá servir.
+## Una zona vacía, o lo que gana la habitación que se amplía.
 func _area_text() -> String:
-	var items: Array = _state.building.area(_area).get("items", [])
-	if _state.building.area(_area).has("part_of"):
-		var room := 0
-		for item: Dictionary in items:
-			room += int(_state.rules.kind(item["kind"]).get("storage", 0))
-		return _skin.text("build_bigger") if room == 0 else _skin.text("build_storage", {"count": room})
-	if items.is_empty():
+	var data := _state.building.area(_area)
+	if not data.has("part_of"):
 		return _skin.text("build_area")
-	var kind: String = items[0]["kind"]
-	var product := _skin.name_of(_state.rules.product_of(kind)["id"])
-	return _skin.text("build_room", {"name": _skin.name_of(kind), "product": product})
+	var room := 0
+	for item: Dictionary in data.get("items", []):
+		room += int(_state.rules.kind(item["kind"]).get("storage", 0))
+	return _skin.text("build_bigger") if room == 0 else _skin.text("build_storage", {"count": room})
 
 
-## True si lo elegido es un puesto: se puede mejorar.
+## True si lo elegido es un puesto o una mesa que se puede mejorar. Lo recién comprado, no: primero se coloca.
 func _is_upgrade() -> bool:
-	return _selected != null and not _state.building.levels(_selected).is_empty()
+	return _selected != null and _selected != _new_item and _state.can_upgrade(_selected)
 
 
-## Cómo es el puesto elegido y cómo sería un nivel más arriba.
+## Cómo es lo elegido y cómo sería un nivel más arriba. Un puesto gana raciones, calidad y precio; una mesa, decoración.
 func _open_upgrade_paper() -> void:
 	var levels := _state.building.levels(_selected)
+	if not _state.rules.is_station(_selected.kind):
+		_open_table_paper(levels)
+		return
 	var base_price := _state.building.base_price(_state.rules.product_of(_selected.kind)["id"])
 	var ornaments := _state.building.improvement(_state.rules.job_of_station(_selected.kind), _state.level)
 	var pictures: Array[Texture2D] = []
@@ -361,15 +354,27 @@ func _open_upgrade_paper() -> void:
 	_upgrade_paper.open(_skin.name_of(_selected.kind), _selected.level, pictures, rows)
 
 
+func _open_table_paper(levels: Array) -> void:
+	var pictures: Array[Texture2D] = []
+	var row: Array = [_skin.text("upgrade_decoration")]
+	var now := float(levels[_selected.level - 1]["decor"])
+	for level in range(_selected.level, mini(_selected.level + 1, levels.size()) + 1):
+		pictures.append(_photo(_selected.kind, level))
+		row.append("%d %%" % roundi(_state.building.decoration(_state.level, float(levels[level - 1]["decor"]) - now) * 100.0))
+	_upgrade_paper.open(_skin.name_of(_selected.kind), _selected.level, pictures, [row] as Array[Array], true)
+
+
 ## El botón de comprar la zona elegida o mejorar el puesto elegido.
 func _refresh_price() -> void:
 	if not _is_upgrade():
-		# Una habitación se compra por lo que trae.
+		# Una ampliación enseña lo que trae.
+		_buy_button.custom_minimum_size.x = BUY_WIDTH
 		_buy_button.icon = _area_photos[_area] if _area_photos.has(_area) else _land_photo()
 		_buy_button.disabled = not _state.is_unlocked(_area) or _state.money < _state.building.area_cost(_area)
 		_buy_button.text = _area_price(_area)
 		return
 	var cost := _state.building.upgrade_cost(_selected)
+	_buy_button.custom_minimum_size.x = BUY_NARROW if _sell_button.visible else BUY_WIDTH
 	_buy_button.icon = ICON_UPGRADE
 	_buy_button.disabled = _is_bad or _state.money < cost
 	_buy_button.text = _skin.text("build_max") if cost == INF else _price(cost)
@@ -444,21 +449,11 @@ func _make_shop() -> void:
 	for data: Dictionary in _state.building.site["areas"]:
 		for item: Dictionary in data.get("items", []):
 			_area_photos[data["id"]] = _photo(item["kind"])
-			if _state.rules.is_station(item["kind"]):
-				var room := _add_card(_photo(item["kind"]), _skin.name_of(item["kind"]))
-				room.pressed.connect(_show_room.bind(data["id"]), CONNECT_DEFERRED)
-				_room_buttons[data["id"]] = room
 	for data in _state.rules.for_sale():
 		var kind: String = data["id"]
 		var button := _add_card(_photo(kind), _skin.name_of(kind))
 		button.pressed.connect(_buy_item.bind(kind), CONNECT_DEFERRED)
 		_shop_buttons[kind] = button
-
-
-## Lleva la cámara a una habitación en venta, para ver dónde irá antes de pagarla.
-func _show_room(id: String) -> void:
-	_look_at_area(id)
-	_select_area(id)
 
 
 func _look_at_area(id: String) -> void:
@@ -508,11 +503,17 @@ func _make_upgrades() -> void:
 	for button in _upgrade_buttons:
 		button.queue_free()
 	_upgrade_buttons.clear()
+	# De las mesas sale una sola tarjeta, con las que faltan: lleva a la siguiente.
+	var tables := _state.building.items.filter(func(i: PlacedItem) -> bool:
+		return not _state.rules.is_station(i.kind) and _state.can_upgrade(i) and _state.building.upgrade_cost(i) < INF)
 	for item in _state.building.items:
 		var cost := _state.building.upgrade_cost(item)
-		if cost == INF:
+		if cost == INF or not _state.can_upgrade(item) or (tables.has(item) and item != tables[0]):
 			continue
-		var button := _add_card(_photo(item.kind, item.level + 1), _skin.name_of(item.kind))
+		var title := _skin.name_of(item.kind)
+		if tables.has(item) and tables.size() > 1:
+			title = _skin.text("upgrade_count", {"name": title, "count": tables.size()})
+		var button := _add_card(_photo(item.kind, item.level + 1), title)
 		# Se puede tocar sin dinero, para ver lo que se gana.
 		button.set_price(_price(cost), true, _state.money < cost)
 		button.visible = _section == UPGRADES
@@ -589,19 +590,15 @@ func _clear_tags() -> void:
 	_tags.clear()
 
 
-## Lo que hay que tocar ahora para comprar esa zona, que trae un puesto. null si se está mirando otra cosa.
-func step_to(area: String) -> Control:
-	if _area == area:
-		return _buy_button
+## Lo que hay que tocar ahora para comprar ese puesto. null si se está mirando otra cosa.
+func step_to(station: String) -> Control:
 	if _selected != null or not _area.is_empty():
 		return null
 	match _section:
 		"":
 			return _section_buttons[STATIONS]
 		STATIONS:
-			return _room_buttons.get(area)
-		LAND:
-			return _tags.get(area)
+			return _shop_buttons.get(station)
 	return null
 
 

@@ -116,7 +116,7 @@ func can_sell(item: PlacedItem, is_new := false) -> bool:
 		return true
 	if is_workplace(item):
 		return items.any(func(i: PlacedItem) -> bool: return i != item and i.kind == item.kind)
-	return seats(item).is_empty() or seat_count() > seats(item).size()
+	return seats(item).is_empty() or is_noble(item) or seat_count() > seats(item).size()
 
 
 ## Lo que costó llevar un puesto hasta ese nivel.
@@ -237,12 +237,12 @@ func _is_behind_free(item: PlacedItem, other: PlacedItem) -> bool:
 	return true
 
 
-## Los niveles de un puesto. Vacío si no se mejora.
+## Los niveles de un puesto o de una mesa. Vacío si no se mejora.
 func levels(item: PlacedItem) -> Array:
 	return rules.kind(item.kind).get("levels", [])
 
 
-## Los datos de su nivel de ahora: {"quality", "speed", "servings"}.
+## Los datos de su nivel de ahora: {"quality", "speed", "servings"} o, en una mesa, {"decor"}.
 func level_data(item: PlacedItem) -> Dictionary:
 	var list := levels(item)
 	return {} if list.is_empty() else list[item.level - 1]
@@ -254,11 +254,18 @@ func upgrade_cost(item: PlacedItem) -> float:
 	return list[item.level]["cost"] if item.level < list.size() else INF
 
 
+## El nivel del local que pide la siguiente mejora.
+func upgrade_level(item: PlacedItem) -> int:
+	var list := levels(item)
+	return int(list[item.level].get("level", 1)) if item.level < list.size() else 1
+
+
 ## Lo decorado que está para lo que se espera en ese nivel, de 0 a 1. Se puede repetir el mismo adorno: cada uno suma lo suyo.
-func decoration(level: int) -> float:
-	var total := 0.0
+## more son puntos de más, para saber cómo quedaría.
+func decoration(level: int, more := 0.0) -> float:
+	var total := more
 	for item in items:
-		total += float(rules.kind(item.kind).get("decor", 0.0))
+		total += float(rules.kind(item.kind).get("decor", 0.0)) + float(level_data(item).get("decor", 0.0))
 	return clampf(total / float(rules.levels[level - 1].get("decor", 1.0)), 0.0, 1.0)
 
 
@@ -338,11 +345,18 @@ func body(item: PlacedItem) -> Rect2:
 	return Rect2(item.position - size / 2.0, size)
 
 
+## Los asientos para cualquiera.
 func seat_count() -> int:
 	var total := 0
 	for item in items:
-		total += seats(item).size()
+		if not is_noble(item):
+			total += seats(item).size()
 	return total
+
+
+## True si sus asientos son solo para nobles, o para el jugador.
+func is_noble(item: PlacedItem) -> bool:
+	return rules.kind(item.kind).get("noble", false)
 
 
 ## Los asientos de un mueble, ya girados: {"position", "look"}.
@@ -371,16 +385,19 @@ func blocks(item: PlacedItem) -> Array[Rect2]:
 
 
 ## Añade un mueble en el sitio libre más cercano a ese punto. null si no cabe en ninguno.
-## turns son los giros que se prueban, por orden. Sin ellos, los que dejan un puesto de frente a la cámara.
+## turns son los giros que se prueban, por orden. Sin ellos, los que dejan de frente a la cámara un puesto, o a quien se siente en un trono.
 func place_new(kind: String, near: Vector2, turns: Array = []) -> PlacedItem:
 	if turns.is_empty():
-		turns = [0, 3] if rules.is_station(kind) else [0, 1]
+		turns = [0, 3] if rules.is_station(kind) or rules.kind(kind).get("noble", false) else [0, 1]
 	var points: PackedVector2Array = []
 	for id in areas:
 		var rect := area_rect(id)
 		for x in range(int(rect.position.x), int(rect.end.x) + 1):
 			for y in range(int(rect.position.y), int(rect.end.y) + 1):
 				points.append(Vector2(x, y))
+	# Un sitio ya pensado, de medio en medio metro, se prueba tal cual.
+	if near == near.snapped(Vector2.ONE * SNAP):
+		points.append(near)
 	var sorted := Array(points)
 	sorted.sort_custom(func(a: Vector2, b: Vector2) -> bool:
 		return a.distance_squared_to(near) < b.distance_squared_to(near))
@@ -420,9 +437,6 @@ func restore(saved_areas: Variant, saved_items: Variant) -> bool:
 			return false
 		if not areas.has(id):
 			areas.append(id)
-	# Lo que se vende puede faltar.
-	var needed := items.filter(func(i: PlacedItem) -> bool:
-		return not rules.kind(i.kind).has("cost")).map(func(i: PlacedItem) -> String: return i.kind)
 	items.clear()
 	for data: Variant in saved_items:
 		if not data is Dictionary:
@@ -443,20 +457,15 @@ func restore(saved_areas: Variant, saved_items: Variant) -> bool:
 		if servings is float:
 			item.servings_left = maxi(int(servings), -1)
 		items.append(item)
-		needed.erase(data["kind"])
 	_place_fixed()
 	_make_room()
 	_place_area_items()
-	# Lo que trae una zona se repone si falta: una partida de antes puede no tenerlo.
-	for id in areas:
-		for data: Dictionary in area(id).get("items", []):
-			needed.erase(data["kind"])
 	_place_fixed()
 	# Si el local ha cambiado de forma, no hay nada que apartar: se ve antes de buscar sitios, que es lento.
-	if not items.all(func(i: PlacedItem) -> bool: return fits(i) or not leaves_queue_free(i)):
+	if not items.all(func(i: PlacedItem) -> bool: return fits(i) or _is_in_the_way(i)):
 		return false
 	_clear_queue()
-	return needed.is_empty() and seat_count() > 0 and items.all(fits) and is_usable(false)
+	return seat_count() > 0 and items.all(fits) and is_usable(false)
 
 
 ## Lo que trae una zona tiene que estar, y dentro de ella.
@@ -471,7 +480,7 @@ func _place_area_items() -> void:
 				found[0].turn = int(data.get("turn", 0))
 
 
-## Lo fijo va siempre donde digan las reglas de ahora, no donde estaba al guardar.
+## Lo fijo va siempre donde digan las reglas de ahora, no donde estaba al guardar. Si falta algo, se pone.
 func _place_fixed() -> void:
 	var places: Array = site["items"].duplicate()
 	for id in areas:
@@ -483,6 +492,17 @@ func _place_fixed() -> void:
 				item.turn = int(data.get("turn", 0))
 				places.erase(data)
 				break
+	for data: Dictionary in places:
+		if rules.kind(data["kind"]).get("fixed", false):
+			_place_from_rules(data)
+
+
+## True si está donde ahora hay algo fijo o se hace cola.
+func _is_in_the_way(item: PlacedItem) -> bool:
+	if is_fixed(item) or is_flat(item):
+		return false
+	return not leaves_queue_free(item) or items.any(func(other: PlacedItem) -> bool:
+		return is_fixed(other) and blocks(item).any(func(b: Rect2) -> bool: return b.grow(-0.01).intersects(body(other))))
 
 
 ## Un puesto puede ocupar ahora más que al guardar. Lo de empleados que ya no cabe se lleva al hueco más cercano, los puestos primero.
@@ -518,10 +538,10 @@ func _place_again(item: PlacedItem) -> PlacedItem:
 	return moved
 
 
-## Aparta los muebles de una partida anterior que estén donde ahora se hace cola.
+## Aparta los muebles de una partida anterior que ahora estorben.
 func _clear_queue() -> void:
 	for item: PlacedItem in items.duplicate():
-		if is_fixed(item) or leaves_queue_free(item):
+		if not _is_in_the_way(item):
 			continue
 		items.erase(item)
 		var moved := place_new(item.kind, item.position)

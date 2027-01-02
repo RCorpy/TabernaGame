@@ -26,6 +26,8 @@ var upset := false
 var missing := ""
 ## Si es un cliente especial, sus datos de las reglas. Ver Guest.
 var guest: Dictionary = {}
+## Un noble: se sienta donde los demás no pueden y paga mucho más.
+var is_noble := false
 ## Lo que se va sin pagar. El jugador puede cobrárselo si lo alcanza.
 var owes: float = 0.0
 ## Segundos hasta la próxima mancha de quien viene a ensuciar.

@@ -61,6 +61,8 @@ var workers: Array[Worker] = []
 ## Asientos y huecos del mostrador.
 var spots: Array[Spot] = []
 var counter_spots: Array[Spot] = []
+## Los que no son para cualquiera: para un noble o, si no hay ninguno, para que descanse el jugador.
+var noble_spots: Array[Spot] = []
 ## Los puestos de la cola y quién está en ella, por orden.
 var queue_spots: Array[Dictionary] = []
 var queue: Array[Customer] = []
@@ -143,7 +145,7 @@ func _init(new_building: Building, rng: RandomNumberGenerator, start_reputation:
 		player.speed *= manager.pace(rules, Employee.SPEED)
 	for item in building.items:
 		for seat in building.seats(item):
-			spots.append(Spot.new(seat, SPOT_REACH))
+			(noble_spots if building.is_noble(item) else spots).append(Spot.new(seat, SPOT_REACH))
 		queue_spots.append_array(building.queue_spots(item))
 		if rules.kind(item.kind).has("batch"):
 			stocks[item] = _new_stock(item)
@@ -183,6 +185,7 @@ func _new_stock(station: PlacedItem) -> Stock:
 
 ## El jugador va a un punto del suelo. False si no se puede.
 func send_to_point(point: Vector2) -> bool:
+	_stand_up()
 	var path := room.path(player.position, point)
 	if path.is_empty():
 		path = room.path_to_reach(player.position, Rect2(point, Vector2.ZERO), POINT_REACH)
@@ -193,6 +196,7 @@ func send_to_point(point: Vector2) -> bool:
 func send_to_item(item: PlacedItem) -> bool:
 	if player.task == item:
 		return true
+	_stand_up()
 	var is_far := can_fetch(player, item)
 	if not _send(path_to_storage(player) if is_far else path_to_item(player, item), item):
 		return false
@@ -270,6 +274,7 @@ func put_back(person: Worker) -> void:
 
 ## El jugador va junto a un cliente. Lo que lleve, si le sirve, será para él.
 func send_to_spot(spot: Spot) -> bool:
+	_stand_up()
 	if not _send(room.path_to_reach(player.position, Rect2(spot.position, Vector2.ZERO), spot.reach), null):
 		return false
 	player.customer = spot.customer
@@ -278,9 +283,50 @@ func send_to_spot(spot: Spot) -> bool:
 
 ## El jugador va a ver a un cliente especial, y le sigue si se mueve.
 func send_to_guest(customer: Customer) -> void:
+	_stand_up()
 	_send(PackedVector2Array([player.position]), null)
 	player.guest = customer
 	_chase_wait = 0.0
+
+
+## El asiento de nobles de un mueble, si el jugador puede ir a descansar en él. null si no lo tiene o hay alguien.
+func free_noble_spot(item: PlacedItem) -> Spot:
+	var places := building.seats(item).map(func(seat: Dictionary) -> Vector2: return seat["position"])
+	for spot in noble_spots:
+		if spot.is_free() and places.has(spot.position):
+			return spot
+	return null
+
+
+## El jugador va a sentarse. Mientras esté ahí, no viene ningún noble.
+func send_to_seat(spot: Spot) -> bool:
+	if player.seat == spot:
+		return true
+	_stand_up()
+	var path := room.path_to_reach(player.position, Rect2(spot.position, Vector2.ZERO), SIT_REACH)
+	if not _send(path, null):
+		return false
+	player.seat = spot
+	player.access = path[-1]
+	return true
+
+
+## Ya está junto al asiento. Si entretanto lo ha pedido un noble, es suyo.
+func _sit_down() -> void:
+	if not player.seat.is_free():
+		player.seat = null
+		return
+	player.is_seated = true
+	player.position = player.seat.position
+	player.look = player.seat.look
+
+
+## Del asiento no sale ningún camino: primero hay que ponerse a su lado.
+func _stand_up() -> void:
+	if player.is_seated:
+		player.position = player.access
+	player.is_seated = false
+	player.seat = null
 
 
 ## A quién servir al tocar una mesa: a quien quiera lo que lleva el jugador o, si no, al que menos
@@ -329,7 +375,7 @@ func step(delta: float) -> void:
 
 ## Cliente y sitio se apuntan el uno al otro: hay que soltarlos al dejar una jornada a medias.
 func clear() -> void:
-	for spot in spots + counter_spots:
+	for spot in spots + counter_spots + noble_spots:
 		spot.customer = null
 	queue.clear()
 	for worker in workers + [player]:
@@ -411,11 +457,16 @@ func remaining() -> float:
 func _add_customer(spot: Spot) -> void:
 	var customer := Customer.new()
 	customer.product = _random_product()
+	var throne := _noble_turn()
 	if _is_guest_turn(spot):
 		_has_guest_come = true
 		customer.guest = guest
 		if Guest.needs_seat(guest):
 			customer.product = _guest_product()
+	elif throne != null and customer.guest.is_empty():
+		customer.is_noble = true
+		customer.product = _guest_product()
+		spot = throne
 	# Quien se va a dar la vuelta, o no viene a sentarse, no le quita el asiento a nadie.
 	if not customer.guest.is_empty() and not Guest.needs_seat(guest):
 		pass
@@ -438,6 +489,14 @@ func _is_guest_turn(spot: Spot) -> bool:
 	if guest.is_empty() or _has_guest_come or arrived < _guest_at:
 		return false
 	return not Guest.needs_seat(guest) or (spot != null and not _guest_product().is_empty())
+
+
+## El asiento para un noble, si el que llega lo es. null si no lo es, no hay sitio para él o no hay plato que servirle.
+func _noble_turn() -> Spot:
+	var free := noble_spots.filter(func(s: Spot) -> bool: return s.is_free() and player.seat != s)
+	if free.is_empty() or _guest_product().is_empty() or _rng.randf() >= float(rules.nobles.get("chance", 0.0)):
+		return null
+	return free[0]
 
 
 ## El plato más caro que se pueda preparar, o "".
@@ -532,7 +591,12 @@ func _step_player(delta: float) -> void:
 	if player.guest != null:
 		_chase(delta)
 		return
+	if player.is_seated:
+		return
 	var arrived := player.walk(player.speed * delta)
+	if arrived and player.seat != null:
+		_sit_down()
+		return
 	if crate != null and player.task == crate:
 		# Lo que se lleva a la caja no se lo queda un cliente.
 		player.working = false
@@ -852,6 +916,8 @@ func _pay(customer: Customer) -> void:
 	satisfaction_total += satisfaction
 	reputation = Opinion.new_reputation(rules, reputation, satisfaction)
 	var price := Opinion.price(rules, building.base_price(customer.product), customer.quality)
+	if customer.is_noble:
+		price *= float(rules.nobles["pays"])
 	if customer.guest.get("task") == "unpaid":
 		customer.owes = price * float(customer.guest["fine"])
 		return

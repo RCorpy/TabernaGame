@@ -21,6 +21,10 @@ var stain: Stain
 var customer: Customer
 ## Solo para el jugador: el cliente especial al que va a ver, aunque se mueva.
 var guest: Customer
+## Solo para el jugador: el asiento de nobles en el que descansa, o al que va, y desde dónde se sienta y se levanta.
+var seat: Spot
+var is_seated := false
+var access: Vector2
 ## Solo para empleados: quién es, su trabajo de ahora, su ritmo y dónde espera. Lo del jugador está en Day.manager.
 var employee: Employee
 ## El producto que prepara para la caja del encargo, o "" si no es para ella.

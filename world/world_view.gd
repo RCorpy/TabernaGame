@@ -38,6 +38,8 @@ const PICK_FINGER := 64.0
 ## Por cuánto se multiplica la distancia a lo que sirve de algo con lo que se lleva en las manos.
 const PICK_USEFUL := 0.6
 const MARK_TIME := 0.5
+## Lo más deprisa que se mueve el dibujo del jugador. Andando va más despacio.
+const SEAT_SPEED := 12.0
 ## La flecha que dice cuál es el frente de un mueble: un palo y una punta, en triángulos. Lo que se separa de él y su altura.
 const ARROW: Array[Vector2] = [
 	Vector2(-0.22, 0), Vector2(0.22, 0), Vector2(0.22, 0.6),
@@ -292,7 +294,7 @@ func ground_at(screen: Vector2) -> Vector2:
 	return Vector2(hit.x, hit.z)
 
 
-## Lo que se ha tocado durante la jornada: {"item": PlacedItem}, {"spot": Spot}, {"guest": Customer} o vacío si es el suelo.
+## Lo que se ha tocado durante la jornada: {"item": PlacedItem}, {"spot": Spot}, {"seat": Spot}, {"guest": Customer} o vacío si es el suelo.
 ## Si el toque no acierta en nada, vale lo que haya cerca: el dedo es gordo y, de lejos, todo es pequeño.
 func pick(screen: Vector2) -> Dictionary:
 	var options := _pick_options()
@@ -340,6 +342,10 @@ func _pick_options() -> Array[Dictionary]:
 		var waiting := _day.waiting_spot(item)
 		if waiting != null:
 			options.append({"spot": waiting, "at": ModelBuilder.to_3d(item.position, 0.8), "radius": PICK_TABLE, "useful": hands.has(waiting.customer.product)})
+		var seat := _day.free_noble_spot(item)
+		if seat != null:
+			for point: Vector2 in [item.position, seat.position]:
+				options.append({"seat": seat, "at": ModelBuilder.to_3d(point, 0.8), "radius": PICK_STATION})
 	if _day.crate != null:
 		options.append({"item": _day.crate, "at": ModelBuilder.to_3d(_day.crate.position, 0.5), "radius": PICK_CRATE, "useful": hands.any(func(p: String) -> bool: return _day.goods_left.get(p, 0) > 0)})
 	for customer in _day.customers:
@@ -366,7 +372,10 @@ func mark(point: Vector2) -> void:
 func update(delta: float) -> void:
 	if _day == null:
 		return
+	var from := _player.position
 	_update_worker(_player, _day.player, delta)
+	# Sentarse y levantarse es un paso, no un salto.
+	_player.position = from.move_toward(_player.position, SEAT_SPEED * delta)
 	for worker in _workers:
 		_update_worker(_workers[worker], worker, delta)
 	_update_making()
@@ -379,7 +388,7 @@ func update(delta: float) -> void:
 				_orders.erase(customer)
 	for customer in _day.customers:
 		_update_customer(customer, delta)
-	for spot in _day.spots:
+	for spot in _day.spots + _day.noble_spots:
 		_update_plate(spot)
 	_update_stains()
 	_update_stocks()
@@ -413,7 +422,7 @@ func _update_worker(view: CharacterView, worker: Worker, delta: float) -> void:
 		view.hold(worker.carrying, "tray")
 	else:
 		view.hold([worker.supply] as Array[String], "arms")
-	view.play("walk" if worker.is_walking() else "work" if worker.working else "idle")
+	view.play("sit" if worker.is_seated else "walk" if worker.is_walking() else "work" if worker.working else "idle")
 
 
 func _update_customer(customer: Customer, delta: float) -> void:
@@ -454,8 +463,7 @@ func _update_customer(customer: Customer, delta: float) -> void:
 
 func _new_customer_view(customer: Customer) -> CharacterView:
 	if customer.guest.is_empty():
-		var files: Array = _skin.characters().get("customers", [""])
-		return CharacterView.new(_skin, files[customer.variant % files.size()])
+		return CharacterView.new(_skin, _skin.customer_file(customer.variant, customer.is_noble))
 	var id: String = customer.guest["id"]
 	var view := CharacterView.new(_skin, _skin.guest_file(id), _skin.guest_tint(id))
 	view.add_child(_ring_mesh("danger"))

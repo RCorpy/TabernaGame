@@ -430,3 +430,21 @@ m.save('bread_basket')
 m=M()
 for s in(-1,1): m.box((s*.46,.33,-.06),(.08,.66,.08),POST,.015)
 shelf(m,0,.5,0,1.04,(GOLD,'8a4fb0',LEAF,'f06521')); m.save('spice_shelf')
+# ---- La mesa mejorada: mantel, vela, flores y cojín. Nada alto: no debe tapar a quien se sienta
+CREAM,CLOTH='f5ead0','6d7a82'
+m=M(); E=1.05
+# Un paño en rombo: las puntas cuelgan por el centro de cada lado y en las esquinas se ve la madera
+for reach,y,out,c in((1.42,1.018,.0,'d3a26f'),(1.3,1.026,.006,CLOTH),(.62,1.032,0,'d3a26f'),(.54,1.038,0,CLOTH)):
+    k=max(reach-E,0); q=min(reach,E); pts=[p for p in((q,-k),(q,k),(k,q),(-k,q),(-q,k),(-q,-k),(-k,-q),(k,-q))]
+    if k==0: pts=[(q,0),(0,q),(-q,0),(0,-q)]
+    m.face([(x,y,z) for x,z in pts],c,(0,0,0),True)
+    if k:
+        for s in(-1,1):
+            e=s*(E+.01+out); m.face([(e,y,-k),(e,y,k),(e,y-k,0)],c,(0,y,0)); m.face([(-k,y,e),(k,y,e),(0,y-k,e)],c,(0,y,0))
+m.save('table_cloth')
+m=M(); pipe(m,0,0,[(.1,0),(.15,.03),(.15,.05)],MID,12,BODY); pipe(m,0,0,[(.06,.05),(.055,.24)],CREAM,10); m.flame(0,0,.04,.14,'f89f35',y=.24); m.save('table_candle')
+m=M(); pipe(m,0,0,[(.07,0),(.11,.07),(.06,.15),(.08,.18)],BLUE,10,DARK)
+for x,z,h,c in((-.07,.02,.3,RED),(.06,.04,.33,GOLD),(.0,-.07,.36,RED),(.01,.08,.27,'f0f2f4')):
+    m.rod((x*.3,.15,z*.3),(x,h,z),.012,LEAF,LEAF,5); m.box((x,h+.02,z),(.09,.07,.09),c,.03)
+m.save('table_flowers')
+m=M(); m.box((0,.525,0),(.62,.07,.62),CLOTH,.03); m.box((0,.562,0),(.44,.012,.44),'879297',.004); m.save('cushion')

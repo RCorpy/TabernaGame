@@ -131,7 +131,7 @@ def street():
     m.save('street_2')
 
 def props():
-    def cottage(name, roof, w, d, h, floors):
+    def cottage(name, roof, w, d, h, floors, more=None):
         """Casa al tamaño de la gente: mide 2,4 de alto y la puerta, 3. La puerta mira hacia +z."""
         m = M(); m.box((0, .35, 0), (w + .3, .9, d + .3), 'body', .06); m.box((0, h / 2 + .3, 0), (w, h, d), 'plaster', .01); top = h + .3
         for sx in (-1, 1):
@@ -164,8 +164,37 @@ def props():
             y = h * .78 + .3
             for x in (-w * .22, w * .22): window((x, y, f + .05), 0)
             window((w / 2 + .05, y, 0), 90)
+        if more: more(m, w, d, h)
         m.save(name)
     cottage('cottage_1', 'roof', 9, 6.8, 4.3, 1); cottage('cottage_2', 'roof2', 8, 6.6, 6.9, 2)
+    def inn(m, w, d, h):
+        """La taberna grande: un cuerpo a cada lado, el letrero de la jarra y banderas."""
+        f = d / 2
+        # Un ala más baja, con su tejado a dos aguas hacia delante.
+        x, aw, z0, z1, top = -w / 2 - 2.1, 4.6, -d * .3, f + 1.7, 4.4
+        m.box((x, .35, (z0 + z1) / 2), (aw + .3, .9, z1 - z0 + .3), 'body', .06); m.box((x, top / 2 + .15, (z0 + z1) / 2), (aw, top, z1 - z0), 'plaster', .01)
+        for s in (-1, 1): m.box((x + s * aw / 2, top / 2 + .2, z1), (.34, top, .34), 'beam', .03)
+        for y in (.9, top): m.box((x, y, z1), (aw, .24, .28), 'beam', .03)
+        H = 2.5; m.hull([(x + s * aw / 2, top, z) for s in (-1, 1) for z in (z0, z1)] + [(x, top + H * .9, z) for z in (z0, z1)], 'plaster')
+        for s in (-1, 1):
+            for r in range(3):
+                f0, f1 = r / 3, (r + 1.12) / 3 if r < 2 else 1; q = lambda k, e: (x + s * (aw / 2 + .6) * (1 - k), top - .3 + (H + .5) * k + e); lift = .03 * (2 - r)
+                m.hull([(px, py, z) for z in (z0 - .5 - lift, z1 + .55 + lift) for px, py in (q(f0, 0), q(f0, .26), q(f1, 0), q(f1, .2))], 'roof')
+        m.box((x, top + H + .3, (z0 + z1) / 2), (.42, .28, z1 - z0 + 1.3), 'beam', .06)
+        m.box((x, 2.5, z1 + .05), (2.4, 1.7, .18), 'beam', .04); m.box((x, 2.5, z1 + .12), (2.1, 1.4, .1), 'lit', .01)
+        for k in (-.35, .35): m.box((x + k, 2.5, z1 + .17), (.1, 1.4, .08), 'beam', .01)
+        m.box((x, 2.5, z1 + .17), (2.1, .1, .08), 'beam', .01)
+        # El letrero, grande: se tiene que ver en una foto pequeña.
+        bx = w * .06; by = h * .5; g = 1.35; m.box((bx, by + 1.35 * g, f + 1.4), (.2, .2, 2.8), 'beam', .04)
+        m.box((bx, by, f + 1.5), (.24, 2.1 * g, 1.9 * g), 'plank', .06); K = lambda y, z, s, c, b: m.box((bx + s * .16, by + y * g, f + 1.5 + (z - 1.35) * g), c, b, .05)
+        for s in (-1, 1):
+            K(-.05, 1.25, s, (.12, 1.55, 1.15), 'petal_y'); K(.62, 1.25, s, (.16, .43, 1.35), 'petal_w')
+            for y in (.15, -.35): K(y, 1.85, s, (.12, .19, .49), 'petal_y')
+            K(-.1, 2.0, s, (.12, .86, .19), 'petal_y')
+        # Dos banderas en lo alto.
+        for px, py, pz in ((w / 2 - .2, h + d * .52 + .5, 0), (x, top + H + .2, z1)):
+            m.cone((px, py, pz), .09, .07, 1.7, 'beam2', 6); m.ball((px, py + 1.75, pz), .16, 'petal_y'); m.hull([(px + a, py + b, pz + c) for a, b in ((.05, 1.55), (.05, .45), (1.7, 1.0)) for c in (-.05, .05)], 'petal_r')
+    cottage('inn', 'roof', 10, 7, 7.4, 2, inn)
     m = M()
     for x in (-1.95, 0): m.box((x, .5, 0), (.18, 1.05, .18), 'beam', .04)
     for y in (.4, .76): m.box((0, y, .1), (4, .15, .08), 'beam2', .02, 0, .8 if y < .5 else -.6)
@@ -226,6 +255,17 @@ def walls():
     for y in (2.12, 2.72): m.box((0, y, 0), (1.56, .06, .53), 'beam', .01)
     m.box((0, 1.66, .22), (2, .12, .4), 'beam2', .03); m.save('wall_timber_window')
     m = M(); m.box((0, 1.9, 0), (.62, 3.8, .62), 'beam', .06); m.box((0, .12, 0), (.78, .24, .78), 'beam2', .04); m.box((0, 1.27, 0), (.74, .2, .74), 'beam2', .04); m.box((0, 3.5, 0), (.74, .2, .74), 'beam2', .04); m.box((0, 3.84, 0), (.9, .46, .9), 'beam2', .07); m.save('wall_timber_corner')
+    # El portón de la fiesta: un arco de piedra por el que caben dos personas, y una de sus hojas, que gira por la bisagra (x = 0).
+    m = M(); m.box((0, 3.81, 0), (4, .38, .74), 'cap', .05); m.box((0, 3.42, 0), (4, .44, .6), 'body', .03)
+    for s in (-1, 1):
+        for i in range(8): m.box((s * (1.8 - .03 * (i % 2)), .21 + i * .42, 0), (.4 + .06 * (i % 2), .4, .62 + .04 * (i % 2)), ('body', 'pale', 'rock')[i * 5 % 3], .04)
+        m.box((s * 1.42, 3.12, 0), (.5, .26, .5), 'body', .05, 0, s * -38)
+    m.box((0, 3.42, .3), (.5, .56, .14), 'pale', .05); m.save('gate')
+    m = M()
+    for i in range(4): m.box((.2 + i * .4, 1.6, 0), (.385, 3.18, .14), ('plank', 'plank2')[i % 2], .025)
+    for y in (.5, 1.65, 2.75): m.box((.78, y, 0), (1.5, .14, .2), 'iron', .02)
+    for z in (-.14, .14): m.box((1.38, 1.5, z), (.1, .34, .1), 'petal_y', .03)
+    m.save('gate_leaf')
     # Lo que queda delante: un murete de tablas, su poste y los de la entrada, con farol.
     m = M(); planks(m, .86, .36); m.box((0, .91, 0), (4, .15, .58), 'beam2', .035); m.save('wall_timber_low')
     m = M(); m.box((0, .55, 0), (.5, 1.1, .5), 'beam', .05); m.box((0, 1.1, 0), (.66, .16, .66), 'beam2', .05); m.box((0, .09, 0), (.64, .18, .64), 'beam2', .03); m.save('wall_timber_low_corner')

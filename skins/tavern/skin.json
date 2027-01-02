@@ -52,9 +52,11 @@
 		"change": "{before} → {after}",
 		"to_board": "Ir al tablón",
 		"to_unlock": "Ver la novedad",
+		"to_move": "Leer la carta",
+		"to_ending": "¡Que empiece la fiesta!",
 		"close_door": "Cerrar la puerta",
-		"unlock_area_5_title": "Comida caliente",
-		"unlock_area_5": "Los clientes ya piden comida, y se van si no hay.\nCompra la cocina: está en el tablón, en Reformas.\nToca el caldero: traerás los ingredientes y guisarás. Luego llena un plato y llévalo a la mesa.",
+		"unlock_station_2_title": "Comida caliente",
+		"unlock_station_2": "Los clientes ya piden comida, y se van si no hay.\nCompra el caldero para tu cocina: está en el tablón, en Reformas.\nTócalo: traerás los ingredientes y guisarás. Luego llena un plato y llévalo a la mesa.",
 		"unlock_staff_title": "Empleados",
 		"unlock_staff": "Ya puedes contratar. Mira los currículums del tablón.\nCada uno tiene una tarea para todo el día: se elige en Empleados.\nCon más habilidad va más rápido, prepara mejor y cobra más.",
 		"unlock_publicity_title": "El pregonero",
@@ -81,6 +83,8 @@
 		"upgrade_servings": "Raciones",
 		"upgrade_quality": "Calidad",
 		"upgrade_price": "Se cobra a",
+		"upgrade_decoration": "Decoración",
+		"upgrade_count": "{name} ×{count}",
 		"build_max": "Máx.",
 		"gain": "+{price}",
 		"gain_tip": "+{price}\n+{tip} propina",
@@ -109,7 +113,6 @@
 		"player_color": "Elige tu color",
 		"staff_candidates": "Solo se ofrece hoy. Mañana vendrán otros.",
 		"build_needs_level": "Nivel {level}",
-		"build_room": "Habitación nueva: {name}.\nLa gente podrá pedir: {product}. Se sirve en la mesa.",
 		"fame_level": "Nivel {level}",
 		"fame_goal": "Fama {fame} de {goal}",
 		"fame": "Fama {fame}",
@@ -133,7 +136,7 @@
 		"build_stations": "Calidad por los adornos: {quality}. Cada nivel espera más.",
 		"build_furniture": "Asientos: {seats} · Decoración: {decoration} % de lo que se espera en el nivel {level}.",
 		"build_land": "Elige una zona. Cada una cuesta más que la anterior.",
-		"build_upgrades": "Más raciones y de más calidad, que se pagan mejor.",
+		"build_upgrades": "Los puestos dan más raciones y más calidad. Las mesas, más decoración.",
 		"unlock_station_3_title": "Hidromiel",
 		"unlock_station_3": "La gente pide otra bebida, y se va si no hay.\nCompra su barril: está en Reformas, en Cocina y barra.\nVa detrás de la barra, y se pide en ella, como la cerveza.",
 		"build_bigger": "La cocina crece: hay sitio para más adornos que mejoren lo que sirves.",
@@ -184,21 +187,31 @@
 		"move_terms": "Dejarás esta taberna, a tus empleados y tu oro.\nEmpezarás allí de nuevo, con {money}. No se puede volver.\nSi no quieres, la carta seguirá en el tablón.",
 		"move_accept": "Vender la taberna y mudarme",
 		"move_sure": "¿Seguro? Toca otra vez para mudarte",
-		"move_waiting": "La carta sigue en el tablón: decide si te mudas.",
-		"move_done_title": "El cruce del río",
-		"move_done": "Un solar enorme y casi vacío. Vendrá poca gente, pero ya pide de todo y paga mejor.\nTienes {money}: repártelo bien.\nSin empleados no hay sueldos: siempre puedes servir tú.",
+		"move_waiting": "La carta te espera: múdate cuando quieras.",
+		"move_done_title": "¡Lo has conseguido!",
+		"move_done": "De una taberna pequeña a un solar enorme, en el mejor sitio del reino. Eso sí, aquí aún no te conoce nadie: vendrá poca gente, pero pide de todo y paga mejor.\nTienes {money}: repártelo bien.",
 		"unlock_station_5_title": "Vino",
 		"unlock_station_5": "Por la calzada pasa gente fina, y pide vino. Si no hay, se va.\nCompra el botellero: está en Reformas, en Cocina y barra. Va detrás de la barra.\nEs lo que más caro se vende, y lo que más cuesta reponer.",
 		"unlock_station_6_title": "Pan recién hecho",
 		"unlock_station_6": "El olor a pan llena mesas, y quien no lo encuentra se va.\nCompra el horno: está en Reformas, en Cocina y barra. Va en la cocina.\nTarda mucho en cocer, pero salen muchos panes de una vez.",
-		"final_progress": "Para el Banquete de la nobleza: {streak} de {days} días seguidos acabando con {reputation} de fama.",
-		"final_ready": "¡El Banquete de la nobleza está en el tablón! Acéptalo cuando tengas la despensa llena.",
-		"final_letter": "«El duque y toda la nobleza de la comarca cenarán en el cruce.\nTodo debe estar en la caja al cerrar.\nNo esperéis oro: el honor de servirles ya es buena paga.»",
+		"final_progress": "Para el Banquete real: {streak} de {days} días seguidos acabando con {reputation} de fama.",
+		"final_ready": "¡El Banquete real está en el tablón! Acéptalo cuando tengas la despensa llena.",
+		"final_letter": "«Su majestad el rey cenará en tu taberna esa misma noche, con toda su corte.\nTodo debe estar en la caja al cerrar.\nNo esperes oro: el honor de servirle ya es buena paga.»",
 		"final_rule": "Si falta algo, pierdes {fame} de fama y vuelta a empezar.",
 		"final_reward": "Al entregarlo llegas a {fame} de fama.",
-		"final_complete": "Eres la taberna de la nobleza.",
-		"final_done_title": "La taberna de la nobleza",
-		"final_done": "El duque ha cenado de tu cocina y no habla de otra cosa.\nEmpezaste con un barril y dos mesas, y hoy te conoce toda la comarca.\n¡Enhorabuena! Puedes seguir jugando todo lo que quieras.",
+		"final_complete": "Esta noche, el rey cena en tu taberna.",
+		"final_done_title": "Un trono en el salón",
+		"final_done": "Tras la cena del rey, todos quieren uno.\nYa lo tienes a la venta en Reformas, en Salón.\nDe vez en cuando lo usará un noble, que paga el triple.\nSi está libre, tócalo durante la jornada y siéntate tú.",
+		"ending_1": "Esa noche, el rey en persona cruza tu puerta.",
+		"ending_2": "Ha traído hasta su trono. El asado se lo sirves tú.",
+		"ending_3": "El rey lo prueba… y en la taberna no se oye ni una mosca.",
+		"ending_4": "«¡Es la mejor taberna de todo el reino!»",
+		"ending_5": "Cuando todos se han ido, queda la última ronda. Esta es para la casa.",
+		"ending_6": "De un barril y dos mesas a la mejor taberna del reino, ¡en tan solo {days} días!",
+		"ending_end": "Fin",
+		"ending_thanks": "Gracias por jugar",
+		"ending_go": "Seguir jugando",
+		"ending_try": "Ver el final (prueba)",
 		"close_door_info": "No entrará nadie más y se atiende a los de dentro.\nHoy ya no podrás subir de nivel.",
 		"day_cut": "Has cerrado antes de tiempo: hoy no cuenta para subir de nivel.",
 		"pause": "Pausa",
@@ -245,6 +258,7 @@
 		"decor_10": "Laúd del bardo",
 		"decor_11": "Librería",
 		"decor_12": "Chimenea",
+		"seat_1": "Trono",
 		"improver_1": "Mesita de especias",
 		"improver_2": "Botellero",
 		"improver_3": "Mesa de cortar",
@@ -284,7 +298,7 @@
 		"storage_4": "Despensa de harina",
 		"request_5": "Cata de mercaderes",
 		"request_6": "Romería",
-		"request_7": "Banquete de la nobleza"
+		"request_7": "Banquete real"
 	},
 	"models": {
 		"tray": [
@@ -437,6 +451,9 @@
 				"scale": 0.9
 			}
 		],
+		"final_tray": [{"file": "feast.gltf", "scale": 0.46, "position": [0, -0.09, 0.64]}],
+		"fork_meat_hand": [{"file": "fork.gltf", "scale": 1.6}, {"file": "food_ingredient_steak.gltf", "position": [0, 0.56, 0.02], "scale": 0.24, "tilt": 90}],
+		"final_arms": [{"file": "feast.gltf", "scale": 0.42, "position": [0, 0, 0]}],
 		"supply_3_arms": [
 			{
 				"file": "barrel_large.gltf",
@@ -559,28 +576,14 @@
 			{"file": "jar_B_medium.gltf", "position": [1.64, 0.97, -0.42], "scale": 0.8, "levels": [2, 3]}
 		],
 		"furniture_1": [
-			{
-				"file": "table_medium.gltf",
-				"position": [
-					0,
-					0,
-					0
-				],
-				"turn": 0,
-				"scale": 1
-			}
+			{"file": "table_medium.gltf", "position": [0, 0, 0], "scale": 1},
+			{"file": "table_cloth.gltf", "position": [0, 0, 0], "scale": 1, "levels": [2]},
+			{"file": "table_candle.gltf", "position": [0, 1.03, -0.42], "scale": 1.5, "levels": [2]},
+			{"file": "table_flowers.gltf", "position": [0, 1.03, 0.42], "scale": 1.5, "levels": [2]}
 		],
 		"spot": [
-			{
-				"file": "stool.gltf",
-				"position": [
-					0,
-					0,
-					0
-				],
-				"turn": 0,
-				"scale": 1
-			}
+			{"file": "stool.gltf", "position": [0, 0, 0], "scale": 1},
+			{"file": "cushion.gltf", "position": [0, 0, 0], "scale": 1, "levels": [2]}
 		],
 		"product_1": [
 			{
@@ -1272,15 +1275,7 @@
 			}
 		],
 		"move": [
-			{
-				"file": "trunk_large_A.gltf",
-				"position": [
-					0,
-					0.5,
-					0
-				],
-				"scale": 1
-			}
+			{"file": "inn.gltf", "scale": 0.2}
 		],
 		"product_5": [
 			{
@@ -1403,16 +1398,13 @@
 			}
 		],
 		"final": [
-			{
-				"file": "chest_gold.gltf",
-				"position": [
-					0,
-					0,
-					0
-				],
-				"scale": 1
-			}
+			{"file": "feast.gltf"},
+			{"file": "feast_goblet.gltf", "position": [-0.3, 0, 1.02], "scale": 1.1},
+			{"file": "feast_goblet.gltf", "position": [0.85, 0, 0.8], "scale": 1.1},
+			{"file": "feast_candles.gltf", "position": [0.1, 0, -0.85], "scale": 1.35}
 		],
+		"seat_1": [{"file": "throne_table.gltf"}],
+		"seat_1_spot": [{"file": "throne.gltf"}],
 		"storage_3": [
 			{"file": "rack_small.gltf", "position": [-0.25, 0, 0], "scale": 1},
 			{"file": "bottle_A_labeled_green.gltf", "position": [-0.05, 0.24, -0.2], "scale": 0.78, "supply": "supply_5", "from": 1},
@@ -1732,6 +1724,7 @@
 			"Fermín",
 			"Mencía"
 		],
+		"nobles": ["noble_1.gltf", "noble_2.gltf"],
 		"crier": "crier.gltf",
 		"guests": {
 			"guest_1": {
@@ -1757,6 +1750,322 @@
 				"grip": "arms"
 			}
 		}
+	},
+	"ending": {
+		"pieces": [
+			{"file": "floor_wood_large_dark.gltf", "position": [-12, 0, -12]},
+			{"file": "floor_wood_large_dark.gltf", "position": [-12, 0, -8]},
+			{"file": "floor_wood_large_dark.gltf", "position": [-12, 0, -4]},
+			{"file": "floor_wood_large_dark.gltf", "position": [-12, 0, 0]},
+			{"file": "floor_wood_large_dark.gltf", "position": [-12, 0, 4]},
+			{"file": "floor_wood_large_dark.gltf", "position": [-12, 0, 8]},
+			{"file": "floor_wood_large_dark.gltf", "position": [-12, 0, 12]},
+			{"file": "floor_wood_large_dark.gltf", "position": [-8, 0, -12]},
+			{"file": "floor_wood_large_dark.gltf", "position": [-8, 0, -8]},
+			{"file": "floor_wood_large_dark.gltf", "position": [-8, 0, -4]},
+			{"file": "floor_wood_large_dark.gltf", "position": [-8, 0, 0]},
+			{"file": "floor_wood_large_dark.gltf", "position": [-8, 0, 4]},
+			{"file": "floor_wood_large_dark.gltf", "position": [-8, 0, 8]},
+			{"file": "floor_wood_large_dark.gltf", "position": [-8, 0, 12]},
+			{"file": "floor_wood_large_dark.gltf", "position": [-4, 0, -12]},
+			{"file": "floor_wood_large_dark.gltf", "position": [-4, 0, -8]},
+			{"file": "floor_wood_large_dark.gltf", "position": [-4, 0, -4]},
+			{"file": "floor_wood_large_dark.gltf", "position": [-4, 0, 0]},
+			{"file": "floor_wood_large_dark.gltf", "position": [-4, 0, 4]},
+			{"file": "floor_wood_large_dark.gltf", "position": [-4, 0, 8]},
+			{"file": "floor_wood_large_dark.gltf", "position": [-4, 0, 12]},
+			{"file": "floor_wood_large_dark.gltf", "position": [0, 0, -12]},
+			{"file": "floor_wood_large_dark.gltf", "position": [0, 0, -8]},
+			{"file": "floor_wood_large_dark.gltf", "position": [0, 0, -4]},
+			{"file": "floor_wood_large_dark.gltf", "position": [0, 0, 0]},
+			{"file": "floor_wood_large_dark.gltf", "position": [0, 0, 4]},
+			{"file": "floor_wood_large_dark.gltf", "position": [0, 0, 8]},
+			{"file": "floor_wood_large_dark.gltf", "position": [0, 0, 12]},
+			{"file": "floor_wood_large_dark.gltf", "position": [4, 0, -12]},
+			{"file": "floor_wood_large_dark.gltf", "position": [4, 0, -8]},
+			{"file": "floor_wood_large_dark.gltf", "position": [4, 0, -4]},
+			{"file": "floor_wood_large_dark.gltf", "position": [4, 0, 0]},
+			{"file": "floor_wood_large_dark.gltf", "position": [4, 0, 4]},
+			{"file": "floor_wood_large_dark.gltf", "position": [4, 0, 8]},
+			{"file": "floor_wood_large_dark.gltf", "position": [4, 0, 12]},
+			{"file": "floor_wood_large_dark.gltf", "position": [8, 0, -12]},
+			{"file": "floor_wood_large_dark.gltf", "position": [8, 0, -8]},
+			{"file": "floor_wood_large_dark.gltf", "position": [8, 0, -4]},
+			{"file": "floor_wood_large_dark.gltf", "position": [8, 0, 0]},
+			{"file": "floor_wood_large_dark.gltf", "position": [8, 0, 4]},
+			{"file": "floor_wood_large_dark.gltf", "position": [8, 0, 8]},
+			{"file": "floor_wood_large_dark.gltf", "position": [8, 0, 12]},
+			{"file": "floor_wood_large_dark.gltf", "position": [12, 0, -12]},
+			{"file": "floor_wood_large_dark.gltf", "position": [12, 0, -8]},
+			{"file": "floor_wood_large_dark.gltf", "position": [12, 0, -4]},
+			{"file": "floor_wood_large_dark.gltf", "position": [12, 0, 0]},
+			{"file": "floor_wood_large_dark.gltf", "position": [12, 0, 4]},
+			{"file": "floor_wood_large_dark.gltf", "position": [12, 0, 8]},
+			{"file": "floor_wood_large_dark.gltf", "position": [12, 0, 12]},
+			{"file": "floor_wood_large_dark.gltf", "position": [0, 0, -16]},
+			{"file": "wall_timber_window.gltf", "position": [-12, 0, -10.2]},
+			{"file": "wall_timber.gltf", "position": [-8, 0, -10.2]},
+			{"file": "wall_timber_window.gltf", "position": [-4, 0, -10.2]},
+			{"file": "wall_timber_window.gltf", "position": [4, 0, -10.2]},
+			{"file": "wall_timber.gltf", "position": [8, 0, -10.2]},
+			{"file": "wall_timber_window.gltf", "position": [12, 0, -10.2]},
+			{"file": "wall_stone_corner.gltf", "position": [-2, 0, -10.2]},
+			{"file": "wall_stone_corner.gltf", "position": [2, 0, -10.2]},
+			{"file": "wall_timber_braced.gltf", "position": [-12.2, 0, -8.2], "turn": 90},
+			{"file": "wall_timber.gltf", "position": [-12.2, 0, -4.2], "turn": 90},
+			{"file": "wall_timber_braced.gltf", "position": [-12.2, 0, -0.2], "turn": 90},
+			{"file": "wall_timber.gltf", "position": [-12.2, 0, 3.8], "turn": 90},
+			{"file": "wall_timber_braced.gltf", "position": [-12.2, 0, 7.8], "turn": 90},
+			{"file": "wall_timber.gltf", "position": [-12.2, 0, 11.8], "turn": 90},
+			{"file": "wall_timber_braced.gltf", "position": [12.2, 0, -8.2], "turn": -90},
+			{"file": "wall_timber.gltf", "position": [12.2, 0, -4.2], "turn": -90},
+			{"file": "wall_timber_braced.gltf", "position": [12.2, 0, -0.2], "turn": -90},
+			{"file": "wall_timber.gltf", "position": [12.2, 0, 3.8], "turn": -90},
+			{"file": "wall_timber_braced.gltf", "position": [12.2, 0, 7.8], "turn": -90},
+			{"file": "wall_timber.gltf", "position": [12.2, 0, 11.8], "turn": -90},
+			{"file": "banner_patternA_red.gltf", "position": [-7, 0.5, -9.7]},
+			{"file": "banner_patternA_red.gltf", "position": [7, 0.5, -9.7]},
+			{"file": "fireplace.gltf", "position": [-9.5, 0, -9.2]},
+			{"file": "dresser.gltf", "position": [9.5, 0, -9.2]},
+			{"file": "barrel_small_stack.gltf", "position": [-10.6, 0, -4], "turn": 90},
+			{"file": "bookcase.gltf", "position": [11.2, 0, -4], "turn": -90},
+			{"file": "pot_plant.gltf", "position": [-11, 0, 2]},
+			{"file": "pot_plant.gltf", "position": [11, 0, 2]}
+		],
+		"sets": {
+			"open": [
+				{"file": "gate.gltf", "position": [0, 0, -10.2]},
+				{"file": "gate_leaf.gltf", "position": [-1.6, 0, -10.1], "turn": -100},
+				{"file": "gate_leaf.gltf", "position": [1.6, 0, -10.1], "turn": 280}
+			],
+			"closed": [
+				{"file": "gate.gltf", "position": [0, 0, -10.2]},
+				{"file": "gate_leaf.gltf", "position": [-1.6, 0, -10.1], "turn": 0},
+				{"file": "gate_leaf.gltf", "position": [1.6, 0, -10.1], "turn": 180}
+			],
+			"carpet": [
+				{"file": "carpet.gltf", "position": [0, 0.06, -8]},
+				{"file": "carpet.gltf", "position": [0, 0.06, -4]},
+				{"file": "carpet.gltf", "position": [0, 0.06, 0]},
+				{"file": "carpet.gltf", "position": [0, 0.06, 4]},
+				{"file": "carpet.gltf", "position": [0, 0.06, 8]}
+			],
+			"hall": [
+				{"file": "table_medium.gltf", "position": [-4.8, 0, -1.4]},
+				{"file": "table_cloth.gltf", "position": [-4.8, 0, -1.4]},
+				{"file": "feast_candles.gltf", "position": [-4.8, 1.02, -1.4], "scale": 0.8},
+				{"file": "stool.gltf", "position": [-6.3, 0, -1.4]},
+				{"file": "cushion.gltf", "position": [-6.3, 0, -1.4]},
+				{"file": "stool.gltf", "position": [-3.3, 0, -1.4]},
+				{"file": "cushion.gltf", "position": [-3.3, 0, -1.4]},
+				{"file": "table_medium.gltf", "position": [-4.8, 0, 2.8]},
+				{"file": "table_cloth.gltf", "position": [-4.8, 0, 2.8]},
+				{"file": "feast_candles.gltf", "position": [-4.8, 1.02, 2.8], "scale": 0.8},
+				{"file": "stool.gltf", "position": [-6.3, 0, 2.8]},
+				{"file": "cushion.gltf", "position": [-6.3, 0, 2.8]},
+				{"file": "stool.gltf", "position": [-3.3, 0, 2.8]},
+				{"file": "cushion.gltf", "position": [-3.3, 0, 2.8]},
+				{"file": "table_medium.gltf", "position": [4.8, 0, -1.4]},
+				{"file": "table_cloth.gltf", "position": [4.8, 0, -1.4]},
+				{"file": "feast_candles.gltf", "position": [4.8, 1.02, -1.4], "scale": 0.8},
+				{"file": "stool.gltf", "position": [3.3, 0, -1.4]},
+				{"file": "cushion.gltf", "position": [3.3, 0, -1.4]},
+				{"file": "stool.gltf", "position": [6.3, 0, -1.4]},
+				{"file": "cushion.gltf", "position": [6.3, 0, -1.4]},
+				{"file": "table_medium.gltf", "position": [4.8, 0, 2.8]},
+				{"file": "table_cloth.gltf", "position": [4.8, 0, 2.8]},
+				{"file": "feast_candles.gltf", "position": [4.8, 1.02, 2.8], "scale": 0.8},
+				{"file": "stool.gltf", "position": [3.3, 0, 2.8]},
+				{"file": "cushion.gltf", "position": [3.3, 0, 2.8]},
+				{"file": "stool.gltf", "position": [6.3, 0, 2.8]},
+				{"file": "cushion.gltf", "position": [6.3, 0, 2.8]}
+			],
+			"food": [
+				{"file": "food_stew.gltf", "position": [-5.35, 1.02, -1.4], "scale": 0.9},
+				{"file": "feast_goblet.gltf", "position": [-5.3, 1.02, -0.75], "scale": 0.6},
+				{"file": "food_dinner.gltf", "position": [-4.25, 1.02, -1.4], "scale": 0.9},
+				{"file": "feast_goblet.gltf", "position": [-4.3, 1.02, -0.75], "scale": 0.6},
+				{"file": "food_stew.gltf", "position": [-5.35, 1.02, 2.8], "scale": 0.9},
+				{"file": "feast_goblet.gltf", "position": [-5.3, 1.02, 3.45], "scale": 0.6},
+				{"file": "food_dinner.gltf", "position": [-4.25, 1.02, 2.8], "scale": 0.9},
+				{"file": "feast_goblet.gltf", "position": [-4.3, 1.02, 3.45], "scale": 0.6},
+				{"file": "food_stew.gltf", "position": [4.25, 1.02, -1.4], "scale": 0.9},
+				{"file": "feast_goblet.gltf", "position": [4.3, 1.02, -0.75], "scale": 0.6},
+				{"file": "food_dinner.gltf", "position": [5.35, 1.02, -1.4], "scale": 0.9},
+				{"file": "feast_goblet.gltf", "position": [5.3, 1.02, -0.75], "scale": 0.6},
+				{"file": "food_stew.gltf", "position": [4.25, 1.02, 2.8], "scale": 0.9},
+				{"file": "feast_goblet.gltf", "position": [4.3, 1.02, 3.45], "scale": 0.6},
+				{"file": "food_dinner.gltf", "position": [5.35, 1.02, 2.8], "scale": 0.9},
+				{"file": "feast_goblet.gltf", "position": [5.3, 1.02, 3.45], "scale": 0.6}
+			],
+			"royal": [
+				{"file": "royal_table.gltf", "position": [0, 0, -5.4]},
+				{"file": "stool.gltf", "position": [-2.45, 0, -6.7]},
+				{"file": "cushion.gltf", "position": [-2.45, 0, -6.7]},
+				{"file": "stool.gltf", "position": [1.35, 0, -6.7]},
+				{"file": "cushion.gltf", "position": [1.35, 0, -6.7]},
+				{"file": "stool.gltf", "position": [2.45, 0, -6.7]},
+				{"file": "cushion.gltf", "position": [2.45, 0, -6.7]},
+				{"file": "feast_goblet.gltf", "position": [-2.9, 1.02, -5.3], "scale": 0.65},
+				{"file": "feast_goblet.gltf", "position": [-0.5, 1.02, -5.3], "scale": 0.65},
+				{"file": "feast_goblet.gltf", "position": [1.8, 1.02, -5.3], "scale": 0.65},
+				{"file": "feast_goblet.gltf", "position": [2.9, 1.02, -5.3], "scale": 0.65},
+				{"file": "feast_candles.gltf", "position": [-1.35, 1.02, -5.45], "scale": 0.9}
+			],
+			"throne": [
+				{"file": "throne.gltf", "position": [0, 0, -6.7]}
+			],
+			"throne_back": [
+				{"file": "throne.gltf", "position": [0, 0, -7.45]}
+			],
+			"served": [
+				{"file": "feast.gltf", "position": [0.72, 1.02, -5.32], "scale": 0.42, "turn": 20},
+				{"file": "food_stew.gltf", "position": [-2.45, 1.02, -5.6], "scale": 0.75},
+				{"file": "food_stew.gltf", "position": [1.45, 1.02, -5.6], "scale": 0.75},
+				{"file": "food_stew.gltf", "position": [2.45, 1.02, -5.6], "scale": 0.75},
+				{"file": "plate.gltf", "position": [-0.1, 1.02, -5.55], "scale": 0.95},
+				{"file": "food_ingredient_steak.gltf", "position": [-0.2, 1.12, -5.6], "scale": 0.55, "turn": 25},
+				{"file": "food_ingredient_potato.gltf", "position": [0.17, 1.19, -5.45], "scale": 0.34},
+				{"file": "food_ingredient_potato.gltf", "position": [0.1, 1.19, -5.74], "scale": 0.3, "turn": 70},
+				{"file": "food_ingredient_carrot.gltf", "position": [-0.08, 1.16, -5.27], "scale": 0.3, "turn": 80, "tilt": 90}
+			],
+			"after": [
+				{"file": "royal_table.gltf", "position": [0, 0, -5.4]},
+				{"file": "feast_goblet.gltf", "position": [-2.2, 1.02, -5.4], "scale": 0.65},
+				{"file": "feast_goblet.gltf", "position": [1.7, 1.02, -5.3], "scale": 0.65},
+				{"file": "feast_candles.gltf", "position": [0, 1.02, -5.4], "scale": 0.9},
+				{"file": "table_medium.gltf", "position": [-9.6, 0, -0.5]},
+				{"file": "table_medium.gltf", "position": [9.6, 0, -0.5]}
+			],
+			"team": [
+				{"file": "table_long.gltf", "position": [-1, 0, 1], "turn": 90},
+				{"file": "table_medium.gltf", "position": [2, 0, 1]},
+				{"file": "feast_candles.gltf", "position": [-0.6, 1, 1.1], "scale": 0.9},
+				{"file": "bread_basket.gltf", "position": [-1.8, 1, 1.35], "scale": 0.7},
+				{"file": "food_stew.gltf", "position": [1.8, 1, 1.3], "scale": 0.7},
+				{"file": "stool.gltf", "position": [-2.4, 0, -0.5]},
+				{"file": "stool.gltf", "position": [-1.2, 0, -0.5]},
+				{"file": "stool.gltf", "position": [0, 0, -0.5]},
+				{"file": "stool.gltf", "position": [1.2, 0, -0.5]},
+				{"file": "stool.gltf", "position": [2.4, 0, -0.5]},
+				{"file": "stool.gltf", "position": [-3.6, 0, 1]},
+				{"file": "stool.gltf", "position": [3.6, 0, 1]}
+			]
+		},
+		"people": [
+			{"id": "player", "position": [1.7, 0, 2.4], "turn": 200},
+			{"id": "king", "file": "king.gltf", "position": [-0.55, 0, -11.5]},
+			{"id": "queen", "file": "queen.gltf", "position": [0.6, 0, -12.2]},
+			{"id": "noble_1", "file": "noble_1.gltf", "position": [-0.55, 0, -14]},
+			{"id": "noble_2", "file": "noble_2.gltf", "position": [0.6, 0, -14.6]},
+			{"id": "guard_1", "file": "Knight.glb", "position": [-0.6, 0, -16.2]},
+			{"id": "guard_2", "file": "Knight.glb", "position": [0.6, 0, -16.2]},
+			{"id": "crier", "file": "crier.gltf", "position": [-3.0, 0, -8.0], "turn": 30, "hold": ["crier"], "grip": "hand", "animation": "wave"},
+			{"worker": 1, "position": [2.1, 0, 0.7], "turn": -115},
+			{"worker": 2, "position": [-2.1, 0, 0.7], "turn": 115},
+			{"worker": 3, "position": [2.1, 0, -1.0], "turn": -115},
+			{"worker": 4, "position": [-2.1, 0, -1.0], "turn": 115},
+			{"worker": 5, "position": [2.1, 0, -2.7], "turn": -115},
+			{"worker": 6, "position": [-2.1, 0, -2.7], "turn": 115},
+			{"worker": 7, "position": [2.1, 0, -4.4], "turn": -115},
+			{"worker": 8, "position": [-2.1, 0, -4.4], "turn": 115},
+			{"id": "guest_1", "file": "Mage.glb", "position": [-6.3, 0, -1.4], "turn": 90, "animation": "sit"},
+			{"id": "guest_2", "file": "Ranger.glb", "position": [-3.3, 0, -1.4], "turn": -90, "animation": "sit"},
+			{"id": "guest_3", "file": "Barbarian.glb", "position": [-6.3, 0, 2.8], "turn": 90, "animation": "sit"},
+			{"id": "guest_4", "file": "Rogue_Hooded.glb", "position": [-3.3, 0, 2.8], "turn": -90, "animation": "sit"},
+			{"id": "guest_5", "file": "Rogue_Hooded.glb", "position": [3.3, 0, -1.4], "turn": 90, "animation": "sit"},
+			{"id": "guest_6", "file": "Barbarian.glb", "position": [6.3, 0, -1.4], "turn": -90, "animation": "sit"},
+			{"id": "guest_7", "file": "Ranger.glb", "position": [3.3, 0, 2.8], "turn": 90, "animation": "sit"},
+			{"id": "guest_8", "file": "Mage.glb", "position": [6.3, 0, 2.8], "turn": -90, "animation": "sit"}
+		],
+		"scenes": [
+			{"text": "ending_1", "seconds": 7, "sound": "open", "sets": ["open", "carpet", "hall"], "camera": {"from": [-1.0, 3.9, 12.5], "to": [-0.2, 3.3, 9.6], "look_from": [0, 1.3, -7], "look_to": [0, 1.2, -4]}, "people": {
+				"king": {"to": [-0.55, 0, -0.6], "turn": 20},
+				"queen": {"to": [0.6, 0, -1.5], "turn": 0},
+				"noble_1": {"to": [-0.55, 0, -3.2], "turn": 0},
+				"noble_2": {"to": [0.6, 0, -3.9], "turn": 0},
+				"guard_1": {"to": [-0.6, 0, -5.6], "turn": 0},
+				"guard_2": {"to": [0.6, 0, -5.6], "turn": 0}
+			}},
+			{"text": "ending_2", "seconds": 7, "sets": ["closed", "carpet", "hall", "food", "royal", "throne"], "camera": {"from": [4.2, 3.5, 1.2], "to": [3.0, 3.3, 0.6], "look_from": [-2.6, 1.0, -4.8], "look_to": [-0.3, 1.2, -5.4]}, "people": {
+				"king": {"position": [0, 0, -6.7], "turn": 0, "hold": [], "animation": "sit"},
+				"queen": {"position": [1.35, 0, -6.7], "turn": 0, "hold": [], "animation": "sit"},
+				"noble_1": {"position": [-2.45, 0, -6.7], "turn": 0, "hold": [], "animation": "sit"},
+				"noble_2": {"position": [2.45, 0, -6.7], "turn": 0, "hold": [], "animation": "sit"},
+				"guard_1": {"position": [-4.3, 0, -7.2], "turn": 10},
+				"guard_2": {"position": [4.3, 0, -7.2], "turn": -10},
+				"crier": {"position": [-6.6, 0, -7.4], "turn": 25, "hold": [], "animation": "idle"},
+				"player": {"position": [-7.4, 0, -4.0], "to": [-1.1, 0, -4.0], "turn": 115, "hold": ["final"], "grip": "tray"},
+				"worker_1": {"position": [4.8, 0, 0.15], "turn": 180, "hold": ["product_4"], "grip": "tray", "animation": "idle"},
+				"worker_2": {"position": [-4.8, 0, 0.15], "turn": 180, "hold": ["product_2"], "grip": "tray", "animation": "idle"},
+				"worker_3": {"position": [4.8, 0, 1.25], "turn": 0, "hold": ["product_4"], "grip": "tray", "animation": "idle"},
+				"worker_4": {"position": [-4.8, 0, 1.25], "turn": 0, "hold": ["product_2"], "grip": "tray", "animation": "idle"},
+				"worker_5": {"position": [7.5, 0, -1.4], "turn": -90, "hold": ["product_4"], "grip": "tray", "animation": "idle"},
+				"worker_6": {"position": [-7.5, 0, -1.4], "turn": 90, "hold": ["product_2"], "grip": "tray", "animation": "idle"},
+				"worker_7": {"position": [4.8, 0, 4.5], "turn": 180, "hold": ["product_4"], "grip": "tray", "animation": "idle"},
+				"worker_8": {"position": [-4.8, 0, 4.5], "turn": 180, "hold": ["product_2"], "grip": "tray", "animation": "idle"}
+			}},
+			{"text": "ending_3", "seconds": 7, "sets": ["closed", "carpet", "hall", "food", "royal", "throne", "served"], "camera": {"from": [1.3, 3.0, 1.4], "to": [0.5, 2.7, -0.6], "look_from": [0, 1.3, -6.4], "look_to": [0, 1.4, -6.6]}, "people": {
+				"king": {"position": [0, 0, -6.7], "turn": 0, "hold": ["fork_meat"], "animation": "eat", "grip": "hand"},
+				"queen": {"position": [1.35, 0, -6.7], "turn": -50, "hold": [], "animation": "sit"},
+				"noble_1": {"position": [-2.45, 0, -6.7], "turn": 45, "hold": [], "animation": "sit"},
+				"noble_2": {"position": [2.45, 0, -6.7], "turn": -45, "hold": [], "animation": "sit"},
+				"player": {"position": [-1.3, 0, -7.0], "turn": 65, "hold": [], "animation": "idle"}
+			}},
+			{"text": "ending_4", "seconds": 7, "sound": "good", "confetti": true, "sets": ["closed", "carpet", "hall", "food", "royal", "throne_back", "served"], "camera": {"from": [0.6, 3.0, 2.6], "to": [0, 3.7, 6.2], "look_from": [0, 1.4, -6.4], "look_to": [0, 1.1, -5]}, "people": {
+				"king": {"position": [0, 0, -6.6000000000000005], "turn": 0, "hold": ["product_1"], "grip": "hand", "animation": "cheer"},
+				"queen": {"position": [1.35, 0, -6.7], "turn": -10, "hold": [], "animation": "cheer"},
+				"noble_1": {"position": [-2.45, 0, -6.7], "turn": 10, "hold": [], "animation": "cheer"},
+				"noble_2": {"position": [2.45, 0, -6.7], "turn": -10, "hold": [], "animation": "cheer"},
+				"player": {"position": [-1.3, 0, -6.8], "turn": 15, "hold": [], "animation": "cheer"},
+				"crier": {"position": [-5.6, 0, -6.8], "turn": 20, "hold": ["crier"], "grip": "hand", "animation": "wave"},
+				"guest_1": {"position": [-6.3, 0, -0.44999999999999996], "turn": 155, "animation": "cheer"},
+				"guest_2": {"position": [-3.3, 0, -0.44999999999999996], "turn": 155, "animation": "cheer"},
+				"guest_3": {"position": [-6.3, 0, 3.75], "turn": 155, "animation": "cheer"},
+				"guest_4": {"position": [-3.3, 0, 3.75], "turn": 155, "animation": "cheer"},
+				"guest_5": {"position": [3.3, 0, -0.44999999999999996], "turn": 205, "animation": "cheer"},
+				"guest_6": {"position": [6.3, 0, -0.44999999999999996], "turn": 205, "animation": "cheer"},
+				"guest_7": {"position": [3.3, 0, 3.75], "turn": 205, "animation": "cheer"},
+				"guest_8": {"position": [6.3, 0, 3.75], "turn": 205, "animation": "cheer"},
+				"worker_1": {"position": [4.8, 0, 0.15], "turn": 210, "hold": [], "animation": "cheer"},
+				"worker_2": {"position": [-4.8, 0, 0.15], "turn": 150, "hold": [], "animation": "cheer"},
+				"worker_3": {"position": [4.8, 0, 1.25], "turn": 210, "hold": [], "animation": "cheer"},
+				"worker_4": {"position": [-4.8, 0, 1.25], "turn": 150, "hold": [], "animation": "cheer"},
+				"worker_5": {"position": [7.5, 0, -1.4], "turn": 210, "hold": [], "animation": "cheer"},
+				"worker_6": {"position": [-7.5, 0, -1.4], "turn": 150, "hold": [], "animation": "cheer"},
+				"worker_7": {"position": [4.8, 0, 4.5], "turn": 210, "hold": [], "animation": "cheer"},
+				"worker_8": {"position": [-4.8, 0, 4.5], "turn": 150, "hold": [], "animation": "cheer"}
+			}},
+			{"text": "ending_5", "seconds": 8, "light": 0.45, "sets": ["closed", "team", "after"], "camera": {"from": [1.6, 2.8, 8.2], "to": [0.6, 2.8, 9.2], "look_from": [0, 1.1, 0], "look_to": [0, 1.2, 0]}, "people": {
+				"king": {"gone": true},
+				"queen": {"gone": true},
+				"noble_1": {"gone": true},
+				"noble_2": {"gone": true},
+				"guard_1": {"gone": true},
+				"guard_2": {"gone": true},
+				"guest_1": {"gone": true},
+				"guest_2": {"gone": true},
+				"guest_3": {"gone": true},
+				"guest_4": {"gone": true},
+				"guest_5": {"gone": true},
+				"guest_6": {"gone": true},
+				"guest_7": {"gone": true},
+				"guest_8": {"gone": true},
+				"player": {"position": [0, 0, -0.5], "turn": 0, "hold": ["product_1"], "grip": "hand", "animation": "drink"},
+				"crier": {"gone": true},
+				"worker_1": {"position": [1.2, 0, -0.5], "turn": 0, "hold": ["product_1"], "grip": "hand", "animation": "drink"},
+				"worker_2": {"position": [-1.2, 0, -0.5], "turn": 0, "hold": ["product_1"], "grip": "hand", "animation": "drink"},
+				"worker_3": {"position": [2.4, 0, -0.5], "turn": 0, "hold": ["product_1"], "grip": "hand", "animation": "drink"},
+				"worker_4": {"position": [-2.4, 0, -0.5], "turn": 0, "hold": ["product_1"], "grip": "hand", "animation": "drink"},
+				"worker_5": {"position": [3.6, 0, 1], "turn": -90, "hold": ["product_1"], "grip": "hand", "animation": "drink"},
+				"worker_6": {"position": [-3.6, 0, 1], "turn": 90, "hold": ["product_1"], "grip": "hand", "animation": "drink"},
+				"worker_7": {"position": [3.5, 0, -0.75], "turn": -20, "hold": ["product_1"], "grip": "hand", "animation": "cheer"},
+				"worker_8": {"position": [-3.5, 0, -0.75], "turn": 20, "hold": ["product_1"], "grip": "hand", "animation": "cheer"}
+			}},
+			{"text": "ending_6", "seconds": 8, "light": 0.45, "sets": ["closed", "team", "after"], "camera": {"from": [0, 2.9, 9.4], "to": [0, 4.0, 14.5], "look_from": [0, 1.2, 0], "look_to": [0, 1.5, 0]}, "people": {
+
+			}}
+		]
 	},
 	"menu": {
 		"camera": {

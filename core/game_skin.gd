@@ -52,6 +52,8 @@ const DEFAULT_TEXTS: Dictionary[String, String] = {
 	"change": "{before} > {after}",
 	"to_board": "#",
 	"to_unlock": "!",
+	"to_move": ">",
+	"to_ending": ">",
 	"close_door": "X",
 	"close_door_info": "",
 	"day_cut": "",
@@ -73,8 +75,8 @@ const DEFAULT_TEXTS: Dictionary[String, String] = {
 	"back": "<",
 	"music": "",
 	"effects": "",
-	"unlock_area_5_title": "!",
-	"unlock_area_5": "",
+	"unlock_station_2_title": "!",
+	"unlock_station_2": "",
 	"unlock_staff_title": "!",
 	"unlock_staff": "",
 	"unlock_publicity_title": "!",
@@ -118,6 +120,9 @@ const DEFAULT_TEXTS: Dictionary[String, String] = {
 	"final_complete": "",
 	"final_done_title": "!",
 	"final_done": "",
+	"ending_end": "!",
+	"ending_thanks": "",
+	"ending_go": ">",
 	"unlock_guests_title": "!",
 	"unlock_guests": "",
 	"crowd_more": "+{percent} %",
@@ -176,7 +181,6 @@ const DEFAULT_TEXTS: Dictionary[String, String] = {
 	"level_top": "",
 	"build": "+",
 	"build_needs_level": "{level}",
-	"build_room": "{name}: {product}",
 	"resume": "+",
 	"publicity": "!",
 	"publicity_expected": "{count}",
@@ -214,6 +218,8 @@ const DEFAULT_TEXTS: Dictionary[String, String] = {
 	"upgrade_servings": "#",
 	"upgrade_quality": "%",
 	"upgrade_price": "$",
+	"upgrade_decoration": "+",
+	"upgrade_count": "{name} ×{count}",
 	"build_max": "OK",
 	"gain": "+{price}",
 	"gain_tip": "+{price} +{tip}",
@@ -365,6 +371,26 @@ func menu() -> Dictionary:
 
 func menu_parts() -> Array[Dictionary]:
 	return _parts(menu().get("pieces", []))
+
+
+## Un cliente cualquiera, o un noble si la skin los trae.
+func customer_file(variant: int, is_noble := false) -> String:
+	var noble := _choose("nobles", variant) if is_noble else ""
+	return _choose("customers", variant) if noble.is_empty() else noble
+
+
+## La fiesta del final. Ver world/ending_stage.gd.
+func ending() -> Dictionary:
+	return _section(_data, "ending")
+
+
+func ending_parts() -> Array[Dictionary]:
+	return _parts(ending().get("pieces", []))
+
+
+## Lo que solo sale en algunas escenas, por grupos: "food", "throne"...
+func ending_set(id: String) -> Array[Dictionary]:
+	return _parts(_section(ending(), "sets").get(id, []))
 
 
 ## El jugador. Puede vestir distinto en cada local: "player_2" es el del segundo.

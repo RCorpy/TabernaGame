@@ -58,7 +58,12 @@ Qué está decidido y qué no: `docs/DISENO.md`. No programar mecánicas que sig
 - `core/employee.gd` es un contratado (se guarda) y `core/worker.gd`, quien se mueve en la jornada. Cada trabajo, en `core/job.gd`; sus números, en `jobs` y `staff`.
 - `ui/board_panel.gd` es el tablón: cada papel lleva a una pantalla. Su sitio en el local, en `board`, en `sites`.
 - `ui/fame_sign.gd` es la tabla del tablón con el nivel y la barra de fama. `ui/guide_arrow.gd`, la flecha que enseña qué tocar, y `ui/first_steps.gd`, la que enseña a servir: qué señala lo dice `goal()`.
-  Lo que se enseña lleva `guide` en `rules.json` (un producto o una zona), y `GameState.learned` guarda lo que el jugador ya ha servido.
+  Lo que se enseña lleva `guide` en `rules.json` (un producto o un puesto), y `GameState.learned` guarda lo que el jugador ya ha servido.
+- `ui/ending.gd` es el final: una fiesta en escenas. La monta `world/ending_stage.gd` con `ending`, de `skin.json`: `pieces`, `sets` (grupos de piezas que solo salen en las escenas que los piden), `people` (`player` y los que llevan `worker` son los de la partida) y `scenes`, con su cámara, su luz y lo que hace cada uno.
+  El botón «Ver el final» del menú es temporal: `_try_ending`, en `ui/menu_screen.gd`. Solo sale en las versiones de prueba. `GameState.is_ending_seen` es que ya se ha visto.
+- Un mueble con `final` es un premio: solo está en la tienda tras el encargo final (`GameState.is_earned`). Con `noble`, sus asientos son para un noble (`nobles`, en `rules.json`) o para el jugador (`Day.send_to_seat`), y no cuentan en `seat_count`.
+- Si la skin tiene el modelo `<mueble>_spot`, es el de los asientos de ese mueble.
+- La pantalla solo se queda encendida durante la jornada: `_keep_awake`, en `ui/main.gd`. `keep_screen_on`, en `project.godot`, va quitado.
 - `tools/models/` son los programas de Python que hacen los modelos propios. Se retocan ahí y se lanzan otra vez; nunca a mano en el `.gltf`.
 - La letra de los títulos y los botones es `title_font`, de `skin.json`: una lista, y lo que falte a una lo pone la siguiente. Un título nuevo se marca con `GameTheme.make_title`. Lo que se lee, con la letra de siempre.
 - Colores y cajas de la interfaz, en `ui/game_theme.gd`: `screen` para lo oscuro y `paper` para los papeles. Las hojas viejas y las
@@ -72,6 +77,7 @@ Qué está decidido y qué no: `docs/DISENO.md`. No programar mecánicas que sig
 - Al colocar un mueble, `WorldView.show_front` pinta una flecha hacia su frente (`Building.front`): el frente de un modelo es su +z.
 - En `models`, una pieza con `levels` solo sale en esos niveles del puesto: así cambia al mejorarlo, también en `station_2_empty`. `WorldView.redraw_item` lo vuelve a dibujar.
   `ui/upgrade_paper.gd` es el papel de mejorar: la foto de ahora, la de después y lo que se gana.
+  Una mesa también tiene `levels`, con `decor`, y en ellos `level` es el nivel del local que pide: `GameState.can_upgrade`. Su `level` llega también al modelo del asiento, `spot`.
 - En `models`, `turn` gira una pieza en el suelo y `tilt` la tumba.
 - `core/building.gd` es lo que ha construido el jugador (zonas y muebles). `core/room.gd` calcula por dónde se anda y se rehace si cambia.
 - En una zona, `walls` son los lados que llevan pared (`walled` es por todos) y `needs`, otra zona que hay que tener antes.

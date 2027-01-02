@@ -15,6 +15,7 @@ var _slots_panel: SlotsPanel
 var _credits: CreditsPanel
 var _colors: ColorsPanel
 var _photos := Photos.new()
+var _ending: Ending
 
 @onready var _stage: MenuStage = %Stage
 @onready var _title: Label = %Title
@@ -70,6 +71,9 @@ func _ready() -> void:
 		Settings.set_language(id)
 		_skin.set_language(id)
 		_update_texts())
+	# Temporal: para ver el final sin tener que llegar a él. En la versión publicada no sale.
+	if OS.is_debug_build():
+		_add_ending_button()
 	_update_texts()
 
 
@@ -108,6 +112,39 @@ func _saved() -> GameState:
 	return saved
 
 
+func _add_ending_button() -> void:
+	var button := Button.new()
+	button.text = _skin.text("ending_try")
+	button.custom_minimum_size = Vector2(0, 64)
+	button.pressed.connect(_try_ending)
+	add_child(button)
+	move_child(button, _photos.get_index())
+	button.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT, Control.PRESET_MODE_MINSIZE, 28)
+	button.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+
+
+## La fiesta con la partida elegida. Si no tiene empleados, con ocho cualquiera.
+func _try_ending() -> void:
+	var state := _saved()
+	state.level = _rules.levels.size()
+	var rng := RandomNumberGenerator.new()
+	if state.employees.is_empty():
+		state.day_number = 100
+		for i in int(_rules.levels[-1]["workers"]):
+			state.employees.append(Employee.random(_rules, rng, i))
+	if state.building.site_number() < _rules.sites.size():
+		state.building = Building.new(_rules, state.level)
+	_ending = Ending.new(_skin, state)
+	_ending.finished.connect(func() -> void:
+		_ending.queue_free()
+		_ending = null
+		_stage.show()
+		GameAudio.music("menu"))
+	_stage.hide()
+	add_child(_ending)
+	GameAudio.music("final")
+
+
 func _play() -> void:
 	get_tree().change_scene_to_file(GAME_SCENE)
 
@@ -115,6 +152,9 @@ func _play() -> void:
 ## Botón «atrás» de Android: cierra lo que esté abierto y, si no, sale del juego.
 func _notification(what: int) -> void:
 	if what != NOTIFICATION_WM_GO_BACK_REQUEST:
+		return
+	if _ending != null:
+		_ending.skip()
 		return
 	if _credits.visible:
 		_credits.back()

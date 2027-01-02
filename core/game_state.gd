@@ -22,6 +22,8 @@ var streak: int = 0
 var can_move := false
 ## True si ya se ha cumplido el encargo final, el del último nivel. Se puede seguir jugando.
 var is_complete := false
+## True si ya ha visto la fiesta del final.
+var is_ending_seen := false
 ## La gente de más que traerá la publicidad en la próxima jornada. 0.5 es la mitad más.
 var publicity: float = 0.0
 ## El cliente especial de la próxima jornada, o "", y lo que cambiaron los clientes los de ayer: 0.2 son un 20 % más.
@@ -413,10 +415,11 @@ func products_to_teach() -> Array[String]:
 	return result
 
 
-## La zona con "guide" que ya se puede pagar y aún no se tiene, o "".
-func area_to_teach() -> String:
-	for id in building.available_areas():
-		if building.area(id).get("guide", false) and is_unlocked(id) and money >= building.area_cost(id):
+## El puesto con "guide" que ya se puede pagar y aún no se tiene, o "".
+func station_to_teach() -> String:
+	for data in rules.stations:
+		var id: String = data["id"]
+		if data.get("guide", false) and is_for_sale(id) and money >= float(data["cost"]) and not building.items.any(func(i: PlacedItem) -> bool: return i.kind == id):
 			return id
 	return ""
 
@@ -481,7 +484,12 @@ func level_of(kind: String) -> int:
 
 ## True si hoy se puede comprar otro de esos, sin mirar el dinero.
 func is_for_sale(kind: String) -> bool:
-	return level >= level_of(kind) and building.can_have_more(kind)
+	return level >= level_of(kind) and is_earned(kind) and building.can_have_more(kind)
+
+
+## Lo que lleva "final" es el premio de haber cumplido el encargo final.
+func is_earned(kind: String) -> bool:
+	return is_complete or not rules.kind(kind).get("final", false)
 
 
 ## Compra una zona entera. False si no llega el dinero, no toca al local o pide más nivel.
@@ -523,10 +531,15 @@ func sell(item: PlacedItem, is_new := false) -> bool:
 	return true
 
 
-## Sube de nivel un puesto. False si no llega el dinero o ya está al máximo.
+## True si ya se puede mejorar algo, sin mirar el dinero. Lo que está al máximo también vale: se enseña cómo es.
+func can_upgrade(item: PlacedItem) -> bool:
+	return not building.levels(item).is_empty() and level >= building.upgrade_level(item)
+
+
+## Sube de nivel un puesto o una mesa. False si no llega el dinero, pide más nivel o ya está al máximo.
 func buy_upgrade(item: PlacedItem) -> bool:
 	var cost := building.upgrade_cost(item)
-	if money < cost:
+	if money < cost or not can_upgrade(item):
 		return false
 	money -= cost
 	item.level += 1
@@ -538,7 +551,7 @@ func to_data() -> Dictionary:
 	for item in building.items:
 		items.append({"kind": item.kind, "position": [item.position.x, item.position.y], "turn": item.turn, "level": item.level, "left": item.servings_left})
 	var to_dictionary := func(e: Employee) -> Dictionary: return e.to_data()
-	return {"manager": manager.to_data(), "manager_color": manager_color, "learned": learned, "employees": employees.map(to_dictionary), "candidates": candidates.map(to_dictionary), "money": money, "reputation": reputation, "day": day_number, "level": level, "streak": streak, "can_move": can_move, "complete": is_complete, "publicity": publicity, "guest": guest, "crowd_change": crowd_change, "offer": offer, "accepted": is_accepted, "last_day": last_day, "pantry": pantry.to_data(), "areas": building.areas, "items": items}
+	return {"manager": manager.to_data(), "manager_color": manager_color, "learned": learned, "employees": employees.map(to_dictionary), "candidates": candidates.map(to_dictionary), "money": money, "reputation": reputation, "day": day_number, "level": level, "streak": streak, "can_move": can_move, "complete": is_complete, "ending_seen": is_ending_seen, "publicity": publicity, "guest": guest, "crowd_change": crowd_change, "offer": offer, "accepted": is_accepted, "last_day": last_day, "pantry": pantry.to_data(), "areas": building.areas, "items": items}
 
 
 ## Recupera una partida guardada. Si lo construido ya no vale con las reglas de ahora,
@@ -551,6 +564,7 @@ func restore(data: Dictionary) -> void:
 	streak = clampi(int(_number(data.get("streak"), streak)), 0, level_days() - 1)
 	can_move = data.get("can_move") == true and not is_top_level() and rules.site_index(level + 1) != rules.site_index(level)
 	is_complete = data.get("complete") == true
+	is_ending_seen = data.get("ending_seen") == true
 	var paid := _number(data.get("publicity"), 0.0)
 	publicity = paid if paid in rules.publicity["options"] else 0.0
 	guest = str(data.get("guest", ""))
