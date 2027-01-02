@@ -314,7 +314,7 @@ Desde el nivel 9. Como mucho uno al día, y no todos los días (`guests_chance`,
 - Pide de todo a la vez: 24 cervezas, 14 estofados, 16 hidromieles, 14 guisos, 16 vinos y 20 panes. No paga oro: al entregarlo, la fama sube a 100.
 - El usuario lo ha completado con 8 empleados y la dificultad le parece perfecta. Si algún día hay un tercer local más grande y difícil, el suyo será el banquete imperial.
 - Simulado con 8 empleados de 9, la fama ronda 90 en el nivel 20, y con empleados de 7, 88.
-- **El final:** al cumplirlo se ve la cena, en seis escenas: entra el rey; se sienta en su propio trono y el jugador le sirve el asado; lo prueba
+- **El final:** al cumplirlo se ve la cena, en seis escenas: entra el rey; se sienta en su propio trono y el jugador le sirve estofado y cerveza, de lo que ya se vende; lo prueba
   en silencio; brinda y todos lo celebran; cuando se van, la última ronda es para el jugador y su equipo de verdad; y los días que han pasado.
   Un toque pasa de escena. Después se sigue jugando.
 - Solo hay un rey y una reina, y son los únicos con corona: salen en el final y en ningún otro sitio.
