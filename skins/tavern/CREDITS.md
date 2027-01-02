@@ -25,5 +25,6 @@ Todo lo de `sounds/` es CC0 1.0. Los efectos están recortados e igualados de vo
 
 `floor_diamonds` es propio: un suelo de rombos con la textura de KayKit Restaurant Bits.
 También lo son, con los colores de la textura de KayKit Dungeon Pack: `hearth` (el hogar de los calderos), `fire` (la leña y las llamas), `bar` (la barra), `land` (el terreno en venta), `wall_low` y `wall_low_corner` (el muro bajo) y `rack_long`, `rack_medium` y `rack_small` (las estanterías de la despensa).
+Con colores propios (`village_texture`): las paredes de madera (`wall_timber*`), el poste de piedra (`wall_stone_corner`), los postes de la entrada y del tablón (`door_post`, `board_post`), la ventana pequeña (`window_small`; su pared, `wall_window`, es el `wall` de KayKit con un hueco), las calles (`street_*`) y todo el paisaje: árboles, arbustos, hierba, flores, rocas, casas, pozo, huerto, valla, carro, leña, farola, cartel y jardineras.
 Con piezas de los personajes de KayKit Adventurers y colores propios (`people_texture`): `innkeeper` y `boss` (el dueño en la primera taberna y en la segunda), `waiter_1` a `waiter_3` y `waitress_1` a `waitress_3`.
 `tray`, `spoon` y `fork` son propios. `moves` son las animaciones propias de llevar cosas, sentarse a la mesa, beber y comer, para el mismo esqueleto.

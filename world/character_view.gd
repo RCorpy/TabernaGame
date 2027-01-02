@@ -18,6 +18,8 @@ var _skin: GameSkin
 var _player: AnimationPlayer
 var _skeleton: Skeleton3D
 var _held: Array[String] = []
+## Las mallas del cuerpo, sin lo que lleva.
+var _meshes: Array[Node] = []
 ## Cómo lo lleva: "tray", "arms" o "hand". Cada una, en "grips", de la skin.
 var _grip := ""
 ## Va pegado a un hueso, así que se mueve con el cuerpo.
@@ -33,6 +35,7 @@ func _init(skin: GameSkin, file: String, tint := Color.TRANSPARENT) -> void:
 		return
 	var body := scene.instantiate()
 	add_child(body)
+	_meshes = body.find_children("*", "MeshInstance3D", true, false)
 	for skeleton: Skeleton3D in body.find_children("*", "Skeleton3D", true, false):
 		_skeleton = skeleton
 	if tint.a > 0.0:
@@ -51,6 +54,18 @@ func _paint(body: Node, tint: Color) -> void:
 	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	for mesh: MeshInstance3D in body.find_children("*", "MeshInstance3D", true, false):
 		mesh.material_overlay = material
+
+
+## Viste al jugador de uno de los colores de la skin.
+func dye(color: String) -> void:
+	for mesh: MeshInstance3D in _meshes:
+		for surface in mesh.mesh.get_surface_count():
+			var material := mesh.mesh.surface_get_material(surface) as BaseMaterial3D
+			if material == null:
+				continue
+			material = material.duplicate()
+			material.albedo_texture = _skin.player_texture(material.albedo_texture, color)
+			mesh.set_surface_override_material(surface, material)
 
 
 # Desde el primer momento en su postura, y no con los brazos en cruz.
@@ -95,6 +110,10 @@ func hold(things: Array[String], grip := "tray") -> void:
 			item.position = _vector(data.get("position", []), HANDS if _skeleton == null else Vector3.ZERO)
 		item.position.x += (i - (_held.size() - 1) / 2.0) * HELD_GAP
 		_held_root.add_child(item)
+
+
+func held() -> Array[String]:
+	return _held
 
 
 func _new_holder(bone: String) -> Node3D:

@@ -72,17 +72,34 @@ func walls() -> Array[Dictionary]:
 	return result
 
 
-## Las esquinas que sobresalen y tocan alguna pared baja: {"point", "out"}. Llevan un poste, para que no quede un hueco.
-func low_corners() -> Array[Dictionary]:
+## Los postes que rematan las paredes: {"point", "out", "low"}. Van donde se juntan dos en esquina, donde una alta pasa a baja
+## y donde una acaba sin más. En la puerta no: trae los suyos.
+func posts() -> Array[Dictionary]:
+	var ends: Dictionary[Vector2, Array] = {}
+	for wall in walls():
+		var along := Vector2(wall["side"]).orthogonal() * cell_size / 2.0
+		for point: Vector2 in [wall_center(wall) - along, wall_center(wall) + along]:
+			ends.get_or_add(point.snapped(Vector2.ONE * GRID), []).append(wall)
 	var result: Array[Dictionary] = []
-	var all := walls()
-	for a in all:
-		for b in all:
-			if a["cell"] != b["cell"] or a["side"].x == 0 or b["side"].y == 0 or not (a["low"] or b["low"]):
-				continue
-			var out: Vector2i = a["side"] + b["side"]
-			result.append({"point": cell_center(a["cell"]) + Vector2(out) * cell_size / 2.0, "out": out})
+	for point in ends:
+		var met := ends[point]
+		if met.any(func(w: Dictionary) -> bool: return w["door"]) or _goes_on(met):
+			continue
+		var out := Vector2i.ZERO
+		for side in SIDES:
+			if met.any(func(w: Dictionary) -> bool: return w["side"] == side):
+				out += side
+		result.append({"point": point, "out": out, "low": met.all(func(w: Dictionary) -> bool: return w["low"])})
 	return result
+
+
+## True si ahí una pared sigue recta. Un muro bajo que llega a una alta no la corta.
+func _goes_on(met: Array) -> bool:
+	for a: Dictionary in met:
+		for b: Dictionary in met:
+			if a["cell"] != b["cell"] and a["side"] == b["side"] and a["low"] == b["low"] and (not a["low"] or met.size() == 2):
+				return true
+	return false
 
 
 ## El centro de un borde.

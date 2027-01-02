@@ -72,6 +72,7 @@
 		"staff_full": "When the tavern levels up you can hire more.",
 		"staff_wage": "Wage {amount}",
 		"staff_manager": "You",
+		"player_color": "Pick your colour",
 		"staff_candidates": "Available only today. Tomorrow there will be others.",
 		"build_needs_level": "Level {level}",
 		"build_room": "New room: {name}.\nPeople will be able to order: {product}. Served at the table.",

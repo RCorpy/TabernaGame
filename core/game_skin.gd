@@ -180,6 +180,7 @@ const DEFAULT_TEXTS: Dictionary[String, String] = {
 	"staff_full": "",
 	"staff_wage": "-{amount}",
 	"staff_manager": "*",
+	"player_color": "*",
 	"build_info": "",
 	"build_no_room": "X",
 	"build_blocked": "X",
@@ -210,6 +211,8 @@ var languages: Dictionary = {}
 
 var _data: Dictionary = {}
 var _translation: Dictionary = {}
+## Las texturas del jugador ya teñidas, por color.
+var _dyed: Dictionary[String, Texture2D] = {}
 
 
 ## La skin elegida en el proyecto.
@@ -265,6 +268,18 @@ func model(id: String) -> Array[Dictionary]:
 	return _parts(_section(_data, "models").get(id, []))
 
 
+## Uno de los modelos entre los que se alterna algo que se repite, como las paredes: los de "variants", en orden. Si no los hay, el de siempre.
+func variant(id: String, number: int) -> String:
+	var options: Variant = _section(_data, "variants").get(id)
+	return str(options[posmod(number, options.size())]) if options is Array and not options.is_empty() else id
+
+
+## Lo que se reparte por fuera del local. Ver world/scenery.gd.
+func scenery() -> Array:
+	var groups: Variant = _data.get("scenery")
+	return groups if groups is Array else []
+
+
 ## Adornos. No estorban ni cambian el juego. Los que llevan "site" solo están en ese local. Los de fuera ("outside") se quitan si el local
 ## llega hasta ellos, y los colgados ("wall": [x, y], hacia su pared) si la pared desaparece.
 func decor() -> Array[Dictionary]:
@@ -288,6 +303,44 @@ func menu_parts() -> Array[Dictionary]:
 ## El jugador. Puede vestir distinto en cada local: "player_2" es el del segundo.
 func player_file(site: int) -> String:
 	return str(characters().get("player_%d" % site, characters().get("player", "")))
+
+
+## Los colores que puede elegir el jugador, en orden. El primero es el que ya trae su modelo.
+func player_colors() -> Array[String]:
+	var result: Array[String] = []
+	result.assign(_section(characters(), "player_colors").keys())
+	return result
+
+
+## El color elegido, o el primero si no ha elegido o la skin ya no lo trae.
+func player_color(id: String) -> String:
+	var colors := player_colors()
+	return id if colors.has(id) else "" if colors.is_empty() else colors[0]
+
+
+## La textura del jugador con su ropa de ese color. Es una paleta de casillas, cada una de un tono, de claro a oscuro:
+## "player_dye" dice cuáles son las de la ropa y cuánto se oscurece cada una.
+func player_texture(original: Texture2D, id: String) -> Texture2D:
+	var color := player_color(id)
+	if original == null or color.is_empty() or color == player_colors()[0]:
+		return original
+	if _dyed.has(color):
+		return _dyed[color]
+	var tones: Array = _section(characters(), "player_colors")[color]
+	var dye := _section(characters(), "player_dye")
+	var cells := _section(dye, "cells")
+	var columns := int(dye.get("columns", 1))
+	var image: Image = original.get_image().duplicate()
+	image.decompress()
+	var side := Vector2i(image.get_width() / columns, image.get_height() / int(dye.get("rows", 1)))
+	for cell: String in cells:
+		var light := Color(str(tones[0])).darkened(float(cells[cell]))
+		var dark := Color(str(tones[1])).darkened(float(cells[cell]))
+		var corner := Vector2i(int(cell) % columns, int(cell) / columns) * side
+		for line in side.y:
+			image.fill_rect(Rect2i(corner.x, corner.y + line, side.x, 1), light.lerp(dark, float(line) / (side.y - 1)))
+	_dyed[color] = ImageTexture.create_from_image(image)
+	return _dyed[color]
 
 
 ## El personaje y el nombre propio de un empleado, según su número.
@@ -412,6 +465,7 @@ func _parts(list: Variant) -> Array[Dictionary]:
 			"node_turns": _section(part, "node_turns"),
 			"site": int(part.get("site", 0)),
 			"outside": bool(part.get("outside", false)),
+			"clear": float(part.get("clear", 1.5)),
 			"wall": GameRules.point(part.get("wall")),
 			"supply": str(part.get("supply", "")),
 			"from": int(part.get("from", 0)),

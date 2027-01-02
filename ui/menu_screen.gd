@@ -1,6 +1,7 @@
 extends Control
 ## El menú inicial: la portada, jugar, las partidas y los ajustes.
 
+const ICON_BRUSH := preload("res://ui/icons/brush.svg")
 const GAME_SCENE := "res://ui/main.tscn"
 
 var _skin: GameSkin
@@ -8,6 +9,7 @@ var _rules: GameRules
 var _slots: SaveSlots
 var _settings: PausePanel
 var _slots_panel: SlotsPanel
+var _colors: ColorsPanel
 var _photos := Photos.new()
 
 @onready var _stage: MenuStage = %Stage
@@ -18,6 +20,7 @@ var _photos := Photos.new()
 @onready var _slot_panel: PanelContainer = %SlotPanel
 @onready var _slots_button: Button = %SlotsButton
 @onready var _settings_button: Button = %SettingsButton
+@onready var _color_button: Button = %ColorButton
 
 
 func _ready() -> void:
@@ -29,19 +32,30 @@ func _ready() -> void:
 	GameAudio.music("menu")
 	_sign.add_theme_stylebox_override("panel", PlanksBox.new(_skin.color("board"), 2, 0.0, Vector2(40, 14)))
 	_slot_panel.add_theme_stylebox_override("panel", GameTheme.plank(_skin, 1, Vector2(36, 8)))
-	_stage.setup(_skin, _site())
+	var saved := _saved()
+	_stage.setup(_skin, saved.building.site_number(), saved.manager_color)
 	add_child(_photos)
 	_photos.setup(_skin, _rules)
 	_play_button.setup(_skin, _photos.thing(_skin.sign_model()))
+	_colors = ColorsPanel.new(_skin, _photos)
+	_color_button.icon = ICON_BRUSH
+	_color_button.visible = _skin.player_colors().size() > 1
 	_slots_panel = SlotsPanel.new(_skin, _rules, _slots)
 	_settings = PausePanel.new(_skin, Settings.language())
 	add_child(_slots_panel)
 	add_child(_settings)
+	add_child(_colors)
 	_play_button.pressed.connect(_play)
 	_slots_button.pressed.connect(_slots_panel.open)
+	_color_button.pressed.connect(func() -> void:
+		var state := _saved()
+		_colors.open(_skin.player_file(state.building.site_number()), _skin.player_color(state.manager_color)))
+	_colors.color_chosen.connect(_set_color)
 	_settings_button.pressed.connect(_settings.open.bind(false, false, false))
 	# Puede haberse borrado la partida que dice el cartel.
-	_slots_panel.closed.connect(_update_texts)
+	_slots_panel.closed.connect(func() -> void:
+		_update_texts()
+		_dress())
 	_slots_panel.slot_chosen.connect(func(slot: int) -> void:
 		_slots.choose(slot)
 		_play())
@@ -60,11 +74,28 @@ func _update_texts() -> void:
 	_slot_label.text = SlotsPanel.describe(_skin, _rules, _slots, _slots.current)
 
 
-## En qué local va la partida elegida.
-func _site() -> int:
+## Cambia el color en la partida elegida, sin tocar nada más de ella. Si aún no ha empezado, la deja empezada.
+func _set_color(id: String) -> void:
+	var data := _slots.read(_slots.current)
+	if data.is_empty():
+		data = _saved().to_data()
+	data["manager_color"] = id
+	SaveFile.write(_slots.path(), data)
+	_update_texts()
+	_dress()
+
+
+## El que corre por la portada, como en la partida elegida.
+func _dress() -> void:
+	var state := _saved()
+	_stage.dress(state.building.site_number(), state.manager_color)
+
+
+## La partida elegida.
+func _saved() -> GameState:
 	var saved := GameState.new(_rules)
 	saved.restore(_slots.read(_slots.current))
-	return saved.building.site_number()
+	return saved
 
 
 func _play() -> void:
@@ -75,7 +106,7 @@ func _play() -> void:
 func _notification(what: int) -> void:
 	if what != NOTIFICATION_WM_GO_BACK_REQUEST:
 		return
-	for panel: SignMenu in [_settings, _slots_panel]:
+	for panel: SignMenu in [_settings, _slots_panel, _colors]:
 		if panel.visible:
 			panel.close()
 			return

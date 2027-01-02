@@ -1,0 +1,129 @@
+{
+ "asset": {
+  "version": "2.0",
+  "generator": "TabernaGame",
+  "extras": {
+   "bin": "2cd9c2313f84e5db90e7114566b43a44"
+  }
+ },
+ "scene": 0,
+ "scenes": [
+  {
+   "nodes": [
+    0
+   ]
+  }
+ ],
+ "nodes": [
+  {
+   "mesh": 0,
+   "name": "garden"
+  }
+ ],
+ "meshes": [
+  {
+   "name": "garden",
+   "primitives": [
+    {
+     "attributes": {
+      "POSITION": 0,
+      "NORMAL": 1,
+      "TEXCOORD_0": 2
+     },
+     "indices": 3,
+     "material": 0
+    }
+   ]
+  }
+ ],
+ "materials": [
+  {
+   "name": "village",
+   "pbrMetallicRoughness": {
+    "baseColorTexture": {
+     "index": 0
+    },
+    "metallicFactor": 0,
+    "roughnessFactor": 1
+   }
+  }
+ ],
+ "textures": [
+  {
+   "source": 0
+  }
+ ],
+ "images": [
+  {
+   "uri": "village_texture.png"
+  }
+ ],
+ "buffers": [
+  {
+   "uri": "garden.bin",
+   "byteLength": 56592
+  }
+ ],
+ "bufferViews": [
+  {
+   "buffer": 0,
+   "byteOffset": 0,
+   "byteLength": 18576,
+   "target": 34962
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 18576,
+   "byteLength": 18576,
+   "target": 34962
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 37152,
+   "byteLength": 12384,
+   "target": 34962
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 49536,
+   "byteLength": 7056,
+   "target": 34963
+  }
+ ],
+ "accessors": [
+  {
+   "bufferView": 0,
+   "componentType": 5126,
+   "count": 1548,
+   "type": "VEC3",
+   "min": [
+    -1.7,
+    -0.04000000000000001,
+    -1.25
+   ],
+   "max": [
+    1.7,
+    0.5,
+    1.25
+   ]
+  },
+  {
+   "bufferView": 1,
+   "componentType": 5126,
+   "count": 1548,
+   "type": "VEC3"
+  },
+  {
+   "bufferView": 2,
+   "componentType": 5126,
+   "count": 1548,
+   "type": "VEC2"
+  },
+  {
+   "bufferView": 3,
+   "componentType": 5123,
+   "count": 3528,
+   "type": "SCALAR"
+  }
+ ]
+}

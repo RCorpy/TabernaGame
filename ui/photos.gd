@@ -2,6 +2,9 @@ class_name Photos
 extends Node
 ## Las fotos de los empleados y de sus trabajos. Cada una se hace una sola vez.
 
+## La del jugador se hace más de cerca, para que se vea bien el color.
+const CLOSE := 0.72
+
 var _skin: GameSkin
 var _rules: GameRules
 var _made: Dictionary[String, Thumbnail] = {}
@@ -16,13 +19,17 @@ func person(employee: Employee) -> Texture2D:
 	return character(_skin.worker_file(employee.variant))
 
 
-func character(file: String) -> Texture2D:
-	if not _made.has(file):
+## color, solo para el jugador: el de su ropa.
+func character(file: String, color := "") -> Texture2D:
+	var id := file + color
+	if not _made.has(id):
 		var view := CharacterView.new(_skin, file)
 		view.play("idle")
 		view.rotation.y = PI / 4.0
-		_add(file, view)
-	return _made[file].image()
+		if not color.is_empty():
+			view.dye(color)
+		_add(id, view, 1.0 if color.is_empty() else CLOSE)
+	return _made[id].image()
 
 
 ## Un cliente especial, con lo que lleva en las manos.
@@ -72,6 +79,6 @@ static func frame(picture: Texture2D, size: Vector2) -> TextureRect:
 	return result
 
 
-func _add(id: String, model: Node3D) -> void:
-	_made[id] = Thumbnail.new(model)
+func _add(id: String, model: Node3D, distance := 1.0) -> void:
+	_made[id] = Thumbnail.new(model, distance)
 	add_child(_made[id])

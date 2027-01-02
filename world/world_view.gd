@@ -44,6 +44,7 @@ const ARROW_GAP := 0.35
 const ARROW_HEIGHT := 0.12
 ## Separación entre las zonas de la parcela.
 const AREA_GAP := 0.3
+const GROUND_SIZE := 200.0
 ## Lo que sobresale una pared hacia fuera de su borde. Con menos de medio grosor, las esquinas cierran.
 const WALL_OUT := 0.25
 
@@ -91,6 +92,11 @@ func setup(skin: GameSkin, building: Building) -> void:
 	_player.position = ModelBuilder.to_3d(_room.entrance())
 	_player.play("idle")
 	_player.add_child(_ring_mesh())
+
+
+## De qué color viste el jugador.
+func dye_player(color: String) -> void:
+	_player.dye(color)
 
 
 func show_day(day: Day) -> void:
@@ -527,15 +533,15 @@ func rebuild() -> void:
 	for wall in room.walls():
 		var side: Vector2i = wall["side"]
 		var is_low: bool = wall["low"]
-		var id: String = "wall_door" if wall["door"] else "wall_low" if is_low else "wall"
+		var id: String = "wall_door" if wall["door"] else "wall_low" if is_low else "wall_staff" if staff.has(wall["cell"]) else "wall"
 		var box := Vector3(cell, 1.0 if is_low else 4.0, 0.3)
-		var node := _place(_look(id), room.wall_center(wall) + Vector2(side) * WALL_OUT, box)
+		var node := _place(_wall_look(id, wall), room.wall_center(wall) + Vector2(side) * WALL_OUT, box)
 		node.rotation.y = ModelBuilder.angle(-Vector2(side))
-	for corner in room.low_corners():
-		_place(_look("wall_low_corner"), corner["point"] + Vector2(corner["out"]) * WALL_OUT, Vector3(0.6, 1.0, 0.6))
+	for post in room.posts():
+		_place(_look("wall_low_corner" if post["low"] else "wall_corner"), post["point"] + Vector2(post["out"]) * WALL_OUT, Vector3(0.6, 1.0 if post["low"] else 4.0, 0.6))
 	for item in _building.items:
 		add_item(item)
-	_place("board", _board_position(), Vector3(2, 2, 0.3))
+	_place(_look("board"), _board_position(), Vector3(2, 2, 0.3))
 	_room_root.add_child(ModelBuilder.build_parts(_skin.decor().filter(_is_decor_visible)))
 
 
@@ -543,6 +549,15 @@ func rebuild() -> void:
 func _look(id: String) -> String:
 	var own := "%s_%d" % [id, _building.site_number()]
 	return id if _skin.model(own).is_empty() else own
+
+
+## Las paredes se alternan según su casilla, así que al ampliar no cambian las que ya había. Las de los empleados, si la skin no trae
+## unas para ellos, son como las demás.
+func _wall_look(id: String, wall: Dictionary) -> String:
+	if id == "wall_staff" and _skin.model(_look(id)).is_empty():
+		id = "wall"
+	var cell: Vector2i = wall["cell"]
+	return _skin.variant(_look(id), cell.x if wall["side"].x == 0 else cell.y)
 
 
 func _board_position() -> Vector2:
@@ -566,8 +581,11 @@ func _is_decor_visible(part: Dictionary) -> bool:
 ## El suelo de fuera: la parcela, con las zonas sin comprar marcadas, y la calle.
 func _add_ground(room: Room) -> void:
 	var center := room.plot_area().get_center()
-	_add_plane(center, Vector2(140, 140), -0.3, _skin.color("ground"))
-	_add_plane(Vector2(center.x, room.street(0.0).y), Vector2(140, Room.STREET * 1.6), -0.25, _skin.color("street"))
+	_add_plane(center, Vector2.ONE * GROUND_SIZE, Scenery.GROUND, _skin.color("ground"))
+	var scenery := Scenery.new(_skin, room, _building.site_number())
+	_room_root.add_child(scenery)
+	if not scenery.add_street(_look("street"), room.cell_size):
+		_add_plane(Vector2(center.x, room.street(0.0).y), Vector2(GROUND_SIZE, Room.STREET * 1.6), -0.25, _skin.color("street"))
 	for area: Dictionary in _building.site["areas"]:
 		if not _building.areas.has(area["id"]):
 			var area_size := GameRules.point(area["size"]) * room.cell_size

@@ -9,7 +9,7 @@ func _initialize() -> void:
 		_test_rules, _test_skins_are_complete, _test_characters, _test_same_rules_other_skin, _test_skin_per_export, _test_save,
 		_test_room, _test_building, _test_shopping, _test_kitchen, _test_queue, _test_opinion, _test_crowd, _test_stock, _test_decoration,
 		_test_levels, _test_employees, _test_orders, _test_world_without_models,
-		_test_manager, _test_room_behind_seats, _test_counter, _test_cleaning, _test_help, _test_chosen_customer, _test_last_day, _test_two_stations, _test_close_early, _test_language, _test_sounds, _test_menu, _test_unlocks, _test_offers, _test_second_drink, _test_deliveries, _test_improvers, _test_quality_price, _test_big_team, _test_guests, _test_meat, _test_move, _test_final, _test_forbidden, _test_pantry, _test_pantry_day, _test_kept_stew, _test_front, _test_gift, _test_bigger_kitchen, _test_staff_idle, _test_sell, _test_speed_skill, _test_waiting_spot, _test_no_seat, _test_skill_quality, _test_slots, _test_missing_product, _test_request, _test_many_goods, _test_publicity, _test_jobs, _test_day,
+		_test_manager, _test_room_behind_seats, _test_counter, _test_cleaning, _test_help, _test_chosen_customer, _test_last_day, _test_two_stations, _test_close_early, _test_language, _test_sounds, _test_menu, _test_scenery, _test_unlocks, _test_offers, _test_second_drink, _test_deliveries, _test_improvers, _test_quality_price, _test_big_team, _test_guests, _test_meat, _test_move, _test_final, _test_forbidden, _test_pantry, _test_pantry_day, _test_kept_stew, _test_front, _test_gift, _test_bigger_kitchen, _test_staff_idle, _test_sell, _test_speed_skill, _test_waiting_spot, _test_no_seat, _test_skill_quality, _test_slots, _test_missing_product, _test_request, _test_many_goods, _test_publicity, _test_jobs, _test_day,
 	]
 	# Con «-- 0 4» hace solo la primera de cuatro partes, para lanzar las cuatro a la vez.
 	var args := OS.get_cmdline_user_args()
@@ -87,6 +87,7 @@ func _test_characters() -> void:
 		_check(not data["customers"].has(player) and not data["workers"].has(player), "nadie se parece al jugador")
 	_check(players[0] != players[1], "al mudarse viste mejor")
 	_check(GameSkin.from_folder("res://tests/skins/other").player_file(2) == "", "sin modelo, una caja")
+	_test_player_colors(skin, players)
 	var library := CharacterView._library(skin)
 	for id: String in data["animations"]:
 		_check(library.has_animation(id), "animación %s" % id)
@@ -115,6 +116,40 @@ func _test_characters() -> void:
 		_check(library.has_animation(consuming["animation"]), "%s se toma" % product["id"])
 		_check(not skin.model(consuming["hold"] + "_hand").is_empty(), "%s se toma con algo en la mano" % product["id"])
 	_check(GameSkin.from_folder("res://tests/skins/other").consuming("product_1") == {"animation": "sit", "hold": ""}, "sin decirlo, solo se sienta")
+
+
+## El color del jugador se guarda, y tiñe su ropa y nada más.
+func _test_player_colors(skin: GameSkin, players: Array) -> void:
+	var colors := skin.player_colors()
+	_check(colors.size() > 1, "hay colores para elegir")
+	_check(skin.player_color("") == colors[0] and skin.player_color("no_existe") == colors[0], "sin elegir, el suyo")
+	var state := GameState.new(GameRules.from_file())
+	state.manager_color = colors[2]
+	var loaded := GameState.new(state.rules)
+	loaded.restore(state.to_data())
+	_check(loaded.manager_color == colors[2], "se guarda el color")
+	loaded.restore({})
+	_check(loaded.manager_color == "", "una partida de antes, sin color")
+	for file: String in players:
+		var view := CharacterView.new(skin, file)
+		var mesh: MeshInstance3D = view._meshes[0]
+		var original := (mesh.mesh.surface_get_material(0) as BaseMaterial3D).albedo_texture
+		view.dye(colors[2])
+		var dyed := (mesh.get_active_material(0) as BaseMaterial3D).albedo_texture
+		_check(dyed != original, "%s cambia de color" % file)
+		var before := original.get_image()
+		var after := dyed.get_image()
+		var cells: Array[String] = []
+		for cell in 32:
+			var at := Vector2i(cell % 8, cell / 8) * Vector2i(64, 128) + Vector2i(32, 20)
+			if before.get_pixelv(at) != after.get_pixelv(at):
+				cells.append(str(cell))
+		_check(cells == ["13", "14"], "solo cambia la ropa: %s" % [cells])
+		view.dye(colors[0])
+		_check((mesh.get_active_material(0) as BaseMaterial3D).albedo_texture == original, "y se puede volver al suyo")
+		view.free()
+	var other := GameSkin.from_folder("res://tests/skins/other")
+	_check(other.player_colors().is_empty() and other.player_color("color_2") == "", "sin colores no se elige")
 
 
 ## Un juego exportado con la etiqueta «spa» usa su propia skin.
@@ -706,6 +741,13 @@ func _test_menu() -> void:
 	# El que corre es el jugador: no dice quién es.
 	for person: Dictionary in menu["people"]:
 		_check(skin.scene(person["file"]) != null, "existe %s" % person["file"])
+	var stage := MenuStage.new()
+	root.add_child(stage)
+	stage.setup(skin, 1, "")
+	var before := stage._runner
+	stage.dress(2, skin.player_colors()[1])
+	_check(stage._runner != before and stage._runner.held() == before.held(), "cambia de traje sin soltar lo que lleva")
+	stage.free()
 	_check(menu["runner"]["stops"].size() > 1, "el tabernero tiene a dónde ir")
 	_check(GameSkin.from_folder("res://tests/skins/other").menu_parts().is_empty(), "sin portada no falla")
 
@@ -1133,11 +1175,42 @@ func _test_front() -> void:
 	_check(building.front(building.station_of("product_1")) == Vector2.ZERO, "lo fijo no lleva flecha")
 	_check(building.front(building.items.filter(func(i: PlacedItem) -> bool: return i.kind == "furniture_1")[0]) == Vector2.ZERO, "las mesas tampoco")
 	var room := Room.new(building)
-	var corners := room.low_corners()
-	_check(not corners.is_empty(), "hay esquinas bajas")
+	var corners := room.posts()
+	_check(corners.any(func(p: Dictionary) -> bool: return p["low"]) and corners.any(func(p: Dictionary) -> bool: return not p["low"]), "hay postes altos y bajos")
 	for corner in corners:
 		_check(not room.is_inside(corner["point"] + Vector2(corner["out"]) * 0.1) or room.is_inside(corner["point"] - Vector2(corner["out"]) * 0.1), "el poste va por fuera")
 		_check(corners.count(corner) == 1, "un poste por esquina")
+
+
+## El paisaje no tapa el local ni la calle, no se mete dentro y siempre sale igual.
+func _test_scenery() -> void:
+	var skin := GameSkin.from_folder("res://skins/tavern")
+	var rules := GameRules.from_file()
+	for site in range(1, rules.sites.size() + 1):
+		var building := Building.new(rules, rules.sites[site - 1].get("level", 1))
+		_check(building.site_number() == site, "el local %d" % site)
+		var room := Room.new(building)
+		var scenery := Scenery.new(skin, room, site)
+		var count := 0
+		for id in scenery._places:
+			var height := scenery._height(id)
+			for place: Transform3D in scenery._places[id]:
+				count += 1
+				var at := Vector2(place.origin.x, place.origin.z)
+				_check(not room.is_inside(at), "%s no está dentro" % id)
+				if not room.plot_area().has_point(at):
+					_check(not scenery._hides(at, height * place.basis.get_scale().y), "%s no tapa nada" % id)
+		_check(count > 200, "hay paisaje en el local %d" % site)
+		_check(scenery.add_street("street", room.cell_size), "hay calle")
+		var again := Scenery.new(skin, room, site)
+		_check(again._places == scenery._places, "siempre igual")
+		scenery.free()
+		again.free()
+		for number in 12:
+			for id: String in ["wall", "wall_2"]:
+				_check(not skin.model(skin.variant(id, number)).is_empty(), "pared %s %d" % [id, number])
+	var other := GameSkin.from_folder("res://tests/skins/other")
+	_check(other.scenery().is_empty() and other.variant("wall", 3) == "wall", "sin paisaje ni variantes no falla")
 
 
 ## Sin despensa, lo guisado también queda para mañana, y el barril amanece lleno.

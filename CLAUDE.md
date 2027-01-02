@@ -38,6 +38,7 @@ Qué está decidido y qué no: `docs/DISENO.md`. No programar mecánicas que sig
 - En `characters`, `grips` es cómo se lleva algo (`tray`, `arms`, `hand`): la postura y el hueso al que va pegado. Si hace falta colocarlo distinto, un modelo solo para eso: `product_1_hand`, `supply_3_arms`.
   `consuming` es cómo se toma cada producto: uno nuevo necesita su línea. `workers` alterna hombre y mujer, igual que `worker_names`.
 - `player` es el jugador y `player_2`, cómo viste en el segundo local (`GameSkin.player_file`). Un producto puede verse distinto en la mesa: `product_3_table`.
+- `GameState.manager_color` es el color que ha elegido el jugador. Los que hay, en `player_colors`, de `skin.json` (el primero es el del modelo), y qué casillas de la paleta tiñen, en `player_dye`. Se eligen en `ui/colors_panel.gd`.
 - `innkeeper`, `boss`, `waiter_*`, `waitress_*` y `moves.gltf` (llevar, sentarse, beber y comer) son propios, con piezas de KayKit y los colores de `people_texture`.
 - Los modelos salen de los zip de KayKit. Copiar solo los que se usan, con su `.bin` y su textura, y apuntarlos en `skins/tavern/CREDITS.md`.
 - `core/game_state.gd` es la partida: dinero, día y edificio. Compra y se guarda. Al cargar se valida todo.
@@ -56,7 +57,10 @@ Qué está decidido y qué no: `docs/DISENO.md`. No programar mecánicas que sig
 - `ui/board_panel.gd` es el tablón: cada papel lleva a una pantalla. Su sitio en el local, en `board`, en `sites`.
 - Colores y cajas de la interfaz, en `ui/game_theme.gd`: `screen` para lo oscuro y `paper` para los papeles. Las hojas viejas y las
   tablas se dibujan solas en `paper_box.gd` y `planks_box.gd`, con los colores `paper` y `board` de la skin.
-- Las paredes cercanas a la cámara son `wall_low`, con un `wall_low_corner` en cada esquina (`Room.low_corners`).
+- Las paredes cercanas a la cámara son `wall_low`. Donde se juntan, acaban o cambian de alto va un poste (`Room.posts`): `wall_corner` o `wall_low_corner`.
+- `variants`, en `skin.json`, son los modelos entre los que se alterna una pared, según su casilla. Las de los empleados son `wall_staff`.
+- `world/scenery.gd` es el paisaje: la calle (`street`, un trozo que se repite) y lo que se reparte al azar, en `scenery`, de `skin.json`. Nunca tapa el local. Lo que va en un sitio fijo es un adorno (`decor`) con `outside`; `clear` es lo que se le deja libre alrededor.
+- `village_texture` es la paleta propia del exterior y las paredes de madera. También va sin pérdida.
 - `ui/shop_card.gd` son las tarjetas de Reformas. El dibujo de Terreno es `section_land`, en `models`.
 - `dungeon_texture` y `restaurantbits_texture` se importan sin pérdida: con compresión de vídeo, los grises salen verdosos.
 - Al colocar un mueble, `WorldView.show_front` pinta una flecha hacia su frente (`Building.front`): el frente de un modelo es su +z.

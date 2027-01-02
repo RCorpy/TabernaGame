@@ -21,7 +21,9 @@ Investigación del 30-12-2026. Lo que no está en «Decidido» son propuestas.
 - **El jugador es el arquitecto:** entre jornadas coloca y gira mesas y puestos. La distribución importa,
   porque decide cuánto se anda. Los asientos van con su mesa y nadie los pisa.
 - 3D low poly con personaje. Es el encargado: hace el trabajo de los empleados para acelerar la taberna.
-- El encargado va de azul y con bigote: nadie más viste así. En la primera taberna lleva gorra, mandil de cuero y un trapo al hombro; en la segunda, sombrero de pluma y botones dorados. Los empleados, de granate y delantal blanco. El bárbaro es un cliente.
+- El encargado va de azul y con bigote: nadie más viste así. En la primera taberna lleva gorra, mandil de cuero y un trapo al hombro; en la segunda, sombrero de pluma y botones dorados.
+- La primera taberna es de piedra, en un camino de tierra, con huerto y leña. La segunda, de entramado de madera con ventanas y estandartes, en una calle empedrada con farolas.
+- El jugador puede cambiar ese azul por otro color tocando su foto en Empleados, o desde el menú principal. Solo se ofrecen colores que no lleva nadie más: ni granate, ni verde, ni morado. Los empleados, de granate y delantal blanco. El bárbaro es un cliente.
 - Empleados y clientes llevan las cosas en bandeja. En la mesa se les ve beber y comer.
 - Mecánicas aceptadas: servir clientes, mejoras, empleados, ampliar, limpieza, paciencia y horas punta.
 

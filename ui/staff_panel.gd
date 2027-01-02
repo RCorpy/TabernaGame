@@ -7,6 +7,8 @@ extends PanelContainer
 signal finished
 ## Ha cambiado algo que hay que guardar.
 signal changed
+## Ha tocado su propia foto: quiere cambiar de color.
+signal color_wanted
 
 const RESUME_WIDTH := 380.0
 const PHOTO := 92.0
@@ -27,6 +29,9 @@ const RESUME_SIDE := 42.0
 const ICON_UPGRADE := preload("res://ui/icons/upgrade.svg")
 const ICON_SPEED := preload("res://ui/icons/speed.svg")
 const ICON_HIRE := preload("res://ui/icons/hire.svg")
+const ICON_BRUSH := preload("res://ui/icons/brush.svg")
+## El pincel, en la esquina de la foto.
+const BRUSH_SIDE := 26.0
 const ICON_DISMISS := preload("res://ui/icons/dismiss.svg")
 
 var _skin: GameSkin
@@ -137,8 +142,10 @@ func _add_titles() -> void:
 func _add_row(employee: Employee) -> void:
 	var row := _add_line(_cards, COLUMN_GAP)
 	var is_manager := employee == _state.manager
-	var photo := _photos.character(_skin.player_file(_state.building.site_number())) if is_manager else _photos.person(employee)
-	row.add_child(Photos.frame(photo, Vector2(JOB_SIDE, JOB_SIDE)))
+	if is_manager:
+		_add_own_photo(row)
+	else:
+		row.add_child(Photos.frame(_photos.person(employee), Vector2(JOB_SIDE, JOB_SIDE)))
 	var who := VBoxContainer.new()
 	who.custom_minimum_size.x = NAME_WIDTH
 	who.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -156,6 +163,27 @@ func _add_row(employee: Employee) -> void:
 		_add_space(row, DISMISS_SIDE)
 	else:
 		_add_dismiss_button(row, employee)
+
+
+## La foto del jugador. Si la skin trae colores para él, es un botón, y el pincel lo dice.
+func _add_own_photo(row: Control) -> void:
+	var photo := _photos.character(_skin.player_file(_state.building.site_number()), _skin.player_color(_state.manager_color))
+	if _skin.player_colors().size() < 2:
+		row.add_child(Photos.frame(photo, Vector2(JOB_SIDE, JOB_SIDE)))
+		return
+	var button := JobButton.new(photo, false, JOB_SIDE)
+	button.pressed.connect(color_wanted.emit, CONNECT_DEFERRED)
+	row.add_child(button)
+	var brush := Photos.frame(ICON_BRUSH, Vector2(BRUSH_SIDE, BRUSH_SIDE))
+	brush.modulate = _skin.color("board").darkened(0.5)
+	brush.position = Vector2.ONE * (JOB_SIDE - BRUSH_SIDE)
+	button.add_child(brush)
+
+
+## El jugador ha elegido color.
+func set_color(id: String) -> void:
+	_state.manager_color = id
+	_after_change()
 
 
 ## Una habilidad: el trabajo, lo bien que se le da y, si está contratado, su experiencia o el botón de mejorar.

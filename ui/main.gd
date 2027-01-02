@@ -25,6 +25,7 @@ var _unlock := ""
 ## Quién es el cliente especial que acaba de entrar, y qué hacer con él.
 var _guest_note: GuestNote
 var _pause: PausePanel
+var _colors: ColorsPanel
 ## El oro que había, para que suene al gastarlo.
 var _last_money := 0.0
 var _next_step := 0.0
@@ -58,6 +59,7 @@ func _ready() -> void:
 	add_child(_photos)
 	_photos.setup(_skin, _rules)
 	_world.setup(_skin, _state.building)
+	_world.dye_player(_state.manager_color)
 	_rings.world = _world
 	_rings.skin = _skin
 	_rings.photos = _photos
@@ -94,6 +96,13 @@ func _ready() -> void:
 	_staff.changed.connect(_save)
 	_staff.changed.connect(_update_labels)
 	_staff.finished.connect(_open_board)
+	_colors = ColorsPanel.new(_skin, _photos)
+	add_child(_colors)
+	_staff.color_wanted.connect(func() -> void:
+		_colors.open(_skin.player_file(_state.building.site_number()), _skin.player_color(_state.manager_color)))
+	_colors.color_chosen.connect(func(id: String) -> void:
+		_staff.set_color(id)
+		_world.dye_player(id))
 	_pause = PausePanel.new(_skin, Settings.language())
 	add_child(_pause)
 	_pause.door_chosen.connect(func() -> void: _day.close_early())
@@ -553,7 +562,9 @@ func _notification(what: int) -> void:
 	if what != NOTIFICATION_WM_GO_BACK_REQUEST:
 		return
 	# El botón «atrás» de Android: un paso atrás, hasta el menú.
-	if _pause.visible:
+	if _colors.visible:
+		_colors.close()
+	elif _pause.visible:
 		_pause.close()
 	elif _is_playing():
 		_open_pause()

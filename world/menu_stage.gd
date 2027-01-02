@@ -4,6 +4,7 @@ extends Node3D
 
 const CAMERA_FOV := 30.0
 
+var _skin: GameSkin
 var _runner: CharacterView
 var _stops: Array = []
 ## Los metros que corre por segundo.
@@ -12,8 +13,9 @@ var _next: int = 0
 var _wait := 0.0
 
 
-## site es el local de la partida elegida: el que corre es el jugador, vestido como allí.
-func setup(skin: GameSkin, site: int) -> void:
+## site es el local de la partida elegida: el que corre es el jugador, vestido como allí y del color elegido.
+func setup(skin: GameSkin, site: int, color: String) -> void:
+	_skin = skin
 	var data := skin.menu()
 	ModelBuilder.add_light(self, skin)
 	_add_camera(data.get("camera", {}))
@@ -26,8 +28,22 @@ func setup(skin: GameSkin, site: int) -> void:
 	if not _stops.is_empty():
 		_speed = float(runner.get("speed", _speed))
 		_runner = _add_person(skin, runner.merged({"file": skin.player_file(site)}))
+		_runner.dye(color)
 		_runner.position = _place(_stops[0])
 		_arrive()
+
+
+## Cambia de traje al que corre, sin que se pare.
+func dress(site: int, color: String) -> void:
+	if _runner == null:
+		return
+	var old := _runner
+	_runner = CharacterView.new(_skin, _skin.player_file(site))
+	add_child(_runner)
+	_runner.dye(color)
+	_runner.transform = old.transform
+	_runner.hold(old.held())
+	old.queue_free()
 
 
 ## Va de una parada a la siguiente, sin acabar nunca.

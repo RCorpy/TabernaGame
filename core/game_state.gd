@@ -36,6 +36,8 @@ var building: Building
 var employees: Array[Employee] = []
 ## El jugador: también mejora, no cobra y se viene en la mudanza.
 var manager: Employee
+## De qué color viste: uno de los de la skin, o "" si no ha elegido.
+var manager_color := ""
 ## Los que se ofrecen hoy. Cambian cada día.
 var candidates: Array[Employee] = []
 ## Lo que hay para llenar los puestos. Hasta que se desbloquea no se usa: ver active_pantry.
@@ -501,7 +503,7 @@ func to_data() -> Dictionary:
 	for item in building.items:
 		items.append({"kind": item.kind, "position": [item.position.x, item.position.y], "turn": item.turn, "level": item.level, "left": item.servings_left})
 	var to_dictionary := func(e: Employee) -> Dictionary: return e.to_data()
-	return {"manager": manager.to_data(), "employees": employees.map(to_dictionary), "candidates": candidates.map(to_dictionary), "money": money, "reputation": reputation, "day": day_number, "level": level, "streak": streak, "can_move": can_move, "complete": is_complete, "publicity": publicity, "guest": guest, "crowd_change": crowd_change, "offer": offer, "accepted": is_accepted, "last_day": last_day, "pantry": pantry.to_data(), "areas": building.areas, "items": items}
+	return {"manager": manager.to_data(), "manager_color": manager_color, "employees": employees.map(to_dictionary), "candidates": candidates.map(to_dictionary), "money": money, "reputation": reputation, "day": day_number, "level": level, "streak": streak, "can_move": can_move, "complete": is_complete, "publicity": publicity, "guest": guest, "crowd_change": crowd_change, "offer": offer, "accepted": is_accepted, "last_day": last_day, "pantry": pantry.to_data(), "areas": building.areas, "items": items}
 
 
 ## Recupera una partida guardada. Si lo construido ya no vale con las reglas de ahora,
@@ -528,6 +530,7 @@ func restore(data: Dictionary) -> void:
 	var is_page: bool = page is Dictionary and LAST_DAY.all(func(id: String) -> bool: return page.get(id) is float or page.get(id) is int)
 	last_day = page if is_page else {}
 	manager = Employee.manager(rules, data.get("manager"))
+	manager_color = str(data.get("manager_color", ""))
 	# Quien ya estaba contratado se queda, aunque con las reglas de ahora no cupiera.
 	var saved_employees: Variant = data.get("employees")
 	employees = _read_employees(saved_employees, saved_employees.size() if saved_employees is Array else 0)
