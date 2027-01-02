@@ -7,11 +7,14 @@ signal door_chosen
 signal language_chosen(id: String)
 ## Salir al menú inicial.
 signal left
+## Ver los créditos: solo desde el menú inicial.
+signal credits_chosen
 
 const ICON_PLAY := preload("res://ui/icons/play.svg")
 const ICON_BACK := preload("res://ui/icons/back.svg")
 const ICON_DOOR := preload("res://ui/icons/door.svg")
 const ICON_HOME := preload("res://ui/icons/home.svg")
+const ICON_CREDITS := preload("res://ui/icons/scroll.svg")
 const ICON_MUSIC := preload("res://ui/icons/music.svg")
 const ICON_SOUND := preload("res://ui/icons/sound.svg")
 const ICON_VIBRATION := preload("res://ui/icons/vibration.svg")
@@ -57,6 +60,10 @@ func _fill() -> void:
 		var button := _add_button(_lines, ICON_HOME, _skin.text("to_menu_sure" if _leaving else "to_menu"), _leave)
 		if _leaving:
 			button.theme_type_variation = "DangerPlank"
+	else:
+		_add_button(_lines, ICON_CREDITS, _skin.text("credits"), func() -> void:
+			close()
+			credits_chosen.emit())
 
 
 ## El de la música se oye al moverlo; el de los efectos, al soltarlo, con uno de muestra.

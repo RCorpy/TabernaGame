@@ -24,6 +24,8 @@ const FARTHEST := 0.585
 ## Lo cerca que hay que tocar de algo para elegirlo, en metros.
 const PICK_STATION := 1.3
 const PICK_TABLE := 1.9
+## Lo que se encoge el sitio de tocar un mueble si hay una alfombra debajo del dedo.
+const PICK_ON_RUG := 0.6
 const PICK_CRATE := 1.0
 const PICK_PERSON := 0.9
 ## Se mueve: hay que poder tocarlo sin apuntar mucho.
@@ -42,6 +44,8 @@ const ARROW: Array[Vector2] = [
 ]
 const ARROW_GAP := 0.35
 const ARROW_HEIGHT := 0.12
+## Por encima del suelo y de las alfombras.
+const STAIN_HEIGHT := 0.115
 ## Separación entre las zonas de la parcela.
 const AREA_GAP := 0.3
 const GROUND_SIZE := 200.0
@@ -181,10 +185,15 @@ func show_front(item: PlacedItem, is_good := true) -> void:
 	_highlight.add_child(arrow)
 
 
-## El mueble que se ha tocado, o null.
+## El mueble que se ha tocado, o null. Si hay una alfombra bajo el dedo, a los demás hay que darles más de lleno.
 func pick_item(screen: Vector2) -> PlacedItem:
 	var options: Array[Dictionary] = []
+	var rug: PlacedItem = null
 	for item in _building.items:
+		if _building.is_flat(item):
+			if _building.body(item).has_point(ground_at(screen)):
+				rug = item
+			continue
 		if _building.is_fixed(item) and _building.levels(item).is_empty():
 			continue
 		if _building.seats(item).is_empty():
@@ -192,7 +201,7 @@ func pick_item(screen: Vector2) -> PlacedItem:
 				options.append({"item": item, "at": ModelBuilder.to_3d(point, 0.8), "radius": PICK_STATION})
 		else:
 			options.append({"item": item, "at": ModelBuilder.to_3d(item.position, 0.8), "radius": PICK_TABLE})
-	return _pick(screen, options).get("item")
+	return _pick(screen, options, 1.0 if rug == null else PICK_ON_RUG).get("item", rug)
 
 
 ## factor mayor que 1 acerca. Lo que hay bajo el dedo se queda en su sitio.
@@ -525,7 +534,7 @@ func _update_stains() -> void:
 	for stain in _day.stains:
 		if not _stains.has(stain):
 			_stains[stain] = ModelBuilder.build_stain(_skin, stain.variant)
-			_stains[stain].position = ModelBuilder.to_3d(stain.position, 0.07)
+			_stains[stain].position = ModelBuilder.to_3d(stain.position, STAIN_HEIGHT)
 			add_child(_stains[stain])
 
 

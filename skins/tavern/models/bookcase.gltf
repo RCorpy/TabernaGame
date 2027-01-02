@@ -1,0 +1,129 @@
+{
+ "asset": {
+  "version": "2.0",
+  "generator": "TabernaGame",
+  "extras": {
+   "bin": "12ae2aecd0d5d55877fd45bbc6681f4b"
+  }
+ },
+ "scene": 0,
+ "scenes": [
+  {
+   "nodes": [
+    0
+   ]
+  }
+ ],
+ "nodes": [
+  {
+   "mesh": 0,
+   "name": "bookcase"
+  }
+ ],
+ "meshes": [
+  {
+   "name": "bookcase",
+   "primitives": [
+    {
+     "attributes": {
+      "POSITION": 0,
+      "NORMAL": 1,
+      "TEXCOORD_0": 2
+     },
+     "indices": 3,
+     "material": 0
+    }
+   ]
+  }
+ ],
+ "materials": [
+  {
+   "name": "texture",
+   "pbrMetallicRoughness": {
+    "baseColorTexture": {
+     "index": 0
+    },
+    "metallicFactor": 0,
+    "roughnessFactor": 1
+   }
+  }
+ ],
+ "textures": [
+  {
+   "source": 0
+  }
+ ],
+ "images": [
+  {
+   "uri": "dungeon_texture.png"
+  }
+ ],
+ "buffers": [
+  {
+   "uri": "bookcase.bin",
+   "byteLength": 284088
+  }
+ ],
+ "bufferViews": [
+  {
+   "buffer": 0,
+   "byteOffset": 0,
+   "byteLength": 98064,
+   "target": 34962
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 98064,
+   "byteLength": 98064,
+   "target": 34962
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 196128,
+   "byteLength": 65376,
+   "target": 34962
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 261504,
+   "byteLength": 22584,
+   "target": 34963
+  }
+ ],
+ "accessors": [
+  {
+   "bufferView": 0,
+   "componentType": 5126,
+   "count": 8172,
+   "type": "VEC3",
+   "min": [
+    -1.01,
+    0.0,
+    -0.39
+   ],
+   "max": [
+    1.01,
+    2.21,
+    0.39
+   ]
+  },
+  {
+   "bufferView": 1,
+   "componentType": 5126,
+   "count": 8172,
+   "type": "VEC3"
+  },
+  {
+   "bufferView": 2,
+   "componentType": 5126,
+   "count": 8172,
+   "type": "VEC2"
+  },
+  {
+   "bufferView": 3,
+   "componentType": 5123,
+   "count": 11292,
+   "type": "SCALAR"
+  }
+ ]
+}

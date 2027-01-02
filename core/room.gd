@@ -41,7 +41,8 @@ func _init(building: Building) -> void:
 		for cell in Building.area_cells(area):
 			_walled[cell] = sides
 	for item in building.items:
-		obstacles.append_array(building.blocks(item))
+		if not building.is_flat(item):
+			obstacles.append_array(building.blocks(item))
 	for wall in walls():
 		obstacles.append(wall_area(wall))
 	var steps := roundi(cell_size / GRID)

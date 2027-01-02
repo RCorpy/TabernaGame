@@ -4,6 +4,7 @@ Investigación del 30-12-2026. Lo que no está en «Decidido» son propuestas.
 
 ## Decidido
 
+- Se llama «Última Ronda», y «Last Round Tavern» en inglés.
 - Godot 4.7, móvil, horizontal, ligero. Primera skin: taberna.
 - Las mecánicas no dependen de la skin.
 - No es un juego incremental: sin reinicios. Un local nuevo sería contenido, no volver a empezar.
@@ -81,6 +82,8 @@ Propuestas, sin decidir:
     `levels`): 4, 5, 8, 11, 15, 20, 22, 25, 28 y 31 puntos. Al subir de nivel, lo mismo vale menos. Sin decorar es un 40 %; cada adorno lo sube y las manchas quitan
     hasta el 70 % de lo que haya. Se puede repetir adorno: suma igual. Los caros decoran más.
 - Los adornos se compran y se colocan al reformar. Ocupan suelo, así que compiten con las mesas.
+- Tiesto, diana, laúd, librería y chimenea van apareciendo del nivel 2 al 6. Cada punto cuesta más o menos lo mismo que en los demás.
+- Las alfombras no estorban: se pisan y pueden ir bajo las mesas. Por eso solo hay tres de cada una. No caben en la cocina.
 - Los clientes dejan manchas por donde pasan, como mucho seis. Cada día empieza limpio. El jugador no limpia: hace
   falta un empleado. Las mesas se recogen solas.
 - **Nota del día:** la media de todos los clientes. Los que se van sin nada, o por no haber mesa, cuentan como 0.
@@ -315,6 +318,12 @@ Suben la calidad de lo que se prepara. Solo caben en la zona de empleados, y se 
 | Botellero | Bebidas | 90 | 1 | 4 |
 | Mesa de cortar | Comidas | 220 | 3 | 5 |
 | Mesa de catas | Bebidas | 220 | 3 | 5 |
+| Tajo de carnicero | Comidas | 160 | 2 | 5 |
+| Tina de agua fresca | Bebidas | 160 | 2 | 5 |
+| Fregadero de piedra | Comidas | 160 | 2 | 5 |
+| Tendedero de hierbas | Comidas | 160 | 2 | 6 |
+| Alacena | Comidas | 290 | 4 | 7 |
+| Jarrero | Bebidas | 290 | 4 | 7 |
 
 - Con todos los puntos que espera el nivel (`improve`: 2, 4, 6, 7, 8, 9 y 10 en los niveles 4 a 10) la calidad sube un 25 % (`improvement`).
   Se suma a la del puesto y a la habilidad de quien prepara, y también sube el precio.
@@ -424,6 +433,10 @@ Simulado con un jugador que tarda segundo y medio en decidir cada cosa. Los minu
 - La jornada va de 1 minuto en el nivel 1 a unos 2 y medio en el 4. Del 5 al 8 dura unos 3 minutos (3:20 en el 8), y debería crecer
   despacio hasta unos 4 en el 20. Se ajusta con el número de clientes, no con lo seguidos que vienen: eso sube la dificultad.
 - Oro por jornada: 35 al empezar y, en el nivel 4, unos 280 con empleados y ocho asientos, menos unos 110 de sueldos.
+
+## Publicar
+
+El plan, las normas de las tiendas y cómo ganar algo sin estropear el juego: `docs/PUBLICAR.md`.
 
 ## Hecho
 

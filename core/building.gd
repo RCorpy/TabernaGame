@@ -202,8 +202,15 @@ func queue_spots(item: PlacedItem) -> Array[Dictionary]:
 	return _spots(item, "queue")
 
 
+## True si es como una alfombra: se pisa y puede tener muebles encima.
+func is_flat(item: PlacedItem) -> bool:
+	return rules.kind(item.kind).get("flat", false)
+
+
 ## True si un mueble no estorba a los que piden ni a la cola.
 func leaves_queue_free(item: PlacedItem) -> bool:
+	if is_flat(item):
+		return true
 	for other in items:
 		for place in counter_spots(other) + queue_spots(other):
 			for block in blocks(item):
@@ -219,6 +226,8 @@ func leaves_seats_free(item: PlacedItem) -> bool:
 
 
 func _is_behind_free(item: PlacedItem, other: PlacedItem) -> bool:
+	if is_flat(other):
+		return true
 	for seat in seats(item):
 		var side := Vector2.ONE * SEAT
 		var back := Rect2(seat["position"] - side / 2.0, side)
@@ -309,7 +318,7 @@ func work_area(item: PlacedItem) -> Rect2:
 
 ## Hacia dónde mira un mueble, o cero si da igual: lo fijo no se gira, y en una mesa ya lo dicen los asientos.
 func front(item: PlacedItem) -> Vector2:
-	if is_fixed(item) or not seats(item).is_empty():
+	if is_fixed(item) or is_flat(item) or not seats(item).is_empty():
 		return Vector2.ZERO
 	return (item.to_room(Vector2.DOWN) - item.position).round()
 
@@ -540,7 +549,7 @@ func fits(item: PlacedItem) -> bool:
 				if not owned.has(Vector2i((Vector2(x, y) / cell).floor())):
 					return false
 		for other in items:
-			if other != item and blocks(other).any(func(b: Rect2) -> bool: return b.intersects(inner)):
+			if other != item and is_flat(other) == is_flat(item) and blocks(other).any(func(b: Rect2) -> bool: return b.intersects(inner)):
 				return false
 	return true
 

@@ -319,6 +319,47 @@ def waitress(name, file, hair, skin='skin', style='bun'):
     if style == 'flower': h += [ball((.47 + .085 * np.cos(a), 1.93 + .085 * np.sin(a), .2), .06, 'lips') for a in np.arange(5) * 2 * np.pi / 5] + [ball((.5, 1.93, .22), .055, 'gold')]
     write(name, ps + h)
 
+def front(ps, x, y):
+    """Dónde está la cara en ese punto, mirándola de frente."""
+    best = 0.
+    for p in ps:
+        a, b, c = (p.pos[p.tri[:, k]] for k in range(3)); d = (b[:, 1] - c[:, 1]) * (a[:, 0] - c[:, 0]) + (c[:, 0] - b[:, 0]) * (a[:, 1] - c[:, 1]); ok = abs(d) > 1e-9; d = np.where(ok, d, 1)
+        u = ((b[:, 1] - c[:, 1]) * (x - c[:, 0]) + (c[:, 0] - b[:, 0]) * (y - c[:, 1])) / d; v = ((c[:, 1] - a[:, 1]) * (x - c[:, 0]) + (a[:, 0] - c[:, 0]) * (y - c[:, 1])) / d
+        m = ok & (u >= -1e-6) & (v >= -1e-6) & (u + v <= 1 + 1e-6); z = u * a[:, 2] + v * b[:, 2] + (1 - u - v) * c[:, 2]
+        if m.any(): best = max(best, z[m].max())
+    return best
+def happy(file, name, texture):
+    """El mismo personaje de KayKit, contento: cejas levantadas y una sonrisa abierta. Conserva su textura."""
+    a = Glb(file + '.glb'); g = a.g; ps = pieces(file, 'Head'); im = np.array(Image.open(OUT + texture).convert('RGB')).astype(float)
+    mesh = next(g['meshes'][n['mesh']] for n in g['nodes'] if 'mesh' in n and n['name'].endswith('_Head')); old = mesh['primitives'][0]; at = old['attributes']
+    pos = a.acc(at['POSITION']).astype('<f4').copy(); key = {tuple(q): i for i, q in enumerate(map(tuple, pos.round(5)))}
+    for p in ps:
+        if not is_brow(p): continue
+        was = [tuple(q) for q in p.pos.astype('<f4').round(5)]; side = np.sign(p.mid[0]); turn(p.scale((.92, .72, 1)), -side * 30, (0, 0, 1), p.mid).move((0, .045, .01))
+        now = {w: q for w, q in zip(was, p.pos)}
+        for i, q in enumerate(map(tuple, pos.round(5))):
+            if q in now: pos[i] = now[q]
+    face = [p for p in ps if p.cells == {(0, 0)} and not is_nose(p)]
+    def colour(h):
+        y, x = np.unravel_index(((im - rgb(h)) ** 2).sum(2).argmin(), im.shape[:2]); return ((x + .5) / im.shape[1], (y + .5) / im.shape[0])
+    P, T, U = [], [], []
+    def shape(top, low, wide, lift, col, n=14, rows=5):
+        b = len(P)
+        for r in range(rows + 1):
+            for i in range(n + 1):
+                t = i / n * 2 - 1; x = t * wide; y = top(t) + (low(t) - top(t)) * r / rows; P.append((x, y, front(face, x, y) + lift)); U.append(colour(col))
+        for r in range(rows):
+            for i in range(n): k = b + r * (n + 1) + i; T.extend([(k, k + n + 1, k + 1), (k + 1, k + n + 1, k + n + 2)])
+    shape(lambda t: 1.418 + .03 * t * t, lambda t: 1.448 - .125 * np.sqrt(max(1 - t * t, 0)), .135, .012, '2a1a1c')
+    shape(lambda t: 1.37 - .012 * t * t, lambda t: 1.358 - .028 * np.sqrt(max(1 - t * t, 0)), .06, .018, 'd04a60')
+    P, T, U = np.array(P), np.array(T), np.array(U); k = JOINTS.index('head'); jn = [g['nodes'][j]['name'] for j in g['skins'][0]['joints']]
+    o = Out(); o.b = bytearray(a.d); o.views = g['bufferViews']; o.accs = g['accessors']
+    at['POSITION'] = o.add(pos, 'VEC3', 5126, 34962, True); J = np.zeros((len(P), 4)); J[:, 0] = jn.index('head'); We = np.zeros((len(P), 4)); We[:, 0] = 1
+    mesh['primitives'].append({'attributes': {'POSITION': o.add(P, 'VEC3', 5126, 34962, True), 'NORMAL': o.add(np.tile([0, .1, .995], (len(P), 1)), 'VEC3', 5126, 34962), 'TEXCOORD_0': o.add(U, 'VEC2', 5126, 34962),
+        'JOINTS_0': o.add(J, 'VEC4', 5121, 34962), 'WEIGHTS_0': o.add(We, 'VEC4', 5126, 34962)}, 'indices': o.add(T.reshape(-1, 1), 'SCALAR', 5123, 34963), 'material': old['material']})
+    g['images'] = [{'uri': texture}]; g['buffers'] = [{'uri': name + '.bin', 'byteLength': len(o.b)}]
+    open(OUT + name + '.bin', 'wb').write(bytes(o.b)); open(OUT + name + '.gltf', 'w', newline='\n').write(json.dumps(g, separators=(',', ':')) + '\n'); print(name, len(o.b) // 1024, 'KB')
+
 # ---------------------------------------------------------------- objetos
 def static(name, ps): write(name, ps, skinned=False)
 def slab(c, s):
@@ -337,6 +378,7 @@ if __name__ == '__main__':
     waiter('waiter_1', 'Knight', 'hair_brown'); waitress('waitress_1', 'Rogue', 'hair_red', style='bun')
     waiter('waiter_2', 'Ranger', 'hair_black', 'skin_tan', beard=True); waitress('waitress_2', 'Mage', 'hair_blond', style='scarf')
     waiter('waiter_3', 'Knight', 'hair_black', 'skin_dark'); waitress('waitress_3', 'Mage', 'hair_black', 'skin_tan', style='flower')
+    happy('Mage', 'mage_happy', 'mage_texture.png')
     things()
     if len(sys.argv) < 2:
         import moves; moves.main()

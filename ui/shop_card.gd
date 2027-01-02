@@ -3,7 +3,8 @@ extends Button
 ## Una tarjeta de Reformas: un papel clavado con una foto, un nombre y, si se compra, su precio.
 
 const HEIGHT := 156.0
-const WIDTH := 124.0
+## Lo mínimo. Con un nombre largo es más ancha.
+const WIDTH := 164.0
 const MARGIN := 10
 const NAIL := 5.0
 const NAME_SIZE := 20

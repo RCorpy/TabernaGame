@@ -1,0 +1,129 @@
+{
+ "asset": {
+  "version": "2.0",
+  "generator": "TabernaGame",
+  "extras": {
+   "bin": "b8947b28cb53d729f6457a3cf5c87159"
+  }
+ },
+ "scene": 0,
+ "scenes": [
+  {
+   "nodes": [
+    0
+   ]
+  }
+ ],
+ "nodes": [
+  {
+   "mesh": 0,
+   "name": "lute"
+  }
+ ],
+ "meshes": [
+  {
+   "name": "lute",
+   "primitives": [
+    {
+     "attributes": {
+      "POSITION": 0,
+      "NORMAL": 1,
+      "TEXCOORD_0": 2
+     },
+     "indices": 3,
+     "material": 0
+    }
+   ]
+  }
+ ],
+ "materials": [
+  {
+   "name": "texture",
+   "pbrMetallicRoughness": {
+    "baseColorTexture": {
+     "index": 0
+    },
+    "metallicFactor": 0,
+    "roughnessFactor": 1
+   }
+  }
+ ],
+ "textures": [
+  {
+   "source": 0
+  }
+ ],
+ "images": [
+  {
+   "uri": "dungeon_texture.png"
+  }
+ ],
+ "buffers": [
+  {
+   "uri": "lute.bin",
+   "byteLength": 37636
+  }
+ ],
+ "bufferViews": [
+  {
+   "buffer": 0,
+   "byteOffset": 0,
+   "byteLength": 12984,
+   "target": 34962
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 12984,
+   "byteLength": 12984,
+   "target": 34962
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 25968,
+   "byteLength": 8656,
+   "target": 34962
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 34624,
+   "byteLength": 3012,
+   "target": 34963
+  }
+ ],
+ "accessors": [
+  {
+   "bufferView": 0,
+   "componentType": 5126,
+   "count": 1082,
+   "type": "VEC3",
+   "min": [
+    -0.35045,
+    0.5867861807120635,
+    -0.17524
+   ],
+   "max": [
+    0.22923937522446136,
+    1.7273144999999999,
+    0.09459027999999998
+   ]
+  },
+  {
+   "bufferView": 1,
+   "componentType": 5126,
+   "count": 1082,
+   "type": "VEC3"
+  },
+  {
+   "bufferView": 2,
+   "componentType": 5126,
+   "count": 1082,
+   "type": "VEC2"
+  },
+  {
+   "bufferView": 3,
+   "componentType": 5123,
+   "count": 1506,
+   "type": "SCALAR"
+  }
+ ]
+}

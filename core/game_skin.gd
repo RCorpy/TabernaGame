@@ -59,6 +59,14 @@ const DEFAULT_TEXTS: Dictionary[String, String] = {
 	"speed": "x{speed}",
 	"pause_go": ">",
 	"settings": "=",
+	"credits": "*",
+	"licenses": "§",
+	"credits_game": "",
+	"credits_models": "",
+	"credits_music": "",
+	"credits_sounds": "",
+	"credits_fonts": "",
+	"credits_engine": "",
 	"play": ">",
 	"to_menu": "<<",
 	"to_menu_sure": "<<!",
@@ -243,6 +251,28 @@ func set_language(language: String) -> void:
 ## Texto de la interfaz, con sus {huecos} rellenos.
 func text(id: String, values: Dictionary = {}) -> String:
 	return _find("texts", id, DEFAULT_TEXTS.get(id, id)).format(values)
+
+
+## Quién ha hecho lo que trae la skin: [{"title": id de un texto, "lines": [...]}].
+func credits() -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	var list: Variant = _data.get("credits", [])
+	if list is Array:
+		for section: Variant in list:
+			if section is Dictionary and section.get("lines") is Array:
+				result.append(section)
+	return result
+
+
+## Las licencias que hay que enseñar enteras: de qué es cada una, en "title", y su archivo, en "file".
+func licenses() -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	var list: Variant = _data.get("licenses", [])
+	if list is Array:
+		for entry: Variant in list:
+			if entry is Dictionary and entry.has("file"):
+				result.append({"title": str(entry.get("title", "")), "file": path.path_join(str(entry["file"]))})
+	return result
 
 
 ## Cómo se llama en esta skin algo de las reglas: "product_1" -> "Jarra de cerveza".

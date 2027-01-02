@@ -215,3 +215,150 @@ m=M()
 for k,(x,y,z) in enumerate([(0,.07,0),(.11,.07,.03),(-.1,.07,.05),(.03,.07,.12),(.05,.07,-.1),(-.07,.07,-.07),(.2,.07,-.02),(-.02,.17,.02),(.08,.17,.06),(.07,.17,-.05),(.17,.15,.04),(.02,.25,0),(-.2,.06,0)]): m.box((x,y,z),(.14,.14,.14),('602888','701848')[k%2],.045)
 m.rod((.02,.28,0),(.08,.38,0),.018,'7d3d2c','7d3d2c',5); m.box((-.06,.31,.02),(.18,.02,.14),'109048',.008)
 m.save('grapes')
+# ---- Decoración. El frente es +z
+palette('dungeon_texture.png')
+WHITE,RED,GOLD,BLUE,WATER,LEAF='f0f2f4','a83a34','e8b04a','3f6fa8','7fc4e0','3a9a5c'
+def disc(m,x,y,z,r,l,c,n=12): m.rod((x,y,z),(x,y,z+l),r,c,c,n)
+def pipe(m,x,z,rings,c,n=12,inside=None):
+    """Una pieza redonda de pie: [(radio, altura)], de abajo arriba. Con inside, la tapa es de otro color."""
+    P=lambda r,y:[(x+r*math.cos(i*math.tau/n),y,z+r*math.sin(i*math.tau/n)) for i in range(n)]
+    for (r,y),(r2,y2) in zip(rings,rings[1:]):
+        a,b=P(r,y),P(r2,y2)
+        for i in range(n): j=(i+1)%n; m.face([a[i],a[j],b[j],b[i]],c,(x,(y+y2)/2 if abs(y-y2)>1e-3 else y-1,z))
+    m.face(P(*rings[-1]),inside or c,(x,-9,z))
+def tub(m,x,z,r,h,inside):
+    pipe(m,x,z,[(r*.9,0),(r,h)],C,12,inside); n=12
+    for y in(h*.2,h*.72):
+        k=.9+.1*y/h; pipe(m,x,z,[(r*k+.025,y),(r*k+.03,y+.07)],BODY,12,BODY)
+    for i in range(n):
+        a=(i+.5)*math.tau/n; m.box((x+(r-.02)*math.cos(a),h+.02,z+(r-.02)*math.sin(a)),(.1,.1,r*.5),C,.02,lambda p,a=a:(p[0]*math.cos(a)-p[2]*math.sin(a),p[1],p[0]*math.sin(a)+p[2]*math.cos(a)))
+# Fregadero de piedra
+m=M(); w,d=1.9,.94; k=0
+m.box((0,.03,0),(w,.06,d),DARK)
+for row in range(2):
+    for s in(-1,1):
+        for x,l in([(-.62,.62),(0,.58),(.62,.62)] if row else [(-.72,.42),(-.18,.62),(.46,.9*.95/1.0*.62),(.84,.18)]): m.box((x,.25+row*.37,s*(d/2-.1)),(l,.35,.2),STONES[k%5],.04); k+=1
+        m.box((s*(w/2-.1),.25+row*.37,0),(.2,.35,d-.36),STONES[k%5],.04)
+for s in(-1,1): m.box((0,.86,s*.39),(1.98,.14,.2),'929ea3',.03)
+for x,l in((-.92,.14),(.0,.12),(.92,.14)): m.box((x,.86,0),(l,.14,.62),'929ea3',.02)
+m.box((-.46,.84,0),(.82,.02,.6),WATER,.001); m.box((.46,.72,0),(.82,.02,.6),DARK,.001)
+pipe(m,-.1,-.36,[(.07,.93),(.13,1.06),(.07,1.24),(.1,1.32)],BLUE,10,DARK); m.box((.03,1.15,-.36),(.05,.2,.05),BLUE,.015)
+for i in range(4): m.rod((.2+i*.14,.9,-.06),(.235+i*.14,.9,-.03),.19,('c9d2d8','f0f2f4')[i%2],('c9d2d8','f0f2f4')[i%2],12)
+m.save('sink')
+# Tendedero de hierbas
+m=M(); TALL=1.95
+for s in(-1,1):
+    for t in(-1,1): m.box((s*.88,TALL/2,t*.19),(.1,TALL+.06,.1),POST,.02,lambda p,t=t:(p[0],p[1],p[2]-t*p[1]*.16))
+    m.box((s*.88,.45,0),(.08,.08,.52),A,.01)
+for y in(TALL,1.35): m.box((0,y,0),(1.96,.1,.1),A,.02)
+def bunch(x,y,c,c2,l=.36):
+    m.rod((x,y,.02),(x,y-.14,.02),.03,GOLD,GOLD,6)
+    for i,(dx,dz) in enumerate(((0,.03),(.07,-.02),(-.07,0),(.03,.08),(-.03,-.07))): m.box((x+dx,y-.14-l/2,.02+dz),(.1,l*(1-.12*(i%2)),.1),c if i%2 else c2,.03)
+for x,c,c2 in((-.66,LEAF,'2f7d4a'),(-.3,'602888','8a4fb0'),(.08,LEAF,'5aa84a')): bunch(x,TALL-.04,c,c2)
+for i in range(7): a=i*2.4; m.box((.5+.07*math.cos(a),TALL-.16-i*.075,.02+.07*math.sin(a)),(.14,.13,.14),WHITE if i%2 else 'f0dcc0',.045)
+for i in range(6): a=i*2.1; m.box((-.5+.06*math.cos(a),1.24-i*.085,.02+.06*math.sin(a)),(.09,.17,.09),RED,.03)
+bunch(-.08,1.31,'5aa84a',LEAF,.3); bunch(.36,1.31,GOLD,'d99a3c',.34); bunch(.7,1.31,LEAF,'2f7d4a',.3)
+m.box((0,.1,0),(1.5,.2,.5),B,.03)
+m.save('herb_rack')
+# Alacena: abajo puertas, arriba platos
+m=M()
+m.box((0,.5,.0),(1.86,.88,.8),B,.02); m.box((0,.06,0),(1.9,.12,.84),POST,.02)
+for s in(-1,1): m.box((s*.45,.5,.4),(.8,.74,.05),C,.02); m.box((s*.45,.5,.43),(.56,.5,.03),A,.015); m.box((s*.12,.55,.46),(.06,.06,.06),GOLD,.015)
+m.box((0,.98,0),(1.98,.1,.9),A,.02)
+m.box((0,1.66,-.36),(1.82,1.3,.05),POST,.01)
+for s in(-1,1): m.box((s*.9,1.66,-.18),(.08,1.3,.42),B,.015)
+for y in(1.56,2.02): m.box((0,y,-.17),(1.76,.06,.4),A,.01)
+m.box((0,2.34,-.15),(2.0,.1,.52),A,.025)
+for y in(1.79,):
+    for i in range(4): disc(m,-.63+i*.42,y,-.3,.17,.04,WHITE); disc(m,-.63+i*.42,y,-.262,.1,.012,BLUE)
+for i in range(3): disc(m,-.5+i*.5,2.2,-.3,.13,.04,GOLD if i==1 else WHITE,10)
+for x,c,h in((-.66,RED,.26),(-.36,GOLD,.34),(.1,WHITE,.2),(.16,WHITE,.2),(.62,BLUE,.3)): pipe(m,x,.1 if x==.16 else 0,[(.1,1.03),(.14,1.03+h*.5),(.09,1.03+h)],c,10,DARK)
+for x,c in((-.6,LEAF),(-.25,GOLD),(.15,RED),(.5,WHITE)): pipe(m,x,-.14,[(.1,1.59-.53),(.1,1.59-.53+.3)],c,9,A)
+m.save('dresser')
+# Tajo de carnicero
+m=M(); pipe(m,0,0,[(.46,0),(.44,.1),(.42,.7),(.45,.78),(.45,.84)],'8b4a38',11,'d3a26f'); pipe(m,0,0,[(.475,.14),(.475,.22)],BODY,11,BODY); pipe(m,0,0,[(.465,.6),(.465,.68)],BODY,11,BODY); pipe(m,0,0,[(.2,.845),(.2,.85)],'c98f5c',11)
+m.box((.26,1.0,.12),(.04,.3,.22),'b8c4ca',.008); m.rod((.26,1.08,.0),(.26,1.16,-.26),.035,POST,POST,7)
+m.save('block')
+# Jarrero: dos baldas con jarras y un barrilito
+m=M()
+m.box((0,.06,0),(1.9,.12,.8),POST,.02)
+for s in(-1,1): m.box((s*.9,1.0,0),(.1,1.9,.74),B,.02)
+m.box((0,1.0,-.33),(1.76,1.86,.05),POST,.01)
+for y in(.62,1.2,1.94): m.box((0,y,0),(1.84 if y<1.9 else 2.0,.08,.74 if y<1.9 else .84),A,.02)
+def mug(x,y,z):
+    pipe(m,x,z,[(.13,y),(.13,y+.27)],C,9,'f5ead0'); pipe(m,x,z,[(.14,y+.04),(.14,y+.08)],BODY,9,BODY); pipe(m,x,z,[(.14,y+.2),(.14,y+.24)],BODY,9,'f5ead0')
+    m.box((x+.19,y+.14,z),(.05,.18,.05),BODY,.01); m.box((x+.15,y+.22,z),(.08,.04,.05),BODY,.01); m.box((x+.15,y+.06,z),(.08,.04,.05),BODY,.01)
+for i in range(4): mug(-.66+i*.42,.66,.08); mug(-.66+i*.42,1.24,.08)
+for i in range(3): mug(-.6+i*.4,1.98,.05)
+for s in(-1,1): m.rod((s*.42,.34,-.28),(s*.42,.34,.32),.21,C,'8b4a38',11); m.rod((s*.42,.34,.1),(s*.42,.34,.16),.225,BODY,BODY,11); m.rod((s*.42,.34,-.16),(s*.42,.34,-.1),.225,BODY,BODY,11); m.rod((s*.42,.3,.3),(s*.42,.3,.4),.03,GOLD,GOLD,6)
+m.save('mug_shelf')
+# Tina de agua fresca
+m=M(); tub(m,0,0,.44,.56,WATER); m.save('tub')
+# Chimenea
+m=M(); k=0
+m.box((0,.06,.0),(2.9,.12,.98),DARK,.03)
+for row in range(4):
+    y=.12+.17+row*.34
+    for s in(-1,1):
+        for x,l in([(1.08,.62)] if row%2 else [(.93,.3),(1.24,.3)]): m.box((s*x,y,0),(l,.32,.86),STONES[k%5],.05); k+=1
+m.box((0,.8,-.36),(1.6,1.4,.14),DARK,.01)
+m.box((0,1.56,.03),(2.9,.2,1.0),POST,.04)
+for row in range(3):
+    y=1.66+.17+row*.33; ww=2.1-row*.28
+    for x,l in([(-ww/3,ww/3),(0,ww/3),(ww/3,ww/3)] if row%2 else [(-ww/4,ww/2),(ww/4,ww/2)]): m.box((x,y,-.14),(l-.02,.31,.62),STONES[k%5],.05); k+=1
+m.box((0,2.68,-.14),(1.7,.14,.74),DARK,.04)
+m.save('fireplace')
+# Alfombras: muy finas, para que se vean las manchas
+def rug(name,w,d,c,edge,mid):
+    m=M(); m.box((0,.012,0),(w,.024,d),edge,.003); m.box((0,.026,0),(w-.3,.012,d-.3),c,.002); m.box((0,.032,0),(w-.62,.01,d-.62),edge,.002); m.box((0,.038,0),(w-.74,.01,d-.74),c,.002)
+    for x in(-1,0,1): m.box((x*(w/2-.85),.044,0),(.78,.01,.78),edge,.002); m.box((x*(w/2-.85),.049,0),(.52,.01,.52),mid,.002)
+    for s in(-1,1):
+        for i in range(int(d/.2)): m.box((s*(w/2+.06),.01,-d/2+.1+i*.2),(.14,.014,.07),'f0dcc0',.002)
+    m.save(name)
+rug('rug_long',3.7,2.9,'8b4a38','c98f5c','4c5256')
+m=M()
+for r,y,c in((.98,.024,'4c5256'),(.9,.032,'6d7a82'),(.68,.038,'f0dcc0'),(.62,.044,'6d7a82'),(.34,.05,'c98f5c'),(.24,.055,'8b4a38')): pipe(m,0,0,[(r,y-.02),(r,y)],c,20)
+m.save('rug_round')
+# Diana en su caballete
+m=M()
+for s in(-1,1): m.box((s*.28,.85,.0),(.08,1.75,.08),POST,.015,lambda p,s=s:(p[0]-s*p[1]*.13,p[1],p[2]-p[1]*.06))
+m.box((0,.8,-.3),(.08,1.65,.08),POST,.015,lambda p:(p[0],p[1],p[2]+p[1]*.3)); m.box((0,.62,.06),(.62,.08,.1),A,.015)
+for r,z,c in((.44,.02,POST),(.4,.07,WHITE),(.32,.085,RED),(.23,.1,WHITE),(.14,.115,RED),(.06,.13,GOLD)): disc(m,0,1.2,z,r,.08 if r>.43 else .02,c,16)
+for x,y,c in((.05,1.24,LEAF),(-.13,1.32,BLUE),(.2,1.08,LEAF)): m.rod((x,y,.12),(x,y,.34),.014,MID,MID,5); m.box((x,y,.36),(.09,.012,.1),c,.003); m.box((x,y,.36),(.012,.09,.1),c,.003)
+m.save('target')
+# Laúd en su taburete
+m=M()
+L=lambda p:(p[0]*.97-p[1]*.24,p[0]*.24+p[1]*.97,p[2]); tip=lambda x,y,z:(lambda q:(q[0]+.06,q[1]*.985+.52,q[2]-q[1]*.14+.08))(L((x,y,z)))
+n=14; c0=tip(0,.34,-.08)
+body_=[( .25*math.sin(a)*(1 if math.cos(a)<0 else 1-.45*math.cos(a)), .34-.3*math.cos(a+math.pi)*(1.25 if math.cos(a)>0 else .9)) for a in(i*math.tau/n for i in range(n))]
+for i in range(n):
+    (x,y),(x2,y2)=body_[i],body_[(i+1)%n]
+    m.face([tip(x,y,0),tip(x2,y2,0),tip(x2*.75,.34+(y2-.34)*.75,-.12),tip(x*.75,.34+(y-.34)*.75,-.12)],'8b4a38' if i%2 else 'a9674d',c0)
+    m.face([tip(x*.75,.34+(y-.34)*.75,-.12),tip(x2*.75,.34+(y2-.34)*.75,-.12),tip(0,.34,-.18)],POST,c0)
+m.face([tip(x,y,0) for x,y in body_],'e0b070',tip(0,.34,-1))
+m.face([tip(.075*math.cos(i*math.tau/10),.4+.075*math.sin(i*math.tau/10),.004) for i in range(10)],POST,tip(0,.4,-1))
+bx=lambda c,s,col:m.box(tip(*c),s,col,.01,lambda p:(lambda a,b:(a[0]-b[0],a[1]-b[1],a[2]-b[2]))(tip(*p),tip(0,0,0)))
+bx((0,.88,-.0),(.075,.52,.05),POST); bx((0,1.17,-.06),(.13,.16,.05),A); bx((0,.14,.012),(.2,.03,.02),POST)
+for s in(-1,1):
+    for y in(1.13,1.2): bx((s*.09,y,-.06),(.07,.025,.025),GOLD)
+for x in(-.024,0,.024): bx((x,.64,.03),(.006,1.0,.006),'f0f2f4')
+m.save('lute')
+# Librería
+m=M()
+m.box((0,.06,0),(1.9,.12,.72),POST,.02); m.box((0,1.1,-.3),(1.76,2.0,.05),POST,.01)
+for s in(-1,1): m.box((s*.9,1.1,0),(.1,2.1,.66),B,.02)
+for y in(.14,.78,1.4): m.box((0,y,0),(1.74,.07,.62),A,.015)
+m.box((0,2.16,0),(2.02,.1,.78),A,.025)
+BOOKS=(RED,BLUE,LEAF,'8a4fb0',GOLD,'7d3d2c','c98f5c','4c5256'); k=0
+for y,gaps in((.175,(.2,.55)),(.815,(-.35,-.02)),(1.435,(.35,.82))):
+    x=-.8
+    while x<.78:
+        t=.075+.02*((k*7)%4); h=.36+.045*((k*5)%4)
+        if not gaps[0]<x<gaps[1]: m.box((x+t/2,y+h/2,.02),(t-.008,h,.36),BOOKS[(k*3)%8],.012); m.box((x+t/2,y+h*.72,.205),(t-.02,.03,.01),GOLD,.002)
+        x+=t; k+=1
+pipe(m,.38,.05,[(.1,.175),(.15,.3),(.06,.46),(.09,.5)],BLUE,10,DARK)
+m.box((-.18,.9,.05),(.26,.17,.26),POST,.02); m.box((-.18,1.0,.05),(.28,.07,.28),GOLD,.02)
+pipe(m,.58,.05,[(.1,1.435),(.03,1.5),(.03,1.58),(.12,1.66),(.13,1.8)],GOLD,10,POST)
+m.save('bookcase')
+# Tiesto
+m=M(); pipe(m,0,0,[(.24,0),(.33,.38),(.37,.38),(.37,.5)],'b5604a',12,'5e3a2c'); m.save('pot_plant')

@@ -2,6 +2,9 @@ extends Control
 ## El menú inicial: la portada, jugar, las partidas y los ajustes.
 
 const ICON_BRUSH := preload("res://ui/icons/brush.svg")
+## Lo más ancho que puede ser el título: uno largo lleva la letra más pequeña.
+const TITLE_WIDTH := 440.0
+const TITLE_SIZE := 72
 const GAME_SCENE := "res://ui/main.tscn"
 
 var _skin: GameSkin
@@ -9,6 +12,7 @@ var _rules: GameRules
 var _slots: SaveSlots
 var _settings: PausePanel
 var _slots_panel: SlotsPanel
+var _credits: CreditsPanel
 var _colors: ColorsPanel
 var _photos := Photos.new()
 
@@ -42,9 +46,11 @@ func _ready() -> void:
 	_color_button.visible = _skin.player_colors().size() > 1
 	_slots_panel = SlotsPanel.new(_skin, _rules, _slots)
 	_settings = PausePanel.new(_skin, Settings.language())
+	_credits = CreditsPanel.new(_skin)
 	add_child(_slots_panel)
 	add_child(_settings)
 	add_child(_colors)
+	add_child(_credits)
 	_play_button.pressed.connect(_play)
 	_slots_button.pressed.connect(_slots_panel.open)
 	_color_button.pressed.connect(func() -> void:
@@ -52,6 +58,7 @@ func _ready() -> void:
 		_colors.open(_skin.player_file(state.building.site_number()), _skin.player_color(state.manager_color)))
 	_colors.color_chosen.connect(_set_color)
 	_settings_button.pressed.connect(_settings.open.bind(false, false, false))
+	_settings.credits_chosen.connect(_credits.open)
 	# Puede haberse borrado la partida que dice el cartel.
 	_slots_panel.closed.connect(func() -> void:
 		_update_texts()
@@ -69,6 +76,8 @@ func _ready() -> void:
 func _update_texts() -> void:
 	_title.text = _skin.name
 	GameTheme.make_title(_title)
+	var width := _skin.title_font().get_string_size(_title.text, HORIZONTAL_ALIGNMENT_LEFT, -1, TITLE_SIZE).x
+	_title.add_theme_font_size_override("font_size", floori(TITLE_SIZE * minf(1.0, TITLE_WIDTH / width)))
 	_play_button.text = _skin.text("play")
 	_slots_button.text = _skin.text("slots")
 	_settings_button.text = _skin.text("settings")
@@ -106,6 +115,9 @@ func _play() -> void:
 ## Botón «atrás» de Android: cierra lo que esté abierto y, si no, sale del juego.
 func _notification(what: int) -> void:
 	if what != NOTIFICATION_WM_GO_BACK_REQUEST:
+		return
+	if _credits.visible:
+		_credits.back()
 		return
 	for panel: SignMenu in [_settings, _slots_panel, _colors]:
 		if panel.visible:

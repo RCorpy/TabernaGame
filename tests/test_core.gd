@@ -9,7 +9,7 @@ func _initialize() -> void:
 		_test_rules, _test_skins_are_complete, _test_characters, _test_same_rules_other_skin, _test_skin_per_export, _test_save,
 		_test_room, _test_building, _test_shopping, _test_kitchen, _test_queue, _test_opinion, _test_crowd, _test_stock, _test_decoration,
 		_test_levels, _test_employees, _test_orders, _test_world_without_models,
-		_test_manager, _test_room_behind_seats, _test_counter, _test_cleaning, _test_help, _test_chosen_customer, _test_last_day, _test_two_stations, _test_close_early, _test_language, _test_sounds, _test_menu, _test_scenery, _test_unlocks, _test_offers, _test_second_drink, _test_deliveries, _test_improvers, _test_quality_price, _test_big_team, _test_guests, _test_meat, _test_move, _test_final, _test_forbidden, _test_pantry, _test_pantry_day, _test_kept_stew, _test_front, _test_gift, _test_bigger_kitchen, _test_staff_idle, _test_sell, _test_speed_skill, _test_waiting_spot, _test_no_seat, _test_skill_quality, _test_slots, _test_missing_product, _test_request, _test_many_goods, _test_publicity, _test_jobs, _test_day, _test_first_steps, _test_teach_food, _test_title_font, _test_vibration, _test_wider_stations,
+		_test_manager, _test_room_behind_seats, _test_counter, _test_cleaning, _test_help, _test_chosen_customer, _test_last_day, _test_two_stations, _test_close_early, _test_language, _test_sounds, _test_menu, _test_scenery, _test_unlocks, _test_offers, _test_second_drink, _test_deliveries, _test_improvers, _test_quality_price, _test_big_team, _test_guests, _test_meat, _test_move, _test_final, _test_forbidden, _test_pantry, _test_pantry_day, _test_kept_stew, _test_front, _test_gift, _test_bigger_kitchen, _test_staff_idle, _test_sell, _test_speed_skill, _test_waiting_spot, _test_no_seat, _test_skill_quality, _test_slots, _test_missing_product, _test_request, _test_many_goods, _test_publicity, _test_jobs, _test_day, _test_first_steps, _test_teach_food, _test_title_font, _test_vibration, _test_wider_stations, _test_rugs, _test_credits,
 	]
 	# Con «-- 0 4» hace solo la primera de cuatro partes, para lanzar las cuatro a la vez.
 	var args := OS.get_cmdline_user_args()
@@ -827,6 +827,18 @@ func _test_title_font() -> void:
 				missing += letter
 	_check(missing.is_empty(), "no falta ninguna letra: %s" % missing)
 	_check(GameSkin.from_folder("res://tests/skins/other").title_font() == ThemeDB.fallback_font, "sin letra propia, la de siempre")
+
+
+## Los créditos nombran a todos y las licencias están en su archivo.
+func _test_credits() -> void:
+	var skin := GameSkin.from_folder("res://skins/tavern")
+	_check(skin.credits().size() >= 5, "hay créditos")
+	for section in skin.credits():
+		_check(skin.text(section["title"]) != section["title"] and not section["lines"].is_empty(), "se lee %s" % section["title"])
+	_check(skin.licenses().size() == 2, "una licencia por letra")
+	for entry in skin.licenses():
+		_check(FileAccess.get_file_as_string(entry["file"]).contains("SIL OPEN FONT LICENSE"), "está %s" % entry["title"])
+	_check(GameSkin.from_folder("res://tests/skins/other").credits().is_empty(), "sin créditos no falla")
 
 
 ## La portada del menú: están todas sus piezas y personajes, y la skin a medias también vale.
@@ -1702,6 +1714,20 @@ func _test_wider_stations() -> void:
 	var gone: int = old["items"].size() - loaded.building.items.size()
 	_check(gone > 0 and loaded.money == 5000.0 + gone * 220.0 and loaded.building.station_of("product_4") != null, "los adornos que no caben se devuelven: %d" % gone)
 	_check(loaded.building.look_from(Vector2(1.5, 3.0), PlacedItem.new("station_2", Vector2(3, 1.5))).is_equal_approx(Vector2(0.316228, -0.948683)), "se mira a lo que se tiene delante")
+
+
+## Una alfombra se pisa y va debajo de las mesas, pero no de otra alfombra.
+func _test_rugs() -> void:
+	var state := GameState.new(GameRules.from_file())
+	state.level = FIRST_SITE_LEVELS
+	state.money = 5000.0
+	var table: PlacedItem = state.building.items.filter(func(i: PlacedItem) -> bool: return not state.building.seats(i).is_empty())[0]
+	var rug := state.buy_item("decor_9", table.position)
+	_check(rug != null and rug.position == table.position and state.building.is_usable(), "cabe bajo la mesa")
+	_check(state.building.fits(table) and not Room.new(state.building).obstacles.has(state.building.body(rug)), "y no estorba")
+	var second := state.buy_item("decor_9", table.position)
+	_check(second == null or not state.building.body(second).grow(-0.1).intersects(state.building.body(rug)), "dos no se pisan")
+	_check(not state.building.fits(PlacedItem.new("decor_9", Vector2(2, 14))), "no va tras la barra")
 
 
 ## La segunda bebida: su puesto se compra, lejos del primero, y quien lleva la barra sirve las dos.

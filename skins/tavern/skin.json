@@ -1,6 +1,18 @@
 {
-	"name": "Taberna",
+	"name": "Última Ronda",
 	"title_font": [{"file": "fonts/TabernaTitle.ttf"}, {"file": "fonts/GrenzeGotisch.ttf", "weight": 700}],
+	"credits": [
+		{"title": "credits_game", "lines": ["INSERT NOTHING"]},
+		{"title": "credits_models", "lines": ["Kay Lousberg · www.kaylousberg.com", "KayKit Dungeon Pack · Restaurant Bits · Adventurers · Character Animations", "CC0 1.0"]},
+		{"title": "credits_music", "lines": ["RandomMind", "The Old Tower Inn · Minstrel Dance · King's Feast · The Bard's Tale · Victory Theme", "CC0 1.0"]},
+		{"title": "credits_sounds", "lines": ["Kenney · www.kenney.nl", "Vehicle", "liltechdude", "TinyWorlds", "Joseph Sardin · BigSoundBank.com", "CC0 1.0"]},
+		{"title": "credits_fonts", "lines": ["Almendra · Ana Sanfelippo", "Grenze Gotisch · Omnibus-Type", "SIL Open Font License 1.1"]},
+		{"title": "credits_engine", "lines": ["Godot Engine · godotengine.org", "MIT"]}
+	],
+	"licenses": [
+		{"title": "Almendra · SIL Open Font License", "file": "fonts/OFL-Almendra.txt"},
+		{"title": "Grenze Gotisch · SIL Open Font License", "file": "fonts/OFL-GrenzeGotisch.txt"}
+	],
 	"languages": {
 		"es": "Español",
 		"en": "English"
@@ -189,6 +201,14 @@
 		"pause": "Pausa",
 		"pause_go": "Seguir",
 		"settings": "Ajustes",
+		"credits": "Créditos",
+		"licenses": "Licencias",
+		"credits_game": "Un juego de",
+		"credits_models": "Modelos y animaciones",
+		"credits_music": "Música",
+		"credits_sounds": "Efectos de sonido",
+		"credits_fonts": "Tipos de letra",
+		"credits_engine": "Motor",
 		"back": "Volver",
 		"music": "Música",
 		"effects": "Efectos",
@@ -215,10 +235,23 @@
 		"decor_3": "Cofre del tesoro",
 		"decor_4": "Barril decorado",
 		"decor_5": "Columna con escudo",
+		"decor_6": "Tiesto con flores",
+		"decor_7": "Alfombra redonda",
+		"decor_8": "Diana",
+		"decor_9": "Alfombra grande",
+		"decor_10": "Laúd del bardo",
+		"decor_11": "Librería",
+		"decor_12": "Chimenea",
 		"improver_1": "Mesita de especias",
 		"improver_2": "Botellero",
 		"improver_3": "Mesa de cortar",
 		"improver_4": "Mesa de catas",
+		"improver_5": "Tajo de carnicero",
+		"improver_6": "Tina de agua fresca",
+		"improver_7": "Fregadero de piedra",
+		"improver_8": "Tendedero de hierbas",
+		"improver_9": "Alacena",
+		"improver_10": "Jarrero",
 		"job_1": "Limpiar",
 		"job_2": "Bebidas",
 		"job_3": "Comidas",
@@ -815,6 +848,60 @@
 				],
 				"scale": 1.2
 			}
+		],
+		"decor_6": [
+			{"file": "pot_plant.gltf", "position": [0, 0, 0], "scale": 1},
+			{"file": "bush_1.gltf", "position": [-0.03, 0.46, 0], "scale": 0.5},
+			{"file": "flowers_1.gltf", "position": [0.02, 0.72, 0.04], "scale": 0.95}
+		],
+		"decor_7": [
+			{"file": "rug_round.gltf", "position": [0, 0.05, 0], "scale": 1}
+		],
+		"decor_8": [
+			{"file": "target.gltf", "position": [0, 0, 0], "scale": 1}
+		],
+		"decor_9": [
+			{"file": "rug_long.gltf", "position": [0, 0.05, 0], "scale": 1}
+		],
+		"decor_10": [
+			{"file": "stool.gltf", "position": [0, 0, 0], "scale": 1.05},
+			{"file": "lute.gltf", "position": [0, 0, 0], "scale": 1}
+		],
+		"decor_11": [
+			{"file": "bookcase.gltf", "position": [0, 0, 0], "scale": 1}
+		],
+		"decor_12": [
+			{"file": "fireplace.gltf", "position": [0, 0, 0], "scale": 1},
+			{"file": "fire.gltf", "position": [0, 0.1, 0.02], "scale": 1.05},
+			{"file": "candle_triple.gltf", "position": [-0.98, 1.66, 0.25], "scale": 0.62},
+			{"file": "mug_empty.gltf", "position": [0.95, 1.82, 0.25], "scale": 0.62, "turn": 40},
+			{"file": "bottle_A_green.gltf", "position": [1.22, 1.66, 0.2], "scale": 0.5}
+		],
+		"improver_5": [
+			{"file": "block.gltf", "position": [0, 0, 0], "scale": 1},
+			{"file": "food_ingredient_ham.gltf", "position": [-0.08, 0.85, -0.02], "scale": 0.55, "turn": 30}
+		],
+		"improver_6": [
+			{"file": "tub.gltf", "position": [0, 0, 0], "scale": 1},
+			{"file": "bottle_A_green.gltf", "position": [-0.12, 0.3, 0.05], "scale": 0.8},
+			{"file": "bottle_A_labeled_brown.gltf", "position": [0.14, 0.28, -0.1], "scale": 0.8, "turn": 60},
+			{"file": "bottle_A_green.gltf", "position": [0.1, 0.25, 0.17], "scale": 0.75, "turn": 120}
+		],
+		"improver_7": [
+			{"file": "sink.gltf", "position": [0, 0, 0], "scale": 1},
+			{"file": "plate.gltf", "position": [0.66, 0.94, 0.3], "scale": 0.42},
+			{"file": "plate.gltf", "position": [0.66, 0.98, 0.3], "scale": 0.42}
+		],
+		"improver_8": [
+			{"file": "herb_rack.gltf", "position": [0, 0, 0], "scale": 1},
+			{"file": "crate_onions.gltf", "position": [-0.42, 0.2, 0], "scale": 0.24},
+			{"file": "crate_potatoes.gltf", "position": [0.42, 0.2, 0], "scale": 0.24}
+		],
+		"improver_9": [
+			{"file": "dresser.gltf", "position": [0, 0, 0], "scale": 1}
+		],
+		"improver_10": [
+			{"file": "mug_shelf.gltf", "position": [0, 0, 0], "scale": 1}
 		],
 		"improver_1": [
 			{
@@ -2014,7 +2101,7 @@
 				"animation": "wave"
 			},
 			{
-				"file": "Mage.glb",
+				"file": "mage_happy.gltf",
 				"position": [
 					6.3,
 					0,

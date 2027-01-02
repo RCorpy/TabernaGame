@@ -90,11 +90,15 @@ Qué está decidido y qué no: `docs/DISENO.md`. No programar mecánicas que sig
 - `stains_limit`, en un local de `sites`: con cuántas manchas está todo sucio. En una despensa, `storage` 0 es solo sitio para ver cosas.
 - En una zona de `rules.json`, `level` es el nivel que pide, `items` lo que trae y `walled` la separa de la sala. En un puesto, `area` es la única zona donde cabe.
 - Un mueble con `improves` (un trabajo) e `improve` (puntos) sube la calidad de lo que sirve ese trabajo. Cada nivel dice en `improve` cuántos espera.
+- Un mueble con `flat` es una alfombra: se pisa, va debajo de otros y solo choca con otra alfombra (`Building.is_flat`).
+- `ui/credits_panel.gd` son los créditos y las licencias: se leen de `credits` y `licenses`, de `skin.json`. Un autor nuevo se apunta ahí y en `CREDITS.md`.
 - `part_of` en una zona: es la ampliación de otra y pide tenerla. Las casillas negativas son terreno añadido a la izquierda y arriba (`plot_from`): así no se mueven las partidas guardadas.
 - Bebidas en la barra (`counter`) y comidas en la mesa (`table`). Cada trabajo sirve todos los productos de su lista `products`: uno nuevo se añade ahí. Su dibujo, en `models` de la skin (`job_2`).
 - En un puesto, `place` es dónde cae lo comprado, `[x, y, giro]`. Si un puesto cambia de `size`, `Building._make_room` recoloca los de las partidas guardadas.
 - En `rules.json`, `staff` marca la zona de empleados y lo que solo va en ella; `fixed`, lo que no se mueve.
 - Posiciones del motor: [x, y] desde arriba. La cámara está girada 45° e inclinada 35°: la x va hacia abajo a la derecha y la y, hacia abajo a la izquierda.
+- El nombre del juego es `name`, en la skin y en cada `lang/`. El de la app, `package/name` en la exportación y `config/name_localized` en `project.godot`.
+  `config/name` no se toca: de él sale la carpeta de las partidas.
 - La skin activa está en `game/skin`, en `project.godot`. Para exportar otro juego: `skin.spa="spa"` en esa sección y la
   etiqueta `spa` en su exportación. Los JSON no se exportan solos: ponerlos en `include_filter`.
 - El juego abre en `ui/studio_screen.tscn`, el nombre del estudio: igual en todos los juegos, así que su texto va en la escena. Un toque la salta.
