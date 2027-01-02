@@ -39,15 +39,17 @@ Qué está decidido y qué no: `docs/DISENO.md`. No programar mecánicas que sig
   `consuming` es cómo se toma cada producto: uno nuevo necesita su línea. `workers` alterna hombre y mujer, igual que `worker_names`.
 - `player` es el jugador y `player_2`, cómo viste en el segundo local (`GameSkin.player_file`). Un producto puede verse distinto en la mesa: `product_3_table`.
 - `GameState.manager_color` es el color que ha elegido el jugador. Los que hay, en `player_colors`, de `skin.json` (el primero es el del modelo), y qué casillas de la paleta tiñen, en `player_dye`. Se eligen en `ui/colors_panel.gd`.
-- `innkeeper`, `boss`, `waiter_*`, `waitress_*` y `moves.gltf` (llevar, sentarse, beber y comer) son propios, con piezas de KayKit y los colores de `people_texture`.
+- `crier`, en `characters`, es el pregonero: solo sale en fotos (`Photos.crier`), con `crier_hand` en la mano.
+- `innkeeper`, `boss`, `crier`, `waiter_*`, `waitress_*` y `moves.gltf` (llevar, sentarse, beber y comer) son propios, con piezas de KayKit y los colores de `people_texture`.
 - Los modelos salen de los zip de KayKit. Copiar solo los que se usan, con su `.bin` y su textura, y apuntarlos en `skins/tavern/CREDITS.md`.
 - `core/game_state.gd` es la partida: dinero, día y edificio. Compra y se guarda. Al cargar se valida todo.
 - `Employee.SPEED` es una habilidad, pero no un trabajo: para recorrer trabajos, `employee.jobs()`, no `skills.keys()`. En `employee.forbidden` están los que no puede hacer; se cambian con `cycle_job`.
 - `core/save_slots.gd` son los tres huecos de partida. El 1 es el archivo de siempre.
-- `core/settings.gd` guarda lo que vale para todas las partidas: el idioma y la velocidad (`Engine.time_scale`, solo durante la jornada). Lo que escriba textos una sola vez, al crearse, no cambiará de idioma: escribirlos al abrir.
+- `core/settings.gd` guarda lo que vale para todas las partidas: el idioma, los volúmenes, la vibración y la velocidad (`Engine.time_scale`, solo durante la jornada). Lo que escriba textos una sola vez, al crearse, no cambiará de idioma: escribirlos al abrir.
 - `ui/menu_screen.tscn` es el menú inicial: del estudio se va a él, y de él a `ui/main.tscn`. Su portada la monta `world/menu_stage.gd` con `menu`, de `skin.json`.
 - `ui/sign_menu.gd` es la base de los menús de madera que paran el juego: la pausa y `ui/slots_panel.gd`, las partidas. Las banderas de los idiomas, en `ui/icons/flags/<id>.svg`.
 - `ui/game_audio.gd` es la música y los efectos: `GameAudio.play("coin")`, `music("day")` y `loops`, lo que suena sin parar. Los botones suenan solos; para otro sonido, `set_meta(GameAudio.SOUND, "paper")`. Qué archivo suena, en `sounds` y `music`, de `skin.json`. Un puesto nuevo necesita `work_<puesto>`, y un trabajo que sirve, `serve_<trabajo>`.
+- `ui/vibration.gd` es la vibración: `Vibration.play("level_up")`, `"expand"` y `"guest"`. Solo en momentos especiales. Se quita en los ajustes. En Android pide `permissions/vibrate`.
 - En una lista que se desliza, los botones que la rehacen se conectan con `CONNECT_DEFERRED`: si no, se queda enganchada al dedo.
 - `ui/day_clock.gd` es el reloj del día: un disco que gira, con el sol y la luna. Sus colores, `sky_day`, `sun`..., puede cambiarlos la skin.
 - `ui/pause_panel.gd` es la pausa y los ajustes. `Day.is_cut` es que se ha cerrado antes de tiempo.
@@ -55,6 +57,10 @@ Qué está decidido y qué no: `docs/DISENO.md`. No programar mecánicas que sig
 - Un mueble con `cost` sale en la tienda, y con `decor` suma ambiente. Basta con añadirlo a `furniture` y a las skins.
 - `core/employee.gd` es un contratado (se guarda) y `core/worker.gd`, quien se mueve en la jornada. Cada trabajo, en `core/job.gd`; sus números, en `jobs` y `staff`.
 - `ui/board_panel.gd` es el tablón: cada papel lleva a una pantalla. Su sitio en el local, en `board`, en `sites`.
+- `ui/fame_sign.gd` es la tabla del tablón con el nivel y la barra de fama. `ui/guide_arrow.gd`, la flecha que enseña qué tocar, y `ui/first_steps.gd`, la que enseña a servir: qué señala lo dice `goal()`.
+  Lo que se enseña lleva `guide` en `rules.json` (un producto o una zona), y `GameState.learned` guarda lo que el jugador ya ha servido.
+- `tools/models/` son los programas de Python que hacen los modelos propios. Se retocan ahí y se lanzan otra vez; nunca a mano en el `.gltf`.
+- La letra de los títulos y los botones es `title_font`, de `skin.json`: una lista, y lo que falte a una lo pone la siguiente. Un título nuevo se marca con `GameTheme.make_title`. Lo que se lee, con la letra de siempre.
 - Colores y cajas de la interfaz, en `ui/game_theme.gd`: `screen` para lo oscuro y `paper` para los papeles. Las hojas viejas y las
   tablas se dibujan solas en `paper_box.gd` y `planks_box.gd`, con los colores `paper` y `board` de la skin.
 - Las paredes cercanas a la cámara son `wall_low`. Donde se juntan, acaban o cambian de alto va un poste (`Room.posts`): `wall_corner` o `wall_low_corner`.
@@ -86,6 +92,7 @@ Qué está decidido y qué no: `docs/DISENO.md`. No programar mecánicas que sig
 - Un mueble con `improves` (un trabajo) e `improve` (puntos) sube la calidad de lo que sirve ese trabajo. Cada nivel dice en `improve` cuántos espera.
 - `part_of` en una zona: es la ampliación de otra y pide tenerla. Las casillas negativas son terreno añadido a la izquierda y arriba (`plot_from`): así no se mueven las partidas guardadas.
 - Bebidas en la barra (`counter`) y comidas en la mesa (`table`). Cada trabajo sirve todos los productos de su lista `products`: uno nuevo se añade ahí. Su dibujo, en `models` de la skin (`job_2`).
+- En un puesto, `place` es dónde cae lo comprado, `[x, y, giro]`. Si un puesto cambia de `size`, `Building._make_room` recoloca los de las partidas guardadas.
 - En `rules.json`, `staff` marca la zona de empleados y lo que solo va en ella; `fixed`, lo que no se mueve.
 - Posiciones del motor: [x, y] desde arriba. La cámara está girada 45° e inclinada 35°: la x va hacia abajo a la derecha y la y, hacia abajo a la izquierda.
 - La skin activa está en `game/skin`, en `project.godot`. Para exportar otro juego: `skin.spa="spa"` en esa sección y la

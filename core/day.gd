@@ -596,7 +596,7 @@ func random_hall_point() -> Vector2:
 
 
 func _look_at_task() -> void:
-	player.look = player.position.direction_to(player.task.position)
+	player.look = building.look_from(player.position, player.task)
 
 
 ## Quien va a por un cliente solo le sirve a él, aunque pase junto a otro que quiera lo mismo.

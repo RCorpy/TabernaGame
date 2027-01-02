@@ -1,5 +1,5 @@
 class_name Settings
-## Lo que elige el jugador y vale para todas sus partidas. El idioma, la velocidad y los volúmenes.
+## Lo que elige el jugador y vale para todas sus partidas. El idioma, la velocidad, los volúmenes y la vibración.
 
 const PATH := "user://settings.json"
 const DEFAULT_VOLUME := 0.8
@@ -32,6 +32,15 @@ static func volume(id: String) -> float:
 
 static func set_volume(id: String, value: float) -> void:
 	_save("volume_" + id, value)
+
+
+## Si el móvil vibra. Al principio, sí.
+static func vibrates() -> bool:
+	return SaveFile.read(PATH).get("vibration") != false
+
+
+static func set_vibrates(value: bool) -> void:
+	_save("vibration", value)
 
 
 static func _save(id: String, value: Variant) -> void:

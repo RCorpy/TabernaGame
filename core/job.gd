@@ -213,7 +213,7 @@ static func _serve(day: Day, worker: Worker, arrived: bool, delta: float) -> voi
 	if not day.is_ready(worker):
 		return
 	worker.working = true
-	worker.look = worker.position.direction_to(worker.task.position)
+	worker.look = day.building.look_from(worker.position, worker.task)
 	if day.prepare(worker, day.product_of(worker.task), delta):
 		worker.working = false
 		worker.task = null

@@ -1,0 +1,129 @@
+{
+ "asset": {
+  "version": "2.0",
+  "generator": "TabernaGame",
+  "extras": {
+   "bin": "aedc7d3530129405f74287209639bbb0"
+  }
+ },
+ "scene": 0,
+ "scenes": [
+  {
+   "nodes": [
+    0
+   ]
+  }
+ ],
+ "nodes": [
+  {
+   "mesh": 0,
+   "name": "grapes"
+  }
+ ],
+ "meshes": [
+  {
+   "name": "grapes",
+   "primitives": [
+    {
+     "attributes": {
+      "POSITION": 0,
+      "NORMAL": 1,
+      "TEXCOORD_0": 2
+     },
+     "indices": 3,
+     "material": 0
+    }
+   ]
+  }
+ ],
+ "materials": [
+  {
+   "name": "texture",
+   "pbrMetallicRoughness": {
+    "baseColorTexture": {
+     "index": 0
+    },
+    "metallicFactor": 0,
+    "roughnessFactor": 1
+   }
+  }
+ ],
+ "textures": [
+  {
+   "source": 0
+  }
+ ],
+ "images": [
+  {
+   "uri": "dungeon_texture.png"
+  }
+ ],
+ "buffers": [
+  {
+   "uri": "grapes.bin",
+   "byteLength": 47760
+  }
+ ],
+ "bufferViews": [
+  {
+   "buffer": 0,
+   "byteOffset": 0,
+   "byteLength": 16488,
+   "target": 34962
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 16488,
+   "byteLength": 16488,
+   "target": 34962
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 32976,
+   "byteLength": 10992,
+   "target": 34962
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 43968,
+   "byteLength": 3792,
+   "target": 34963
+  }
+ ],
+ "accessors": [
+  {
+   "bufferView": 0,
+   "componentType": 5126,
+   "count": 1374,
+   "type": "VEC3",
+   "min": [
+    -0.27,
+    -0.010000000000000009,
+    -0.17
+   ],
+   "max": [
+    0.27,
+    0.3888076617344998,
+    0.19
+   ]
+  },
+  {
+   "bufferView": 1,
+   "componentType": 5126,
+   "count": 1374,
+   "type": "VEC3"
+  },
+  {
+   "bufferView": 2,
+   "componentType": 5126,
+   "count": 1374,
+   "type": "VEC2"
+  },
+  {
+   "bufferView": 3,
+   "componentType": 5123,
+   "count": 1896,
+   "type": "SCALAR"
+  }
+ ]
+}

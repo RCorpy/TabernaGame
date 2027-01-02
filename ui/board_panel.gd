@@ -28,10 +28,17 @@ const NAIL := 8.0
 const PLANKS := 6
 const BATTEN := 34.0
 const APPEAR_TIME := 0.18
+## Lo que se deja libre a los lados del nombre de un encargo.
+const TITLE_GAP := 34.0
+const SMALLEST := 14
+
+## El papel de Reformas.
+var build_paper: Control
 
 var _skin: GameSkin
 var _state: GameState
 var _photos: Photos
+var _fame: FameSign
 
 @onready var _surface: Panel = %BoardSurface
 @onready var _open_button: Button = %BoardOpen
@@ -44,6 +51,9 @@ func setup(skin: GameSkin, state: GameState, photos: Photos) -> void:
 	_photos = photos
 	_surface.add_theme_stylebox_override("panel", PlanksBox.new(skin.color("board"), PLANKS, BATTEN))
 	_open_button.icon = photos.thing(skin.sign_model())
+	_fame = FameSign.new(skin, state)
+	_settings_button.add_sibling(_fame)
+	_fame.get_parent().move_child(_fame, 0)
 	_settings_button.pressed.connect(func() -> void: settings_chosen.emit())
 	_open_button.pressed.connect(func() -> void: open_chosen.emit())
 
@@ -69,6 +79,7 @@ func open() -> void:
 		_add_pantry()
 	if _state.max_employees() > 0 or not _state.employees.is_empty():
 		_add_team()
+	_fame.open()
 	show()
 	modulate.a = 0.0
 	create_tween().tween_property(self, "modulate:a", 1.0, APPEAR_TIME)
@@ -80,7 +91,7 @@ func _add_resumes() -> void:
 	for i in count:
 		var from_center := i - (count - 1) / 2.0
 		var lines := _add_paper(Vector2(0.19 + from_center * 0.105, 0.26 + absf(from_center) * 0.02), RESUME, from_center * 5.0, hire_chosen.emit.bind(_state.candidates[i]))
-		_add_label(lines, _skin.text("resume"), 20)
+		GameTheme.make_title(_add_label(lines, _skin.text("resume"), 20))
 		lines.add_child(Photos.frame(_photos.person(_state.candidates[i]), PHOTO))
 		_add_label(lines, _skin.worker_name(_state.candidates[i].variant), 24)
 
@@ -88,13 +99,14 @@ func _add_resumes() -> void:
 ## La carta que ofrece mudarse. Los otros dos papeles se aprietan para hacerle sitio.
 func _add_move() -> void:
 	var lines := _add_paper(Vector2(0.435, 0.26), RESUME, -3.0, move_chosen.emit)
-	_add_label(lines, _skin.text("move_title"), 24)
+	GameTheme.make_title(_add_label(lines, _skin.text("move_title"), 24))
 	lines.add_child(Photos.frame(_photos.thing("move"), PHOTO))
 
 
 func _add_renovations() -> void:
 	var lines := _add_paper(Vector2(0.628 if _state.can_move else 0.53, 0.27), NARROW_PAPER if _state.can_move else PAPER, 1.5, build_chosen.emit)
-	_add_label(lines, _skin.text("build"), 32)
+	build_paper = lines.get_parent()
+	GameTheme.make_title(_add_label(lines, _skin.text("build"), 32))
 	var photos := _add_line(lines)
 	var things := _state.rules.for_sale().filter(func(f: Dictionary) -> bool: return _state.level_of(f["id"]) <= _state.level)
 	for item: Dictionary in things.slice(0, 3):
@@ -104,7 +116,7 @@ func _add_renovations() -> void:
 func _add_day_page() -> void:
 	var data := _state.last_day
 	var lines := _add_paper(Vector2(0.868 if _state.can_move else 0.83, 0.26), NARROW_PAPER if _state.can_move else PAPER, -2.0, page_chosen.emit)
-	_add_label(lines, _skin.text("summary_title", {"day": roundi(data["day"])}), 30)
+	GameTheme.make_title(_add_label(lines, _skin.text("summary_title", {"day": roundi(data["day"])}), 30))
 	_add_label(lines, "%s: %d" % [_skin.text("day_earned"), roundi(data["earned"])], 24)
 	_add_label(lines, "%s: %s" % [_skin.text("day_grade"), _skin.text("percent", {"value": roundi(data["grade"] * 100.0)})], 24)
 
@@ -112,7 +124,7 @@ func _add_day_page() -> void:
 func _add_request() -> void:
 	var goods := GameRules.goods_of(_state.offered_request())
 	var lines := _add_low_paper(0, 0.19, -2.5, request_chosen.emit)
-	_add_label(lines, _skin.name_of(_state.offer), 25 if _state.active_pantry() == null else 23)
+	_fit(GameTheme.make_title(_add_label(lines, _skin.name_of(_state.offer), 25)), (PAPER if _state.active_pantry() == null else NARROW_PAPER).x - TITLE_GAP)
 	var line := _add_line(lines)
 	if goods.size() == 1:
 		line.add_child(Photos.frame(_photos.thing(goods.keys()[0]), PHOTO))
@@ -125,15 +137,15 @@ func _add_request() -> void:
 
 func _add_publicity() -> void:
 	var lines := _add_low_paper(2, 0.53, -1.5, publicity_chosen.emit)
-	_add_label(lines, _skin.text("publicity"), 32)
-	lines.add_child(Photos.frame(_photos.character(_skin.crier_file()), PHOTO))
+	GameTheme.make_title(_add_label(lines, _skin.text("publicity"), 32))
+	lines.add_child(Photos.frame(_photos.crier(), PHOTO))
 	if _state.publicity > 0.0:
 		_add_label(lines, _skin.text("publicity_done"), 20)
 
 
 func _add_team() -> void:
 	var lines := _add_low_paper(3, 0.83, 2.0, team_chosen.emit)
-	_add_label(lines, _skin.text("staff"), 32)
+	GameTheme.make_title(_add_label(lines, _skin.text("staff"), 32))
 	# Los que no caben en una fila van en otra.
 	var count := _state.employees.size()
 	var rows := ceili(count / float(TEAM_ROW))
@@ -148,7 +160,7 @@ func _add_team() -> void:
 ## Lo que queda de cada cosa. En rojo lo que se ha acabado.
 func _add_pantry() -> void:
 	var lines := _add_low_paper(1, 0.0, 1.5, pantry_chosen.emit)
-	_add_label(lines, _skin.text("pantry"), 32)
+	GameTheme.make_title(_add_label(lines, _skin.text("pantry"), 32))
 	var supplies := _state.used_supplies()
 	var is_long := supplies.size() > SUPPLIES_ROW
 	var in_row := ceili(supplies.size() / 2.0) if is_long else maxi(supplies.size(), 1)
@@ -212,6 +224,14 @@ func _add_line(parent: Control, height := PHOTO.y) -> HBoxContainer:
 	line.custom_minimum_size.y = height
 	parent.add_child(line)
 	return line
+
+
+## Encoge la letra hasta que quepa en ese ancho.
+func _fit(label: Label, width: float) -> void:
+	var font_size := label.get_theme_font_size("font_size")
+	while font_size > SMALLEST and label.get_minimum_size().x > width:
+		font_size -= 1
+		label.add_theme_font_size_override("font_size", font_size)
 
 
 func _add_label(parent: Control, text: String, font_size: int) -> Label:

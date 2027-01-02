@@ -9,7 +9,7 @@ func _initialize() -> void:
 		_test_rules, _test_skins_are_complete, _test_characters, _test_same_rules_other_skin, _test_skin_per_export, _test_save,
 		_test_room, _test_building, _test_shopping, _test_kitchen, _test_queue, _test_opinion, _test_crowd, _test_stock, _test_decoration,
 		_test_levels, _test_employees, _test_orders, _test_world_without_models,
-		_test_manager, _test_room_behind_seats, _test_counter, _test_cleaning, _test_help, _test_chosen_customer, _test_last_day, _test_two_stations, _test_close_early, _test_language, _test_sounds, _test_menu, _test_scenery, _test_unlocks, _test_offers, _test_second_drink, _test_deliveries, _test_improvers, _test_quality_price, _test_big_team, _test_guests, _test_meat, _test_move, _test_final, _test_forbidden, _test_pantry, _test_pantry_day, _test_kept_stew, _test_front, _test_gift, _test_bigger_kitchen, _test_staff_idle, _test_sell, _test_speed_skill, _test_waiting_spot, _test_no_seat, _test_skill_quality, _test_slots, _test_missing_product, _test_request, _test_many_goods, _test_publicity, _test_jobs, _test_day,
+		_test_manager, _test_room_behind_seats, _test_counter, _test_cleaning, _test_help, _test_chosen_customer, _test_last_day, _test_two_stations, _test_close_early, _test_language, _test_sounds, _test_menu, _test_scenery, _test_unlocks, _test_offers, _test_second_drink, _test_deliveries, _test_improvers, _test_quality_price, _test_big_team, _test_guests, _test_meat, _test_move, _test_final, _test_forbidden, _test_pantry, _test_pantry_day, _test_kept_stew, _test_front, _test_gift, _test_bigger_kitchen, _test_staff_idle, _test_sell, _test_speed_skill, _test_waiting_spot, _test_no_seat, _test_skill_quality, _test_slots, _test_missing_product, _test_request, _test_many_goods, _test_publicity, _test_jobs, _test_day, _test_first_steps, _test_teach_food, _test_title_font, _test_vibration, _test_wider_stations,
 	]
 	# Con «-- 0 4» hace solo la primera de cuatro partes, para lanzar las cuatro a la vez.
 	var args := OS.get_cmdline_user_args()
@@ -238,7 +238,7 @@ func _test_manager() -> void:
 		old["items"].append({"kind": "decor_5", "position": [23.0, 9.0], "turn": 1.0, "level": 1.0})
 	var start := Time.get_ticks_msec()
 	loaded.restore(old)
-	_check(loaded.building.items.size() == moved.building.items.size() and loaded.money == 12 * 180.0, "se devuelve lo que ya no vale")
+	_check(loaded.building.items.size() == moved.building.items.size() and loaded.money == moved.money + 12 * 180.0, "se devuelve lo que ya no vale")
 	_check(Time.get_ticks_msec() - start < 5000, "y sin colgarse")
 	state.level = FIRST_SITE_LEVELS
 	state.can_move = true
@@ -731,6 +731,102 @@ func _test_close_early() -> void:
 	state.end_day(0.0, 1.0, 1.0)
 	state.end_day(0.0, 0.0, 1.0, false, true)
 	_check(state.streak == 0, "cortar no salva la cuenta si falta fama")
+
+
+## La flecha del primer día: el puesto, luego el cliente y, servido uno, ninguna.
+func _test_first_steps() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 3
+	var day := Day.new(Building.new(GameRules.from_file()), rng, 0.3)
+	var steps := FirstSteps.new(day, null, null, ["product_1"] as Array[String])
+	_check(steps.goal() == null, "sin clientes no señala nada")
+	var bot := TestBot.new(day)
+	var seen: Array = []
+	var served := [0]
+	day.customer_served.connect(func(_customer: Customer, _by_player: bool) -> void: served[0] += 1)
+	for i in 2000:
+		var goal: Variant = steps.goal()
+		var kind := "none" if goal == null else "customer" if goal is Customer else "station"
+		if seen.is_empty() or seen.back() != kind:
+			seen.append(kind)
+		if served[0] > 0:
+			break
+		bot.think()
+		day.step(0.05)
+	_check(served[0] == 1, "se sirve al primero")
+	_check(seen.slice(0, 4) == ["none", "station", "none", "customer"], "señala el puesto y después al cliente: %s" % [seen])
+	_check(steps.is_queued_for_deletion(), "al servir a uno, la flecha se va")
+	day.clear()
+
+
+## Con la cocina recién comprada, la flecha enseña también a guisar y a llevar el plato.
+func _test_teach_food() -> void:
+	var state := GameState.new(GameRules.from_file())
+	_check(state.products_to_teach() == ["product_1", "product_2"], "al principio hay que enseñar los dos: %s" % [state.products_to_teach()])
+	state.learn("product_1")
+	state.level = 2
+	state.building = Building.new(state.rules, 2)
+	state.money = 29.0
+	_check(state.area_to_teach() == "", "sin oro no se señala la cocina")
+	state.money = 30.0
+	_check(state.area_to_teach() == "area_5" and state.buy_area("area_5") and state.area_to_teach() == "", "se señala hasta comprarla")
+	var loaded := GameState.new(state.rules)
+	loaded.restore(JSON.parse_string(JSON.stringify(state.to_data())))
+	_check(loaded.products_to_teach() == ["product_2"], "se recuerda lo aprendido")
+	loaded.restore({"learned": [3, "x", "product_1", "product_1"]})
+	_check(loaded.learned == ["product_1"], "lo que no vale no se carga")
+	state.level = 4
+	_check(state.products_to_teach().is_empty(), "más adelante ya no se enseña")
+	state.level = 2
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 5
+	var day := Day.new(state.building, rng, 0.4, 2)
+	var steps := FirstSteps.new(day, null, null, state.products_to_teach())
+	var station: PlacedItem = state.building.station_of("product_2")
+	var seen: Array = []
+	# Hace solo lo que dice la flecha.
+	for i in 4000:
+		if steps.is_queued_for_deletion() or day.is_finished:
+			break
+		var goal: Variant = steps.goal()
+		if goal != null and not day.player.is_walking():
+			if goal is Customer:
+				_check(goal.product == "product_2", "solo señala a quien quiere comida")
+				day.send_to_spot(goal.waiting_at())
+			else:
+				_check(goal == station, "señala el caldero")
+				day.send_to_item(goal)
+			if seen.is_empty() or seen.back() != (goal is Customer):
+				seen.append(goal is Customer)
+		day.step(0.05)
+	_check(seen == [false, true] and steps.products.is_empty(), "siguiendo la flecha se sirve un plato: %s" % [seen])
+	day.clear()
+
+
+## La vibración viene puesta y se recuerda si se quita.
+func _test_vibration() -> void:
+	_check(Settings.vibrates(), "al principio vibra")
+	Settings.set_vibrates(false)
+	_check(not Settings.vibrates(), "se quita")
+	Settings.set_vibrates(true)
+	_check(Settings.vibrates(), "y se vuelve a poner")
+
+
+## La letra de los títulos tiene todo lo que se escribe en todos los idiomas, y una skin sin ella usa la de siempre.
+func _test_title_font() -> void:
+	var skin := GameSkin.from_folder("res://skins/tavern")
+	var font := skin.title_font()
+	_check(font != ThemeDB.fallback_font, "la taberna trae su letra")
+	var missing := ""
+	for file in ["skin.json", "lang/en.json"]:
+		var texts: Dictionary = JsonFile.read("res://skins/tavern".path_join(file)).get("texts", {})
+		# «41 → 46» va siempre con la letra de leer.
+		texts.erase("change")
+		for letter: String in JSON.stringify(texts):
+			if letter.unicode_at(0) > 32 and not font.has_char(letter.unicode_at(0)) and not missing.contains(letter):
+				missing += letter
+	_check(missing.is_empty(), "no falta ninguna letra: %s" % missing)
+	_check(GameSkin.from_folder("res://tests/skins/other").title_font() == ThemeDB.fallback_font, "sin letra propia, la de siempre")
 
 
 ## La portada del menú: están todas sus piezas y personajes, y la skin a medias también vale.
@@ -1582,6 +1678,32 @@ func _test_big_team() -> void:
 	day.clear()
 
 
+## Los puestos ocupan más que antes: los de una partida guardada se apartan lo justo, y no se pierde nada.
+func _test_wider_stations() -> void:
+	var state := GameState.new(GameRules.from_file())
+	state.level = FIRST_SITE_LEVELS
+	state.money = 5000.0
+	state.building.add_area("area_5")
+	var old: Dictionary = JSON.parse_string(JSON.stringify(state.to_data()))
+	# Dos calderos pegados, como cabían antes, con adornos alrededor.
+	for data: Array in [["station_4", 5.5, 1.5], ["improver_3", 3.0, 3.5], ["improver_3", 5.5, 3.5], ["improver_1", 1.0, 1.0]]:
+		old["items"].append({"kind": data[0], "position": [data[1], data[2]], "turn": 0.0, "level": 2.0 if data[0] == "station_4" else 1.0, "left": 3.0})
+	var loaded := GameState.new(state.rules)
+	loaded.restore(old)
+	_check(loaded.building.items.size() == old["items"].size() and loaded.money == 5000.0, "todo sigue ahí")
+	var pot := loaded.building.station_of("product_4")
+	_check(pot != null and pot.level == 2 and pot.servings_left == 3, "con su nivel y su guiso")
+	_check(loaded.building.items.all(loaded.building.fits) and loaded.building.is_usable(), "cabe y se llega a todo")
+	# Con la cocina llena no cabe todo: lo que se quita se devuelve.
+	for i in 8:
+		old["items"].append({"kind": "improver_3", "position": [1.0 + 2.0 * (i % 4), 5.0 + 2.0 * (i / 4)], "turn": 0.0, "level": 1.0})
+	loaded = GameState.new(state.rules)
+	loaded.restore(old)
+	var gone: int = old["items"].size() - loaded.building.items.size()
+	_check(gone > 0 and loaded.money == 5000.0 + gone * 220.0 and loaded.building.station_of("product_4") != null, "los adornos que no caben se devuelven: %d" % gone)
+	_check(loaded.building.look_from(Vector2(1.5, 3.0), PlacedItem.new("station_2", Vector2(3, 1.5))).is_equal_approx(Vector2(0.316228, -0.948683)), "se mira a lo que se tiene delante")
+
+
 ## La segunda bebida: su puesto se compra, lejos del primero, y quien lleva la barra sirve las dos.
 func _test_second_drink() -> void:
 	var state := GameState.new(GameRules.from_file())
@@ -1590,7 +1712,7 @@ func _test_second_drink() -> void:
 	_check(state.buy_item("station_3", Vector2(10, 14)) == null, "pide su nivel")
 	state.level = 6
 	var station := state.buy_item("station_3", Vector2(10, 14))
-	_check(station != null and station.position == Vector2(1, 17), "va a su sitio")
+	_check(station != null and station.position == Vector2(1, 17) and state.building.front(station) == Vector2.RIGHT, "va a su sitio, de frente a la barra")
 	_check(station.position.distance_to(state.building.station_of("product_1").position) > 4.0, "lejos del otro, para no tocar mal")
 	_check(state.sell(station, true) and state.money == 1000.0, "se puede cancelar aunque sea el único")
 	station = state.buy_item("station_3", Vector2(10, 14))

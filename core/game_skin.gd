@@ -76,6 +76,7 @@ const DEFAULT_TEXTS: Dictionary[String, String] = {
 	"unlock_pantry_title": "!",
 	"unlock_pantry": "",
 	"pantry": "=",
+	"pantry_title": "= {gold}",
 	"pantry_used": "-{count}",
 	"pantry_fill": "+ {cost}",
 	"pantry_fill_some": "+ {cost}",
@@ -153,6 +154,9 @@ const DEFAULT_TEXTS: Dictionary[String, String] = {
 	"slot_empty": "{slot}: -",
 	"request_done": "{name}: +{money}",
 	"request_missed": "{name}: {made}/{count}",
+	"fame_level": "{level}",
+	"fame_goal": "{fame}/{goal}",
+	"fame": "{fame}",
 	"level_reputation": "{next}: {reputation}",
 	"level_progress": "{next}: {streak}/{days} ({reputation})",
 	"sell_price": "+{amount}",
@@ -258,8 +262,38 @@ func color(id: String) -> Color:
 
 ## La imagen images/<id>.png, o null si la skin no la trae.
 func image(id: String) -> Texture2D:
-	var file := path.path_join("images/%s.png" % id)
-	return load(file) if ResourceLoader.exists(file) else null
+	for type: String in ["svg", "png"]:
+		var file := path.path_join("images/%s.%s" % [id, type])
+		if ResourceLoader.exists(file):
+			return load(file)
+	return null
+
+
+## La letra de los títulos y los botones: "title_font", en la skin. Lo que le falte a una lo pone la siguiente y, al final, la de siempre.
+## Cada una: {"file", "weight" (lo gruesa, si es de las que se pueden cambiar)}.
+func title_font() -> Font:
+	var fonts: Array[Font] = []
+	for data: Dictionary in _data.get("title_font", []):
+		var file := path.path_join(str(data["file"]))
+		if not ResourceLoader.exists(file):
+			continue
+		var font := FontVariation.new()
+		font.base_font = load(file)
+		if data.has("weight"):
+			font.variation_opentype = {_tag("wght"): int(data["weight"])}
+		fonts.append(font)
+	fonts.append(ThemeDB.fallback_font)
+	if fonts.size() == 1:
+		return fonts[0]
+	var first: FontVariation = fonts.pop_front()
+	first.fallbacks = fonts
+	# Números todos igual de altos, si los trae.
+	first.opentype_features = {_tag("lnum"): 1}
+	return first
+
+
+func _tag(id: String) -> int:
+	return TextServerManager.get_primary_interface().name_to_tag(id)
 
 
 ## Las piezas 3D de algo: "station_1", "wall"... Vacío si la skin no lo trae.

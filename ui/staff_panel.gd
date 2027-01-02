@@ -51,6 +51,7 @@ var _dismissing: Employee
 
 func setup(skin: GameSkin, state: GameState, photos: Photos) -> void:
 	_skin = skin
+	GameTheme.make_title(_title)
 	_state = state
 	_photos = photos
 	_done_button.pressed.connect(func() -> void:

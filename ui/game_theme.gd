@@ -4,6 +4,7 @@ class_name GameTheme
 const STATES: Array[String] = ["normal", "hover", "pressed", "focus", "disabled"]
 ## Lo que se inclina la letra de los papeles.
 const SLANT := 0.18
+const TITLE := "TitleLabel"
 const KNOB := preload("res://ui/icons/knob.svg")
 
 
@@ -20,6 +21,8 @@ static func screen(skin: GameSkin) -> Theme:
 	theme.set_type_variation("PlankButton", "SignButton")
 	theme.set_type_variation("DangerPlank", "SignButton")
 	theme.set_color("font_color", "Label", skin.color("text"))
+	_set_title_font(theme, skin)
+	theme.set_font("font", "Button", skin.title_font())
 	theme.set_stylebox("background", "ProgressBar", box(skin.color("background"), 0))
 	theme.set_stylebox("fill", "ProgressBar", box(skin.color("accent"), 0))
 	for state in STATES:
@@ -63,7 +66,19 @@ static func paper(skin: GameSkin) -> Theme:
 	font.base_font = ThemeDB.fallback_font
 	font.variation_transform = Transform2D(Vector2(1, SLANT), Vector2(0, 1), Vector2.ZERO)
 	theme.set_font("font", "Label", font)
+	_set_title_font(theme, skin)
 	return theme
+
+
+## Un título lleva la letra de la skin, también en los papeles, y sin inclinar.
+static func make_title(label: Label) -> Label:
+	label.theme_type_variation = TITLE
+	return label
+
+
+static func _set_title_font(theme: Theme, skin: GameSkin) -> void:
+	theme.set_type_variation(TITLE, "Label")
+	theme.set_font("font", TITLE, skin.title_font())
 
 
 ## Una tabla oscura donde se lee algo: el oro y los avisos.

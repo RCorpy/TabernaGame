@@ -68,6 +68,7 @@ func _ready() -> void:
 
 func _update_texts() -> void:
 	_title.text = _skin.name
+	GameTheme.make_title(_title)
 	_play_button.text = _skin.text("play")
 	_slots_button.text = _skin.text("slots")
 	_settings_button.text = _skin.text("settings")

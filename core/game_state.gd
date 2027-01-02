@@ -38,6 +38,8 @@ var employees: Array[Employee] = []
 var manager: Employee
 ## De qué color viste: uno de los de la skin, o "" si no ha elegido.
 var manager_color := ""
+## Los productos que el jugador ya ha servido alguna vez.
+var learned: Array[String] = []
 ## Los que se ofrecen hoy. Cambian cada día.
 var candidates: Array[Employee] = []
 ## Lo que hay para llenar los puestos. Hasta que se desbloquea no se usa: ver active_pantry.
@@ -388,6 +390,28 @@ func wages() -> float:
 	return total
 
 
+func learn(product: String) -> void:
+	if not learned.has(product):
+		learned.append(product)
+
+
+## Los productos con "guide" que aún no ha servido. Solo en su nivel y el siguiente: después ya no hace falta enseñarlo.
+func products_to_teach() -> Array[String]:
+	var result: Array[String] = []
+	for data in rules.products:
+		if data.get("guide", false) and not learned.has(data["id"]) and level <= int(data.get("level", 1)) + 1:
+			result.append(data["id"])
+	return result
+
+
+## La zona con "guide" que ya se puede pagar y aún no se tiene, o "".
+func area_to_teach() -> String:
+	for id in building.available_areas():
+		if building.area(id).get("guide", false) and is_unlocked(id) and money >= building.area_cost(id):
+			return id
+	return ""
+
+
 func is_top_level() -> bool:
 	return level >= rules.levels.size()
 
@@ -468,7 +492,9 @@ func buy_item(kind: String, near: Vector2) -> PlacedItem:
 		return null
 	# Lo que tiene un sitio pensado va allí, si está libre.
 	var place: Array = building.site.get("places", {}).get(kind, rules.kind(kind).get("place", [near.x, near.y]))
-	var item := building.place_new(kind, GameRules.point(place))
+	# El tercer número, si lo hay, es hacia dónde se gira.
+	var turns: Array = [int(place[2]), 0] if place.size() > 2 else []
+	var item := building.place_new(kind, GameRules.point(place.slice(0, 2)), turns)
 	if item != null:
 		money -= cost
 	return item
@@ -503,7 +529,7 @@ func to_data() -> Dictionary:
 	for item in building.items:
 		items.append({"kind": item.kind, "position": [item.position.x, item.position.y], "turn": item.turn, "level": item.level, "left": item.servings_left})
 	var to_dictionary := func(e: Employee) -> Dictionary: return e.to_data()
-	return {"manager": manager.to_data(), "manager_color": manager_color, "employees": employees.map(to_dictionary), "candidates": candidates.map(to_dictionary), "money": money, "reputation": reputation, "day": day_number, "level": level, "streak": streak, "can_move": can_move, "complete": is_complete, "publicity": publicity, "guest": guest, "crowd_change": crowd_change, "offer": offer, "accepted": is_accepted, "last_day": last_day, "pantry": pantry.to_data(), "areas": building.areas, "items": items}
+	return {"manager": manager.to_data(), "manager_color": manager_color, "learned": learned, "employees": employees.map(to_dictionary), "candidates": candidates.map(to_dictionary), "money": money, "reputation": reputation, "day": day_number, "level": level, "streak": streak, "can_move": can_move, "complete": is_complete, "publicity": publicity, "guest": guest, "crowd_change": crowd_change, "offer": offer, "accepted": is_accepted, "last_day": last_day, "pantry": pantry.to_data(), "areas": building.areas, "items": items}
 
 
 ## Recupera una partida guardada. Si lo construido ya no vale con las reglas de ahora,
@@ -531,6 +557,11 @@ func restore(data: Dictionary) -> void:
 	last_day = page if is_page else {}
 	manager = Employee.manager(rules, data.get("manager"))
 	manager_color = str(data.get("manager_color", ""))
+	learned.clear()
+	var served: Variant = data.get("learned")
+	for id: Variant in served if served is Array else []:
+		if id is String and not rules.product(id).is_empty():
+			learn(id)
 	# Quien ya estaba contratado se queda, aunque con las reglas de ahora no cupiera.
 	var saved_employees: Variant = data.get("employees")
 	employees = _read_employees(saved_employees, saved_employees.size() if saved_employees is Array else 0)

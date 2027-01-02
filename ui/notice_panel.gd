@@ -37,7 +37,7 @@ func setup(skin: GameSkin, state: GameState, photos: Photos) -> void:
 
 ## El pregonero: cuánta gente se espera y cuánta más puede traer.
 func open_publicity() -> void:
-	_start(_skin.text("publicity"), _photos.character(_skin.crier_file()))
+	_start(_skin.text("publicity"), _photos.crier())
 	_add_label(_skin.text("publicity_expected", {"count": _state.expected_customers()}))
 	_add_label(_skin.text("publicity_seats", {"count": _state.building.seat_count()}))
 	if _state.publicity > 0.0:
@@ -55,7 +55,8 @@ func open_publicity() -> void:
 
 ## La despensa: lo que queda, lo que se gastó y botones para comprar. Lo comprado hoy se puede devolver.
 func open_pantry() -> void:
-	_start(_skin.text("pantry"))
+	# La hoja es tan ancha que tapa el oro: se escribe en ella.
+	_start(_skin.text("pantry_title", {"gold": roundi(_state.money)}))
 	var most := _state.building.storage()
 	var supplies := _state.used_supplies()
 	var is_long := supplies.size() > ONE_COLUMN
@@ -177,7 +178,7 @@ func _start(title: String, picture: Texture2D = null) -> void:
 	for child in _lines.get_children():
 		_lines.remove_child(child)
 		child.queue_free()
-	_add_label(title, 38)
+	_lines.add_child(GameTheme.make_title(_make_label(title, 38)))
 	if picture != null:
 		_lines.add_child(Photos.frame(picture, Vector2(PHOTO, PHOTO)))
 	show()

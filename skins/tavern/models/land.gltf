@@ -3,7 +3,7 @@
   "version": "2.0",
   "generator": "TabernaGame",
   "extras": {
-   "bin": "4ca3b2a4e31415cbcefeceed28c7cdab"
+   "bin": "234ff3dbf222a9e649c5802a3dd88477"
   }
  },
  "scene": 0,
@@ -55,38 +55,38 @@
  ],
  "images": [
   {
-   "uri": "dungeon_texture.png"
+   "uri": "village_texture.png"
   }
  ],
  "buffers": [
   {
    "uri": "land.bin",
-   "byteLength": 62616
+   "byteLength": 45444
   }
  ],
  "bufferViews": [
   {
    "buffer": 0,
    "byteOffset": 0,
-   "byteLength": 21600,
+   "byteLength": 15684,
    "target": 34962
   },
   {
    "buffer": 0,
-   "byteOffset": 21600,
-   "byteLength": 21600,
+   "byteOffset": 15684,
+   "byteLength": 15684,
    "target": 34962
   },
   {
    "buffer": 0,
-   "byteOffset": 43200,
-   "byteLength": 14400,
+   "byteOffset": 31368,
+   "byteLength": 10456,
    "target": 34962
   },
   {
    "buffer": 0,
-   "byteOffset": 57600,
-   "byteLength": 5016,
+   "byteOffset": 41824,
+   "byteLength": 3620,
    "target": 34963
   }
  ],
@@ -94,35 +94,35 @@
   {
    "bufferView": 0,
    "componentType": 5126,
-   "count": 1800,
+   "count": 1307,
    "type": "VEC3",
    "min": [
-    -1.0,
-    0.0,
-    -1.0
+    -1.476691932421201,
+    -1.2306862908482283,
+    -1.3485140273356484
    ],
    "max": [
-    1.0,
-    2.02,
-    1.0
+    1.5430942766482165,
+    1.2832908284629176,
+    1.4335051521870215
    ]
   },
   {
    "bufferView": 1,
    "componentType": 5126,
-   "count": 1800,
+   "count": 1307,
    "type": "VEC3"
   },
   {
    "bufferView": 2,
    "componentType": 5126,
-   "count": 1800,
+   "count": 1307,
    "type": "VEC2"
   },
   {
    "bufferView": 3,
    "componentType": 5123,
-   "count": 2508,
+   "count": 1809,
    "type": "SCALAR"
   }
  ]

@@ -1,6 +1,6 @@
 class_name PausePanel
 extends SignMenu
-## La pausa: seguir, cerrar la puerta, los volúmenes, el idioma y salir al menú. Fuera de la jornada son los ajustes.
+## La pausa: seguir, cerrar la puerta, los volúmenes, la vibración, el idioma y salir al menú. Fuera de la jornada son los ajustes.
 
 ## Cerrar la puerta: no entra nadie más.
 signal door_chosen
@@ -14,6 +14,8 @@ const ICON_DOOR := preload("res://ui/icons/door.svg")
 const ICON_HOME := preload("res://ui/icons/home.svg")
 const ICON_MUSIC := preload("res://ui/icons/music.svg")
 const ICON_SOUND := preload("res://ui/icons/sound.svg")
+const ICON_VIBRATION := preload("res://ui/icons/vibration.svg")
+const ICON_VIBRATION_OFF := preload("res://ui/icons/vibration_off.svg")
 ## Las banderas, por el id de su idioma. Sin ella, solo se ve el nombre.
 const FLAGS := "res://ui/icons/flags"
 const OTHER := Color(0.62, 0.62, 0.62)
@@ -62,6 +64,21 @@ func _add_volumes() -> void:
 	var row := _add_row()
 	_add_volume(row, ICON_MUSIC, "music", GameAudio.MUSIC)
 	_add_volume(row, ICON_SOUND, "effects", GameAudio.EFFECTS).drag_ended.connect(func(_is_changed: bool) -> void: GameAudio.play("coin"))
+	_add_vibration(row)
+
+
+## Una tabla cuadrada, solo con su dibujo. Al encenderla vibra, para notar cómo es.
+func _add_vibration(row: Control) -> void:
+	var is_on := Settings.vibrates()
+	var button := _add_button(row, ICON_VIBRATION if is_on else ICON_VIBRATION_OFF, "", func() -> void:
+		Settings.set_vibrates(not is_on)
+		Vibration.play("level_up")
+		_refresh())
+	button.size_flags_horizontal = Control.SIZE_SHRINK_END
+	button.custom_minimum_size.x = BUTTON_HEIGHT
+	button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	if not is_on:
+		button.modulate = OTHER
 
 
 ## Se guarda al soltarlo, no a cada paso.

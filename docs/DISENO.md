@@ -23,8 +23,11 @@ Investigación del 30-12-2026. Lo que no está en «Decidido» son propuestas.
 - 3D low poly con personaje. Es el encargado: hace el trabajo de los empleados para acelerar la taberna.
 - El encargado va de azul y con bigote: nadie más viste así. En la primera taberna lleva gorra, mandil de cuero y un trapo al hombro; en la segunda, sombrero de pluma y botones dorados.
 - La primera taberna es de piedra, en un camino de tierra, con huerto y leña. La segunda, de entramado de madera con ventanas y estandartes, en una calle empedrada con farolas.
-- El jugador puede cambiar ese azul por otro color tocando su foto en Empleados, o desde el menú principal. Solo se ofrecen colores que no lleva nadie más: ni granate, ni verde, ni morado. Los empleados, de granate y delantal blanco. El bárbaro es un cliente.
+- El jugador puede cambiar ese azul por otro color tocando su foto en Empleados, o desde el menú principal. También puede ir de verde. Granate y morado no se ofrecen, porque ya los lleva otra gente. Los empleados, de granate y delantal blanco. El bárbaro es un cliente.
 - Empleados y clientes llevan las cosas en bandeja. En la mesa se les ve beber y comer.
+- El primer día es corto: unos 5 clientes. Se empieza con 15 de oro, para poder pagar la cocina (30) al acabarlo, y basta con 33 de fama para el nivel 2.
+- Una flecha enseña lo básico: el primer día, el barril y el cliente; el segundo, cómo comprar la cocina y, con ella, el caldero y la mesa. Se va al servir la primera cerveza y el primer plato.
+- El tablón enseña el nivel y una barra con la fama que falta para el siguiente. En el último, también los días seguidos.
 - Mecánicas aceptadas: servir clientes, mejoras, empleados, ampliar, limpieza, paciencia y horas punta.
 
 ## Día y noche
@@ -219,6 +222,8 @@ al cerrar con tres empleados y hacia el minuto 1 con cuatro. Al usuario le parec
 - **Ampliaciones:** 4 x 8 m a la izquierda, desde el nivel 5, por 250; y 8 x 4 m arriba, desde el nivel 6, por 500. Están en
   Terreno. Dejan sitio para lo que venga: adornos que suban la calidad.
 - El caldero se mueve dentro de la cocina y sus ampliaciones, y no sale de ella.
+- **Tamaño de los puestos:** los calderos, 4 x 2 m, con una encimera a cada lado; el horno, 3 x 2, con mesa para el pan; hidromiel y vino, 2 x 1.
+  Al cargar una partida de cuando eran más pequeños, se apartan solos. Si no caben, se quitan adornos de cocina y se devuelve lo que costaron.
 - **Un caldero por plato** (`most`). El usuario va por el nivel 8 con uno y le sobra. El motor admite más, y quien ya tuviera otro lo conserva o lo vende.
 - Sin cocina, el trabajo de cocinar sale apagado.
 
@@ -370,6 +375,8 @@ Propuesta, por confirmar:
 - **Con el local lleno:** servir solo suena cuando lo hace el jugador, y las monedas, como mucho, cada 0,6 segundos. Nada de metal ni cristal: cansa.
 - **De fondo:** el murmullo crece con la gente. El caldero, el horno, los barriles y la escoba suenan mientras alguien los usa. En pausa se callan; la música sigue.
 - **Volumen:** música y efectos por separado, en Ajustes y en la pausa. Vale para todas las partidas.
+- **Vibración:** al subir de nivel, al ampliar el local y cuando llega un cliente especial. Al cobrar no: sería demasiado. Se quita junto a los volúmenes.
+- **Pregonero:** casaca roja, tricornio, campana y pergamino, para no confundirlo con un cliente.
 
 ## Despensa
 

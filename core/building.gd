@@ -9,6 +9,8 @@ const SNAP := 0.5
 const SEAT := 0.7
 ## Lo que queda libre detrás de un asiento para que se pueda pasar.
 const SEAT_BACK := 1.0
+## Lo que se intenta dejar libre delante de un puesto al colocarlo solo.
+const STATION_FRONT := 1.0
 
 var rules: GameRules
 ## Los datos de su local: ver GameRules.sites.
@@ -312,6 +314,13 @@ func front(item: PlacedItem) -> Vector2:
 	return (item.to_room(Vector2.DOWN) - item.position).round()
 
 
+## Hacia dónde mira quien lo usa desde ahí: a lo que tiene delante, no al centro de un puesto largo.
+func look_from(from: Vector2, item: PlacedItem) -> Vector2:
+	var area := body(item)
+	var half := minf(area.size.x, area.size.y) / 2.0
+	return from.direction_to(from.clamp(area.position + Vector2.ONE * half, area.end - Vector2.ONE * half))
+
+
 ## El hueco del mueble, sin contar los asientos.
 func body(item: PlacedItem) -> Rect2:
 	var size := GameRules.point(rules.kind(item.kind)["size"])
@@ -353,7 +362,10 @@ func blocks(item: PlacedItem) -> Array[Rect2]:
 
 
 ## Añade un mueble en el sitio libre más cercano a ese punto. null si no cabe en ninguno.
-func place_new(kind: String, near: Vector2) -> PlacedItem:
+## turns son los giros que se prueban, por orden. Sin ellos, los que dejan un puesto de frente a la cámara.
+func place_new(kind: String, near: Vector2, turns: Array = []) -> PlacedItem:
+	if turns.is_empty():
+		turns = [0, 3] if rules.is_station(kind) else [0, 1]
 	var points: PackedVector2Array = []
 	for id in areas:
 		var rect := area_rect(id)
@@ -363,16 +375,31 @@ func place_new(kind: String, near: Vector2) -> PlacedItem:
 	var sorted := Array(points)
 	sorted.sort_custom(func(a: Vector2, b: Vector2) -> bool:
 		return a.distance_squared_to(near) < b.distance_squared_to(near))
-	for point: Vector2 in sorted:
-		for turn in 2:
-			var item := PlacedItem.new(kind, point, turn)
-			if not fits(item) or not leaves_seats_free(item):
-				continue
-			items.append(item)
-			if is_usable():
-				return item
-			items.erase(item)
+	# Un puesto busca primero un hueco con paso por delante. Si no lo hay, cualquiera.
+	for is_roomy: bool in [true, false] if rules.is_station(kind) else [false]:
+		for point: Vector2 in sorted:
+			for turn: int in turns:
+				var item := PlacedItem.new(kind, point, turn)
+				if not fits(item) or not leaves_seats_free(item) or (is_roomy and not _leaves_fronts_free(item)):
+					continue
+				items.append(item)
+				if is_usable():
+					return item
+				items.erase(item)
 	return null
+
+
+## True si queda paso delante de un puesto y no se lo quita a los demás.
+func _leaves_fronts_free(item: PlacedItem) -> bool:
+	return items.all(func(other: PlacedItem) -> bool:
+		return not _front_area(item).intersects(body(other)) and not _front_area(other).intersects(body(item)))
+
+
+func _front_area(item: PlacedItem) -> Rect2:
+	var area := body(item)
+	if is_workplace(item):
+		area.position += front(item) * STATION_FRONT
+	return area.grow(-0.01)
 
 
 ## Lee lo guardado. False si no es válido: entonces no hay que usar este objeto.
@@ -408,6 +435,8 @@ func restore(saved_areas: Variant, saved_items: Variant) -> bool:
 			item.servings_left = maxi(int(servings), -1)
 		items.append(item)
 		needed.erase(data["kind"])
+	_place_fixed()
+	_make_room()
 	_place_area_items()
 	# Lo que trae una zona se repone si falta: una partida de antes puede no tenerlo.
 	for id in areas:
@@ -445,6 +474,39 @@ func _place_fixed() -> void:
 				item.turn = int(data.get("turn", 0))
 				places.erase(data)
 				break
+
+
+## Un puesto puede ocupar ahora más que al guardar. Lo de empleados que ya no cabe se lleva al hueco más cercano, los puestos primero.
+## Si falta sitio, se quitan adornos de cocina y se devuelve lo que costaron.
+func _make_room() -> void:
+	var loose := items.filter(func(i: PlacedItem) -> bool: return rules.kind(i.kind).get("staff", false) and not fits(i))
+	for item: PlacedItem in loose:
+		items.erase(item)
+	for item: PlacedItem in loose.filter(is_workplace) + loose.filter(func(i: PlacedItem) -> bool: return not is_workplace(i)):
+		var moved := _place_again(item)
+		while moved == null and is_workplace(item):
+			var spare := items.filter(func(i: PlacedItem) -> bool: return rules.kind(i.kind).has("improves"))
+			if spare.is_empty():
+				break
+			removed_value += paid(spare[0])
+			items.erase(spare[0])
+			moved = _place_again(item)
+		if moved == null and is_workplace(item):
+			# Sin él no se puede jugar: la partida no vale así.
+			items.append(item)
+		elif moved == null:
+			removed_value += paid(item)
+
+
+## Lo pone cerca de donde estaba, mirando hacia el mismo lado si se puede. null si no cabe.
+func _place_again(item: PlacedItem) -> PlacedItem:
+	var moved := place_new(item.kind, item.position, [item.turn])
+	if moved == null:
+		moved = place_new(item.kind, item.position)
+	if moved != null:
+		moved.level = item.level
+		moved.servings_left = item.servings_left
+	return moved
 
 
 ## Aparta los muebles de una partida anterior que estén donde ahora se hace cola.

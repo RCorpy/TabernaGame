@@ -19,6 +19,7 @@ var _writing: Tween
 
 func setup(skin: GameSkin) -> void:
 	_skin = skin
+	GameTheme.make_title(_title)
 	_button.pressed.connect(func() -> void: closed.emit())
 
 

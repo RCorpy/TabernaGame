@@ -32,8 +32,10 @@ func _init(skin: GameSkin, picture: Texture2D, title: String, has_price: bool, v
 	var photo := Photos.frame(picture, Vector2.ZERO)
 	photo.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_lines.add_child(photo)
-	_add_label(title, NAME_SIZE if has_price else SECTION_SIZE)
-	if has_price:
+	var label := _add_label(title, NAME_SIZE if has_price else SECTION_SIZE)
+	if not has_price:
+		GameTheme.make_title(label)
+	else:
 		_price = _add_label("", PRICE_SIZE)
 	add_child(_lines)
 	_lines.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, MARGIN)

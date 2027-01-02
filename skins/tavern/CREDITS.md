@@ -4,7 +4,7 @@ Todos los modelos, texturas y animaciones de `models/` son de Kay Lousberg (www.
 Licencia CC0 1.0: uso comercial permitido, sin obligación de citar.
 
 - [KayKit Dungeon Pack 1.1, Free](https://kaylousberg.itch.io/kaykit-dungeon-remastered): local, paredes con ventana, muebles, cofres, barriles, botellas, cajas de vino y piedras del horno.
-- [KayKit Restaurant Bits 1.0, Free](https://kaylousberg.itch.io/restaurant-bits): ollas, cuencos, estofado, plato de carne, la caja de los encargos, las de verduras y carne, tarros, tabla, cuchillo, pan, plato, harina y los colores del suelo de la segunda cocina.
+- [KayKit Restaurant Bits 1.0, Free](https://kaylousberg.itch.io/restaurant-bits): ollas, cuencos, filete, patata, bollo, estofado, plato de carne, la caja de los encargos, las de verduras y carne, tarros, tabla, cuchillo, pan, plato, harina y los colores del suelo de la segunda cocina.
 - [KayKit Adventurers 2.0, Free](https://kaylousberg.itch.io/kaykit-adventurers): personajes, jarras, libro y espada.
 - [KayKit Character Animations 1.1](https://kaylousberg.itch.io/kaykit-character-animations): animaciones.
 
@@ -21,10 +21,18 @@ Todo lo de `sounds/` es CC0 1.0. Los efectos están recortados e igualados de vo
 - [Boiling water loops](https://opengameart.org/content/boiling-water-loops), de TinyWorlds: `cook` y `oven`.
 - BigSoundBank, de Joseph Sardin: [escoba](https://bigsoundbank.com/broom-s0024.html) (`broom`), suspiros [1404](https://bigsoundbank.com/sigh-by-the-nose-s1404.html) y [1405](https://bigsoundbank.com/sound-1405-sigh-by-the-mouth.html) (`sigh`) y [restaurante](https://bigsoundbank.com/small-restaurant-conversations-s3542.html) (`crowd`).
 
+## Letras
+
+Con licencia [SIL Open Font License 1.1](https://openfontlicense.org): se pueden usar en un juego, también de pago, con su licencia al lado (`fonts/OFL-*.txt`).
+
+- `TabernaTitle` sale de [Almendra Bold](https://fonts.google.com/specimen/Almendra), de Ana Sanfelippo. Lleva otro nombre porque le faltan los números (`tools/fonts/title_font.py`).
+- [Grenze Gotisch](https://fonts.google.com/specimen/Grenze+Gotisch), de Omnibus-Type: los números de los títulos.
+
 ## Modelos propios
 
 `floor_diamonds` es propio: un suelo de rombos con la textura de KayKit Restaurant Bits.
-También lo son, con los colores de la textura de KayKit Dungeon Pack: `hearth` (el hogar de los calderos), `fire` (la leña y las llamas), `bar` (la barra), `land` (el terreno en venta), `wall_low` y `wall_low_corner` (el muro bajo) y `rack_long`, `rack_medium` y `rack_small` (las estanterías de la despensa).
+También lo son, con los colores de la textura de KayKit Dungeon Pack: `hearth` (el hogar de los calderos), `stove_logs`, `stove_stone` y `stove_rail` (sus encimeras y el colgador), `keg_stand` y `skep` (el soporte y la colmena de la hidromiel), `wine_rack`, `wine_bottles` y `grapes` (el botellero y las uvas), `fire` (la leña y las llamas), `bar` (la barra), `wall_low` y `wall_low_corner` (el muro bajo) y `rack_long`, `rack_medium` y `rack_small` (las estanterías de la despensa).
 Con colores propios (`village_texture`): las paredes de madera (`wall_timber*`), el poste de piedra (`wall_stone_corner`), los postes de la entrada y del tablón (`door_post`, `board_post`), la ventana pequeña (`window_small`; su pared, `wall_window`, es el `wall` de KayKit con un hueco), las calles (`street_*`) y todo el paisaje: árboles, arbustos, hierba, flores, rocas, casas, pozo, huerto, valla, carro, leña, farola, cartel y jardineras.
-Con piezas de los personajes de KayKit Adventurers y colores propios (`people_texture`): `innkeeper` y `boss` (el dueño en la primera taberna y en la segunda), `waiter_1` a `waiter_3` y `waitress_1` a `waitress_3`.
+Con piezas de los personajes de KayKit Adventurers y colores propios (`people_texture`): `innkeeper` y `boss` (el dueño en la primera taberna y en la segunda), `crier` (el pregonero), `waiter_1` a `waiter_3` y `waitress_1` a `waitress_3`.
 `tray`, `spoon` y `fork` son propios. `moves` son las animaciones propias de llevar cosas, sentarse a la mesa, beber y comer, para el mismo esqueleto.
+También son propios el dibujo de Terreno (`land`) y la campana del pregonero (`bell`).

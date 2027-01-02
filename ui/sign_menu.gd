@@ -93,7 +93,7 @@ func _add_title(text: String) -> void:
 	var title := _add_sign(SignBox.new(_skin.color("board").darkened(0.38), _skin.color("accent"), 16.0), text, 38)
 	title.custom_minimum_size.x = WIDTH * 0.62
 	title.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	(title.get_child(0) as Label).add_theme_color_override("font_color", _skin.color("accent"))
+	GameTheme.make_title(title.get_child(0) as Label).add_theme_color_override("font_color", _skin.color("accent"))
 
 
 ## Una tabla más oscura, que solo se lee.

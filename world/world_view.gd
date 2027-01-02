@@ -187,8 +187,11 @@ func pick_item(screen: Vector2) -> PlacedItem:
 	for item in _building.items:
 		if _building.is_fixed(item) and _building.levels(item).is_empty():
 			continue
-		var radius := PICK_STATION if _building.seats(item).is_empty() else PICK_TABLE
-		options.append({"item": item, "at": ModelBuilder.to_3d(item.position, 0.8), "radius": radius})
+		if _building.seats(item).is_empty():
+			for point in _pick_points(item):
+				options.append({"item": item, "at": ModelBuilder.to_3d(point, 0.8), "radius": PICK_STATION})
+		else:
+			options.append({"item": item, "at": ModelBuilder.to_3d(item.position, 0.8), "radius": PICK_TABLE})
 	return _pick(screen, options).get("item")
 
 
@@ -291,12 +294,23 @@ func _pick(screen: Vector2, options: Array[Dictionary], loose := 1.0, finger := 
 	return best
 
 
+## Dónde se puede tocar un mueble: en el centro y, si es alargado, también hacia las puntas.
+func _pick_points(item: PlacedItem) -> Array[Vector2]:
+	var body := _building.body(item)
+	var spare := (body.size - Vector2.ONE * minf(body.size.x, body.size.y)) / 2.0
+	var result: Array[Vector2] = [item.position]
+	if spare != Vector2.ZERO:
+		result.append_array([item.position - spare, item.position + spare])
+	return result
+
+
 func _pick_options() -> Array[Dictionary]:
 	var options: Array[Dictionary] = []
 	var hands := _day.player.carrying
 	for item in _building.items:
 		if _building.is_workplace(item):
-			options.append({"item": item, "at": ModelBuilder.to_3d(item.position, 0.8), "radius": PICK_STATION, "useful": hands.is_empty()})
+			for point in _pick_points(item):
+				options.append({"item": item, "at": ModelBuilder.to_3d(point, 0.8), "radius": PICK_STATION, "useful": hands.is_empty()})
 	for item in _building.items:
 		var waiting := _day.waiting_spot(item)
 		if waiting != null:

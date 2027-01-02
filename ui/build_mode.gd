@@ -23,8 +23,6 @@ const LIFT := 170.0
 const TAG_PHOTO := 72
 ## El dibujo de Terreno, en "models" de la skin.
 const LAND_MODEL := "section_land"
-## Su foto se hace de más lejos, para que quepan las esquinas.
-const LAND_DISTANCE := 1.2
 ## Lo que se oscurece el cartel de una zona que pide más nivel.
 const LOCKED := Color(0.72, 0.72, 0.72)
 const ICON_TURN := preload("res://ui/icons/turn.svg")
@@ -346,7 +344,8 @@ func _is_upgrade() -> bool:
 ## El botón de comprar la zona elegida o mejorar el puesto elegido.
 func _refresh_price() -> void:
 	if not _is_upgrade():
-		_buy_button.icon = _land_photo()
+		# Una habitación se compra por lo que trae.
+		_buy_button.icon = _area_photos[_area] if _area_photos.has(_area) else _land_photo()
 		_buy_button.disabled = not _state.is_unlocked(_area) or _state.money < _state.building.area_cost(_area)
 		_buy_button.text = _area_price(_area)
 		return
@@ -389,6 +388,7 @@ func _buy() -> void:
 		_refresh("")
 	elif _state.buy_area(_area):
 		var id := _area
+		Vibration.play("expand")
 		_world.rebuild()
 		# Al terminar, a la vista cabe también lo nuevo. Ahora se mira lo que se acaba de comprar.
 		_old_view = Vector3(_world.room_center().x, _world.room_center().y, _old_view.z)
@@ -475,7 +475,7 @@ func _photo(kind: String) -> Texture2D:
 ## La foto del terreno en venta.
 func _land_photo() -> Texture2D:
 	if not _photos.has(LAND_MODEL):
-		_photos[LAND_MODEL] = Thumbnail.new(ModelBuilder.build(_skin, LAND_MODEL), LAND_DISTANCE)
+		_photos[LAND_MODEL] = Thumbnail.new(ModelBuilder.build(_skin, LAND_MODEL))
 		add_child(_photos[LAND_MODEL])
 	return _photos[LAND_MODEL].image()
 
@@ -564,6 +564,22 @@ func _clear_tags() -> void:
 	for tag: Button in _tags.values():
 		tag.queue_free()
 	_tags.clear()
+
+
+## Lo que hay que tocar ahora para comprar esa zona, que trae un puesto. null si se está mirando otra cosa.
+func step_to(area: String) -> Control:
+	if _area == area:
+		return _buy_button
+	if _selected != null or not _area.is_empty():
+		return null
+	match _section:
+		"":
+			return _section_buttons[STATIONS]
+		STATIONS:
+			return _room_buttons.get(area)
+		LAND:
+			return _tags.get(area)
+	return null
 
 
 ## De lo elegido a su sección, de la sección a la lista y de ahí, fuera.

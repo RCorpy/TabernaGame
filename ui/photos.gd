@@ -43,6 +43,18 @@ func guest(id: String) -> Texture2D:
 	return _made[id].image()
 
 
+## Quien anuncia el local, con lo que lleva en la mano, si la skin lo trae: "crier_hand", en "models".
+func crier() -> Texture2D:
+	if not _made.has("crier"):
+		var view := CharacterView.new(_skin, _skin.crier_file())
+		if not _skin.model("crier_hand").is_empty():
+			view.hold(["crier"] as Array[String], "hand")
+		view.play("idle")
+		view.rotation.y = PI / 4.0
+		_add("crier", view)
+	return _made["crier"].image()
+
+
 ## Un trabajo se enseña con su dibujo de la skin. Si no lo trae, con lo primero que sirve o, si es limpiar, con una mancha.
 func job(id: String) -> Texture2D:
 	if not _made.has(id):

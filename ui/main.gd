@@ -91,6 +91,9 @@ func _ready() -> void:
 	_build.bought.connect(_update_labels)
 	_build.finished.connect(_save)
 	_build.finished.connect(_open_board)
+	var arrow := GuideArrow.new(_skin, _shop_target)
+	add_child(arrow)
+	arrow.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_staff.setup(_skin, _state, _photos)
 	_staff.changed.connect(_hear_money)
 	_staff.changed.connect(_save)
@@ -131,6 +134,7 @@ func _ready() -> void:
 		_notice.open_request())
 	_board.pantry_chosen.connect(func() -> void:
 		_board.hide()
+		_money_panel.hide()
 		_notice.open_pantry())
 	_board.move_chosen.connect(func() -> void:
 		_board.hide()
@@ -265,7 +269,7 @@ func _show_unlock() -> void:
 		"guests":
 			picture = _photos.guest(_rules.guests[0]["id"])
 		"publicity":
-			picture = _photos.character(_skin.crier_file())
+			picture = _photos.crier()
 		_:
 			# Un puesto, o la zona que trae uno.
 			picture = _photos.thing(id if _rules.is_station(id) else str(_state.building.area(id)["items"][0]["kind"]))
@@ -368,12 +372,15 @@ func _open_day() -> void:
 		_float_text(_skin.text("sold_out"), _skin.color("danger"), station.position))
 	_day.money_earned.connect(_show_gain)
 	_day.finished.connect(_close_day)
-	_day.guest_came.connect(func(_customer: Customer) -> void: GameAudio.play("guest"))
+	_day.guest_came.connect(func(_customer: Customer) -> void:
+		GameAudio.play("guest")
+		Vibration.play("guest"))
 	_day.guest_done.connect(func(_customer: Customer, result: String) -> void: GameAudio.play("good" if result == "good" else "bad"))
 	_day.sold_out.connect(func(_station: PlacedItem) -> void: GameAudio.play("no"))
 	# Solo lo que sirve el jugador: con muchos empleados sería un ruido continuo.
 	_day.customer_served.connect(func(customer: Customer, by_player: bool) -> void:
 		if by_player:
+			_state.learn(customer.product)
 			GameAudio.play("serve_" + _rules.job_of_station(_rules.product(customer.product)["station"])))
 	_day.customer_lost.connect(func(_customer: Customer) -> void: GameAudio.play("lost"))
 	_day.money_earned.connect(func(_price: float, _tip: float, _satisfaction: float, _at: Vector2) -> void: GameAudio.play("coin"))
@@ -381,6 +388,8 @@ func _open_day() -> void:
 	_day.closed.connect(func() -> void: GameAudio.play("close"))
 	_world.show_day(_day)
 	_rings.day = _day
+	if not _state.products_to_teach().is_empty():
+		_show_first_steps()
 	_page.hide()
 	_board.hide()
 	_money_panel.show()
@@ -388,6 +397,21 @@ func _open_day() -> void:
 	_apply_speed()
 	GameAudio.play("open")
 	GameAudio.music("day")
+
+
+## La flecha que enseña a servir. Va sobre los aros y debajo de los botones.
+func _show_first_steps() -> void:
+	var steps := FirstSteps.new(_day, _world, _skin, _state.products_to_teach())
+	_rings.add_sibling(steps)
+	steps.set_anchors_preset(Control.PRESET_FULL_RECT)
+
+
+## Lo siguiente que hay que tocar para comprar la zona que se enseña, o null.
+func _shop_target() -> Control:
+	var area := _state.area_to_teach() if _board.visible or _build.visible else ""
+	if area.is_empty() or _pause.visible or _notice.visible or _staff.visible:
+		return null
+	return _board.build_paper if _board.visible else _build.step_to(area)
 
 
 func _close_day() -> void:
@@ -408,6 +432,8 @@ func _close_day() -> void:
 	GameAudio.music("final" if _unlock == "final" else "level_up" if is_level_up else "")
 	if not is_level_up and _unlock != "final":
 		GameAudio.play("day_end")
+	if is_level_up or _unlock == "final":
+		Vibration.play("level_up")
 	_save()
 	_update_labels()
 	var title := _skin.text("level_up", {"level": _state.level}) if is_level_up else _page_title()
@@ -539,6 +565,7 @@ func _float_text(text: String, color: Color, at: Vector2) -> void:
 
 func _apply_colors() -> void:
 	theme = GameTheme.screen(_skin)
+	GameTheme.make_title(_money_label)
 	_money_label.add_theme_color_override("font_color", _skin.color("accent"))
 	_clock.skin = _skin
 	_money_panel.add_theme_stylebox_override("panel", GameTheme.plank(_skin, 2, Vector2(40, 16)))

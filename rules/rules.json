@@ -1,5 +1,5 @@
 {
-	"start_money": 0,
+	"start_money": 15,
 	"day": {"first_arrival": 1.0, "crowd": [0.7, 1.3]},
 	"customer": {"speed": 3.5, "patience": 28, "consume_seconds": 8},
 	"opinion": {
@@ -34,7 +34,7 @@
 	"resale": 0.5,
 	"improvement": 0.25,
 	"levels": [
-		{"customers": 8, "arrival": 6.0, "seat_wait": 10, "stains": 1.0, "workers": 0, "decor": 4, "next_reputation": 36},
+		{"customers": 6, "arrival": 6.0, "seat_wait": 10, "stains": 1.0, "workers": 0, "decor": 4, "next_reputation": 33},
 		{"customers": 11, "arrival": 5.5, "seat_wait": 8, "stains": 1.3, "workers": 0, "decor": 5, "unlock": "area_5", "next_reputation": 42},
 		{"customers": 16, "arrival": 5.0, "seat_wait": 5, "stains": 1.6, "workers": 2, "decor": 8, "unlock": "staff", "next_reputation": 60},
 		{"customers": 30, "arrival": 3.8, "seat_wait": 1, "stains": 2.0, "workers": 3, "decor": 11, "improve": 2, "unlock": "publicity", "next_reputation": 70},
@@ -59,8 +59,8 @@
 	"stains": {"seconds": 9, "limit": 6, "apart": 1.2},
 	"player": {"speed": 5.0, "capacity": 1, "skill": 5},
 	"products": [
-		{"id": "product_1", "station": "station_1", "delivery": "counter", "price": 5, "seconds": 1.2, "weight": 2},
-		{"id": "product_2", "level": 2, "station": "station_2", "delivery": "table", "price": 12, "seconds": 0.8, "weight": 1},
+		{"id": "product_1", "guide": true, "station": "station_1", "delivery": "counter", "price": 5, "seconds": 1.2, "weight": 2},
+		{"id": "product_2", "guide": true, "level": 2, "station": "station_2", "delivery": "table", "price": 12, "seconds": 0.8, "weight": 1},
 		{"id": "product_3", "level": 6, "station": "station_3", "delivery": "counter", "price": 10, "seconds": 1.2, "weight": 1},
 		{"id": "product_4", "level": 10, "station": "station_4", "delivery": "table", "price": 17, "seconds": 0.8, "weight": 1},
 		{"id": "product_5", "level": 15, "station": "station_5", "delivery": "counter", "price": 20, "seconds": 1.2, "weight": 1},
@@ -79,27 +79,27 @@
 			{"servings": 16, "quality": 0.6, "speed": 1.25, "cost": 80},
 			{"servings": 20, "quality": 0.8, "speed": 1.5, "cost": 220}
 		]},
-		{"id": "station_2", "size": [2, 2], "staff": true, "area": "area_5", "cost": 150, "level": 4, "most": 1, "batch": {"seconds": 12, "supplied_seconds": 9}, "levels": [
+		{"id": "station_2", "size": [4, 2], "staff": true, "area": "area_5", "cost": 150, "level": 4, "most": 1, "batch": {"seconds": 12, "supplied_seconds": 9}, "levels": [
 			{"servings": 5, "quality": 0.4, "speed": 1.0},
 			{"servings": 7, "quality": 0.6, "speed": 1.25, "cost": 80},
 			{"servings": 9, "quality": 0.8, "speed": 1.5, "cost": 220}
 		]},
-		{"id": "station_3", "size": [1, 1], "staff": true, "area": "area_2", "place": [1, 17], "cost": 300, "level": 6, "most": 1, "batch": {"seconds": 5, "supplied_seconds": 2.5, "starts_full": true}, "levels": [
+		{"id": "station_3", "size": [2, 1], "staff": true, "area": "area_2", "place": [1, 17, 3], "cost": 300, "level": 6, "most": 1, "batch": {"seconds": 5, "supplied_seconds": 2.5, "starts_full": true}, "levels": [
 			{"servings": 10, "quality": 0.5, "speed": 1.0},
 			{"servings": 14, "quality": 0.7, "speed": 1.25, "cost": 180},
 			{"servings": 18, "quality": 0.9, "speed": 1.5, "cost": 400}
 		]},
-		{"id": "station_4", "size": [2, 2], "staff": true, "area": "area_5", "cost": 400, "level": 10, "most": 1, "batch": {"seconds": 14, "supplied_seconds": 11}, "levels": [
+		{"id": "station_4", "size": [4, 2], "staff": true, "area": "area_5", "cost": 400, "level": 10, "most": 1, "batch": {"seconds": 14, "supplied_seconds": 11}, "levels": [
 			{"servings": 5, "quality": 0.5, "speed": 1.0},
 			{"servings": 7, "quality": 0.7, "speed": 1.25, "cost": 220},
 			{"servings": 9, "quality": 0.9, "speed": 1.5, "cost": 450}
 		]},
-		{"id": "station_5", "size": [1, 1], "staff": true, "area": "area_2", "place": [1, 15], "cost": 700, "level": 15, "most": 1, "batch": {"seconds": 5, "supplied_seconds": 2.5, "starts_full": true}, "levels": [
+		{"id": "station_5", "size": [2, 1], "staff": true, "area": "area_2", "place": [1, 14, 3], "cost": 700, "level": 15, "most": 1, "batch": {"seconds": 5, "supplied_seconds": 2.5, "starts_full": true}, "levels": [
 			{"servings": 8, "quality": 0.5, "speed": 1.0},
 			{"servings": 11, "quality": 0.7, "speed": 1.25, "cost": 350},
 			{"servings": 14, "quality": 0.9, "speed": 1.5, "cost": 700}
 		]},
-		{"id": "station_6", "size": [2, 2], "staff": true, "area": "area_5", "cost": 900, "level": 16, "most": 1, "batch": {"seconds": 20, "supplied_seconds": 16}, "levels": [
+		{"id": "station_6", "size": [3, 2], "staff": true, "area": "area_5", "cost": 900, "level": 16, "most": 1, "batch": {"seconds": 20, "supplied_seconds": 16}, "levels": [
 			{"servings": 10, "quality": 0.5, "speed": 1.0},
 			{"servings": 13, "quality": 0.7, "speed": 1.25, "cost": 400},
 			{"servings": 16, "quality": 0.9, "speed": 1.5, "cost": 800}
@@ -163,7 +163,7 @@
 				{"id": "area_2", "position": [0, 2], "size": [1, 3], "staff": true},
 				{"id": "area_3", "position": [4, 2], "size": [1, 3]},
 				{"id": "area_4", "position": [2, 0], "size": [2, 2]},
-				{"id": "area_5", "position": [0, 0], "size": [2, 2], "cost": 30, "level": 2, "staff": true, "walled": true, "items": [
+				{"id": "area_5", "position": [0, 0], "size": [2, 2], "cost": 30, "guide": true, "level": 2, "staff": true, "walled": true, "items": [
 					{"kind": "station_2", "position": [3, 1.5]}
 				]},
 				{"id": "area_6", "position": [4, 0], "size": [1, 2]},

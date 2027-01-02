@@ -1,5 +1,6 @@
 {
 	"name": "Taberna",
+	"title_font": [{"file": "fonts/TabernaTitle.ttf"}, {"file": "fonts/GrenzeGotisch.ttf", "weight": 700}],
 	"languages": {
 		"es": "Español",
 		"en": "English"
@@ -52,7 +53,7 @@
 		"request_reward": "Pagan {money} y ganas {fame} de fama.",
 		"request_risk": "Lo recogen al cerrar. Si falta algo, pierdes {fame} de fama.",
 		"request_accept": "Aceptar el encargo",
-		"request_accepted": "¡Aceptado! La caja estará en la barra.",
+		"request_accepted": "¡Aceptado! La caja estará junto a la puerta.",
 		"request_taken": "¡Aceptado!",
 		"day_missing": "Se fueron por no haber {product}: {count}.",
 		"request_done": "{name}: entregado, +{money}.",
@@ -94,6 +95,9 @@
 		"staff_candidates": "Solo se ofrece hoy. Mañana vendrán otros.",
 		"build_needs_level": "Nivel {level}",
 		"build_room": "Habitación nueva: {name}.\nLa gente podrá pedir: {product}. Se sirve en la mesa.",
+		"fame_level": "Nivel {level}",
+		"fame_goal": "Fama {fame} de {goal}",
+		"fame": "Fama {fame}",
 		"level_reputation": "Para el nivel {next}: llega a {reputation} de fama.",
 		"day_no_seat": "Sin mesa libre: {count}. Compra más mesas.",
 		"hint_speed": "Falla la rapidez: contrata o mejora a tu gente.",
@@ -125,6 +129,7 @@
 		"unlock_pantry_title": "La despensa",
 		"unlock_pantry": "Desde hoy, los barriles y los ingredientes se compran en el tablón. Hoy hay de todo.\nPara cambiar un barril o guisar, ve a la despensa a por ello. Si se acaba, no hay más hasta mañana.",
 		"pantry": "Despensa",
+		"pantry_title": "Despensa · Oro {gold}",
 		"pantry_used": "Ayer: {count}",
 		"pantry_fill": "Llenar todo: {cost}",
 		"pantry_fill_some": "Comprar lo que se pueda: {cost}",
@@ -360,6 +365,8 @@
 				"scale": 0.42
 			}
 		],
+		"crier_hand": [{"file": "bell.gltf", "tilt": -90}],
+		"section_land": [{"file": "land.gltf"}],
 		"guest_1_arms": [
 			{
 				"file": "spellbook_open.gltf",
@@ -497,7 +504,19 @@
 		"station_2": [
 			{"file": "hearth.gltf", "position": [0, 0, 0], "scale": 1},
 			{"file": "fire.gltf", "position": [0, 0.05, 0.3], "scale": 1},
-			{"file": "pot_B_stew.gltf", "position": [0, 0.74, -0.02], "scale": 1.65}
+			{"file": "stove_logs.gltf", "position": [-1.4, 0, 0], "scale": 1},
+			{"file": "stove_stone.gltf", "position": [1.4, 0, 0], "scale": 1},
+			{"file": "stove_rail.gltf", "position": [0, 0, 0], "scale": 1},
+			{"file": "pot_B_stew.gltf", "position": [0, 0.74, -0.02], "scale": 1.75},
+			{"file": "cuttingboard.gltf", "position": [-1.4, 0.97, 0.28], "scale": 0.62, "turn": 90},
+			{"file": "food_ingredient_carrot.gltf", "position": [-1.45, 1.14, 0.25], "scale": 0.5, "turn": 120, "tilt": 90},
+			{"file": "knife.gltf", "position": [-1.12, 1.08, 0.25], "scale": 0.5, "tilt": 90},
+			{"file": "food_ingredient_onion.gltf", "position": [-1.62, 0.97, -0.45], "scale": 0.55},
+			{"file": "food_ingredient_onion.gltf", "position": [-1.25, 0.97, -0.5], "scale": 0.48},
+			{"file": "bowl.gltf", "position": [1.4, 0.97, 0.42], "scale": 0.62},
+			{"file": "bowl.gltf", "position": [1.4, 1.05, 0.42], "scale": 0.62},
+			{"file": "jar_D_small.gltf", "position": [1.25, 0.97, -0.4], "scale": 0.8},
+			{"file": "jar_B_medium.gltf", "position": [1.64, 0.97, -0.42], "scale": 0.8}
 		],
 		"furniture_1": [
 			{
@@ -590,7 +609,6 @@
 				"file": "floor_wood_large_dark.gltf"
 			}
 		],
-		"section_land": [{"file": "land.gltf"}],
 		"counter_1": [{"file": "bar.gltf"}],
 		"decor_1": [
 			{
@@ -631,7 +649,19 @@
 		"station_2_empty": [
 			{"file": "hearth.gltf", "position": [0, 0, 0], "scale": 1},
 			{"file": "fire.gltf", "position": [0, 0.05, 0.3], "scale": 1},
-			{"file": "pot_B.gltf", "position": [0, 0.74, -0.02], "scale": 1.65}
+			{"file": "stove_logs.gltf", "position": [-1.4, 0, 0], "scale": 1},
+			{"file": "stove_stone.gltf", "position": [1.4, 0, 0], "scale": 1},
+			{"file": "stove_rail.gltf", "position": [0, 0, 0], "scale": 1},
+			{"file": "pot_B.gltf", "position": [0, 0.74, -0.02], "scale": 1.75},
+			{"file": "cuttingboard.gltf", "position": [-1.4, 0.97, 0.28], "scale": 0.62, "turn": 90},
+			{"file": "food_ingredient_carrot.gltf", "position": [-1.45, 1.14, 0.25], "scale": 0.5, "turn": 120, "tilt": 90},
+			{"file": "knife.gltf", "position": [-1.12, 1.08, 0.25], "scale": 0.5, "tilt": 90},
+			{"file": "food_ingredient_onion.gltf", "position": [-1.62, 0.97, -0.45], "scale": 0.55},
+			{"file": "food_ingredient_onion.gltf", "position": [-1.25, 0.97, -0.5], "scale": 0.48},
+			{"file": "bowl.gltf", "position": [1.4, 0.97, 0.42], "scale": 0.62},
+			{"file": "bowl.gltf", "position": [1.4, 1.05, 0.42], "scale": 0.62},
+			{"file": "jar_D_small.gltf", "position": [1.25, 0.97, -0.4], "scale": 0.8},
+			{"file": "jar_B_medium.gltf", "position": [1.64, 0.97, -0.42], "scale": 0.8}
 		],
 		"board": [
 			{
@@ -719,36 +749,17 @@
 			}
 		],
 		"station_3": [
-			{
-				"file": "barrel_large.gltf",
-				"position": [
-					0,
-					0,
-					0
-				],
-				"scale": 0.65
-			},
-			{
-				"file": "bottle_A_labeled_brown.gltf",
-				"position": [
-					0,
-					1.3,
-					0
-				],
-				"scale": 1.2
-			}
+			{"file": "keg_stand.gltf", "position": [0, 0, 0], "scale": 1},
+			{"file": "keg.gltf", "position": [-0.46, 0.44, 0], "scale": 0.5},
+			{"file": "keg.gltf", "position": [0.46, 0.44, 0], "scale": 0.5},
+			{"file": "skep.gltf", "position": [0.0, 1.58, 0], "scale": 0.95},
+			{"file": "bottle_A_labeled_brown.gltf", "position": [-0.72, 1.58, 0.12], "scale": 0.85},
+			{"file": "bottle_A_labeled_brown.gltf", "position": [-0.5, 1.58, -0.2], "scale": 0.85},
+			{"file": "bottle_A_labeled_brown.gltf", "position": [0.68, 1.58, 0.02], "scale": 0.85}
 		],
 		"station_3_empty": [
-			{
-				"file": "barrel_large.gltf",
-				"position": [
-					-0.6,
-					0.5,
-					0
-				],
-				"scale": 0.65,
-				"tilt": -90
-			}
+			{"file": "keg_stand.gltf", "position": [0, 0, 0], "scale": 1},
+			{"file": "skep.gltf", "position": [0, 1.58, 0], "scale": 0.95}
 		],
 		"storage_1": [
 			{"file": "rack_long.gltf", "position": [-0.25, 0, 0], "scale": 1},
@@ -1092,12 +1103,36 @@
 		"station_4": [
 			{"file": "hearth.gltf", "position": [0, 0, 0], "scale": 1},
 			{"file": "fire.gltf", "position": [0, 0.05, 0.3], "scale": 1},
-			{"file": "pot_A_stew.gltf", "position": [0, 0.74, -0.02], "scale": 1.65}
+			{"file": "stove_logs.gltf", "position": [-1.4, 0, 0], "scale": 1},
+			{"file": "stove_stone.gltf", "position": [1.4, 0, 0], "scale": 1},
+			{"file": "stove_rail.gltf", "position": [0, 0, 0], "scale": 1},
+			{"file": "pot_A_stew.gltf", "position": [0, 0.74, -0.02], "scale": 1.75},
+			{"file": "cuttingboard.gltf", "position": [-1.4, 0.97, 0.28], "scale": 0.62, "turn": 90},
+			{"file": "food_ingredient_steak.gltf", "position": [-1.42, 1.06, 0.3], "scale": 0.5, "turn": 70},
+			{"file": "knife.gltf", "position": [-1.1, 1.08, 0.25], "scale": 0.5, "tilt": 90},
+			{"file": "food_ingredient_potato.gltf", "position": [-1.62, 0.97, -0.45], "scale": 0.5},
+			{"file": "food_ingredient_potato.gltf", "position": [-1.25, 0.97, -0.5], "scale": 0.5, "turn": 70},
+			{"file": "plate.gltf", "position": [1.4, 0.97, 0.4], "scale": 0.72},
+			{"file": "plate.gltf", "position": [1.4, 1.03, 0.4], "scale": 0.72},
+			{"file": "bottle_A_labeled_brown.gltf", "position": [1.22, 0.97, -0.42], "scale": 0.8},
+			{"file": "jar_C_medium.gltf", "position": [1.62, 0.97, -0.42], "scale": 0.85}
 		],
 		"station_4_empty": [
 			{"file": "hearth.gltf", "position": [0, 0, 0], "scale": 1},
 			{"file": "fire.gltf", "position": [0, 0.05, 0.3], "scale": 1},
-			{"file": "pot_A.gltf", "position": [0, 0.74, -0.02], "scale": 1.65}
+			{"file": "stove_logs.gltf", "position": [-1.4, 0, 0], "scale": 1},
+			{"file": "stove_stone.gltf", "position": [1.4, 0, 0], "scale": 1},
+			{"file": "stove_rail.gltf", "position": [0, 0, 0], "scale": 1},
+			{"file": "pot_A.gltf", "position": [0, 0.74, -0.02], "scale": 1.75},
+			{"file": "cuttingboard.gltf", "position": [-1.4, 0.97, 0.28], "scale": 0.62, "turn": 90},
+			{"file": "food_ingredient_steak.gltf", "position": [-1.42, 1.06, 0.3], "scale": 0.5, "turn": 70},
+			{"file": "knife.gltf", "position": [-1.1, 1.08, 0.25], "scale": 0.5, "tilt": 90},
+			{"file": "food_ingredient_potato.gltf", "position": [-1.62, 0.97, -0.45], "scale": 0.5},
+			{"file": "food_ingredient_potato.gltf", "position": [-1.25, 0.97, -0.5], "scale": 0.5, "turn": 70},
+			{"file": "plate.gltf", "position": [1.4, 0.97, 0.4], "scale": 0.72},
+			{"file": "plate.gltf", "position": [1.4, 1.03, 0.4], "scale": 0.72},
+			{"file": "bottle_A_labeled_brown.gltf", "position": [1.22, 0.97, -0.42], "scale": 0.8},
+			{"file": "jar_C_medium.gltf", "position": [1.62, 0.97, -0.42], "scale": 0.85}
 		],
 		"product_4": [
 			{
@@ -1164,83 +1199,46 @@
 			}
 		],
 		"station_5": [
-			{
-				"file": "box_small.gltf",
-				"position": [
-					0,
-					0,
-					0
-				],
-				"scale": 0.95
-			},
-			{
-				"file": "bottle_A_labeled_green.gltf",
-				"position": [
-					-0.24,
-					0.95,
-					-0.24
-				],
-				"scale": 1
-			},
-			{
-				"file": "bottle_A_labeled_green.gltf",
-				"position": [
-					0.24,
-					0.95,
-					-0.24
-				],
-				"scale": 1
-			},
-			{
-				"file": "bottle_A_labeled_green.gltf",
-				"position": [
-					-0.24,
-					0.95,
-					0.24
-				],
-				"scale": 1
-			},
-			{
-				"file": "bottle_A_labeled_green.gltf",
-				"position": [
-					0.24,
-					0.95,
-					0.24
-				],
-				"scale": 1
-			}
+			{"file": "wine_rack.gltf", "position": [0, 0, 0], "scale": 1},
+			{"file": "wine_bottles.gltf", "position": [0, 0, 0], "scale": 1},
+			{"file": "bottle_A_labeled_green.gltf", "position": [-0.72, 1.41, 0.1], "scale": 0.9},
+			{"file": "bottle_A_labeled_green.gltf", "position": [-0.42, 1.41, -0.15], "scale": 0.9},
+			{"file": "grapes.gltf", "position": [0.12, 1.41, 0.1], "scale": 1.15},
+			{"file": "bottle_C_green.gltf", "position": [0.66, 1.41, 0], "scale": 0.75}
 		],
 		"station_5_empty": [
-			{
-				"file": "box_small.gltf",
-				"position": [
-					0,
-					0,
-					0
-				],
-				"scale": 0.95
-			}
+			{"file": "wine_rack.gltf", "position": [0, 0, 0], "scale": 1},
+			{"file": "grapes.gltf", "position": [0.12, 1.41, 0.1], "scale": 1.15}
 		],
 		"station_6_empty": [
-			{"file": "wall_archedwindow_open.gltf", "position": [0, 0, 0.7], "scale": 0.45},
-			{"file": "wall.gltf", "position": [0, 0, -0.75], "scale": 0.45},
-			{"file": "wall.gltf", "position": [-0.72, 0, 0], "scale": 0.4, "turn": 90},
-			{"file": "wall.gltf", "position": [0.72, 0, 0], "scale": 0.4, "turn": 90},
-			{"file": "floor_tile_large.gltf", "position": [0, 1.72, 0], "scale": 0.45},
-			{"file": "pillar.gltf", "position": [-0.5, 1.7, -0.5], "scale": 0.25},
-			{"file": "fire.gltf", "position": [0, 0.12, 0.25], "scale": 0.8}
+			{"file": "wall_archedwindow_open.gltf", "position": [-0.56, 0, 0.7], "scale": 0.45},
+			{"file": "wall.gltf", "position": [-0.56, 0, -0.75], "scale": 0.45},
+			{"file": "wall.gltf", "position": [-1.28, 0, 0], "scale": 0.4, "turn": 90},
+			{"file": "wall.gltf", "position": [0.16, 0, 0], "scale": 0.4, "turn": 90},
+			{"file": "floor_tile_large.gltf", "position": [-0.56, 1.72, 0], "scale": 0.45},
+			{"file": "pillar.gltf", "position": [-1.06, 1.7, -0.5], "scale": 0.25},
+			{"file": "fire.gltf", "position": [-0.56, 0.12, 0.25], "scale": 0.8},
+			{"file": "stove_logs.gltf", "position": [0.92, 0, 0], "scale": 1},
+			{"file": "jar_A_large.gltf", "position": [0.72, 0.97, -0.45], "scale": 0.9},
+			{"file": "jar_D_small.gltf", "position": [1.2, 0.97, -0.5], "scale": 0.8}
 		],
 		"station_6": [
-			{"file": "wall_archedwindow_open.gltf", "position": [0, 0, 0.7], "scale": 0.45},
-			{"file": "wall.gltf", "position": [0, 0, -0.75], "scale": 0.45},
-			{"file": "wall.gltf", "position": [-0.72, 0, 0], "scale": 0.4, "turn": 90},
-			{"file": "wall.gltf", "position": [0.72, 0, 0], "scale": 0.4, "turn": 90},
-			{"file": "floor_tile_large.gltf", "position": [0, 1.72, 0], "scale": 0.45},
-			{"file": "pillar.gltf", "position": [-0.5, 1.7, -0.5], "scale": 0.25},
-			{"file": "food_ingredient_bun_top.gltf", "position": [0.1, 1.78, 0.35], "scale": 0.8},
-			{"file": "food_ingredient_bun_top.gltf", "position": [0.6, 1.78, 0.35], "scale": 0.8},
-			{"file": "food_ingredient_bun_top.gltf", "position": [0.35, 1.78, -0.15], "scale": 0.8},
-			{"file": "fire.gltf", "position": [0, 0.12, 0.25], "scale": 0.8}
+			{"file": "wall_archedwindow_open.gltf", "position": [-0.56, 0, 0.7], "scale": 0.45},
+			{"file": "wall.gltf", "position": [-0.56, 0, -0.75], "scale": 0.45},
+			{"file": "wall.gltf", "position": [-1.28, 0, 0], "scale": 0.4, "turn": 90},
+			{"file": "wall.gltf", "position": [0.16, 0, 0], "scale": 0.4, "turn": 90},
+			{"file": "floor_tile_large.gltf", "position": [-0.56, 1.72, 0], "scale": 0.45},
+			{"file": "pillar.gltf", "position": [-1.06, 1.7, -0.5], "scale": 0.25},
+			{"file": "fire.gltf", "position": [-0.56, 0.12, 0.25], "scale": 0.8},
+			{"file": "stove_logs.gltf", "position": [0.92, 0, 0], "scale": 1},
+			{"file": "jar_A_large.gltf", "position": [0.72, 0.97, -0.45], "scale": 0.9},
+			{"file": "jar_D_small.gltf", "position": [1.2, 0.97, -0.5], "scale": 0.8},
+			{"file": "food_ingredient_bun.gltf", "position": [-0.75, 1.78, 0.35], "scale": 0.62},
+			{"file": "food_ingredient_bun.gltf", "position": [-0.2, 1.78, 0.35], "scale": 0.62},
+			{"file": "food_ingredient_bun.gltf", "position": [-0.45, 1.78, -0.15], "scale": 0.62},
+			{"file": "food_ingredient_bun.gltf", "position": [0.76, 0.97, 0.4], "scale": 0.62},
+			{"file": "food_ingredient_bun.gltf", "position": [1.12, 0.97, 0.15], "scale": 0.62},
+			{"file": "food_ingredient_bun.gltf", "position": [1.1, 0.97, 0.58], "scale": 0.62}
 		],
 		"supply_5": [
 			{
@@ -1603,7 +1601,7 @@
 			"Fermín",
 			"Mencía"
 		],
-		"crier": "Rogue_Hooded.glb",
+		"crier": "crier.gltf",
 		"guests": {
 			"guest_1": {
 				"file": "Mage.glb",
